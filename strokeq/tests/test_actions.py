@@ -4,6 +4,7 @@ import random
 
 import pytest
 
+from evolved_rules.session import _replayable
 from strokeq.actions import (GLOBALS, MAXLEN, N_ACTIONS, N_DRAW, OFF_GLOBAL, OFF_LIGHT, OFF_REMOVE, OFF_ROUND,
                              WAIT_STEPS, Action, decode, encode, from_request, split_long, to_request)
 from strokeq.tests.helpers import eval_runs_dir
@@ -55,6 +56,7 @@ def test_request_roundtrip():
     ]
     for r in requests:
         assert to_request(from_request(r)) == r
+        assert _replayable(r)  # the gate GameSession.command applies before sending
     assert from_request(requests[0]) == Action("draw", x=21, y=10, d=3, length=3)
     assert to_request(Action("wait", wait_k=10)) is None
     for bad in ({"command": "draw", "x": 0, "y": 0, "toX": 2, "toY": 1},      # off-axis
