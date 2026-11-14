@@ -16,7 +16,8 @@ legality mask removes those. There is no motorway kind (decision 3); one would b
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+import operator
+from dataclasses import dataclass, fields
 
 from evolved_rules.state import DIRS
 
@@ -43,6 +44,8 @@ class Action:
     """One decoded action. kind is draw, light, round, remove, upgrade or wait; unused fields stay 0.
 
     draw uses x, y, d, length; light/round/remove use x, y; upgrade uses choice; wait uses wait_k (steps).
+    Integer fields are stored as plain ints (numpy/torch integers are converted, so requests stay JSON-serialisable);
+    a non-integer such as 3.0 raises TypeError.
     """
     kind: str
     x: int = 0
@@ -52,6 +55,10 @@ class Action:
     choice: int = 0
     wait_k: int = 0
 
+    def __post_init__(self):
+        for f in fields(self)[1:]:
+            object.__setattr__(self, f.name, operator.index(getattr(self, f.name)))
+
     def end_cell(self) -> tuple[int, int]:
         """The last cell of a draw stroke."""
         dx, dy = DIRS[self.d]
@@ -59,7 +66,8 @@ class Action:
 
 
 def decode(i: int) -> Action:
-    """The canonical Action of flat index i."""
+    """The canonical Action of flat index i (any integer type, e.g. a numpy or torch argmax; TypeError otherwise)."""
+    i = operator.index(i)
     if not 0 <= i < N_ACTIONS:
         raise ValueError(f"action index {i} outside [0, {N_ACTIONS})")
     if i < N_DRAW:

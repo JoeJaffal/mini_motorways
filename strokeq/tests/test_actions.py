@@ -104,3 +104,19 @@ def test_all_cma1_draws_encode():
             except ValueError:
                 errors += 1
     assert (draws, errors, splits) == (73_549, 0, 0)
+
+
+def test_numpy_and_torch_indices_give_json_requests():
+    np = pytest.importorskip("numpy")
+    torch = pytest.importorskip("torch")
+    for k in (123457, OFF_ROUND + 2 * 50 + 3, OFF_GLOBAL + 1):  # a draw, a point and an upgrade
+        for i in (np.int64(k), torch.tensor(k)):  # what mask.argmax() returns
+            r = to_request(decode(i))
+            assert json.loads(json.dumps(r)) == r == to_request(decode(k))
+            assert encode(decode(i)) == k and type(encode(decode(i))) is int
+    a = Action("draw", x=np.int64(3), y=np.int32(2), d=np.int64(4), length=np.int64(5))
+    assert all(type(getattr(a, f)) is int for f in ("x", "y", "d", "length", "choice", "wait_k"))
+    assert a == Action("draw", x=3, y=2, d=4, length=5)
+    for bad in (lambda: Action("draw", x=3.0, y=2, d=4, length=5), lambda: decode(5.0)):
+        with pytest.raises(TypeError):
+            bad()
