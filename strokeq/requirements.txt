@@ -6,6 +6,9 @@
 numpy==2.5.4
 scipy==1.18.1
 pytest==9.2.0
+# The teacher (evolved_rules.gp, cma-1) needs these; same pins as evolved_rules/requirements.txt.
+deap==1.4.4
+cma==4.5.0
 torch==2.6.0+cu124
 # torch's dependencies, as resolved by pip:
 filelock==4.2.4
