@@ -1,7 +1,19 @@
 # StrokeQ venv (Python 3.12): py -3.12 -m venv .venv, then .venv\Scripts\pip install -r strokeq/requirements.txt
 # numpy and scipy use the same pins as evolved_rules/requirements.txt; torch is the CUDA 12.4 build.
+# torch wheel sha256 (matches the cu124 index): 3313061c1fec4c7310cf47944e84513dcd27b6173b72a349bb7ca68d0ee6e9c0
+# Checked on the RTX 3050 6GB Laptop GPU: torch 2.6.0+cu124, CUDA 12.4, torch.cuda.is_available() True.
 --extra-index-url https://download.pytorch.org/whl/cu124
 numpy==2.5.4
 scipy==1.18.1
 pytest==9.2.0
 torch==2.6.0+cu124
+# torch's dependencies, as resolved by pip:
+filelock==4.2.4
+fsspec==2026.9.0
+Jinja2==3.1.6
+MarkupSafe==3.0.3
+mpmath==1.3.0
+networkx==3.7
+setuptools==78.1.0
+sympy==1.13.1
+typing_extensions==4.16.0
