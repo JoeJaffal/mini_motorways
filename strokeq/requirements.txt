@@ -1,0 +1,7 @@
+# StrokeQ venv (Python 3.12): py -3.12 -m venv .venv, then .venv\Scripts\pip install -r strokeq/requirements.txt
+# numpy and scipy use the same pins as evolved_rules/requirements.txt; torch is the CUDA 12.4 build.
+--extra-index-url https://download.pytorch.org/whl/cu124
+numpy==2.5.4
+scipy==1.18.1
+pytest==9.2.0
+torch==2.6.0+cu124
