@@ -189,8 +189,8 @@ def _strokes(m: _Map, strict: bool) -> np.ndarray:
             id_a = _at(m.ring_id, -dx, -dy, -1)
             out_a = _at(m.ring_ox, -dx, -dy, 0) * dx + _at(m.ring_oy, -dx, -dy, 0) * dy >= 0
             out_c = m.ring_ox * -dx + m.ring_oy * -dy >= 0
-            link &= water_ok & ((id_a < 0) | (m.ring_id == id_a) | out_a) & ((m.ring_id < 0) | (id_a == m.ring_id)
-                                                                            | out_c)
+            same_ring = m.ring_id == id_a
+            link &= water_ok & ((id_a < 0) | same_ring | out_a) & ((m.ring_id < 0) | same_ring | out_c)
         events[d] = step | link
         # House start: the driveway branch, decided by the cell outside the house in direction d.
         clear = _at(out_clear, dx, dy, False)
@@ -272,7 +272,7 @@ def legal_mask(frame: Frame, setting: str = "B") -> np.ndarray:
 
     point = m.playable & ~m.blocked & ~m.in_building & ~m.pending
     if inv[3] > 0:
-        mask[OFF_LIGHT:OFF_ROUND] = (point & (m.infra == ROAD) & (_POPCOUNT[m.conn & 255] >= 3)).ravel()
+        mask[OFF_LIGHT:OFF_ROUND] = (point & (m.infra == ROAD) & (m.degree >= 3)).ravel()
     if inv[4] > 0:
         clear = ~m.water & ~m.blocked & ~m.in_building & ~m.round_any & ~m.pending & (m.infra != LIGHT)
         ring = point & clear
