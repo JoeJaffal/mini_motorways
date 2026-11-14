@@ -229,43 +229,80 @@ def test_teacher_draws_are_legal(host, teacher):
     assert not illegal, f"{len(illegal)} network-changing teacher actions are masked; first: {illegal[0]}"
 
 
+class _ProbeSession(_CheckedSession):
+    """A _CheckedSession that sends a uniformly random legal draw before the teacher's step whenever PROBE_EVERY
+    steps have passed since the last probe, so every PROBE_EVERY-th step is a probe and the teacher moves
+    otherwise, also in the middle of a multi-step teacher decision.
+
+    A step is one 20-tick primitive step, a command or a wait; GameSession.commands counts both (session.py
+    _act). A due probe waits only while no draw is legal (an offer is pending). If a probe ends the game, the
+    teacher's step is dropped, as the teacher would see a finished game at its next check.
+    """
+
+    def __init__(self, host, seed, rng: np.random.Generator):
+        super().__init__(host, seed)
+        self.rng = rng
+        self.last_probe = -PROBE_EVERY
+        self.gaps: list[int] = []
+        self.probes: list[tuple] = []  # (time, probe, accepted, changed, roads, bridges, stock, host message)
+
+    def _probe_if_due(self) -> None:
+        if self.done or self.commands - self.last_probe < PROBE_EVERY:
+            return
+        frame = _frame(self)
+        draws = np.flatnonzero(legal_mask(frame)[:N_DRAW])
+        if len(draws) == 0:
+            return
+        if self.last_probe >= 0:
+            self.gaps.append(self.commands - self.last_probe)
+        self.last_probe = self.commands
+        a = decode(int(self.rng.choice(draws)))
+        accepted, _ = super().command(to_request(a))
+        roads, bridges = draw_cost(frame)
+        self.probes.append((float(frame.glob[G["time"]]), a, accepted, self.replies.changed,
+                            int(roads[a.y, a.x, a.d, a.length - 1]), int(bridges[a.y, a.x, a.d, a.length - 1]),
+                            tuple(int(v) for v in frame.glob[G["inv0"]:G["inv0"] + 2]), self.replies.reply["message"]))
+
+    def command(self, request):
+        self._probe_if_due()
+        if self.done:
+            return False, self.state
+        return super().command(request)
+
+    def wait(self):
+        self._probe_if_due()
+        if self.done:
+            return self.state
+        return super().wait()
+
+
 def test_probe_precision(host, teacher):
-    """Uniformly random legal draws, every PROBE_EVERY-th step, are accepted by the host."""
+    """Uniformly random legal draws, every PROBE_EVERY-th step (_ProbeSession), are accepted by the host."""
     rng = np.random.default_rng(2)
-    probes, rejected, noop = 0, [], 0
+    sessions = []
     for seed in PROBE_SEEDS:
-        session = _CheckedSession(host, seed)
+        session = _ProbeSession(host, seed, rng)
         session.reset()
-        last_probe = [-PROBE_EVERY]
-
-        def on_turn(s: _CheckedSession) -> bool:
-            nonlocal probes, noop
-            if s.commands - last_probe[0] < PROBE_EVERY:
-                return False
-            frame = _frame(s)
-            draws = np.flatnonzero(legal_mask(frame)[:N_DRAW])
-            if len(draws) == 0:  # an offer is pending (or nothing is drawable): the teacher moves
-                return False
-            last_probe[0] = s.commands
-            a = decode(int(rng.choice(draws)))
-            accepted, _ = s.command(to_request(a))
-            probes += 1
-            noop += accepted and not s.replies.changed
-            if not accepted:
-                roads, bridges = draw_cost(frame)
-                rejected.append((seed, float(frame.glob[G["time"]]), a, s.replies.changed,
-                                 int(roads[a.y, a.x, a.d, a.length - 1]), int(bridges[a.y, a.x, a.d, a.length - 1]),
-                                 tuple(int(v) for v in frame.glob[G["inv0"]:G["inv0"] + 2]),
-                                 s.replies.reply["message"]))
-            return True
-
-        _play_teacher(session, teacher, on_turn)
-    precision = 1 - len(rejected) / probes
-    print(f"\nprobe precision: {probes - len(rejected)}/{probes} accepted ({precision:.4f}); "
-          f"{noop} accepted probes changed nothing")
+        _play_teacher(session, teacher)
+        sessions.append(session)
+    probes = [(s.seed, *p) for s in sessions for p in s.probes]
+    rejected = [p for p in probes if not p[3]]
+    noop = sum(p[3] and not p[4] for p in probes)
+    at_limit = sum(0 < p[5] == p[7][0] for p in probes)  # the probe's road cost is the whole road stock
+    gaps = [g for s in sessions for g in s.gaps]
+    steps = sum(s.commands for s in sessions)
+    precision = 1 - len(rejected) / len(probes)
+    on_time = sum(g == PROBE_EVERY for g in gaps)
+    print(f"\nprobe precision: {len(probes) - len(rejected)}/{len(probes)} accepted ({precision:.4f}); "
+          f"{noop} accepted probes changed nothing; {steps} steps, {on_time}/{len(gaps)} probe gaps exactly "
+          f"{PROBE_EVERY} steps (longest {max(gaps)}); {at_limit} probes spent the whole road stock")
     for r in rejected:
-        print("  rejected: seed {} t={:.0f}s {} changed {} roads {} bridges {} stock {}: {}".format(*r))
-    assert probes >= 300
+        print("  rejected: seed {} t={:.0f}s {} accepted {} changed {} roads {} bridges {} stock {}: {}".format(*r))
+    # Cadence: never early, late only while an offer is pending.
+    assert min(gaps) == PROBE_EVERY
+    assert on_time >= 0.95 * len(gaps)
+    assert len(probes) >= 0.95 * steps / PROBE_EVERY
+    assert len(probes) >= 200  # mid-decision probes break teacher routes, so the 3 games end sooner (~450 s)
     assert precision >= 0.98
 
 
