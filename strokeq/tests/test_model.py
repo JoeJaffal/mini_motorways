@@ -1,0 +1,88 @@
+"""StrokeNet: output shapes, the logit layout matches actions.encode, set-valued BC loss, the hazard loss weights
+footprint cells by the censor mask, and the parameter budget."""
+import math
+
+import pytest
+
+torch = pytest.importorskip("torch")
+
+from strokeq.actions import MAXLEN, N_ACTIONS, Action, encode  # noqa: E402
+from strokeq.encode import CHANNELS, GLOBALS_IN  # noqa: E402
+from strokeq.frames import H, W  # noqa: E402
+from strokeq.model import HAZARD_WEIGHT, StrokeNet, bc_loss, hazard_loss, pad_sets, total_loss  # noqa: E402
+
+
+def _net() -> StrokeNet:
+    torch.manual_seed(0)
+    return StrokeNet(len(CHANNELS), len(GLOBALS_IN)).eval()
+
+
+def _inputs(batch=1):
+    torch.manual_seed(1)
+    return torch.randn(batch, len(CHANNELS), H, W), torch.randn(batch, len(GLOBALS_IN))
+
+
+def test_logit_layout():
+    net = _net()
+    y, x, d, length = 2, 3, 4, 5
+
+    def spike(_module, _inputs, out):
+        # The draw head's channels are d * MAXLEN + (length - 1); viewed as [B, H, W, 8, MAXLEN] this is
+        # [0, y, x, d, length - 1].
+        out = out.clone()
+        out[0, d * MAXLEN + length - 1, y, x] = 1e4
+        return out
+
+    handle = net.draw_head.register_forward_hook(spike)
+    with torch.no_grad():
+        out = net(*_inputs(2))
+    handle.remove()
+    assert out["logits"].shape == (2, N_ACTIONS)
+    assert out["hazard_map"].shape == (2, 3, H, W)
+    assert out["gameover"].shape == out["trips60"].shape == (2,)
+    assert int(out["logits"][0].argmax()) == encode(Action("draw", x, y, d, length))
+    assert int(out["logits"][1].argmax()) != encode(Action("draw", x, y, d, length))
+
+
+def test_bc_loss_set_valued():
+    # Two equivalent targets with equal mass, against one target holding their combined probability (the other
+    # action masked out, so the partition function is the same).
+    logits = torch.tensor([[0.0, 0.0, 1.0, 2.0], [math.log(2.0), 5.0, 1.0, 2.0]])
+    mask = torch.tensor([[True, True, True, True], [True, False, True, True]])
+    sets = pad_sets([[0, 1], [0]])
+    assert sets.tolist() == [[0, 1], [0, -1]]
+    per = bc_loss(logits, mask, sets, reduction="none")
+    expected = -math.log(2.0 / (2.0 + math.e + math.e ** 2))
+    assert per[0].item() == pytest.approx(expected, rel=1e-6)
+    assert per[1].item() == pytest.approx(expected, rel=1e-6)
+    assert bc_loss(logits, mask, sets).item() == pytest.approx(expected, rel=1e-6)
+
+
+def test_hazard_loss_footprint_and_censor():
+    out = {"hazard_map": torch.zeros(1, 3, H, W), "gameover": torch.zeros(1), "trips60": torch.zeros(1)}
+    target = torch.zeros(1, 3, H, W)
+    weight = torch.zeros(1, 3, H, W)
+    target[0, 0, 0, 0:2] = 1.0
+    weight[0, 0, 0, 0:2] = 0.5  # one observed shop with a two-cell footprint
+    weight[0, 1, 5, 5] = 0.0  # a censored shop contributes nothing
+    tgt = {"hazard": target, "hazard_w": weight, "gameover": torch.ones(1), "gameover_mask": torch.zeros(1),
+           "trips60": torch.full((1,), 50.0), "trips60_mask": torch.zeros(1)}
+    # Logit 0 gives BCE log 2 per cell; the footprint mean over one observed (shop, horizon) is log 2. Masked
+    # game-over and trips terms add nothing.
+    assert hazard_loss(out, tgt).item() == pytest.approx(math.log(2.0), rel=1e-6)
+    tgt["gameover_mask"] = torch.ones(1)
+    assert hazard_loss(out, tgt).item() == pytest.approx(2 * math.log(2.0), rel=1e-6)
+
+    logits = torch.zeros(1, N_ACTIONS)
+    mask = torch.zeros(1, N_ACTIONS, dtype=torch.bool)
+    mask[0, :4] = True
+    out["logits"] = logits
+    total, parts = total_loss(out, mask, pad_sets([[0]]), tgt)
+    assert parts["bc"].item() == pytest.approx(math.log(4.0), rel=1e-6)
+    assert total.item() == pytest.approx(parts["bc"].item() + HAZARD_WEIGHT * parts["hazard"].item(), rel=1e-6)
+    assert HAZARD_WEIGHT == 0.25
+
+
+def test_param_count():
+    n = sum(p.numel() for p in _net().parameters())
+    assert 1_000_000 <= n <= 2_500_000
