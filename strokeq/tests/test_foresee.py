@@ -28,3 +28,42 @@ def test_bootstrap_by_game():
     assert ci["lo"] <= 0.01
     assert ci["hi"] >= 0.99
     assert 1500 < ci["boot_valid"] < 2000
+
+
+def _fake_game(path, seed):
+    """A game file with only what the index reads: meta and decisions_<s>."""
+    import json
+
+    from strokeq.version import STROKEQ_VERSION
+    meta = np.frombuffer(json.dumps({"version": STROKEQ_VERSION, "seed": seed, "kind": "clean"}).encode(), np.uint8)
+    np.savez(path, meta=meta, decisions_A=np.zeros((1, 4), np.int32), decisions_B=np.zeros((1, 4), np.int32))
+
+
+def test_foresee_refuses_trained_heldout(tmp_path, monkeypatch):
+    """foresee refuses held-out games whose seeds the model was trained on (config.json seeds next to model.pt),
+    before the model is loaded or anything is scored; a model folder without config.json is refused too."""
+    import json
+
+    from strokeq import foresee
+
+    held = tmp_path / "heldout"
+    held.mkdir()
+    _fake_game(held / "59900.npz", 59900)
+    _fake_game(held / "59901.npz", 59901)
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "model.pt").write_bytes(b"")
+
+    def no_load(*args, **kwargs):
+        raise AssertionError("the model was loaded before the seed check")
+
+    monkeypatch.setattr(foresee, "load_model", no_load)
+    argv = ["--model", str(run / "model.pt"), "--heldout", str(held), "--out", str(tmp_path / "g0b.json")]
+    with pytest.raises(SystemExit, match="config.json"):
+        foresee.main(argv)
+    (run / "config.json").write_text(json.dumps({"args": {"setting": "B", "flood": 1}, "seeds": [50000, 59901]}))
+    with pytest.raises(SystemExit, match="59901"):
+        foresee.main(argv)
+    (run / "config.json").write_text(json.dumps({"args": {"setting": "B", "flood": 1}, "seeds": [50000]}))
+    with pytest.raises(AssertionError, match="loaded"):
+        foresee.main(argv)  # unseen: the check passes and the model is loaded

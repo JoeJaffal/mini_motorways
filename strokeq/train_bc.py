@@ -9,7 +9,14 @@ stored frame with the PrevAction rebuilt along the game's decision list from the
 frame's legal mask; the target set, equivalent_set of the teacher's intended action (never the random move a
 perturbed decision sent); the burst set; and the hazard labels. Masks and target sets are computed in the DataLoader
 workers (torch threads 1 per worker). A decision whose intended action is illegal under its frame's mask is skipped
-and counted (ruling R12; expected only for perturbed decisions).
+and counted (ruling R12; expected only for perturbed decisions), and so is every decision of an eps game whose
+intended action is a wait (skip_eps_wait, ruling R18: those wait labels depend on where the perturbations cut the
+teacher's wait runs).
+
+Refused before anything is written: training files from seed blocks no training may use; eps files without the
+current perturb_scheme (ruling R17); an --eval-heldout folder that indexes nothing, or whose seeds are not all in
+seeds.HELDOUT (unless --allow-nonheldout); held-out seeds that are also training seeds; and a --resume whose --games
+now index other seeds than the run's config.json.
 
 Each worker streams its own share of the game files: it loads POOL files at a time, shuffles all their decisions
 and yields them, so a file is read once per pass. Training is AdamW at LR with a cosine schedule over --steps, grad
@@ -45,6 +52,7 @@ from strokeq.gamefile import read_game
 from strokeq.labels import burst_set, equivalent_set, hazard_labels, hazard_maps
 from strokeq.mask import legal_mask
 from strokeq.model import StrokeNet, load_model, pad_sets, total_loss  # noqa: F401 (load_model: re-exported)
+from strokeq.teacher import PERTURB_SCHEME
 from strokeq.version import STROKEQ_VERSION
 
 GAMES_DIR = Path("output") / "strokeq" / "games"
@@ -59,6 +67,7 @@ NOT_FOR_TRAINING = (seeds.HELDOUT, seeds.DEV, seeds.FINAL) + seeds.AVOID
 RESUME_MAY_CHANGE = ("workers", "log_every", "ckpt_every")  # run-time knobs a resumed run may change
 _REPO = Path(__file__).resolve().parents[1]
 _HAZARD_KEYS = ("gameover", "gameover_mask", "trips60", "trips60_mask")
+SKIPS = ("perturbed", "other", "eps_wait")  # why make_sample skips a decision
 
 
 # --- the game index -------------------------------------------------------------------------------------------
@@ -69,6 +78,7 @@ class GameRef:
     seed: int
     kind: str
     n: int  # decisions under the setting
+    perturb_scheme: str | None = None  # eps games: the PerturbingSession scheme (meta perturb_scheme)
 
 
 def list_games(sources) -> list[Path]:
@@ -93,8 +103,41 @@ def index_games(paths, setting: str) -> list[GameRef]:
             meta = json.loads(z["meta"].tobytes().decode("utf-8"))
             if meta.get("version") != STROKEQ_VERSION:
                 raise ValueError(f"{p}: game file version {meta.get('version')!r}, this code is {STROKEQ_VERSION!r}")
-            refs.append(GameRef(str(p), int(meta["seed"]), str(meta["kind"]), len(z[f"decisions_{setting}"])))
+            refs.append(GameRef(str(p), int(meta["seed"]), str(meta["kind"]), len(z[f"decisions_{setting}"]),
+                                meta.get("perturb_scheme")))
     return refs
+
+
+def check_perturb_scheme(refs: list[GameRef]) -> None:
+    """SystemExit when an eps file lacks the current perturb_scheme (ruling R17: eps files recorded before the
+    per-decision scheme, or under another one, are never trained or scored on)."""
+    bad = sorted(r.seed for r in refs if r.kind == "eps" and r.perturb_scheme != PERTURB_SCHEME)
+    if bad:
+        raise SystemExit(f"eps game files without perturb_scheme {PERTURB_SCHEME!r} (ruling R17): seeds {bad[:10]}")
+
+
+def check_heldout(heldout: list[GameRef], allow_nonheldout: bool) -> None:
+    """SystemExit when the held-out index is empty, or (unless allow_nonheldout) holds a seed outside seeds.HELDOUT.
+    A subset of HELDOUT is accepted with a note of its coverage."""
+    if not heldout:
+        raise SystemExit("--eval-heldout: no held-out game files (an empty or unfinished folder)")
+    outside = sorted(r.seed for r in heldout if r.seed not in seeds.HELDOUT)
+    if outside and not allow_nonheldout:
+        raise SystemExit(f"--eval-heldout: seeds outside seeds.HELDOUT {seeds.HELDOUT}: {outside[:10]} "
+                         "(pass --allow-nonheldout to score on them anyway)")
+    covered = len({r.seed for r in heldout} & set(seeds.HELDOUT))
+    if covered < len(seeds.HELDOUT):
+        print(f"note: the held-out files cover {covered} of the {len(seeds.HELDOUT)} seeds.HELDOUT seeds",
+              flush=True)
+
+
+def check_resume_seeds(config: dict, refs: list[GameRef]) -> None:
+    """SystemExit when the re-indexed training files are not the seeds the run was started on."""
+    now, then = [r.seed for r in refs], list(config["seeds"])
+    if sorted(now) != sorted(then):
+        added, gone = sorted(set(now) - set(then)), sorted(set(then) - set(now))
+        raise SystemExit(f"--resume: --games now index other seeds than {len(then)} the run started on "
+                         f"(added {added[:10]}, missing {gone[:10]})")
 
 
 def select(refs: list[GameRef], limit: int | None = None) -> list[tuple[str, np.ndarray]]:
@@ -127,12 +170,15 @@ class _Game:
 
 
 def make_sample(game: _Game, k: int, setting: str, flood: bool) -> tuple[dict | None, str]:
-    """Decision k of game as a sample, or (None, reason) when its intended action is illegal under the frame's
-    mask; reason is "perturbed" or "other"."""
+    """Decision k of game as a sample, or (None, reason): "eps_wait" for an eps game's decision whose intended
+    action is a wait (ruling R18), else "perturbed" or "other" when its intended action is illegal under the frame's
+    mask (ruling R12)."""
     gf = game.gf
+    intended = int(gf.intended[setting][k])
+    if gf.meta.get("kind") == "eps" and intended >= WAIT_1:
+        return None, "eps_wait"
     frame = gf.frame(gf.decisions[setting][k, 0])
     mask = legal_mask(frame, setting)
-    intended = int(gf.intended[setting][k])
     if not mask[intended]:
         return None, "perturbed" if gf.perturbed[setting][k] else "other"
     planes, glob = encode(frame, game.prevs[k], flood)
@@ -154,7 +200,7 @@ def _shard(items: list[tuple[str, np.ndarray]], wid: int, nw: int) -> list[tuple
 class DecisionStream(IterableDataset):
     """Samples of the given decisions. train: endless, reshuffled each pass (per worker: POOL files at a time, their
     decisions shuffled together); otherwise one pass in file and decision order. Each sample carries the number of
-    decisions this worker skipped since its previous sample (skip_perturbed, skip_other)."""
+    decisions this worker skipped since its previous sample (skip_perturbed, skip_other, skip_eps_wait)."""
 
     def __init__(self, items, setting: str, flood: bool, seed: int = 0, train: bool = True):
         self.items, self.setting, self.flood, self.seed, self.train = items, setting, flood, seed, train
@@ -165,7 +211,7 @@ class DecisionStream(IterableDataset):
         mine = _shard(self.items, wid, nw)
         if not mine:
             return
-        skipped = {"perturbed": 0, "other": 0}
+        skipped = dict.fromkeys(SKIPS, 0)
         epoch = 0
         while True:
             rng = np.random.default_rng([self.seed, wid, epoch])
@@ -183,8 +229,9 @@ class DecisionStream(IterableDataset):
                     if sample is None:
                         skipped[why] += 1
                         continue
-                    sample["skip_perturbed"], sample["skip_other"] = skipped["perturbed"], skipped["other"]
-                    skipped = {"perturbed": 0, "other": 0}
+                    for why in SKIPS:
+                        sample["skip_" + why] = skipped[why]
+                    skipped = dict.fromkeys(SKIPS, 0)
                     yielded += 1
                     yield sample
             if not self.train:
@@ -202,8 +249,8 @@ def collate(samples: list[dict]) -> dict:
     out["intended"] = torch.as_tensor([s["intended"] for s in samples], dtype=torch.int64)
     for key in _HAZARD_KEYS:
         out[key] = torch.as_tensor([s[key] for s in samples], dtype=torch.float32)
-    out["skip_perturbed"] = sum(s["skip_perturbed"] for s in samples)
-    out["skip_other"] = sum(s["skip_other"] for s in samples)
+    for why in SKIPS:
+        out["skip_" + why] = sum(s["skip_" + why] for s in samples)
     return out
 
 
@@ -282,6 +329,8 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--batch", type=int, default=64)
     p.add_argument("--overfit", type=int, default=None, help="train on the first N decisions only")
     p.add_argument("--eval-heldout", default=None, help="wave folder (or name under output/strokeq/games)")
+    p.add_argument("--allow-nonheldout", action="store_true",
+                   help="let --eval-heldout hold seeds outside seeds.HELDOUT")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--seed", type=int, default=0)
@@ -306,12 +355,15 @@ def main(argv: list[str] | None = None) -> int:
     banned = sorted(r.seed for r in refs if any(r.seed in block for block in NOT_FOR_TRAINING))
     if banned:
         raise SystemExit(f"training files from seeds that must not be trained on: {banned[:10]}")
+    check_perturb_scheme(refs)
     items = select(refs, args.overfit)
     if not items:
         raise SystemExit("no decisions to train on")
     heldout = None
     if args.eval_heldout:
         heldout = index_games(list_games([_wave(args.eval_heldout)]), args.setting)
+        check_heldout(heldout, args.allow_nonheldout)
+        check_perturb_scheme(heldout)
         shared = sorted({r.seed for r in heldout} & {r.seed for r in refs})
         if shared:
             raise SystemExit(f"held-out seeds also in the training files: {shared[:10]}")
@@ -326,6 +378,7 @@ def main(argv: list[str] | None = None) -> int:
                          if k not in RESUME_MAY_CHANGE and config["args"].get(k) != run_args.get(k))
         if changed:
             raise SystemExit(f"--resume with other settings than {config_path}: {changed}")
+        check_resume_seeds(config, refs)
     elif args.resume:
         raise SystemExit(f"nothing to resume in {out}")
     else:
@@ -341,7 +394,7 @@ def main(argv: list[str] | None = None) -> int:
     opt = torch.optim.AdamW(model.parameters(), lr=LR)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.steps)
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
-    start, skipped = 0, {"perturbed": 0, "other": 0}
+    start, skipped = 0, dict.fromkeys(SKIPS, 0)
     if args.resume:
         if ckpt_path.exists():
             ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)
@@ -349,7 +402,7 @@ def main(argv: list[str] | None = None) -> int:
             opt.load_state_dict(ckpt["optimizer"])
             sched.load_state_dict(ckpt["scheduler"])
             scaler.load_state_dict(ckpt["scaler"])
-            start, skipped = ckpt["step"], dict(ckpt["skipped"])
+            start, skipped = ckpt["step"], {**dict.fromkeys(SKIPS, 0), **ckpt["skipped"]}
         _drop_rows_after(metrics_path, start)
         config["resumes"].append({"step": start, "git": git, "git_dirty": dirty})
         config_path.write_text(json.dumps(config, indent=1), encoding="utf-8")
@@ -367,8 +420,8 @@ def main(argv: list[str] | None = None) -> int:
             t0 = time.perf_counter()
             batch = next(batches)
             waited += time.perf_counter() - t0
-            skipped["perturbed"] += batch["skip_perturbed"]
-            skipped["other"] += batch["skip_other"]
+            for why in SKIPS:
+                skipped[why] += batch["skip_" + why]
             lr = opt.param_groups[0]["lr"]
             window.append(_train_step(model, opt, sched, scaler, batch, device, amp))
             if step % args.log_every == 0 or step == args.steps:
@@ -381,7 +434,8 @@ def main(argv: list[str] | None = None) -> int:
                        "nonfinite_steps": len(window) - len(norms),
                        "steps_per_s": len(window) / elapsed, "samples_per_s": len(window) * args.batch / elapsed,
                        "data_wait": waited / elapsed, "skipped_illegal": skipped["perturbed"] + skipped["other"],
-                       "skipped_perturbed": skipped["perturbed"], "skipped_other": skipped["other"]}
+                       "skipped_perturbed": skipped["perturbed"], "skipped_other": skipped["other"],
+                       "skipped_eps_wait": skipped["eps_wait"]}
                 if amp:
                     row["gpu_mem_gb"] = torch.cuda.max_memory_allocated(device) / 1024 ** 3
                 _append(metrics_path, row)
@@ -423,13 +477,17 @@ def g0_report(model, files, setting: str = "B", *, flood: bool = True, limit: in
         top1           argmax in the target set (equivalent_set of the teacher's intended action)
         top5_nonwait   decisions whose intended action is not a wait: any legal top-5 action in the target set or
                        the burst set
+        top5_nonwait_noupgrade  the same on decisions that are neither waits nor upgrades (ruling R19: the G0 70%
+                       bar is judged on this one; while an offer is pending only the upgrades are legal, so an
+                       upgrade decision always hits the masked top-5)
         upgrade_acc    intended UPGRADE_i: argmax == intended
         wait_acc       intended WAIT_k: argmax == intended (the same k)
-        illegal_argmax share of argmaxes the mask forbids (must be 0)
-        illegal_argmax_raw  the same for the argmax of the unmasked logits (diagnostic)
+        illegal_argmax share of argmaxes the mask forbids (0 by construction: the argmax is masked)
+        illegal_argmax_raw  the same for the argmax of the unmasked logits (report this one, ruling R19)
 
-    Rates are None when no decision qualifies; n, n_nonwait, n_upgrade and n_wait count the decisions scored, and
-    skipped_illegal (skipped_perturbed + skipped_other) those skipped as illegal targets (ruling R12)."""
+    Rates are None when no decision qualifies; n, n_nonwait, n_nonwait_noupgrade, n_upgrade and n_wait count the
+    decisions scored, skipped_illegal (skipped_perturbed + skipped_other) those skipped as illegal targets (ruling
+    R12) and skipped_eps_wait the eps games' wait decisions (ruling R18)."""
     param = next(model.parameters(), None)
     device = param.device if param is not None else torch.device("cpu")
     amp = device.type == "cuda"
@@ -437,11 +495,12 @@ def g0_report(model, files, setting: str = "B", *, flood: bool = True, limit: in
     loader = make_loader(items, setting, flood, batch, workers, seed=0, train=False, pin=amp)
     was_training = model.training
     model.eval()
-    c = dict.fromkeys(("n", "top1", "n_nonwait", "top5_nonwait", "n_upgrade", "upgrade", "n_wait", "wait",
-                       "illegal", "illegal_raw", "skip_perturbed", "skip_other"), 0)
+    c = dict.fromkeys(("n", "top1", "n_nonwait", "top5_nonwait", "n_nonwait_noupgrade", "top5_nonwait_noupgrade",
+                       "n_upgrade", "upgrade", "n_wait", "wait", "illegal", "illegal_raw", "skip_perturbed",
+                       "skip_other", "skip_eps_wait"), 0)
     for b in loader:
-        c["skip_perturbed"] += b["skip_perturbed"]
-        c["skip_other"] += b["skip_other"]
+        for why in SKIPS:
+            c["skip_" + why] += b["skip_" + why]
         b = _to(b, device)
         with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
             logits = model(b["planes"], b["glob"])["logits"].float()
@@ -458,6 +517,8 @@ def g0_report(model, files, setting: str = "B", *, flood: bool = True, limit: in
         c["top1"] += int((b["target"] == arg[:, None]).any(1).sum())
         c["n_nonwait"] += int((~is_wait).sum())
         c["top5_nonwait"] += int((hit5 & ~is_wait).sum())
+        c["n_nonwait_noupgrade"] += int((~is_wait & ~is_upgrade).sum())
+        c["top5_nonwait_noupgrade"] += int((hit5 & ~is_wait & ~is_upgrade).sum())
         c["n_upgrade"] += int(is_upgrade.sum())
         c["upgrade"] += int((right & is_upgrade).sum())
         c["n_wait"] += int(is_wait.sum())
@@ -467,11 +528,13 @@ def g0_report(model, files, setting: str = "B", *, flood: bool = True, limit: in
     model.train(was_training)
     return {"n": c["n"], "top1": _rate(c["top1"], c["n"]),
             "n_nonwait": c["n_nonwait"], "top5_nonwait": _rate(c["top5_nonwait"], c["n_nonwait"]),
+            "n_nonwait_noupgrade": c["n_nonwait_noupgrade"],
+            "top5_nonwait_noupgrade": _rate(c["top5_nonwait_noupgrade"], c["n_nonwait_noupgrade"]),
             "n_upgrade": c["n_upgrade"], "upgrade_acc": _rate(c["upgrade"], c["n_upgrade"]),
             "n_wait": c["n_wait"], "wait_acc": _rate(c["wait"], c["n_wait"]),
             "illegal_argmax": _rate(c["illegal"], c["n"]), "illegal_argmax_raw": _rate(c["illegal_raw"], c["n"]),
             "skipped_illegal": c["skip_perturbed"] + c["skip_other"], "skipped_perturbed": c["skip_perturbed"],
-            "skipped_other": c["skip_other"]}
+            "skipped_other": c["skip_other"], "skipped_eps_wait": c["skip_eps_wait"]}
 
 
 if __name__ == "__main__":

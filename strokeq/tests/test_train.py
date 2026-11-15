@@ -148,3 +148,103 @@ def test_g0_metrics_on_oracle(games):
     assert rep["top1"] == pytest.approx(np.mean(intended < OFF_GLOBAL))
     assert rep["upgrade_acc"] == rep["wait_acc"] == 0.0
     assert rep["illegal_argmax"] == 0.0
+
+
+# --- data guards (final review items 1, 4, 5; rulings R17-R19) ---------------------------------------------------
+
+class _StubGF:
+    def __init__(self, kind, intended):
+        self.meta = {"kind": kind}
+        self.intended = {"B": np.asarray(intended)}
+        self.decisions = {"B": np.zeros((len(intended), 4), dtype=np.int32)}
+        self.perturbed = {"B": np.zeros(len(intended), dtype=bool)}
+
+    def frame(self, i):
+        raise AssertionError("an eps wait decision is skipped before its frame is read")
+
+
+class _StubGame:
+    def __init__(self, kind, intended):
+        self.gf = _StubGF(kind, intended)
+
+
+def test_make_sample_skips_eps_waits():
+    """Ruling R18: every decision of an eps game whose intended move is a wait is skipped and counted as eps_wait,
+    before any frame is read; waits of clean games are not."""
+    for wait in (WAIT_1, OFF_GLOBAL + GLOBALS.index("WAIT_30")):
+        assert train_bc.make_sample(_StubGame("eps", [wait]), 0, "B", True) == (None, "eps_wait")
+    with pytest.raises(AssertionError, match="frame is read"):
+        train_bc.make_sample(_StubGame("clean", [WAIT_1]), 0, "B", True)
+    with pytest.raises(AssertionError, match="frame is read"):
+        train_bc.make_sample(_StubGame("eps", [5]), 0, "B", True)  # eps command decisions are kept
+
+
+def _ref(seed, kind="clean", scheme=None):
+    return train_bc.GameRef(f"{seed}.npz", seed, kind, 10, scheme)
+
+
+def test_eps_files_need_scheme():
+    """Ruling R17: eps files without perturb_scheme (or with another scheme) are refused; clean files need none."""
+    train_bc.check_perturb_scheme([_ref(50000), _ref(51600, "eps", "per-decision-v1")])
+    with pytest.raises(SystemExit, match="perturb_scheme"):
+        train_bc.check_perturb_scheme([_ref(50000), _ref(51600, "eps")])
+    with pytest.raises(SystemExit, match="perturb_scheme"):
+        train_bc.check_perturb_scheme([_ref(51600, "eps", "per-step-v0")])
+
+
+def test_heldout_guard():
+    """An empty held-out index is refused; held-out seeds outside seeds.HELDOUT are refused unless allowed."""
+    with pytest.raises(SystemExit, match="no held-out"):
+        train_bc.check_heldout([], allow_nonheldout=False)
+    train_bc.check_heldout([_ref(59900), _ref(59999)], allow_nonheldout=False)  # a subset is accepted
+    with pytest.raises(SystemExit, match="HELDOUT"):
+        train_bc.check_heldout([_ref(59900), _ref(60530)], allow_nonheldout=False)
+    train_bc.check_heldout([_ref(60530)], allow_nonheldout=True)
+    with pytest.raises(SystemExit, match="no held-out"):
+        train_bc.check_heldout([], allow_nonheldout=True)
+
+
+def test_resume_refuses_other_seeds():
+    config = {"seeds": [50000, 50001]}
+    train_bc.check_resume_seeds(config, [_ref(50000), _ref(50001)])
+    with pytest.raises(SystemExit, match="seeds"):
+        train_bc.check_resume_seeds(config, [_ref(50000), _ref(50001), _ref(50002)])
+    with pytest.raises(SystemExit, match="seeds"):
+        train_bc.check_resume_seeds(config, [_ref(50000)])
+
+
+def test_resume_with_more_files_refused(games, tmp_path):
+    """--resume re-indexes --games: a folder that gained a file since launch is refused, not silently trained on."""
+    folder = tmp_path / "wave"
+    folder.mkdir()
+    (folder / games[0].name).write_bytes(games[0].read_bytes())
+    out = tmp_path / "model"
+    argv = ["--games", str(folder), "--setting", "B", "--flood", "1", "--out", str(out), "--steps", "2",
+            "--batch", "8", "--overfit", "20", "--device", "cpu", "--workers", "0", "--log-every", "1"]
+    assert train_bc.main(argv) == 0
+    (folder / games[1].name).write_bytes(games[1].read_bytes())
+    with pytest.raises(SystemExit, match="seeds"):
+        train_bc.main(argv + ["--resume"])
+
+
+def test_eval_heldout_empty_folder_refused(games, tmp_path):
+    empty = tmp_path / "heldout"
+    empty.mkdir()
+    with pytest.raises(SystemExit, match="no held-out"):
+        train_bc.main(_argv(games, tmp_path / "model", 2, "--eval-heldout", str(empty)))
+    assert not (tmp_path / "model" / "config.json").exists()
+
+
+def test_g0_top5_without_upgrades(games):
+    """Ruling R19: top5_nonwait_noupgrade scores the non-wait, non-upgrade decisions only (upgrades always hit the
+    masked top-5 while an offer is pending), and equals the formula from the other fields."""
+    intended = np.concatenate([read_game(p).intended["B"] for p in games])
+    rep = train_bc.g0_report(_Fixed(intended), games, "B", batch=16, workers=0)
+    n_draw = int(((intended < WAIT_1) & ~np.isin(intended, UPGRADES)).sum())
+    assert rep["n_nonwait_noupgrade"] == n_draw == rep["n_nonwait"] - rep["n_upgrade"]
+    assert rep["top5_nonwait_noupgrade"] == 1.0
+    assert "illegal_argmax_raw" in rep and rep["skipped_eps_wait"] == 0
+    always_wait = _Fixed(np.full(len(intended), WAIT_1))
+    rep = train_bc.g0_report(always_wait, games, "B", batch=16, workers=0)
+    expected = (rep["top5_nonwait"] * rep["n_nonwait"] - rep["n_upgrade"]) / (rep["n_nonwait"] - rep["n_upgrade"])
+    assert rep["top5_nonwait_noupgrade"] == pytest.approx(expected)

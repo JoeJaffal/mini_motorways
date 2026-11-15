@@ -13,7 +13,10 @@ an L2 penalty of L2 on the weights), fit on the training files (wave 1 by defaul
 Per horizon (120, 300) and per BIN_S-s bin of decision time, g0b reports the rank AUC of the model and of the
 baseline, their difference, and a 95% percentile CI of the difference from N_BOOT resamples of the held-out games
 (each resample draws games with replacement and weights every row by its game's count). The gate rule is applied
-by the reader, not here.
+by the reader, not here (rulings R14 and R20).
+
+main refuses, before loading the model, held-out files whose seeds are among the model's training seeds
+(config.json "seeds" next to model.pt), and a model folder without config.json.
 """
 from __future__ import annotations
 
@@ -30,7 +33,7 @@ import torch.nn.functional as F
 from strokeq.encode import encode
 from strokeq.frames import B_COLS, G_COLS, H, W, Frame
 from strokeq.labels import HORIZONS
-from strokeq.train_bc import GAMES_DIR, NOT_FOR_TRAINING, _Game, _wave, list_games, load_model
+from strokeq.train_bc import GAMES_DIR, NOT_FOR_TRAINING, _Game, _wave, index_games, list_games, load_model
 from strokeq.version import STROKEQ_VERSION
 
 G0B_HORIZONS = (120, 300)  # game-seconds, a subset of labels.HORIZONS
@@ -315,6 +318,19 @@ def summary(report: dict) -> str:
     return "\n".join(lines)
 
 
+def check_unseen(model_path, heldout_files, setting: str) -> None:
+    """SystemExit unless the run folder of model_path has a config.json and none of its training seeds
+    (config["seeds"]) is among the held-out files' seeds. Reads only the files' meta."""
+    config_path = Path(model_path).with_name("config.json")
+    if not config_path.exists():
+        raise SystemExit(f"{config_path} is missing: the held-out seeds cannot be checked against the model's "
+                         "training seeds")
+    trained = set(json.loads(config_path.read_text(encoding="utf-8"))["seeds"])
+    shared = sorted({r.seed for r in index_games(list_games(heldout_files), setting)} & trained)
+    if shared:
+        raise SystemExit(f"held-out seeds the model was trained on ({config_path}): {shared[:10]}")
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m strokeq.foresee", description=__doc__.split("\n\n")[0])
     p.add_argument("--model", required=True, help="model.pt of a train_bc run")
@@ -334,8 +350,10 @@ def main(argv: list[str] | None = None) -> int:
     run = json.loads(config_path.read_text(encoding="utf-8"))["args"] if config_path.exists() else {}
     setting = args.setting or run.get("setting", "B")
     flood = bool(args.flood if args.flood is not None else run.get("flood", 1))
+    heldout = [_wave(h) for h in args.heldout]
+    check_unseen(args.model, heldout, setting)
     model = load_model(args.model, args.device)
-    report = g0b(model, [_wave(h) for h in args.heldout], train_files=[_wave(t) for t in args.train],
+    report = g0b(model, heldout, train_files=[_wave(t) for t in args.train],
                  setting=setting, flood=flood, n_boot=args.boot, seed=args.seed, batch=args.batch,
                  log=lambda msg: print(msg, flush=True))
     report["model"] = str(args.model)
