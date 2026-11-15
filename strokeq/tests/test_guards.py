@@ -1,14 +1,62 @@
-"""Guards that every later StrokeQ task relies on: frozen teacher code, disjoint seed blocks, simulator f34."""
+"""Guards that every later StrokeQ task relies on: frozen teacher code and policy file, disjoint seed blocks,
+simulator f34, one BLAS thread per process."""
 import subprocess
 
 from evolved_rules.host import ROOT, Host, simulator_version
 from strokeq import seeds
 
+# Teacher code and data frozen at gp6-final: the simulator, the evolved_rules modules and the teacher's policy file.
+FROZEN = ("simulation", "evolved_rules/*.py", "evolved_rules/seeds/gp7/cma1_3tree.txt")
+NO_UNTRACKED = ("evolved_rules", "simulation")
+
+
+def frozen_changes(root, tag: str = "gp6-final") -> list[str]:
+    """Frozen paths that differ from tag (git diff --name-only), then "untracked: <path>" for every untracked,
+    non-ignored file under NO_UNTRACKED."""
+    def git(*args):
+        done = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=60)
+        assert done.returncode == 0, done.stderr
+        return [line for line in done.stdout.splitlines() if line]
+
+    return (git("diff", "--name-only", tag, "--", *FROZEN)
+            + ["untracked: " + p for p in git("ls-files", "--others", "--exclude-standard", "--", *NO_UNTRACKED)])
+
 
 def test_teacher_code_is_gp6_final():
-    done = subprocess.run(["git", "diff", "--quiet", "gp6-final", "--", "simulation", "evolved_rules/*.py"],
-                          cwd=ROOT, capture_output=True, text=True, timeout=60)
-    assert done.returncode == 0, f"teacher code differs from gp6-final: {done.stderr.strip()}"
+    """simulation/, evolved_rules/*.py and the teacher's policy file are byte-identical to gp6-final, and no
+    untracked file sits under evolved_rules/ or simulation/."""
+    changes = frozen_changes(ROOT)
+    assert changes == [], f"teacher code differs from gp6-final: {changes}"
+
+
+def _git(root, *args) -> str:
+    done = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root,
+                          capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
+    return done.stdout
+
+
+def test_frozen_guard_sees_policy_file_and_untracked(tmp_path):
+    """The guard itself: a change to the policy file, and an untracked file under evolved_rules/ or simulation/
+    (a new module, a stray seed file), are reported; ignored files are not."""
+    for rel in ("evolved_rules/agent.py", "evolved_rules/seeds/gp7/cma1_3tree.txt", "simulation/World.cs"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text("v1\n")
+    (tmp_path / ".gitignore").write_text("__pycache__/\n")
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "base")
+    _git(tmp_path, "tag", "gp6-final")
+    assert frozen_changes(tmp_path) == []
+
+    (tmp_path / "evolved_rules/seeds/gp7/cma1_3tree.txt").write_text("v2\n")
+    assert frozen_changes(tmp_path) == ["evolved_rules/seeds/gp7/cma1_3tree.txt"]
+    _git(tmp_path, "checkout", "--", ".")
+    (tmp_path / "evolved_rules/new_rules.py").write_text("x = 1\n")
+    (tmp_path / "simulation/extra.cs").write_text("//\n")
+    (tmp_path / "evolved_rules/__pycache__").mkdir()
+    (tmp_path / "evolved_rules/__pycache__/agent.pyc").write_bytes(b"")
+    assert frozen_changes(tmp_path) == ["untracked: evolved_rules/new_rules.py", "untracked: simulation/extra.cs"]
 
 
 def test_seed_blocks_disjoint():
