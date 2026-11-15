@@ -227,7 +227,8 @@ def test_gamefile_roundtrip(host, teacher, tmp_path, monkeypatch):
         for fi in dec[:, 0]:
             assert frames_equal(gf.frame(fi), tg.frames[gf.frame_step[fi]])
         starts |= set(steps.tolist())
-        waits = dec[:, 1] >= OFF_GLOBAL + GLOBALS.index("WAIT_1")
+        assert np.array_equal(gf.intended[s], dec[:, 1]) and not gf.perturbed[s].any()  # a clean game
+        waits = gf.intended[s] >= OFF_GLOBAL + GLOBALS.index("WAIT_1")
         assert (gf.burst_id[s][waits] == -1).all() and (gf.burst_id[s][~waits] >= 0).all()
     assert sorted(starts) == gf.frame_step.tolist()  # frames only at the union of A and B boundaries
     ps = gf.per_second

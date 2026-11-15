@@ -2,17 +2,23 @@
 
 The primitive steps of a TeacherGame become decisions per setting: each command is one decision (its action index
 from actions.from_request), and each run of waits becomes the WAIT_k decisions interrupts.chunk_waits gives for
-that setting, using the interrupt flags recorded after every step (ruling R5). Frames are stored only at the union
+that setting, using the interrupt flags recorded after every step (ruling R5). A perturbed step (a PerturbingSession
+sent a random move in place of the teacher's) is always its own 1-step decision, even when it or the teacher's move
+is a wait, so it cuts the wait run it falls in: its action is the move sent and its intended action the teacher's
+move (WAIT_1 for a wait). Every other decision's intended action is its action. Frames are stored only at the union
 of the decision boundaries of A and B.
 
 Keys of the .npz:
 
     f_<name>          the stored frames, frames.stack layout (frame i = unstack(..., i))
     frame_step        [m] int32: the primitive step each stored frame comes before
-    decisions_<s>     [n, 4] int32 per setting: stored frame index, action index, steps consumed, Δtrips
-    burst_id_<s>      [n] int32: the teacher decision (agent.decide call) that sent the command, numbered 0, 1, ...
-                      in game order; -1 for waits
-    accepted_<s>      [n] bool: the host accepted the command (always True for waits)
+    decisions_<s>     [n, 4] int32 per setting: stored frame index, action index (the move sent), steps consumed,
+                      Δtrips
+    intended_<s>      [n] int32: the teacher's action index (BC targets use this, never the action sent)
+    perturbed_<s>     [n] bool: the move sent is not the teacher's (then intended_<s> != the action)
+    burst_id_<s>      [n] int32: the teacher decision (agent.decide call) the intended command belongs to, numbered
+                      0, 1, ... in game order; -1 when the intended move is a wait
+    accepted_<s>      [n] bool: the host accepted the command sent (always True for waits)
     ps_time, ps_trips [steps + 1]: per observation, row 0 the reset and row j + 1 after primitive step j
     ps_shop_ids       [k] int32, ps_overcrowded [steps + 1, k] float32 (NaN before the shop exists)
     meta              UTF-8 JSON: version, seed, policy, kind, trips, seconds, terminated, failed_shop, the gate and
@@ -25,6 +31,7 @@ import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 
@@ -36,29 +43,47 @@ from strokeq.version import STROKEQ_VERSION
 
 SETTINGS = tuple(WAIT_MENU)
 KINDS = ("clean", "eps", "weak")
+WAIT_1 = OFF_GLOBAL + GLOBALS.index("WAIT_1")
+
+
+class Decision(NamedTuple):
+    step: int  # the decision's first primitive step
+    action: int  # the move sent
+    steps: int  # primitive steps consumed
+    dtrips: int
+    burst: int  # raw burst id of the intended move (TeacherGame.bursts)
+    accepted: bool
+    intended: int  # the teacher's move
+    perturbed: bool
 
 
 def _json_bytes(obj) -> np.ndarray:
     return np.frombuffer(json.dumps(obj).encode("utf-8"), dtype=np.uint8)
 
 
-def decisions(tg: TeacherGame, setting: str) -> list[tuple[int, int, int, int, int, bool]]:
-    """(first primitive step, action index, steps consumed, Δtrips, raw burst id, accepted) of every decision."""
+def _action(request: dict | None) -> int:
+    return WAIT_1 if request is None else encode(from_request(request))
+
+
+def decisions(tg: TeacherGame, setting: str) -> list[Decision]:
+    """Every decision of tg under wait setting setting, in game order."""
     trips = tg.per_second["trips"]
     n = len(tg.requests)
     out = []
     j = 0
     while j < n:
-        if tg.requests[j] is not None:
-            a = encode(from_request(tg.requests[j]))
-            out.append((j, a, 1, int(trips[j + 1] - trips[j]), tg.bursts[j], tg.accepted[j]))
+        sent, own = tg.requests[j], tg.intended[j]
+        if sent is not None or own is not None:
+            a, i = _action(sent), _action(own)
+            out.append(Decision(j, a, 1, int(trips[j + 1] - trips[j]), tg.bursts[j], tg.accepted[j], i, a != i))
             j += 1
             continue
         end = j
-        while end < n and tg.requests[end] is None:
+        while end < n and tg.requests[end] is None and tg.intended[end] is None:
             end += 1
         for label, steps in chunk_waits(end - j, tg.interrupts[setting][j:end], setting):
-            out.append((j, OFF_GLOBAL + GLOBALS.index(label), steps, int(trips[j + steps] - trips[j]), -1, True))
+            a = OFF_GLOBAL + GLOBALS.index(label)
+            out.append(Decision(j, a, steps, int(trips[j + steps] - trips[j]), -1, True, a, False))
             j += steps
     return out
 
@@ -75,17 +100,19 @@ def write_game(path, tg: TeacherGame, meta: dict) -> int:
         raise ValueError(f"write_game: kind {meta['kind']!r} is not one of {KINDS}")
     path = Path(path)
     per = {s: decisions(tg, s) for s in SETTINGS}
-    steps = sorted({d[0] for s in SETTINGS for d in per[s]})
+    steps = sorted({d.step for s in SETTINGS for d in per[s]})
     index = {j: i for i, j in enumerate(steps)}
     bursts = {b: i for i, b in enumerate(sorted({b for b in tg.bursts if b >= 0}))}
 
     arrays = {"f_" + k: v for k, v in stack([tg.frames[j] for j in steps]).items()}
     arrays["frame_step"] = np.asarray(steps, dtype=np.int32)
     for s in SETTINGS:
-        arrays[f"decisions_{s}"] = np.asarray([(index[j], a, k, dt) for j, a, k, dt, _, _ in per[s]],
+        arrays[f"decisions_{s}"] = np.asarray([(index[d.step], d.action, d.steps, d.dtrips) for d in per[s]],
                                               dtype=np.int32).reshape(-1, 4)
-        arrays[f"burst_id_{s}"] = np.asarray([bursts.get(b, -1) for *_, b, _ in per[s]], dtype=np.int32)
-        arrays[f"accepted_{s}"] = np.asarray([acc for *_, acc in per[s]], dtype=bool)
+        arrays[f"intended_{s}"] = np.asarray([d.intended for d in per[s]], dtype=np.int32)
+        arrays[f"perturbed_{s}"] = np.asarray([d.perturbed for d in per[s]], dtype=bool)
+        arrays[f"burst_id_{s}"] = np.asarray([bursts.get(d.burst, -1) for d in per[s]], dtype=np.int32)
+        arrays[f"accepted_{s}"] = np.asarray([d.accepted for d in per[s]], dtype=bool)
     for k, v in tg.per_second.items():
         arrays["ps_" + k] = v
     arrays["meta"] = _json_bytes({
@@ -108,6 +135,8 @@ class GameFile:
     meta: dict
     frame_step: np.ndarray
     decisions: dict[str, np.ndarray]
+    intended: dict[str, np.ndarray]
+    perturbed: dict[str, np.ndarray]
     burst_id: dict[str, np.ndarray]
     accepted: dict[str, np.ndarray]
     per_second: dict[str, np.ndarray]
@@ -132,6 +161,8 @@ def read_game(path) -> GameFile:
             meta=meta,
             frame_step=z["frame_step"],
             decisions={s: z[f"decisions_{s}"] for s in SETTINGS},
+            intended={s: z[f"intended_{s}"] for s in SETTINGS},
+            perturbed={s: z[f"perturbed_{s}"] for s in SETTINGS},
             burst_id={s: z[f"burst_id_{s}"] for s in SETTINGS},
             accepted={s: z[f"accepted_{s}"] for s in SETTINGS},
             per_second={k[3:]: z[k] for k in z.files if k.startswith("ps_")},
