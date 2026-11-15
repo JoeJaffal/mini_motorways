@@ -37,3 +37,47 @@ def test_seed_blocks_disjoint():
 def test_simulator_version(host):
     assert isinstance(host, Host)
     assert simulator_version().endswith("f34")
+
+
+_THREADS_PROBE = """
+import ctypes, os, sys
+import strokeq.encode  # numpy and scipy (two OpenBLAS copies)
+names = ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS")
+print(" ".join(str(os.environ.get(n)) for n in names))
+if sys.platform == "win32":
+    import ctypes.wintypes as wt
+    class PMC(ctypes.Structure):
+        _fields_ = [("cb", wt.DWORD), ("faults", wt.DWORD)] + [(f"s{i}", ctypes.c_size_t) for i in range(8)] + [
+            ("PrivateUsage", ctypes.c_size_t)]
+    k32 = ctypes.WinDLL("kernel32")
+    k32.GetCurrentProcess.restype = wt.HANDLE
+    k32.K32GetProcessMemoryInfo.argtypes = [wt.HANDLE, ctypes.c_void_p, wt.DWORD]
+    c = PMC(); c.cb = ctypes.sizeof(c)
+    assert k32.K32GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(c), c.cb)
+    print(c.PrivateUsage // 2**20)
+"""
+
+
+def test_blas_threads_default_to_one():
+    """Importing strokeq sets OPENBLAS_NUM_THREADS and MKL_NUM_THREADS to 1 (unless already set) before numpy loads,
+    so a process does not commit 0.5 GB of OpenBLAS buffers per BLAS copy; OMP_NUM_THREADS is left alone (it would
+    cap torch's intra-op threads in the trainer)."""
+    import os
+    import sys
+
+    env = {k: v for k, v in os.environ.items() if k not in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                                                              "OMP_NUM_THREADS")}
+    env["PYTHONPATH"] = str(ROOT)
+    out = subprocess.run([sys.executable, "-c", _THREADS_PROBE], cwd=ROOT, env=env, capture_output=True,
+                         text=True, timeout=120)
+    assert out.returncode == 0, out.stderr
+    lines = out.stdout.split()
+    assert lines[:3] == ["1", "1", "None"], out.stdout
+    if sys.platform == "win32":
+        assert int(lines[3]) < 300, f"strokeq.encode import commits {lines[3]} MB"
+
+    env["OPENBLAS_NUM_THREADS"] = "3"  # an explicit setting wins
+    out = subprocess.run([sys.executable, "-c", _THREADS_PROBE], cwd=ROOT, env=env, capture_output=True,
+                         text=True, timeout=120)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.split()[:2] == ["3", "1"], out.stdout
