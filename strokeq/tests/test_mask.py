@@ -15,7 +15,7 @@ from evolved_rules.state import DIRS, parse_observation
 from strokeq.actions import (GLOBALS, MAXLEN, N_ACTIONS, N_DRAW, OFF_GLOBAL, OFF_LIGHT, Action, decode, encode,
                              from_request, to_request)
 from strokeq.frames import B_COLS, G_COLS, H, MAX_ENTRANCES, W, Frame, pack_frame
-from strokeq.mask import draw_cost, legal_mask, may_change
+from strokeq.mask import draw_cost, draw_mask, legal_mask, may_change, reverse_duplicates
 
 TEACHER = "tree:evolved_rules/seeds/gp7/cma1_3tree.txt"
 ORACLE_SEEDS = range(60500, 60505)
@@ -349,6 +349,33 @@ def test_mask_never_empty():
         assert all((a.x + DIRS[a.d][0], a.y + DIRS[a.d][1]) == (10, 10) and a.d < 4 for a in through)
     with pytest.raises(ValueError):
         legal_mask(frame, setting="C")
+
+
+def test_reverse_duplicates():
+    """reverse_duplicates holds exactly the strokes draw_mask drops by reverse-duplicate removal alone: legal before
+    reduction, drawn backward, no house end, reverse legal. A stroke the strict rules reject in its own direction
+    is not one of them, even when its reverse is legal."""
+    frame = _synthetic_frame([0, 0, 0, 0, 0, 0], [])
+    dup, legal = reverse_duplicates(frame), draw_mask(frame)
+    assert dup.shape == legal.shape and dup.dtype == bool
+    # No road stock: the 4 forward two-cell strokes through the house are legal, their 4 reverses are duplicates.
+    dropped = sorted(encode(_reverse(decode(int(i)))) for i in np.flatnonzero(legal.ravel())
+                     if decode(int(i)).length == 2)
+    assert len(dropped) == 4 and np.flatnonzero(dup.ravel()).tolist() == dropped
+
+    # Unbuilt water at (12, 10) next to a road tile at (11, 10), with road and bridge stock.
+    frame = _synthetic_frame([20, 1, 0, 0, 0, 0], [])
+    frame.terrain[10, 12] = 1
+    frame.infra[10, 11] = 1
+    dup, legal = reverse_duplicates(frame).ravel(), draw_mask(frame).ravel()
+    west = DIRS.index((-1, 0))
+    out_of_water = Action("draw", x=12, y=10, d=west, length=1)  # backward; DrawRoad builds no bridge first
+    assert may_change(frame).ravel()[encode(out_of_water)]
+    assert legal[encode(_reverse(out_of_water))] and not legal[encode(out_of_water)]
+    assert not dup[encode(out_of_water)]
+    # Every duplicate's reverse is legal, and no duplicate is legal itself.
+    assert dup.any() and not (dup & legal).any()
+    assert all(legal[encode(_reverse(decode(int(i))))] for i in np.flatnonzero(dup))
 
 
 def test_mask_speed(oracle_runs):

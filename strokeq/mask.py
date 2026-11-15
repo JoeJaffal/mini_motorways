@@ -231,13 +231,19 @@ def draw_cost(frame: Frame) -> tuple[np.ndarray, np.ndarray]:
     return _draw_cost(_Map(frame), frame.kinds)
 
 
-def _draw_mask(m: _Map, frame: Frame) -> np.ndarray:
+def _unreduced(m: _Map, frame: Frame) -> tuple[np.ndarray, np.ndarray]:
+    """(legal, dropped): draw_mask before reverse-duplicate removal, and the strokes that removal drops."""
     roads, bridges = _draw_cost(m, frame.kinds)
     inv = frame.glob[_G["inv0"]:_G["inv0"] + 2]
     legal = _strokes(m, strict=True) & (roads <= inv[0]) & (bridges <= inv[1])
-    keep = (~_BACKWARD | m.house[:, :, None, None] | _at_end(m.house, False)
-            | ~np.take(legal.ravel(), _REV_IDX))
-    return legal & keep
+    dropped = (legal & _BACKWARD & ~m.house[:, :, None, None] & ~_at_end(m.house, False)
+               & np.take(legal.ravel(), _REV_IDX))
+    return legal, dropped
+
+
+def _draw_mask(m: _Map, frame: Frame) -> np.ndarray:
+    legal, dropped = _unreduced(m, frame)
+    return legal & ~dropped
 
 
 def draw_mask(frame: Frame) -> np.ndarray:
@@ -250,6 +256,14 @@ def draw_mask(frame: Frame) -> np.ndarray:
     the smaller (y, x) is kept, and both are kept when either end is a house cell (a stroke out of a house turns
     its driveway)."""
     return _draw_mask(_Map(frame), frame)
+
+
+def reverse_duplicates(frame: Frame) -> np.ndarray:
+    """[H, W, 8, MAXLEN] bool: the strokes draw_mask drops by reverse-duplicate removal alone. Each passes every
+    other rule of draw_mask (the strict rules in its own direction and the stock), is drawn backward, has no
+    house end, and its reverse is in draw_mask. A stroke the strict rules reject in its own direction is never
+    one of them, even when its reverse is legal."""
+    return _unreduced(_Map(frame), frame)[1]
 
 
 def legal_mask(frame: Frame, setting: str = "B") -> np.ndarray:

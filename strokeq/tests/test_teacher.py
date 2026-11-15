@@ -7,14 +7,14 @@ import pytest
 from evolved_rules.agent import EventTracker, decide, places, play_game
 from evolved_rules.evaluate import make_policy
 from evolved_rules.session import GameSession
-from strokeq import gamefile
 from evolved_rules.state import DIRS
-from strokeq.actions import GLOBALS, N_DRAW, OFF_GLOBAL, W, H, decode, encode, from_request, to_request
+from strokeq import gamefile
+from strokeq.actions import GLOBALS, N_DRAW, OFF_GLOBAL, W, H, Action, decode, encode, from_request, to_request
 from strokeq.env import StrokeEnv
 from strokeq.frames import frames_equal
 from strokeq.gamefile import read_game, write_game
 from strokeq.interrupts import WAIT_MENU
-from strokeq.mask import legal_mask, may_change
+from strokeq.mask import draw_cost, legal_mask, may_change, reverse_duplicates
 from strokeq.teacher import RecordingSession, play_teacher_game, teacher_offer_choice
 from strokeq.tests.helpers import WORKTREE
 
@@ -94,6 +94,21 @@ def _noop_draw(frame) -> dict:
     raise AssertionError("no in-grid no-op draw")
 
 
+def _strict_masked_draw(frame) -> Action | None:
+    """A draw that the strict rules of the mask reject in its own direction while its reverse is legal: it may
+    change the network, it is masked and not a reverse duplicate, and both directions cost the same stock (so the
+    stock rule is not why it is masked)."""
+    legal, change, dup = legal_mask(frame)[:N_DRAW], may_change(frame).ravel(), reverse_duplicates(frame).ravel()
+    roads, bridges = (c.ravel() for c in draw_cost(frame))
+    for i in np.flatnonzero(legal).tolist():
+        a = decode(i)
+        x, y = a.end_cell()
+        r = encode(Action("draw", x=x, y=y, d=(a.d + 4) % 8, length=a.length))
+        if change[r] and not legal[r] and not dup[r] and roads[r] == roads[i] and bridges[r] == bridges[i]:
+            return decode(r)
+    return None
+
+
 def test_gate_rules(host, teacher, monkeypatch):
     session = RecordingSession(host, 60526, policy=teacher, gate=True)
     session.reset()
@@ -119,14 +134,28 @@ def test_gate_rules(host, teacher, monkeypatch):
     assert calls == ["draw", "step"] and session.requests == [forward]
     assert session.reversed_draws == 1 and session.mask_violations == 0
 
-    # (d) any other masked command is still sent and counted: remove on a cell with no road.
+    # (d) any other masked command is still sent and counted. A draw the strict rules reject in its own direction
+    # is sent unchanged even when its reverse is legal (the host's outcome depends on the direction).
+    tracker = EventTracker(kinds=places(teacher))
+    while (a := _strict_masked_draw(session.frame)) is None:
+        assert not session.done and not session.state.offers
+        if tracker.should_decide(session.state):
+            session.begin_burst()
+            decide(session, teacher)
+        else:
+            session.wait()
+    reversed_draws, n = session.reversed_draws, len(session.requests)
+    del calls[:]
+    session.command(to_request(a))
+    assert calls == ["draw", "step"] and session.requests[n:] == [to_request(a)]
+    assert session.mask_violations == 1 and session.reversed_draws == reversed_draws
+    # And a command that is not a draw: remove on a cell with no road.
     del calls[:]
     assert not legal_mask(session.frame)[encode(from_request(remove_00))]
     session.command(remove_00)
-    assert calls == ["build", "step"] and session.mask_violations == 1
+    assert calls == ["build", "step"] and session.mask_violations == 2
 
     # (b) play the teacher until an offer is pending between its decisions.
-    tracker = EventTracker(kinds=places(teacher))
     while not session.state.offers:
         assert not session.done
         if tracker.should_decide(session.state):

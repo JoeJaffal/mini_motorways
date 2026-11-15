@@ -8,10 +8,11 @@ teacher gate of ruling R9, so the recorded data stays inside StrokeQ's action sp
         with the unchanged state, records nothing and counts skipped_noops;
     (b) any other command but an upgrade, or a wait, while an offer is pending is preceded by the teacher's own
         offer choice (teacher_offer_choice) and its step, counted in forced_offers;
-    (c) a draw that legal_mask(frame, "B") masks while its reverse (the same cells, drawn the other way) is legal
-        is sent reversed, counted in reversed_draws: the mask keeps one of each such pair (reverse-duplicate
-        removal, strokeq.mask.draw_mask), and the host's outcome does not depend on the direction (two hosts in
-        lockstep gave identical observations after all 95 reversed draws of two smoke games);
+    (c) a draw that legal_mask(frame, "B") masks only by reverse-duplicate removal (strokeq.mask.reverse_duplicates:
+        it passes every other draw rule in its own direction, is drawn backward, has no house end, and its
+        reverse, the same cells drawn the other way, is legal) is sent reversed, counted in reversed_draws (two
+        hosts in lockstep gave identical observations after all 95 reversed draws of two smoke games). A draw
+        the strict rules or the stock reject in its own direction is never reversed: it falls under (d);
     (d) any other command that legal_mask(frame, "B") masks is still sent and counted in mask_violations.
 
 With gate=False it is a plain GameSession that also records, so its games are exactly play_game's.
@@ -31,7 +32,7 @@ from evolved_rules.state import CityState
 from strokeq.actions import encode, from_request
 from strokeq.frames import Frame, ShopDemandAverager, pack_frame
 from strokeq.interrupts import WAIT_MENU, interrupted
-from strokeq.mask import legal_mask, may_change
+from strokeq.mask import legal_mask, may_change, reverse_duplicates
 
 SETTINGS = tuple(WAIT_MENU)  # ("B", "A")
 
@@ -147,10 +148,9 @@ class RecordingSession(GameSession):
             if draw and self._noop(request):
                 return self._skip()
         if request is not None and not self._legal(request):
-            reverse = _reversed(request) if draw else None
-            if reverse is not None and self._legal(reverse):
+            if draw and self._reverse_duplicate(request) and self._legal(_reversed(request)):
                 self.reversed_draws += 1
-                request = reverse
+                request = _reversed(request)
             else:
                 self.mask_violations += 1
         return self._step(request)
@@ -170,11 +170,18 @@ class RecordingSession(GameSession):
         i = _index(request)
         return i is not None and bool(self._mask("legal")[i])
 
+    def _reverse_duplicate(self, request: dict) -> bool:
+        """True when draw_mask drops the draw by reverse-duplicate removal alone (strokeq.mask.reverse_duplicates)."""
+        i = _index(request)
+        return i is not None and bool(self._mask("reverse_duplicates")[i])
+
     def _mask(self, name: str) -> np.ndarray:
-        """The current frame's flat may_change or legal_mask, computed once per frame."""
+        """The current frame's flat may_change, reverse_duplicates or legal_mask, computed once per frame."""
         if name not in self._masks:
-            self._masks[name] = (may_change(self.frame).ravel() if name == "may_change"
-                                 else legal_mask(self.frame, "B"))
+            compute = {"may_change": lambda f: may_change(f).ravel(),
+                       "reverse_duplicates": lambda f: reverse_duplicates(f).ravel(),
+                       "legal": lambda f: legal_mask(f, "B")}[name]
+            self._masks[name] = compute(self.frame)
         return self._masks[name]
 
     def _step(self, request: dict | None) -> tuple[bool, CityState]:
