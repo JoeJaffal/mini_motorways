@@ -5,7 +5,8 @@ from actions.from_request), and each run of waits becomes the WAIT_k decisions i
 that setting, using the interrupt flags recorded after every step (ruling R5). A perturbed step (a PerturbingSession
 sent a random move in place of the teacher's) is always its own 1-step decision, even when it or the teacher's move
 is a wait, so it cuts the wait run it falls in: its action is the move sent and its intended action the teacher's
-move (WAIT_1 for a wait). Every other decision's intended action is its action. Frames are stored only at the union
+move (WAIT_1 for a wait). Under perturb_scheme per-decision-v1 (ruling R18) a perturbed teacher wait is always the
+first step of its wait run, so the cut falls at the run's start. Every other decision's intended action is its action. Frames are stored only at the union
 of the decision boundaries of A and B.
 
 Keys of the .npz:
@@ -22,7 +23,7 @@ Keys of the .npz:
     ps_time, ps_trips [steps + 1]: per observation, row 0 the reset and row j + 1 after primitive step j
     ps_shop_ids       [k] int32, ps_overcrowded [steps + 1, k] float32 (NaN before the shop exists)
     meta              UTF-8 JSON: version, seed, policy, kind, trips, seconds, terminated, failed_shop, the gate and
-                      its counters, and more
+                      its counters, and more; an eps game adds perturb_scheme and the PerturbingSession counters
     recording         UTF-8 JSON of the game's AiReplay recording (absent when it was not recorded)
 """
 from __future__ import annotations
@@ -119,7 +120,8 @@ def write_game(path, tg: TeacherGame, meta: dict) -> int:
         **meta, "version": STROKEQ_VERSION, "trips": int(tg.trips), "seconds": float(tg.seconds),
         "terminated": bool(tg.terminated), "failed_shop": tg.failed_shop, "steps": len(tg.requests),
         "gate": tg.gate, "skipped_noops": tg.skipped_noops, "forced_offers": tg.forced_offers,
-        "reversed_draws": tg.reversed_draws, "mask_violations": tg.mask_violations, "simulator_version": tg.simulator_version})
+        "reversed_draws": tg.reversed_draws, "mask_violations": tg.mask_violations,
+        "simulator_version": tg.simulator_version, **(tg.perturb or {})})
     if tg.recording is not None:
         arrays["recording"] = _json_bytes(tg.recording)
 

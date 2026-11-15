@@ -216,6 +216,7 @@ def test_gamefile_roundtrip(host, teacher, tmp_path, monkeypatch):
     assert gf.meta["trips"] == tg.trips and gf.meta["seconds"] == tg.seconds and gf.meta["seed"] == 60526
     assert gf.meta["version"] == gamefile.STROKEQ_VERSION and gf.meta["kind"] == "clean"
     assert gf.meta["skipped_noops"] == tg.skipped_noops and gf.meta["gate"] is True
+    assert tg.perturb is None and not any(k.startswith("perturb") for k in gf.meta)  # clean meta: no eps keys
     assert json.loads(gf.recording_json()) == tg.recording
     starts = set()
     for s in WAIT_MENU:

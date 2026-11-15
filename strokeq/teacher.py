@@ -19,8 +19,9 @@ With gate=False it is a plain GameSession that also records, so its games are ex
 
 teacher_label is the dry-run labeller: the first primitive step the gated teacher would send if it decided in a
 given state, computed without sending anything. MarkovTeacher plays a game by sending teacher_label at every
-primitive step. PerturbingSession replaces each primitive step, with probability eps, by a random legal move and
-records the teacher's intended move next to the move it sent.
+primitive step. PerturbingSession replaces the move of a teacher decision, with probability eps, by a random legal
+move (ruling R18: once per decision, not per primitive step) and records the teacher's intended move next to the
+move it sent.
 """
 from __future__ import annotations
 
@@ -49,6 +50,9 @@ UPGRADES = tuple(OFF_GLOBAL + i for i, name in enumerate(GLOBALS) if name.starts
 # PerturbingSession's random move, by share: a legal draw starting on a road or access cell, a legal draw from any
 # playable cell, or a single wait.
 PERTURB_PARTS = ((0.5, "road_draw"), (0.2, "any_draw"), (0.3, "wait"))
+# The perturbation scheme id every eps game file records (meta and config.json, ruling R17); train_bc refuses eps
+# files without it. Change the id with any change to PerturbingSession's rule.
+PERTURB_SCHEME = "per-decision-v1"
 
 
 def _reversed(request: dict) -> dict:
@@ -135,7 +139,8 @@ def teacher_label(state: CityState, memory: GameMemory, policy, frame: Frame, *,
     stroke is skipped as the gate skips it, and the route goes on when its cells are already linked); a candidate
     that sends nothing excludes its house (or house-shop pairs) and the next best candidate that clears hold is
     tried. A reverse-duplicate stroke is returned as its reverse, as the gate sends it (ruling R10), and a stroke
-    longer than MAXLEN as its first split_long piece. WAIT_1 when nothing is sent. Policies that place or remove
+    longer than MAXLEN as its first split_long piece that changes the network (a no-op piece would be skipped by
+    the gate, and the Markov teacher would resend it forever). WAIT_1 when nothing is sent. Policies that place or remove
     are refused (their decisions go on after the routes)."""
     _refuse_unlabelled(policy)
     if state.offers:
@@ -146,9 +151,16 @@ def teacher_label(state: CityState, memory: GameMemory, policy, frame: Frame, *,
     request = _first_route_stroke(state, memory, policy, masks)
     if request is None:
         return WAIT_1
-    if _index(request) is None:
-        request = split_long(request)[0]
     return _index(masks.canonical(request)[0])
+
+
+def _changing_piece(request: dict, masks) -> dict | None:
+    """The part of a draw request the label stands for: the request itself when it is in the action index and
+    may_change says it changes the network; for a stroke longer than MAXLEN, its first split_long piece that
+    changes the network; None when nothing changes."""
+    if _index(request) is not None:
+        return None if masks.noop(request) else request
+    return next((piece for piece in split_long(request) if not masks.noop(piece)), None)
 
 
 def _first_route_stroke(state: CityState, memory: GameMemory, policy, masks: FrameMasks) -> dict | None:
@@ -193,8 +205,9 @@ def _first_route_stroke(state: CityState, memory: GameMemory, policy, masks: Fra
             cells = stroke_cells(stroke)
             if road_cost(state, cells) > inventory[0] or crossings(state, cells) > bridge_stock:
                 break
-            if not masks.noop(stroke.request()):
-                return stroke.request()
+            request = _changing_piece(stroke.request(), masks)
+            if request is not None:
+                return request
             if not all(_linked(state, a, b) for a, b in zip(cells, cells[1:])):
                 break
         # The candidate sent nothing. _build_routes excludes a failed target and re-plans; a target it does not
@@ -238,6 +251,7 @@ class TeacherGame:
     reversed_draws: int
     mask_violations: int
     simulator_version: str | None
+    perturb: dict | None = None  # PerturbingSession's scheme and counters (eps games only)
 
 
 class RecordingSession(GameSession):
@@ -369,13 +383,23 @@ class RecordingSession(GameSession):
 
 
 class PerturbingSession(RecordingSession):
-    """A RecordingSession that, with probability eps per primitive step (rng default_rng([seed, 7]), restarted on
-    every reset), sends a random legal move instead of the teacher's: by PERTURB_PARTS, 50% a draw starting on a
-    road or access cell, 20% a draw from any playable cell, 30% a single wait, each legal under legal_mask(frame,
-    "B") and different from the teacher's move. A part with no such move gives its share to the others; with an
-    offer pending (only upgrades are legal) it is another offer, and with nothing else legal the teacher's move
-    is sent. Both moves are recorded (requests and intended). Gate rules (a)-(d) apply to the teacher's move
-    before the replacement, so a skipped no-op draw is no step and is never replaced."""
+    """A RecordingSession that, with probability eps per teacher decision (ruling R18; rng default_rng([seed, 7]),
+    restarted on every reset), sends a random legal move instead of the teacher's. A decision is each command step
+    and the first step of each run of intended waits: epsilon is rolled there only, so a wait run is perturbed at
+    most once and the steps after its first are sent as the teacher waits them.
+
+    The random move is chosen by PERTURB_PARTS: 50% a draw starting on a road or access cell, 20% a draw from any
+    playable cell, 30% a single wait, each legal under legal_mask(frame, "B"). A draw is never the teacher's own
+    move. The wait share is a single wait (WAIT_1): on a teacher command it replaces the command; on a teacher wait
+    it is the teacher's own move, so that share sends the wait unchanged (the teacher re-decides every primitive
+    step, so no other single-step wait exists). A part with no legal move gives its share to the others; with an
+    offer pending (only upgrades are legal) it is another offer, and with nothing else legal the teacher's move is
+    sent. Both moves are recorded (requests and intended). Gate rules (a)-(d) apply to the teacher's move before the
+    replacement, so a skipped no-op draw is no step, no decision and is never replaced.
+
+    Counters (game meta, with perturb_scheme): perturb_rolls (decisions epsilon was rolled on), perturb_fired (rolls
+    under eps), perturb_parts (fired rolls per part), perturbed_steps (steps whose sent move differs from the
+    intended one) and perturb_draws (of those, the ones that sent a draw)."""
 
     def __init__(self, host: Host, seed: int, cap_s: float = 3600.0, record: bool = True, *, policy=None,
                  gate: bool = False, eps: float):
@@ -387,28 +411,55 @@ class PerturbingSession(RecordingSession):
     def _start_recording(self) -> None:
         super()._start_recording()
         self.rng = np.random.default_rng([self.seed, 7])
+        self._after_wait = False  # the previous recorded step's intended move was a wait
+        self.perturb_rolls = self.perturb_fired = self.perturbed_steps = self.perturb_draws = 0
+        self.perturb_parts = {name: 0 for _, name in PERTURB_PARTS} | {"upgrade": 0, "none": 0}
+
+    def perturb_meta(self) -> dict:
+        return {"perturb_scheme": PERTURB_SCHEME, "perturb_rolls": self.perturb_rolls,
+                "perturb_fired": self.perturb_fired, "perturb_parts": dict(self.perturb_parts),
+                "perturbed_steps": self.perturbed_steps, "perturb_draws": self.perturb_draws}
 
     def _replace(self, request: dict | None) -> dict | None:
+        wait = request is None
+        decision = not (wait and self._after_wait)
+        self._after_wait = wait
+        if not decision:
+            return request
+        self.perturb_rolls += 1
         if self.rng.random() >= self.eps:
             return request
+        self.perturb_fired += 1
+        sent, part = self._random_move(request)
+        self.perturb_parts[part] += 1
+        if sent != request:
+            self.perturbed_steps += 1
+            self.perturb_draws += sent is not None and sent["command"] == "draw"
+        return sent
+
+    def _random_move(self, request: dict | None) -> tuple[dict | None, str]:
+        """The random move for a fired decision and the PERTURB_PARTS part it came from ("upgrade" with an offer
+        pending, "none" when nothing else is legal and the teacher's move is sent)."""
         legal = self.masks.get("legal").copy()
-        own = WAIT_1 if request is None else _index(request)
-        if own is not None:
-            legal[own] = False
+        if request is not None:
+            own = _index(request)
+            if own is not None:
+                legal[own] = False
         draws = legal[:N_DRAW].reshape(H, W, 8, MAXLEN)
-        m = _Map(self.frame)
+        m = _Map(self._frame)
         on_road = (m.infra != NONE) | m.access
         moves = {"road_draw": np.flatnonzero(draws & on_road[:, :, None, None]),
                  "any_draw": np.flatnonzero(draws),
                  "wait": np.flatnonzero(legal[[WAIT_1]]) + WAIT_1}
-        parts = [(share, moves[name]) for share, name in PERTURB_PARTS if len(moves[name])]
+        parts = [(share, name) for share, name in PERTURB_PARTS if len(moves[name])]
         if not parts:
-            parts = [(1.0, np.asarray([i for i in UPGRADES if legal[i]], dtype=np.int64))]
-            if not len(parts[0][1]):
-                return request
+            moves["upgrade"] = np.asarray([i for i in UPGRADES if legal[i]], dtype=np.int64)
+            if not len(moves["upgrade"]):
+                return request, "none"
+            parts = [(1.0, "upgrade")]
         shares = np.asarray([share for share, _ in parts])
-        chosen = parts[int(self.rng.choice(len(parts), p=shares / shares.sum()))][1]
-        return to_request(decode(int(self.rng.choice(chosen))))
+        name = parts[int(self.rng.choice(len(parts), p=shares / shares.sum()))][1]
+        return to_request(decode(int(self.rng.choice(moves[name])))), name
 
 
 class MarkovTeacher:
@@ -467,4 +518,6 @@ def play_teacher_game(host: Host, seed: int, policy, teacher: str = "normal", ep
         recording=(session.recorder.recording(session.raw, "evolved-rules:" + policy.name)
                    if session.recorder is not None else None),
         gate=gate, skipped_noops=session.skipped_noops, forced_offers=session.forced_offers,
-        reversed_draws=session.reversed_draws, mask_violations=session.mask_violations, simulator_version=getattr(host, "simulator_version", None))
+        reversed_draws=session.reversed_draws, mask_violations=session.mask_violations,
+        simulator_version=getattr(host, "simulator_version", None),
+        perturb=session.perturb_meta() if isinstance(session, PerturbingSession) else None)

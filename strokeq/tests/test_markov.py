@@ -8,7 +8,7 @@ import strokeq.teacher as teacher_module
 from evolved_rules.agent import EventTracker, decide, places
 from evolved_rules.evaluate import make_policy
 from strokeq import gamefile
-from strokeq.actions import GLOBALS, OFF_GLOBAL, encode, from_request
+from strokeq.actions import GLOBALS, N_ACTIONS, OFF_GLOBAL, encode, from_request
 from strokeq.env import StrokeEnv
 from strokeq.frames import frames_equal
 from strokeq.mask import legal_mask
@@ -89,9 +89,17 @@ def test_label_does_not_mutate(host, teacher):
     assert labels >= 20
 
 
+def _eligible(intended: list) -> list[int]:
+    """The steps where ruling R18 rolls epsilon: every command step and the first step of each run of intended
+    waits."""
+    return [j for j, r in enumerate(intended) if r is not None or j == 0 or intended[j - 1] is not None]
+
+
 def test_perturbing_records_intent(host, teacher, monkeypatch):
-    """eps = 0.5 Markov game: the intended moves are exactly the labels the teacher asked for, the sent moves
-    differ from them at about half of the steps, and every sent replacement is legal in its frame."""
+    """eps = 0.5 Markov game: the intended moves are exactly the labels the teacher asked for; epsilon is rolled once
+    per teacher decision (each command step and the first step of each intended wait run, ruling R18), fires at
+    about half of them, and the sent move differs from the intended one only at those steps, legal in its frame.
+    The wait share is reachable: some commands are replaced by a wait, and some fired wait steps stay waits."""
     labels: list[int] = []
     real = teacher_module.teacher_label
 
@@ -104,10 +112,84 @@ def test_perturbing_records_intent(host, teacher, monkeypatch):
     n = len(tg.requests)
     assert n >= 100 and len(tg.intended) == len(tg.frames) == n
     assert [_index(r) for r in tg.intended] == labels
+    eligible = _eligible(tg.intended)
     differ = [j for j in range(n) if tg.requests[j] != tg.intended[j]]
-    assert 0.4 <= len(differ) / n <= 0.6, (len(differ), n)
+    p = tg.perturb
+    assert p["perturb_scheme"] == "per-decision-v1"
+    assert p["perturb_rolls"] == len(eligible) < n
+    assert 0.4 <= p["perturb_fired"] / p["perturb_rolls"] <= 0.6, p
+    assert set(differ) <= set(eligible) and p["perturbed_steps"] == len(differ) <= p["perturb_fired"]
+    assert p["perturb_draws"] == sum(tg.requests[j] is not None and tg.requests[j]["command"] == "draw"
+                                     for j in differ)
+    assert any(tg.requests[j] is None for j in differ), "no command was replaced by a wait"
+    assert p["perturb_parts"]["wait"] > sum(tg.requests[j] is None for j in differ), p
     assert all(legal_mask(tg.frames[j], "B")[_index(tg.requests[j])] for j in differ)
     assert tg.mask_violations == tg.skipped_noops == tg.forced_offers == 0
+
+
+class _StubMasks:
+    def __init__(self, legal):
+        self._legal = legal
+
+    def get(self, name):
+        assert name == "legal"
+        return self._legal
+
+
+class _StubMap:
+    def __init__(self, _frame):
+        self.infra = np.zeros((teacher_module.H, teacher_module.W), dtype=np.int8)
+        self.access = np.ones((teacher_module.H, teacher_module.W), dtype=bool)  # every draw starts on a road
+
+
+def _stub_session(monkeypatch, eps: float, legal: np.ndarray) -> teacher_module.PerturbingSession:
+    """A PerturbingSession with no host: only _replace runs, on a fixed legal mask."""
+    monkeypatch.setattr(teacher_module, "_Map", _StubMap)
+    session = object.__new__(teacher_module.PerturbingSession)
+    session.seed, session.eps = 60599, eps
+    teacher_module.PerturbingSession._start_recording(session)
+    session._masks = _StubMasks(legal)
+    return session
+
+
+def test_perturb_once_per_decision(monkeypatch):
+    """With eps = 1, epsilon is rolled on every command step and on the first step of each intended wait run only,
+    so a long wait run is perturbed at most once; a draw is never replaced by itself."""
+    legal = np.zeros(N_ACTIONS, bool)
+    a, b = _draw(5), _draw(10)
+    legal[[_index(a), _index(b), WAIT_1]] = True
+    session = _stub_session(monkeypatch, 1.0, legal)
+    own = [None, None, None, a, a, None, None, None, None]
+    sent = [session._replace(r) for r in own]
+    assert session.perturb_rolls == session.perturb_fired == 4  # steps 0, 3, 4 and 5
+    for j in (1, 2, 6, 7, 8):
+        assert sent[j] is None  # inside a wait run the teacher's wait is sent as it is
+    for j in (3, 4):
+        assert sent[j] != a  # the teacher's own draw is never its replacement
+    masks = session._masks
+    session._start_recording()  # a reset starts a new game: its first step is a decision again
+    session._masks = masks
+    assert session.perturb_rolls == 0
+    session._replace(None)
+    assert session.perturb_rolls == 1
+
+
+def test_perturb_wait_share_keeps_split(monkeypatch):
+    """The 50/20/30 split holds on teacher waits too: the wait share is not empty when the teacher waits (it sends
+    a single wait, which is the teacher's own move), so about 30% of fired teacher waits stay waits and 70% become
+    draws. On a teacher draw the wait share replaces the draw by a single wait."""
+    legal = np.zeros(N_ACTIONS, bool)
+    a = _draw(5)
+    legal[[_index(a), _index(_draw(10)), WAIT_1]] = True
+    session = _stub_session(monkeypatch, 1.0, legal)
+    waits = 0
+    for _ in range(1000):
+        waits += session._replace(None) is None
+        session._replace(a)  # ends the wait run, so the next wait is a decision again
+    assert 0.25 <= waits / 1000 <= 0.35, waits
+    assert session.perturb_parts["wait"] >= 500  # teacher-wait and teacher-draw rolls together
+    replaced_by_wait = sum(session._replace(a) is None for _ in range(1000))
+    assert 0.25 <= replaced_by_wait / 1000 <= 0.35, replaced_by_wait
 
 
 def _draw(x: int) -> dict:
@@ -150,18 +232,23 @@ def _per_step(gf, s: str, column: np.ndarray) -> list[int]:
 
 
 def test_eps_game_file_keeps_intent(host, teacher, tmp_path):
-    """An eps = 0.3 normal game written and read back: per setting the decisions' actions are the sent moves and
+    """An eps = 0.8 normal game written and read back: per setting the decisions' actions are the sent moves and
     intended_<s> the teacher's moves, step for step; perturbed marks exactly the steps where they differ, each a
     1-step decision; burst ids follow the intended move; and the sent actions replay in StrokeEnv."""
-    tg = play_teacher_game(host, 60565, teacher, eps=0.3, cap_s=300.0)
+    tg = play_teacher_game(host, 60565, teacher, eps=0.8, cap_s=300.0)  # per decision (R18): few in 300 s
     path = tmp_path / "60565.npz"
-    gamefile.write_game(path, tg, {"seed": 60565, "policy": POLICY, "kind": "eps", "eps": 0.3})
+    gamefile.write_game(path, tg, {"seed": 60565, "policy": POLICY, "kind": "eps", "eps": 0.8})
     gf = gamefile.read_game(path)
     assert gf.meta["version"] == STROKEQ_VERSION
     sent = [_index(r) for r in tg.requests]
     own = [_index(r) for r in tg.intended]
     differ = sum(a != b for a, b in zip(sent, own))
-    assert differ >= 20, differ
+    assert differ >= 15, differ
+    eligible = set(_eligible(tg.intended))
+    assert all(j in eligible for j in range(len(sent)) if sent[j] != own[j])  # once per decision (R18)
+    assert gf.meta["perturb_scheme"] == "per-decision-v1"
+    assert gf.meta["perturbed_steps"] == differ and gf.meta["perturb_rolls"] == len(eligible)
+    assert gf.meta["perturb_fired"] >= differ and gf.meta["perturb_draws"] <= differ
     for s in ("A", "B"):
         dec, intended, perturbed = gf.decisions[s], gf.intended[s], gf.perturbed[s]
         assert len(dec) == len(intended) == len(perturbed) == len(gf.burst_id[s])
@@ -178,3 +265,26 @@ def test_eps_game_file_keeps_intent(host, teacher, tmp_path):
         obs, reward, done, info = env.step(a)
         assert info["steps"] == steps and reward == dtrips, f"decision {k}"
     assert done and obs.state.trips == tg.trips
+
+
+class _NoopMasks:
+    """FrameMasks stand-in: the given requests are no-ops, every other one changes the network."""
+
+    def __init__(self, noops):
+        self.noops = noops
+
+    def noop(self, request):
+        return request in self.noops
+
+
+def test_long_stroke_label_skips_noop_pieces():
+    """A stroke longer than MAXLEN is labelled as its first split_long piece that changes the network, so the
+    Markov teacher never sends a piece the gate skips (which would repeat forever); all pieces no-ops -> None."""
+    long = {"command": "draw", "x": 0, "y": 3, "toX": 45, "toY": 3}  # 45 cells: pieces of 32 and 13
+    first, second = teacher_module.split_long(long)
+    assert teacher_module._changing_piece(long, _NoopMasks([])) == first
+    assert teacher_module._changing_piece(long, _NoopMasks([first])) == second
+    assert teacher_module._changing_piece(long, _NoopMasks([first, second])) is None
+    short = _draw(5)
+    assert teacher_module._changing_piece(short, _NoopMasks([])) == short
+    assert teacher_module._changing_piece(short, _NoopMasks([short])) is None
