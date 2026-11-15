@@ -1,0 +1,149 @@
+"""R21 lockstep check (strokeq.check_equivalent): network extraction, replay fidelity on a real w1-clean game, a tiny
+end-to-end pass and a deliberately non-equivalent j reported as a mismatch."""
+from __future__ import annotations
+
+import copy
+import json
+import shutil
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+import strokeq.check_equivalent as ce
+from strokeq.actions import Action, decode, encode
+from strokeq.gamefile import read_game
+from strokeq.labels import _cells, _Walker
+from strokeq.mask import legal_mask
+from strokeq.tests.conftest import skip_without_host_dll
+from strokeq.tests.helpers import WORKTREE
+
+GAME = WORKTREE / "output" / "strokeq" / "games" / "w1-clean" / "50000.npz"  # a TRAIN seed
+
+
+def _need_game() -> Path:
+    if not GAME.exists():
+        pytest.skip(f"w1-clean game file not here ({GAME})")
+    return GAME
+
+
+def _obs() -> dict:
+    n = ce.W * ce.H
+    return {
+        "time": 12.0, "tripsCompleted": 3, "vehicles": [{"x": 1.5, "y": 2.0}],
+        "infrastructure": [0] * n, "connections": [0] * n, "pendingRemovals": [False] * n, "terrain": [0] * n,
+        "buildings": [
+            {"id": 0, "isHouse": False, "cell": {"x": 14, "y": 15}, "width": 2, "height": 3, "drivewayDirection": 4,
+             "entrance": {"x": 14, "y": 17}, "entrances": [{"x": 14, "y": 17}], "entranceDirections": [4],
+             "demand": 2, "overcrowdedFor": 0.0},
+            {"id": 1, "isHouse": True, "cell": {"x": 20, "y": 18}, "width": 1, "height": 1, "drivewayDirection": 0,
+             "entrance": {"x": 20, "y": 18}, "entrances": [], "entranceDirections": [], "demand": 0,
+             "overcrowdedFor": 0.0}],
+        "roundabouts": [], "signals": [], "motorways": [],
+        "inventory": [25, 1, 0, 0, 0, 0], "roadTilesAvailable": 25, "constructionSpent": 0,
+    }
+
+
+def test_network_state_reads_only_the_network():
+    a = _obs()
+    b = copy.deepcopy(a)
+    b["time"], b["tripsCompleted"] = 13.0, 4
+    b["vehicles"][0]["x"] = 9.0
+    b["buildings"][0]["demand"], b["buildings"][0]["overcrowdedFor"] = 5, 3.5
+    assert ce.network_state(a) == ce.network_state(b)
+    assert ce.network_diff(ce.network_state(a), ce.network_state(b)) == {}
+
+    c = copy.deepcopy(a)
+    c["connections"][18 * ce.W + 21] = 1 << 4  # cell (21, 18) links west
+    c["connections"][18 * ce.W + 20] = 1 << 0
+    c["infrastructure"][18 * ce.W + 21] = 1
+    c["buildings"][1]["drivewayDirection"] = 2
+    c["inventory"][0], c["roadTilesAvailable"], c["constructionSpent"] = 24, 24, 1
+    c["roundabouts"] = [{"center": {"x": 30, "y": 10}, "ring": [], "pendingRemoval": False, "planned": False}]
+    na, nc = ce.network_state(a), ce.network_state(c)
+    assert na != nc
+    diff = ce.network_diff(na, nc)
+    assert diff["connections"] == [[20, 18, 0, 1], [21, 18, 0, 16]]
+    assert diff["infrastructure"] == [[21, 18, 0, 1]]
+    assert diff["buildings"] == {"1": {"drivewayDirection": [0, 2]}}
+    assert diff["stock"][1] == {"inventory": [24, 1, 0, 0, 0, 0], "roadTilesAvailable": 24, "constructionSpent": 1}
+    assert "roundabouts" in diff and "signals" not in diff and "pendingRemovals" not in diff
+    links, tiles, turns = ce.observed_effect(a, c)
+    assert links == {((20, 18), (21, 18))} and tiles == {(21, 18)} and turns == {((20, 18), 2)}
+
+
+def test_replay_reaches_the_stored_frames_and_the_merged_replay_the_same_observation(host):
+    path = str(_need_game())
+    scan = ce.scan_game(path, max_step=90)
+    checks = [{"path": path, "seed": scan["seed"], **c} for c in scan["candidates"]]
+    assert len(checks) >= 4 and checks[-1]["s"] > 60  # past the 60-s demand / trip windows
+    results = ce.trunk(host, path, checks)
+    assert [r["ok"] for r in results] == [True] * len(checks), [r.get("reason") for r in results]
+    assert all(r["accepted_i"] and r["changed_i"] for r in results)
+    # A fresh merged-wait replay to the last check reaches the very same raw observation, and an equivalent j
+    # gives the same network.
+    last, tr = checks[-1], results[-1]
+    pr = ce.pair(host, path, last["s"], last["js"][0], tr["pre_hash"])
+    assert pr["ok"], pr.get("reason")
+    row = ce.judge(last, tr, pr, last["js"][0])
+    assert row["equal"] and not row["rejected_or_noop"]
+    # A wrong pre-state hash is a divergence, never a check.
+    bad = ce.pair(host, path, last["s"], last["js"][0], "0" * 64)
+    assert not bad["ok"] and "differs" in bad["reason"]
+
+
+def _one_game_dir(tmp_path: Path) -> Path:
+    games = tmp_path / "games"
+    games.mkdir()
+    shutil.copy(_need_game(), games / GAME.name)
+    return games
+
+
+def test_end_to_end_tiny_run_passes(tmp_path):
+    skip_without_host_dll()
+    games = _one_game_dir(tmp_path)
+    out = tmp_path / "out"
+    code = ce.main(["--games", str(games), "--draws", "2", "--min-games", "1", "--max-step", "10",
+                    "--workers", "1", "--seed", "0", "--out", str(out)])
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    s = report["summary"]
+    assert code == ce.EXIT_PASS, report
+    assert s["n_draws"] == 2 and s["n_pairs"] == s["pairs_checked"] > 0
+    assert s["mismatches"] == s["rejected_or_noop_j"] == s["replay_divergences"] == s["unchecked_pairs"] == 0
+    assert (out / "mismatches.jsonl").read_text(encoding="utf-8") == ""
+    assert len((out / "pairs.jsonl").read_text(encoding="utf-8").splitlines()) == s["n_pairs"]
+    assert report["version"] and report["simulator"] and report["git_head"]
+
+
+def test_non_equivalent_j_is_reported_as_a_mismatch(tmp_path, monkeypatch):
+    skip_without_host_dll()
+    games = _one_game_dir(tmp_path)
+    g = read_game(GAME)
+    k = 0  # the first decision: a draw at step 0
+    i = int(g.intended["B"][k])
+    frame = g.frame(int(g.decisions["B"][k, 0]))
+    legal, walker = legal_mask(frame), _Walker(frame)
+    a = decode(i)
+    target = walker.effect(_cells(a.x, a.y, a.d, a.length))
+    # A legal draw from the same start on the same line, longer, with a different effect.
+    bad = next(encode(Action("draw", x=a.x, y=a.y, d=a.d, length=n)) for n in range(a.length + 1, 33)
+               if legal[encode(Action("draw", x=a.x, y=a.y, d=a.d, length=n))]
+               and walker.effect(_cells(a.x, a.y, a.d, n)) != target)
+
+    real = ce.equivalent_set
+
+    def widened(fr, idx, mask=None):
+        eq = real(fr, idx, mask)
+        return np.unique(np.append(eq, bad)) if idx == i else eq
+
+    monkeypatch.setattr(ce, "equivalent_set", widened)  # --workers 1 scans in this process
+    out = tmp_path / "out"
+    code = ce.main(["--games", str(games), "--draws", "1", "--min-games", "1", "--max-step", "0",
+                    "--workers", "1", "--out", str(out)])
+    assert code == ce.EXIT_R21_FAIL
+    rows = [json.loads(line) for line in (out / "mismatches.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [r["j"]["index"] for r in rows] == [bad]
+    assert rows[0]["seed"] == 50000 and rows[0]["k"] == k and rows[0]["i"]["index"] == i
+    assert not rows[0]["equal"] and rows[0]["diff_i_vs_j"]
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    assert report["summary"]["mismatches"] >= 1 and report["verdict"] == "R21 fail"
