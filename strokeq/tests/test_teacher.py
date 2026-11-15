@@ -11,7 +11,7 @@ from evolved_rules.state import DIRS
 from strokeq import gamefile
 from strokeq.actions import GLOBALS, N_DRAW, OFF_GLOBAL, W, H, Action, decode, encode, from_request, to_request
 from strokeq.env import StrokeEnv
-from strokeq.frames import frames_equal
+from strokeq.frames import G_COLS, frames_equal
 from strokeq.gamefile import read_game, write_game
 from strokeq.interrupts import WAIT_MENU
 from strokeq.mask import draw_cost, legal_mask, may_change, reverse_duplicates
@@ -236,6 +236,12 @@ def test_gamefile_roundtrip(host, teacher, tmp_path, monkeypatch):
     assert ps["overcrowded"].shape[1] == len(ps["shop_ids"]) > 0
     for k, v in tg.per_second.items():
         assert np.array_equal(ps[k], v, equal_nan=k == "overcrowded")
+    # Each frame's trip count over the last 60 s: trips minus the trips at the latest observation at or before
+    # time - 60 (the game start when there is none).
+    counts = np.asarray([f.glob[G_COLS.index("trips_60s")] for f in tg.frames])
+    starts = np.searchsorted(ps["time"], ps["time"][:-1] - 60.0, side="right") - 1
+    assert np.array_equal(counts, ps["trips"][:-1] - ps["trips"][np.maximum(starts, 0)])
+    assert counts.max() > 0 and (counts < ps["trips"][:-1]).any()  # the window does drop old trips
 
     monkeypatch.setattr(gamefile, "STROKEQ_VERSION", "sq-other")
     with pytest.raises(ValueError, match="version"):

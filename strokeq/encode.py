@@ -27,11 +27,9 @@ bounds, which the report bars as input):
 
 Globals, in GLOBALS_IN order: time/3600, day/7, week, the demand ramp max(1, 1 + 0.013 (day - 35)), the 6
 inventory counts, per offer slot a one-hot of its type (6 material types) and its amount (zeros for an empty slot),
-n_offers, trips/1000, trips in the last 60 s/50, number of shops, worst margin (50 - max shop overcrowded_for)/50
-(1 with no shops) and the number of shops with overcrowded_for > 20 s.
-
-Trips in the last 60 s is not in a single Frame; the caller passes it (trips_last_60s computes it from per-step
-time and trip counts, the game files' ps_time / ps_trips).
+n_offers, trips/1000, trips in the last 60 s/50 (the frame's trips_60s column, frames.TripWindow), number of
+shops, worst margin (50 - max shop overcrowded_for)/50 (1 with no shops) and the number of shops with
+overcrowded_for > 20 s.
 """
 from __future__ import annotations
 
@@ -49,7 +47,6 @@ TOOLS = ("draw", "point", "upgrade", "wait")
 STOPPED_SPEED = 0.02
 DEMAND_RAMP_DAY, DEMAND_RAMP_RATE = 35, 0.013
 OVERCROWDED_LIMIT_S, OVERCROWDED_WARN_S = 50.0, 20.0
-TRIPS_WINDOW_S = 60.0
 
 _TERRAIN = ("land", "water", "blocked")
 _INFRA = ("none", "road", "bridge", "roundabout", "light")
@@ -97,13 +94,6 @@ def color_slots(frame: Frame) -> np.ndarray:
     return slots
 
 
-def trips_last_60s(times: np.ndarray, trips: np.ndarray, j: int) -> int:
-    """Trips completed in the 60 game-seconds before observation j: trips[j] minus the trips at the latest
-    observation at or before times[j] - 60 (observation 0, the game start, when there is none)."""
-    k = max(0, int(np.searchsorted(times, times[j] - TRIPS_WINDOW_S, side="right")) - 1)
-    return int(trips[j] - trips[k])
-
-
 def _flood(frame: Frame, slots: np.ndarray, shops: np.ndarray, out: np.ndarray) -> None:
     """Fill out[k] (k = colour slot) with the road tiles in the link-graph components of colour k's shop
     entrances."""
@@ -128,9 +118,8 @@ def _flood(frame: Frame, slots: np.ndarray, shops: np.ndarray, out: np.ndarray) 
             out[k] = road & np.isin(labels, labels[list(ys), list(xs)])
 
 
-def encode(frame: Frame, prev: PrevAction, flood: bool = True, *, trips_60s: float) -> tuple[np.ndarray, np.ndarray]:
-    """(planes [len(CHANNELS), 30, 50] float16, globals [len(GLOBALS_IN)] float32) of one frame. trips_60s is the
-    number of trips completed in the last 60 game-seconds (trips_last_60s)."""
+def encode(frame: Frame, prev: PrevAction, flood: bool = True) -> tuple[np.ndarray, np.ndarray]:
+    """(planes [len(CHANNELS), 30, 50] float16, globals [len(GLOBALS_IN)] float32) of one frame."""
     p = np.zeros((len(CHANNELS), H, W), dtype=np.float32)
     g = frame.glob
     x0, y0, x1, y1 = (int(g[_G[k]]) for k in ("x_min", "y_min", "x_max", "y_max"))
@@ -222,6 +211,6 @@ def encode(frame: Frame, prev: PrevAction, flood: bool = True, *, trips_60s: flo
     worst = float(overcrowded.max()) if len(shops) else 0.0
     glob = ([g[_G["time"]] / 3600, day / 7, g[_G["week"]], max(1.0, 1 + DEMAND_RAMP_RATE * (day - DEMAND_RAMP_DAY))]
             + [g[_G[f"inv{i}"]] for i in range(6)] + offers
-            + [g[_G["n_offers"]], g[_G["trips"]] / 1000, trips_60s / 50, len(shops),
+            + [g[_G["n_offers"]], g[_G["trips"]] / 1000, g[_G["trips_60s"]] / 50, len(shops),
                (OVERCROWDED_LIMIT_S - worst) / OVERCROWDED_LIMIT_S, int((overcrowded > OVERCROWDED_WARN_S).sum())])
     return p.astype(np.float16), np.asarray(glob, dtype=np.float32)

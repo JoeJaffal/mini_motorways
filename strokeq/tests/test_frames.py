@@ -1,12 +1,13 @@
-"""Whitelisted frames: banned observation keys never reach a frame, ragged tables round-trip, 60-s shop demand mean."""
+"""Whitelisted frames: banned observation keys never reach a frame, ragged tables round-trip, 60-s shop demand mean,
+60-s trip count."""
 import copy
 
 import numpy as np
 import pytest
 
 from evolved_rules.session import GameSession
-from strokeq.frames import (B_COLS, NB_COLS, NG, NV_COLS, V_COLS, WHITELIST, Frame, ShopDemandAverager,
-                            frames_equal, pack_frame, stack, unstack)
+from strokeq.frames import (B_COLS, G_COLS, NB_COLS, NG, NV_COLS, V_COLS, WHITELIST, Frame, ShopDemandAverager,
+                            TripWindow, frames_equal, pack_frame, stack, unstack)
 
 # The observation whitelist of the plan's Global Constraints: these keys never reach a frame.
 BANNED_TOP = ("scheduledSpawns", "randomDraws", "randomAlgorithm", "usefulConnectedHouses", "usefulConnectivity")
@@ -129,7 +130,7 @@ def test_poison_keys_do_not_change_frame(source, request):
     clean, bad = copy.deepcopy(obs), _poison(obs)
     assert bad["buildings"][0]["upgradeAt"] != clean["buildings"][0]["upgradeAt"]
     assert bad["vehicles"][0]["route"] != clean["vehicles"][0]["route"]
-    a, b = pack_frame(clean, _averages(clean)), pack_frame(bad, _averages(bad))
+    a, b = pack_frame(clean, _averages(clean), 0), pack_frame(bad, _averages(bad), 0)
     assert frames_equal(a, b)
     assert len(a.buildings) == len(obs["buildings"]) and len(a.vehicles) == len(obs["vehicles"])
     if source == "host":
@@ -188,18 +189,19 @@ def test_pack_reads_only_whitelist(source, request):
     obs = request.getfixturevalue("obs120") if source == "host" else synthetic_obs(6, 7)
     seen: set[str] = set()
     wrapped = _Recorder(obs, seen)
-    averager = ShopDemandAverager()
+    averager, window = ShopDemandAverager(), TripWindow()
     averager.observe(wrapped)
-    frame = pack_frame(wrapped, averager.averages())
+    window.observe(wrapped)
+    frame = pack_frame(wrapped, averager.averages(), window.count())
     assert seen <= WHITELIST, sorted(seen - WHITELIST)
     assert "buildings.parking" in seen and "terrain" in seen  # the recorder does see real reads
     assert not {path.split(".")[-1] for path in WHITELIST} & BANNED
-    assert frames_equal(frame, pack_frame(obs, _averages(obs)))  # recording changes nothing
+    assert frames_equal(frame, pack_frame(obs, _averages(obs), 0))  # recording changes nothing
 
 
 def test_frame_columns():
     obs = synthetic_obs(3, 7, offers=1)
-    frame = pack_frame(obs, {0: 4.25})
+    frame = pack_frame(obs, {0: 4.25}, 7)
     assert (NB_COLS, NV_COLS) == (len(B_COLS), len(V_COLS))
     assert frame.buildings.shape == (3, NB_COLS) and frame.vehicles.shape == (7, NV_COLS)
     assert frame.glob.shape == (NG,) and frame.glob.dtype == np.float32
@@ -217,12 +219,13 @@ def test_frame_columns():
     assert [dict(zip(V_COLS, v))["stage"] for v in frame.vehicles] == [0, 1, 2, 3, 4, 5, 6]
     assert frame.signals.tolist() == [[20, 10]] and frame.roundabouts.tolist() == [[30, 12, 1]]
     glob = frame.glob.tolist()
-    assert glob[:10] == [300.0, 21, 3, 42, 25, 1, 0, 2, 1, 0]
-    assert glob[10:] == [3, 1, 10, -1, 0, 0, 1, 7, 4, 44, 25]  # one offer, the empty slot, n_offers, bounds
+    assert G_COLS[3:5] == ("trips", "trips_60s")
+    assert glob[:11] == [300.0, 21, 3, 42, 7, 25, 1, 0, 2, 1, 0]
+    assert glob[11:] == [3, 1, 10, -1, 0, 0, 1, 7, 4, 44, 25]  # one offer, the empty slot, n_offers, bounds
 
 
 def test_stack_roundtrip():
-    frames = [pack_frame(obs, _averages(obs)) for obs in (
+    frames = [pack_frame(obs, _averages(obs), 0) for obs in (
         synthetic_obs(2, 0, extras=False, offers=0), synthetic_obs(9, 3), synthetic_obs(4, 12, offers=1),
         synthetic_obs(30, 1, extras=False), synthetic_obs(3, 5))]
     assert len({(len(f.buildings), len(f.vehicles)) for f in frames}) == 5
@@ -253,3 +256,24 @@ def test_demand_average():
     # A new game (time goes back) starts a fresh average.
     averager.observe(_shop_obs(0.0, 2))
     assert averager.averages() == {4: 2.0}
+
+
+def test_trip_window():
+    # One observation per 1-s step, one trip every 2 s.
+    window = TripWindow()
+    at = {}
+    for t in range(200):
+        window.observe({"time": float(t), "tripsCompleted": t // 2})
+        at[t] = window.count()
+    assert at[0] == 0
+    assert at[30] == 15  # clipped at the game start
+    assert at[60] == 30 and at[61] == 30  # trips at t minus trips at the latest observation at or before t - 60
+    assert at[150] == 75 - 45 == 30
+    # Uneven steps: the latest observation at or before 140 - 60 is the one at 70.
+    window = TripWindow()
+    for t, trips in ((0, 0), (70, 10), (100, 12), (140, 20)):
+        window.observe({"time": float(t), "tripsCompleted": trips})
+    assert window.count() == 20 - 10
+    # A new game (time goes back) restarts the window.
+    window.observe({"time": 0.0, "tripsCompleted": 0})
+    assert window.count() == 0

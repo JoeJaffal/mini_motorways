@@ -10,6 +10,9 @@ The frame holds what a port of the C# DrawMayChange / ValidParcelLink needs (rul
 building's footprint with its access cells and access directions, roundabout centres (the ring is always the
 centre's N, W, S, E neighbours: TrafficWorld.AddRoundabout), signal cells, the playable bounds, the inventory and
 the pending offers.
+
+Two columns need the observations before this one, which the caller feeds every primitive step: each shop's 60-s
+mean demand (ShopDemandAverager) and the trips completed in the last 60 s (TripWindow).
 """
 from __future__ import annotations
 
@@ -22,6 +25,7 @@ H, W = 30, 50
 MAX_ENTRANCES = 4  # shared lots have 2 (SharedCarparks.cs), other shops and houses 1
 MAX_OFFERS = 2  # MaterialInventory: at most two choices a week
 DEMAND_WINDOW_S = 60.0
+TRIPS_WINDOW_S = 60.0
 
 # TripStage (simulation/Assets/Simulation/TrafficTypes.cs); the host sends the name, the frame its index.
 STAGES = ("Home", "Outbound", "EnteringParking", "Parking", "LeavingParking", "Returning", "AligningHome")
@@ -31,7 +35,7 @@ B_COLS = (("id", "color", "is_house", "x", "y", "w", "h", "driveway_dir")
           + ("demand", "reserved", "capacity", "overcrowded_for", "upgraded", "parking_used", "parking_total",
              "demand_avg60"))
 V_COLS = ("color", "stage", "home_id", "shop_id", "x", "y", "speed", "waiting")
-G_COLS = (("time", "day", "week", "trips") + tuple(f"inv{i}" for i in range(6))
+G_COLS = (("time", "day", "week", "trips", "trips_60s") + tuple(f"inv{i}" for i in range(6))
           + tuple(f"offer{i}_{c}" for i in range(MAX_OFFERS) for c in ("type", "amount", "roads"))
           + ("n_offers", "x_min", "y_min", "x_max", "y_max"))
 NB_COLS, NV_COLS, NG = len(B_COLS), len(V_COLS), len(G_COLS)
@@ -125,9 +129,10 @@ def _table(rows: list[list], ncols: int, dtype) -> np.ndarray:
     return np.asarray(rows, dtype=dtype).reshape(len(rows), ncols)
 
 
-def pack_frame(obs: dict, demand_avg: dict[int, float]) -> Frame:
+def pack_frame(obs: dict, demand_avg: dict[int, float], trips_60s: int) -> Frame:
     """The whitelisted frame of one raw host observation. demand_avg maps shop id -> 60-s mean demand
-    (ShopDemandAverager.averages() after observing this observation)."""
+    (ShopDemandAverager.averages() after observing this observation); trips_60s is TripWindow.count() after
+    observing it."""
     offers = obs["upgradeChoices"]
     if len(offers) > MAX_OFFERS:
         raise ValueError(f"{len(offers)} offers, the frame holds {MAX_OFFERS}")
@@ -136,7 +141,7 @@ def pack_frame(obs: dict, demand_avg: dict[int, float]) -> Frame:
     inventory = obs["inventory"]
     if len(inventory) != 6:
         raise ValueError(f"inventory: expected 6 items, got {len(inventory)}")
-    glob = ([obs["time"], obs["day"], obs["week"], obs["tripsCompleted"]] + list(inventory) + offer_cols
+    glob = ([obs["time"], obs["day"], obs["week"], obs["tripsCompleted"], trips_60s] + list(inventory) + offer_cols
             + [len(offers)] + [obs[k] for k in BOUNDS_KEYS])
     return Frame(
         **{name: _grid(obs, key) for name, key in GRID_KEYS.items()},
@@ -192,6 +197,32 @@ class ShopDemandAverager:
                 total += v * max(0.0, t1 - max(t0, start))
             out[i] = total / (end - start)
         return out
+
+
+class TripWindow:
+    """Trips completed in the last 60 game-seconds, fed every primitive step's observation.
+
+    The count at the latest observation (time T) is its tripsCompleted minus that of the latest observation at or
+    before T - 60, or of the game's first observation when there is none. An observation earlier than the last one
+    starts a new game and clears the history.
+    """
+
+    def __init__(self) -> None:
+        self._hist: deque[tuple[float, int]] = deque()
+
+    def observe(self, obs: dict) -> None:
+        t, trips = float(obs["time"]), int(obs["tripsCompleted"])
+        if self._hist and t < self._hist[-1][0]:
+            self._hist.clear()
+        self._hist.append((t, trips))
+        # Keep the latest observation at or before the window start as the base.
+        while len(self._hist) > 1 and self._hist[1][0] <= t - TRIPS_WINDOW_S:
+            self._hist.popleft()
+
+    def count(self) -> int:
+        if not self._hist:
+            raise RuntimeError("TripWindow: no observation yet")
+        return self._hist[-1][1] - self._hist[0][1]
 
 
 def stack(frames: list[Frame]) -> dict[str, np.ndarray]:

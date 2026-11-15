@@ -9,7 +9,7 @@ import numpy as np
 
 import strokeq.encode as encode_module
 from evolved_rules.state import DIRS
-from strokeq.encode import CHANNELS, GLOBALS_IN, color_slots, encode, trips_last_60s
+from strokeq.encode import CHANNELS, GLOBALS_IN, color_slots, encode
 from strokeq.env import PREV0, PrevAction
 from strokeq.frames import B_COLS, G_COLS, H, NV_COLS, W, Frame, STAGES
 from strokeq.tests.test_frames import BANNED
@@ -94,12 +94,12 @@ def _busy_frame() -> Frame:
     vehicles = [_vehicle(int(rng.integers(8)), STAGES[int(rng.integers(len(STAGES)))], rng.uniform(0, W),
                          rng.uniform(0, H), rng.uniform(0, 1.5), rng.uniform(0, 30)) for _ in range(400)]
     return _frame(shops + houses, roads=sorted(set(roads)), links=links, vehicles=vehicles,
-                  signals=[(10, 4), (20, 9)], roundabouts=[(30, 14, 0)], trips=900, day=60, time=4000,
+                  signals=[(10, 4), (20, 9)], roundabouts=[(30, 14, 0)], trips=900, trips_60s=12, day=60, time=4000,
                   inv0=40, inv1=2, offer0_type=3, offer0_amount=1, offer1_type=0, offer1_amount=15, n_offers=2)
 
 
 def test_shapes_and_names():
-    planes, glob = encode(_busy_frame(), PrevAction((5, 4), "draw", True), trips_60s=12)
+    planes, glob = encode(_busy_frame(), PrevAction((5, 4), "draw", True))
     assert planes.dtype == np.float16 and planes.shape == (len(CHANNELS), H, W)
     assert glob.dtype == np.float32 and glob.shape == (len(GLOBALS_IN),)
     assert len(set(CHANNELS)) == len(CHANNELS) and len(set(GLOBALS_IN)) == len(GLOBALS_IN)
@@ -118,14 +118,14 @@ def test_flood_plane():
                    links=_chain([(5, 10)] + linked + [(9, 12)]) + _chain(segment))
     slots = color_slots(frame)
     red, blue = f"flood_{slots[RED]}", f"flood_{slots[BLUE]}"
-    planes, _ = encode(frame, PREV0, trips_60s=0)
+    planes, _ = encode(frame, PREV0)
     flood = planes[C[red]]
     assert all(flood[y, x] == 1 for x, y in linked)
     assert all(flood[y, x] == 0 for x, y in segment)
     assert flood.sum() == len(linked)  # not the house cell or the shop entrance either: road cells only
     assert not planes[C[blue]].any()
     assert {n for n in CHANNELS if n.startswith("flood_") and planes[C[n]].any()} == {red}
-    off, _ = encode(frame, PREV0, flood=False, trips_60s=0)
+    off, _ = encode(frame, PREV0, flood=False)
     flood_idx = [C[n] for n in CHANNELS if n.startswith("flood_")]
     assert len(flood_idx) == 8 and not off[flood_idx].any()
     others = [i for i in range(len(CHANNELS)) if i not in flood_idx]
@@ -137,7 +137,7 @@ def test_color_slots():
     frame = _frame([_house(0, 5, 1, 1, 0), _shop(1, 6, 10, 10, 2, 2, 10, 10, 6), _house(2, 2, 3, 1, 0),
                     _shop(3, 0, 20, 10, 2, 2, 20, 10, 6), _shop(4, 6, 30, 10, 2, 2, 30, 10, 6)])
     assert color_slots(frame).tolist() == [1, -1, 3, -1, -1, 2, 0, -1]
-    planes, _ = encode(frame, PREV0, trips_60s=0)
+    planes, _ = encode(frame, PREV0)
     assert planes[C["color_2"], 1, 1] == 1 and planes[C["color_3"], 1, 3] == 1  # houses of colours 5 and 2
     assert planes[C["color_0"], 11, 11] == 1 and planes[C["color_1"], 10, 20] == 1  # shops of colours 6 and 0
     color_idx = [C[f"color_{k}"] for k in range(8)]
@@ -153,9 +153,9 @@ def test_plane_and_global_values():
                              _vehicle(RED, "Outbound", 4.2, 3.9, 0.0, 6.0),
                              _vehicle(RED, "Home", 3.5, 3.5, 0.0, 9.0)],  # at home: not traffic
                    signals=[(4, 3)], roundabouts=[(20, 20, 0)], bounds=(2, 1, 45, 28),
-                   time=1800, day=42, week=6, trips=500, inv0=30, inv5=1,
+                   time=1800, day=42, week=6, trips=500, trips_60s=25, inv0=30, inv5=1,
                    offer0_type=2, offer0_amount=1, offer0_roads=10, n_offers=1)
-    planes, glob = encode(frame, PrevAction((4, 3), "point", True), trips_60s=25)
+    planes, glob = encode(frame, PrevAction((4, 3), "point", True))
     p = {name: planes[i].astype(np.float32) for name, i in C.items()}
     assert p["playable"].sum() == 43 * 27 and p["playable"][1, 2] == 1 and p["playable"][0, 2] == 0
     assert p["terrain_land"][0, 0] == 0 and p["terrain_land"][1, 2] == 1  # nothing outside the playable bounds
@@ -184,26 +184,18 @@ def test_plane_and_global_values():
     assert np.isclose(g["worst_margin"], 0.5) and g["shops_over_20s"] == 1
 
     # Before any action: no end cell, no tool, not in a burst. Early game: the ramp is 1.
-    planes, glob = encode(_frame(day=3), PREV0, trips_60s=0)
+    planes, glob = encode(_frame(day=3), PREV0)
     tail = [C[n] for n in ("prev_end", "tool_draw", "tool_point", "tool_upgrade", "tool_wait", "in_burst")]
     assert not planes[tail].any()
     g = dict(zip(GLOBALS_IN, glob.tolist()))
     assert g["ramp"] == 1 and g["worst_margin"] == 1 and g["n_shops"] == 0
-    planes, _ = encode(_frame(), PrevAction((7, 7), "wait", False), trips_60s=0)
+    planes, _ = encode(_frame(), PrevAction((7, 7), "wait", False))
     assert planes[C["tool_wait"]].all() and not planes[C["in_burst"]].any() and planes[C["prev_end"], 7, 7] == 1
-
-
-def test_trips_last_60s():
-    times = np.arange(0, 200, dtype=np.float64)
-    trips = (np.arange(200) // 2).astype(np.int32)  # one trip every 2 s
-    assert trips_last_60s(times, trips, 0) == 0
-    assert trips_last_60s(times, trips, 30) == 15  # clipped at the game start
-    assert trips_last_60s(times, trips, 150) == trips[150] - trips[90] == 30
 
 
 def test_no_banned_input():
     params = inspect.signature(encode).parameters
-    assert list(params) == ["frame", "prev", "flood", "trips_60s"]
+    assert list(params) == ["frame", "prev", "flood"]
     assert params["frame"].annotation in (Frame, "Frame")
     source = inspect.getsource(encode_module)
     found = sorted(k for k in BANNED if re.search(rf"\b{k}\b", source))
@@ -212,11 +204,11 @@ def test_no_banned_input():
 
 def test_encode_speed():
     frame, prev = _busy_frame(), PrevAction((5, 4), "draw", True)
-    encode(frame, prev, trips_60s=12)  # warm-up
+    encode(frame, prev)  # warm-up
     times = []
     for _ in range(300):
         t0 = time.perf_counter()
-        encode(frame, prev, trips_60s=12)
+        encode(frame, prev)
         times.append(time.perf_counter() - t0)
     median_ms = statistics.median(times) * 1e3
     assert median_ms <= 2.0, f"encode median {median_ms:.2f} ms per frame"

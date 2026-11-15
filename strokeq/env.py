@@ -18,7 +18,7 @@ from evolved_rules.host import Host
 from evolved_rules.session import GameSession
 from evolved_rules.state import CityState
 from strokeq.actions import Action, decode, to_request
-from strokeq.frames import Frame, ShopDemandAverager, pack_frame
+from strokeq.frames import Frame, ShopDemandAverager, TripWindow, pack_frame
 from strokeq.interrupts import WAIT_MENU, interrupted
 from strokeq.mask import legal_mask
 from strokeq.version import STROKEQ_VERSION
@@ -59,12 +59,13 @@ class StrokeEnv:
         self.setting = setting
         self.session = GameSession(host, seed, cap_s, record)
         self._averager = ShopDemandAverager()
+        self._trip_window = TripWindow()
         self._obs: Obs | None = None
 
     def reset(self) -> Obs:
         state = self.session.reset()
-        self._averager = ShopDemandAverager()
-        self._averager.observe(self.session.raw)
+        self._averager, self._trip_window = ShopDemandAverager(), TripWindow()
+        self._observe()
         self._obs = Obs(self._frame(), state, PREV0)
         return self._obs
 
@@ -87,12 +88,12 @@ class StrokeEnv:
             while steps < action.wait_k and not fired and not self.session.done:
                 before = self.session.state
                 state = self.session.wait()
-                self._averager.observe(self.session.raw)
+                self._observe()
                 steps += 1
                 fired = interrupted(before, state, self.setting)
         else:
             accepted, state = self.session.command(to_request(action))
-            self._averager.observe(self.session.raw)
+            self._observe()
             steps, fired = 1, False
         self._obs = Obs(self._frame(), state, prev_after(cur.prev, action))
         reward = float(state.trips - cur.state.trips)
@@ -110,6 +111,11 @@ class StrokeEnv:
             raise RuntimeError("StrokeEnv: call reset() first")
         return self._obs
 
+    def _observe(self) -> None:
+        """Feed the session's latest observation to the demand averager and the trip window."""
+        self._averager.observe(self.session.raw)
+        self._trip_window.observe(self.session.raw)
+
     def _frame(self) -> Frame:
-        """The frame of the session's latest observation (the averager has been fed every primitive step)."""
-        return pack_frame(self.session.raw, self._averager.averages())
+        """The frame of the session's latest observation (_observe has seen every primitive step)."""
+        return pack_frame(self.session.raw, self._averager.averages(), self._trip_window.count())

@@ -1,4 +1,5 @@
 # Written into every game file and run config; loaders refuse other versions.
 # Bump on any change to frames, actions, masks, interrupts, teacher behaviour or the game-file layout.
 # sq1-v2: game files store intended_<s> and perturbed_<s> per decision (perturbed steps are 1-step decisions).
-STROKEQ_VERSION = "sq1-v2"
+# sq1-v3: frames carry the trips_60s glob column (frames.TripWindow), which the encoder reads.
+STROKEQ_VERSION = "sq1-v3"

@@ -39,7 +39,7 @@ def teacher():
 
 
 def _frame(session: GameSession) -> Frame:
-    return pack_frame(session.raw, {})  # the mask reads no demand average
+    return pack_frame(session.raw, {}, 0)  # the mask reads no demand average or trip count
 
 
 def _no_offers(frame: Frame) -> Frame:
@@ -313,7 +313,7 @@ def _synthetic_frame(inventory, offers) -> Frame:
     kinds[10, 10], bcolors[10, 10] = 1, 0
     house = [0, 0, 1, 10, 10, 1, 1, 0, 10, 10, 0] + [-1] * 9 + [0, 0, 6, 0, 0, 0, 0, 0]
     offer_cols = [v for o in offers for v in o] + [-1, 0, 0] * (2 - len(offers))
-    glob = [300, 15, 2, 0] + list(inventory) + offer_cols + [len(offers), 0, 0, W, H]
+    glob = [300, 15, 2, 0, 0] + list(inventory) + offer_cols + [len(offers), 0, 0, W, H]
     return Frame(terrain=z.copy(), infra=z.copy(), conn=z.copy(), pending=z.copy(), kinds=kinds, bcolors=bcolors,
                  buildings=np.asarray([house], dtype=np.float32), vehicles=np.zeros((0, 8), dtype=np.float32),
                  signals=np.zeros((0, 2), dtype=np.int16), roundabouts=np.zeros((0, 3), dtype=np.int16),

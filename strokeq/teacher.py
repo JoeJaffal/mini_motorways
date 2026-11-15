@@ -39,7 +39,7 @@ from evolved_rules.session import GameSession
 from evolved_rules.state import CityState
 from strokeq.actions import (GLOBALS, MAXLEN, N_DRAW, OFF_GLOBAL, Action, H, W, decode, encode, from_request,
                              split_long, to_request)
-from strokeq.frames import Frame, ShopDemandAverager, pack_frame
+from strokeq.frames import Frame, ShopDemandAverager, TripWindow, pack_frame
 from strokeq.interrupts import WAIT_MENU, interrupted
 from strokeq.mask import NONE, _Map, legal_mask, may_change, reverse_duplicates
 
@@ -261,6 +261,7 @@ class RecordingSession(GameSession):
         self._burst = -1
         self._burst_open = False
         self._averager = ShopDemandAverager()
+        self._trip_window = TripWindow()
         self._frame: Frame | None = None
         self._masks: FrameMasks | None = None  # of _frame
         self._times: list[float] = []
@@ -344,9 +345,11 @@ class RecordingSession(GameSession):
         return accepted, state
 
     def _observed(self) -> None:
-        """Feed the new observation to the demand averager, pack its frame and add its per-second row."""
+        """Feed the new observation to the demand averager and the trip window, pack its frame and add its
+        per-second row."""
         self._averager.observe(self.raw)
-        self._frame = pack_frame(self.raw, self._averager.averages())
+        self._trip_window.observe(self.raw)
+        self._frame = pack_frame(self.raw, self._averager.averages(), self._trip_window.count())
         self._masks = FrameMasks(self._frame)
         self._times.append(float(self.state.time))
         self._trips.append(int(self.state.trips))
