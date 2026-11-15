@@ -44,7 +44,7 @@ from strokeq.env import PREV0, prev_after
 from strokeq.gamefile import read_game
 from strokeq.labels import burst_set, equivalent_set, hazard_labels, hazard_maps
 from strokeq.mask import legal_mask
-from strokeq.model import StrokeNet, pad_sets, total_loss
+from strokeq.model import StrokeNet, load_model, pad_sets, total_loss  # noqa: F401 (load_model: re-exported)
 from strokeq.version import STROKEQ_VERSION
 
 GAMES_DIR = Path("output") / "strokeq" / "games"
@@ -244,16 +244,6 @@ def _save(obj, path: Path) -> None:
     tmp = path.with_name(path.name + ".tmp")
     torch.save(obj, tmp)
     os.replace(tmp, path)
-
-
-def load_model(path, device="cpu") -> StrokeNet:
-    """The StrokeNet saved in model.pt, in eval mode; ValueError if another STROKEQ_VERSION saved it."""
-    saved = torch.load(path, map_location=device, weights_only=True)
-    if saved["version"] != STROKEQ_VERSION:
-        raise ValueError(f"{path}: model version {saved['version']!r}, this code is {STROKEQ_VERSION!r}")
-    model = StrokeNet(**saved["arch"]).to(device)
-    model.load_state_dict(saved["state_dict"])
-    return model.eval()
 
 
 def _git() -> tuple[str, bool]:

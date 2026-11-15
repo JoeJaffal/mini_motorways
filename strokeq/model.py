@@ -23,6 +23,7 @@ from torch import nn
 from strokeq.actions import GLOBALS, MAXLEN, N_ACTIONS, N_DRAW
 from strokeq.frames import H, W
 from strokeq.labels import HORIZONS
+from strokeq.version import STROKEQ_VERSION
 
 HAZARD_WEIGHT = 0.25  # total = bc + HAZARD_WEIGHT * hazard
 TRIPS_SCALE = 50.0  # the encoder's trips_60s scale
@@ -100,6 +101,17 @@ class StrokeNet(nn.Module):
         logits = torch.cat([draw.reshape(b, N_DRAW), points, self.global_head(pooled)], dim=1)
         return {"logits": logits, "hazard_map": self.hazard_head(x),
                 "gameover": self.gameover_head(pooled).squeeze(1), "trips60": self.trips_head(pooled).squeeze(1)}
+
+
+def load_model(path, device="cpu") -> StrokeNet:
+    """The StrokeNet saved in a model.pt (strokeq.train_bc), in eval mode; ValueError if another STROKEQ_VERSION
+    saved it."""
+    saved = torch.load(path, map_location=device, weights_only=True)
+    if saved["version"] != STROKEQ_VERSION:
+        raise ValueError(f"{path}: model version {saved['version']!r}, this code is {STROKEQ_VERSION!r}")
+    model = StrokeNet(**saved["arch"]).to(device)
+    model.load_state_dict(saved["state_dict"])
+    return model.eval()
 
 
 def pad_sets(sets) -> torch.Tensor:

@@ -19,13 +19,17 @@ Legal strokes fit the road and bridge stock (draw_mask), so the stock never cuts
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from evolved_rules.state import DIRS
 from strokeq.actions import MAXLEN, N_DRAW, decode
 from strokeq.frames import B_COLS, H, W, Frame
-from strokeq.gamefile import GameFile
 from strokeq.mask import _Map, legal_mask
+
+if TYPE_CHECKING:  # type hints only: gamefile imports strokeq.teacher, which play processes must not load
+    from strokeq.gamefile import GameFile
 
 HORIZONS = (60, 120, 300)  # hazard horizons, game-seconds
 GAMEOVER_HORIZON = 300
