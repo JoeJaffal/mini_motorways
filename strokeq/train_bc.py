@@ -3,6 +3,7 @@
     python -m strokeq.train_bc --games output/strokeq/games/<waves or .npz files...> --setting B --flood 1
                                --out output/strokeq/models/<name> --steps N --batch 64 [--overfit 2000]
                                [--eval-heldout <wave>] [--workers 4] [--ckpt-every 1000] [--resume]
+                               [--mask-cache output/strokeq/maskcache]
 
 Each (game file, decision) under the wait setting is one sample: the encoded planes and globals of the decision's
 stored frame with the PrevAction rebuilt along the game's decision list from the moves sent (ruling R4); the
@@ -36,6 +37,12 @@ replay of the old one. --resume is refused when the code changed since the run l
 uncommitted changes under strokeq/, or another encoder_hash: model.encoder_hash, which config.json and model.pt
 store and load_model checks) unless --allow-code-change is given; each resume is recorded in config.json.
 
+--mask-cache ROOT (default off) takes each sample's draw-mask block from the sidecar mask cache (strokeq.maskcache,
+ruling R23) instead of computing it; the masks, and so the samples, are bit-identical either way. Before training,
+every training and held-out game file's cache is checked, and the run is refused when any is missing or stale; a
+worker that meets a stale cache anyway crashes (no silent fallback). Train rows count the window's samples whose mask
+came from the cache (mask_cached).
+
 Exit codes (python -m strokeq.train_bc): 0 done; 1 a crash (a launcher may retry with --resume); 2 a refused run;
 5 (EXIT_NONFINITE) stopped after --max-nonfinite-windows log windows in a row (default 3) in which every step was
 non-finite, before that step's checkpoint (an "abort" row goes to metrics.jsonl). Neither 2 nor 5 is worth a retry.
@@ -54,7 +61,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, IterableDataset, get_worker_info
 
-from strokeq import seeds
+from strokeq import maskcache, seeds
 from strokeq.actions import GLOBALS, OFF_GLOBAL, decode
 from strokeq.encode import CHANNELS, GLOBALS_IN, encode
 from strokeq.env import PREV0, prev_after
@@ -77,7 +84,8 @@ WAIT_1 = OFF_GLOBAL + GLOBALS.index("WAIT_1")  # the waits are the last GLOBALS
 # takes a whitelist on top of it: check_training_seeds.
 NOT_FOR_TRAINING = (seeds.HELDOUT, seeds.DEV, seeds.FINAL) + seeds.AVOID
 # Run-time knobs a resumed run may change.
-RESUME_MAY_CHANGE = ("workers", "log_every", "ckpt_every", "max_nonfinite_windows")
+# mask_cache: the cached masks are bit-identical to computed ones, so switching it changes no sample.
+RESUME_MAY_CHANGE = ("workers", "log_every", "ckpt_every", "max_nonfinite_windows", "mask_cache")
 EXIT_REFUSED = 2  # a refused run (SystemExit with a message): a launcher must not retry it
 EXIT_NONFINITE = 5  # --max-nonfinite-windows log windows in a row had no finite step: a launcher must not retry it
 NOT_RUN_ARGS = ("resume", "allow_code_change")  # flags that are not settings of the run (never compared on resume)
@@ -196,11 +204,15 @@ def select(refs: list[GameRef], limit: int | None = None) -> list[tuple[str, np.
 # --- samples ----------------------------------------------------------------------------------------------------
 
 class _Game:
-    """One loaded game file and the per-game parts of its samples: hazard labels and the PrevAction before each
-    decision (rebuilt from the moves sent, as StrokeEnv sees them)."""
+    """One loaded game file and the per-game parts of its samples: hazard labels, the PrevAction before each
+    decision (rebuilt from the moves sent, as StrokeEnv sees them) and, with mask_cache (a maskcache root), the
+    game's cached draw masks (maskcache.StaleCache when its cache is missing or stale)."""
 
-    def __init__(self, path: str, setting: str):
-        self.gf = read_game(path)
+    def __init__(self, path: str, setting: str, mask_cache: str | None = None):
+        if mask_cache:
+            self.gf, self.masks = maskcache.read_game_and_masks(path, mask_cache)
+        else:
+            self.gf, self.masks = read_game(path), None
         self.hz = hazard_labels(self.gf, setting)
         prevs = [PREV0]
         for a in self.gf.decisions[setting][:-1, 1]:
@@ -227,8 +239,9 @@ def make_sample(game: _Game, k: int, setting: str, flood: bool) -> tuple[dict | 
     hazard and auxiliary labels train either way. "kind" is the game's kind."""
     gf = game.gf
     intended = int(gf.intended[setting][k])
-    frame = gf.frame(gf.decisions[setting][k, 0])
-    mask = legal_mask(frame, setting)
+    fi = int(gf.decisions[setting][k, 0])
+    frame = gf.frame(fi)
+    mask = legal_mask(frame, setting) if game.masks is None else game.masks.mask(fi, frame, setting)
     if not mask[intended]:
         return None, "perturbed" if gf.perturbed[setting][k] else "other"
     kind = str(gf.meta.get("kind"))
@@ -237,15 +250,15 @@ def make_sample(game: _Game, k: int, setting: str, flood: bool) -> tuple[dict | 
     hazard, hazard_w = hazard_maps(game.hz, k)
     sample = {"planes": planes, "glob": glob, "mask": mask, "target": equivalent_set(frame, intended, mask=mask),
               "burst": burst_set(gf, setting, k), "intended": intended, "hazard": hazard, "hazard_w": hazard_w,
-              "bc_weight": 0.0 if bc0 else 1.0, "bc0": bc0, "kind": kind}
+              "bc_weight": 0.0 if bc0 else 1.0, "bc0": bc0, "kind": kind, "mask_cached": game.masks is not None}
     for key in _HAZARD_KEYS:
         sample[key] = float(game.hz[key][k])
     return sample, ""
 
 
-def _load_game(path: str, setting: str) -> _Game:
+def _load_game(path: str, setting: str, mask_cache: str | None = None) -> _Game:
     try:
-        return _Game(path, setting)
+        return _Game(path, setting, mask_cache)
     except Exception as e:  # noqa: BLE001 - re-raised with the game file
         raise RuntimeError(f"could not load game file {path}: {e!r}") from e
 
@@ -262,8 +275,10 @@ class DecisionStream(IterableDataset):
     decisions shuffled together); otherwise one pass in file and decision order. Each sample carries the number of
     decisions this worker skipped since its previous sample (skip_perturbed, skip_other, skip_eps_wait)."""
 
-    def __init__(self, items, setting: str, flood: bool, seed: int = 0, train: bool = True):
+    def __init__(self, items, setting: str, flood: bool, seed: int = 0, train: bool = True,
+                 mask_cache: str | None = None):
         self.items, self.setting, self.flood, self.seed, self.train = items, setting, flood, seed, train
+        self.mask_cache = str(mask_cache) if mask_cache else None
 
     def __iter__(self):
         info = get_worker_info()
@@ -280,7 +295,7 @@ class DecisionStream(IterableDataset):
             yielded = 0
             for start in range(0, len(order), pool):
                 group = [mine[j] for j in order[start:start + pool]]
-                games = [_load_game(p, self.setting) for p, _ in group]
+                games = [_load_game(p, self.setting, self.mask_cache) for p, _ in group]
                 pairs = [(g, int(k)) for g, (_, ks) in enumerate(group) for k in ks]
                 if self.train:
                     pairs = [pairs[j] for j in rng.permutation(len(pairs))]
@@ -317,6 +332,7 @@ def collate(samples: list[dict]) -> dict:
     out["bc_weight"] = torch.as_tensor([s["bc_weight"] for s in samples], dtype=torch.float32)
     out["bc0"] = [s["bc0"] for s in samples]
     out["kind"] = [s["kind"] for s in samples]
+    out["mask_cached"] = sum(bool(s.get("mask_cached")) for s in samples)
     return out
 
 
@@ -352,10 +368,10 @@ def _worker_init(_worker_id: int) -> None:
 
 
 def make_loader(items, setting: str, flood: bool, batch: int, workers: int, seed: int, train: bool,
-                pin: bool = False) -> DataLoader:
+                pin: bool = False, mask_cache: str | None = None) -> DataLoader:
     extra = {"worker_init_fn": _worker_init, "prefetch_factor": 4} if workers else {}
-    return DataLoader(DecisionStream(items, setting, flood, seed, train), batch_size=batch, collate_fn=collate,
-                      num_workers=workers, pin_memory=pin, **extra)
+    return DataLoader(DecisionStream(items, setting, flood, seed, train, mask_cache), batch_size=batch,
+                      collate_fn=collate, num_workers=workers, pin_memory=pin, **extra)
 
 
 # --- training ---------------------------------------------------------------------------------------------------
@@ -410,6 +426,15 @@ def resume_code_problems(config: dict, git: str, dirty: bool, enc: str) -> list[
     return problems
 
 
+def check_mask_cache(root, paths) -> None:
+    """SystemExit when any game file's mask cache under root is missing or stale (maskcache.check_all): a run with
+    --mask-cache never falls back to computed masks part of the way."""
+    bad = maskcache.check_all(root, paths)
+    if bad:
+        raise SystemExit(f"--mask-cache {root}: {len(bad)} of {len(paths)} game files have no valid mask cache "
+                         f"(python -m strokeq.maskcache build); first: " + "; ".join(why for _, why in bad[:3]))
+
+
 def _wave(name: str) -> Path:
     p = Path(name)
     return p if p.exists() else GAMES_DIR / name
@@ -451,6 +476,8 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--resume", action="store_true", help="continue the run in --out from its ckpt.pt")
     p.add_argument("--allow-code-change", action="store_true",
                    help="let --resume cross a git HEAD, dirty strokeq/ or encoder change (recorded in config.json)")
+    p.add_argument("--mask-cache", default=None,
+                   help="sidecar mask cache root (strokeq.maskcache build --out); default off: masks are computed")
     p.add_argument("--max-nonfinite-windows", type=int, default=3,
                    help=f"stop with exit {EXIT_NONFINITE} after this many log windows in a row with no finite step "
                         "(0: never)")
@@ -488,6 +515,8 @@ def main(argv: list[str] | None = None) -> int:
         shared = sorted({r.seed for r in heldout} & {r.seed for r in refs})
         if shared:
             raise SystemExit(f"held-out seeds also in the training files: {shared[:10]}")
+    if args.mask_cache:
+        check_mask_cache(args.mask_cache, [r.path for r in refs] + [r.path for r in heldout or []])
 
     git, dirty = _git()
     enc = encoder_hash()
@@ -548,8 +577,9 @@ def main(argv: list[str] | None = None) -> int:
     model.train()
     if start < args.steps:
         batches = iter(make_loader(items, args.setting, flood, args.batch, args.workers, args.seed + start,
-                                   train=True, pin=amp))
+                                   train=True, pin=amp, mask_cache=args.mask_cache))
         window, waited, t_window, counts = [], 0.0, time.perf_counter(), {}
+        cached = 0  # samples of the window whose mask came from the mask cache
         bad_windows = 0  # log windows in a row in which no step was finite
         for step in range(start + 1, args.steps + 1):
             t0 = time.perf_counter()
@@ -557,6 +587,7 @@ def main(argv: list[str] | None = None) -> int:
             waited += time.perf_counter() - t0
             for why in SKIPS:
                 skipped[why] += batch["skip_" + why]
+            cached += batch["mask_cached"]
             part = batch_counts(batch)
             add_counts(counts, part)
             add_counts(seen, part)
@@ -577,7 +608,7 @@ def main(argv: list[str] | None = None) -> int:
                        "data_wait": waited / elapsed, "skipped_illegal": skipped["perturbed"] + skipped["other"],
                        "skipped_perturbed": skipped["perturbed"], "skipped_other": skipped["other"],
                        **counts, "samples_by_kind_total": dict(seen.get("samples_by_kind", {})),
-                       "bc_samples_total": seen.get("bc_samples", 0)}
+                       "bc_samples_total": seen.get("bc_samples", 0), "mask_cached": cached}
                 if amp:
                     row["gpu_mem_gb"] = torch.cuda.max_memory_allocated(device) / 1024 ** 3
                 _append(metrics_path, row)
@@ -590,7 +621,7 @@ def main(argv: list[str] | None = None) -> int:
                     _append(metrics_path, {"kind": "abort", "step": step, "reason": "nonfinite", "message": msg})
                     print(msg, file=sys.stderr, flush=True)
                     return EXIT_NONFINITE
-                window, waited, t_window, counts = [], 0.0, time.perf_counter(), {}
+                window, waited, t_window, counts, cached = [], 0.0, time.perf_counter(), {}, 0
             if step % args.ckpt_every == 0 or step == args.steps:
                 checkpoint(step)
         del batches
@@ -601,10 +632,11 @@ def main(argv: list[str] | None = None) -> int:
     reports = {}
     if args.overfit:
         reports["g0_overfit"] = g0_report(model, [r.path for r in refs], args.setting, flood=flood,
-                                          limit=args.overfit, batch=args.batch, workers=args.workers)
+                                          limit=args.overfit, batch=args.batch, workers=args.workers,
+                                          mask_cache=args.mask_cache)
     if heldout:
         reports["g0_heldout"] = g0_report(model, [r.path for r in heldout], args.setting, flood=flood,
-                                          batch=args.batch, workers=args.workers)
+                                          batch=args.batch, workers=args.workers, mask_cache=args.mask_cache)
     for kind, rep in reports.items():
         row = {"kind": kind, "step": args.steps, **rep}
         _append(metrics_path, row)
@@ -621,7 +653,7 @@ def _rate(hits: int, n: int) -> float | None:
 
 @torch.no_grad()
 def g0_report(model, files, setting: str = "B", *, flood: bool = True, limit: int | None = None, batch: int = 64,
-              workers: int = 4) -> dict:
+              workers: int = 4, mask_cache: str | None = None) -> dict:
     """G0 metrics of model on the decisions of files (game files or wave folders; the first limit decisions in
     file order when limit is given), with the masked argmax / top-5 the student plays with:
 
@@ -644,7 +676,8 @@ def g0_report(model, files, setting: str = "B", *, flood: bool = True, limit: in
     device = param.device if param is not None else torch.device("cpu")
     amp = device.type == "cuda"
     items = select(index_games(list_games(files), setting), limit)
-    loader = make_loader(items, setting, flood, batch, workers, seed=0, train=False, pin=amp)
+    loader = make_loader(items, setting, flood, batch, workers, seed=0, train=False, pin=amp,
+                         mask_cache=mask_cache)
     was_training = model.training
     model.eval()
     c = dict.fromkeys(("n", "top1", "n_nonwait", "top5_nonwait", "n_nonwait_noupgrade", "top5_nonwait_noupgrade",
