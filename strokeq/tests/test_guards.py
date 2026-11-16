@@ -103,13 +103,16 @@ if sys.platform == "win32":
     c = PMC(); c.cb = ctypes.sizeof(c)
     assert k32.K32GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(c), c.cb)
     print(c.PrivateUsage // 2**20)
+import torch  # after the commit probe: torch's own import commits more
+print("torch_threads", torch.get_num_threads())
 """
 
 
 def test_blas_threads_default_to_one():
-    """Importing strokeq sets OPENBLAS_NUM_THREADS and MKL_NUM_THREADS to 1 (unless already set) before numpy loads,
-    so a process does not commit 0.5 GB of OpenBLAS buffers per BLAS copy; OMP_NUM_THREADS is left alone (it would
-    cap torch's intra-op threads in the trainer)."""
+    """Importing strokeq sets OPENBLAS_NUM_THREADS to 1 (unless already set) before numpy loads, so a process does
+    not commit 0.5 GB of OpenBLAS buffers per BLAS copy (pip numpy and scipy both link OpenBLAS). MKL_NUM_THREADS and
+    OMP_NUM_THREADS are left alone: either one caps torch's intra-op threads, and the trainer's main process and
+    foresee need more than one (final re-review M1, ruling R25)."""
     import os
     import sys
 
@@ -120,12 +123,14 @@ def test_blas_threads_default_to_one():
                          text=True, timeout=120)
     assert out.returncode == 0, out.stderr
     lines = out.stdout.split()
-    assert lines[:3] == ["1", "1", "None"], out.stdout
+    assert lines[:3] == ["1", "None", "None"], out.stdout
     if sys.platform == "win32":
         assert int(lines[3]) < 300, f"strokeq.encode import commits {lines[3]} MB"
+    threads = int(lines[lines.index("torch_threads") + 1])
+    assert threads > 1 or (os.cpu_count() or 1) == 1, f"torch has {threads} intra-op thread(s) after import strokeq"
 
     env["OPENBLAS_NUM_THREADS"] = "3"  # an explicit setting wins
     out = subprocess.run([sys.executable, "-c", _THREADS_PROBE], cwd=ROOT, env=env, capture_output=True,
                          text=True, timeout=120)
     assert out.returncode == 0, out.stderr
-    assert out.stdout.split()[:2] == ["3", "1"], out.stdout
+    assert out.stdout.split()[:2] == ["3", "None"], out.stdout
