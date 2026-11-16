@@ -32,7 +32,9 @@ The --out folder gets config.json (STROKEQ_VERSION, args, model arch, training s
 scheduler and scaler state every --ckpt-every steps and at the end), model.pt (the final weights, load_model) and
 g0.json. --resume continues from ckpt.pt with the same settings (only RESUME_MAY_CHANGE may differ); rows past the
 checkpoint are dropped, and the data stream is reseeded with the step, so a resumed run sees a new order, not a
-replay of the old one.
+replay of the old one. --resume is refused when the code changed since the run last ran (another git HEAD,
+uncommitted changes under strokeq/, or another encoder_hash: model.encoder_hash, which config.json and model.pt
+store and load_model checks) unless --allow-code-change is given; each resume is recorded in config.json.
 
 Exit codes (python -m strokeq.train_bc): 0 done; 1 a crash (a launcher may retry with --resume); 2 a refused run;
 5 (EXIT_NONFINITE) stopped after --max-nonfinite-windows log windows in a row (default 3) in which every step was
@@ -43,7 +45,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
 import sys
 import time
 from dataclasses import dataclass
@@ -60,8 +61,8 @@ from strokeq.env import PREV0, prev_after
 from strokeq.gamefile import read_game
 from strokeq.labels import burst_set, equivalent_set, hazard_labels, hazard_maps
 from strokeq.mask import legal_mask
-from strokeq.model import StrokeNet, load_model, pad_sets, total_loss  # noqa: F401 (load_model: re-exported)
-from strokeq.runlog import read_jsonl, write_jsonl
+from strokeq.model import StrokeNet, encoder_hash, load_model, pad_sets, total_loss  # noqa: F401 (re-exported)
+from strokeq.runlog import git_state, read_jsonl, write_jsonl
 from strokeq.teacher import PERTURB_SCHEME
 from strokeq.version import STROKEQ_VERSION
 
@@ -79,7 +80,7 @@ NOT_FOR_TRAINING = (seeds.HELDOUT, seeds.DEV, seeds.FINAL) + seeds.AVOID
 RESUME_MAY_CHANGE = ("workers", "log_every", "ckpt_every", "max_nonfinite_windows")
 EXIT_REFUSED = 2  # a refused run (SystemExit with a message): a launcher must not retry it
 EXIT_NONFINITE = 5  # --max-nonfinite-windows log windows in a row had no finite step: a launcher must not retry it
-_REPO = Path(__file__).resolve().parents[1]
+NOT_RUN_ARGS = ("resume", "allow_code_change")  # flags that are not settings of the run (never compared on resume)
 _HAZARD_KEYS = ("gameover", "gameover_mask", "trips60", "trips60_mask")
 SKIPS = ("perturbed", "other")  # why make_sample skips a decision (its intended action is illegal, ruling R12)
 BC0 = ("weak", "eps_wait")  # why a sample has bc_weight 0 (rulings R18, R19, R32)
@@ -377,10 +378,24 @@ def _save(obj, path: Path) -> None:
 
 
 def _git() -> tuple[str, bool]:
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=_REPO, capture_output=True, text=True, timeout=30)
-    dirty = subprocess.run(["git", "status", "--porcelain", "--", "strokeq"], cwd=_REPO, capture_output=True,
-                           text=True, timeout=30)
-    return head.stdout.strip(), bool(dirty.stdout.strip())
+    """(HEAD, whether strokeq/ has uncommitted changes)."""
+    return git_state(("strokeq",))
+
+
+def resume_code_problems(config: dict, git: str, dirty: bool, enc: str) -> list[str]:
+    """Why resuming the run of config on this code would cross a code change: a git HEAD other than the one the run
+    last ran on (its latest resume's, else its start's), uncommitted changes under strokeq/, or an encoder_hash other
+    than the run's (a run from before encoder hashes has none). Empty when the code is the same."""
+    last = config["resumes"][-1] if config.get("resumes") else config
+    problems = []
+    if git != last.get("git"):
+        problems.append(f"git HEAD {git[:12] or '?'} is not the run's {str(last.get('git'))[:12]}")
+    if dirty:
+        problems.append("strokeq/ has uncommitted changes")
+    run_enc = last.get("encoder_hash", config.get("encoder_hash"))
+    if enc != run_enc:
+        problems.append(f"encoder_hash {enc[:12]}.. is not the run's {str(run_enc)[:12]}")
+    return problems
 
 
 def _wave(name: str) -> Path:
@@ -422,6 +437,8 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--log-every", type=int, default=50)
     p.add_argument("--ckpt-every", type=int, default=1000)
     p.add_argument("--resume", action="store_true", help="continue the run in --out from its ckpt.pt")
+    p.add_argument("--allow-code-change", action="store_true",
+                   help="let --resume cross a git HEAD, dirty strokeq/ or encoder change (recorded in config.json)")
     p.add_argument("--max-nonfinite-windows", type=int, default=3,
                    help=f"stop with exit {EXIT_NONFINITE} after this many log windows in a row with no finite step "
                         "(0: never)")
@@ -430,7 +447,7 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    run_args = {k: v for k, v in vars(args).items() if k != "resume"}
+    run_args = {k: v for k, v in vars(args).items() if k not in NOT_RUN_ARGS}
     out = Path(args.out)
     config_path, ckpt_path, metrics_path = out / "config.json", out / "ckpt.pt", out / "metrics.jsonl"
     device = torch.device(args.device)
@@ -455,6 +472,8 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"held-out seeds also in the training files: {shared[:10]}")
 
     git, dirty = _git()
+    enc = encoder_hash()
+    code_problems: list[str] = []
     arch = {"in_ch": len(CHANNELS), "n_glob": len(GLOBALS_IN), "width": 32, "levels": 4}
     if config_path.exists():
         if not args.resume:
@@ -466,6 +485,13 @@ def main(argv: list[str] | None = None) -> int:
         if changed:
             raise SystemExit(f"--resume with other settings than {config_path}: {changed}")
         check_resume_seeds(config, refs)
+        code_problems = resume_code_problems(config, git, dirty, enc)
+        if code_problems and not args.allow_code_change:
+            raise SystemExit(f"--resume refused, the code changed since the run last ran: {'; '.join(code_problems)} "
+                             "(pass --allow-code-change to resume anyway; it is recorded in config.json)")
+        if code_problems:
+            print(f"warning: resuming across a code change (--allow-code-change): {'; '.join(code_problems)}",
+                  file=sys.stderr, flush=True)
     elif args.resume:
         raise SystemExit(f"nothing to resume in {out}")
     else:
@@ -473,7 +499,7 @@ def main(argv: list[str] | None = None) -> int:
         config = {"version": STROKEQ_VERSION, "args": run_args, "arch": arch, "seeds": [r.seed for r in refs],
                   "kinds": sorted({r.kind for r in refs}), "decisions": sum(len(ks) for _, ks in items),
                   "heldout_seeds": [r.seed for r in heldout] if heldout else None, "git": git, "git_dirty": dirty,
-                  "resumes": []}
+                  "encoder_hash": enc, "resumes": []}
         config_path.write_text(json.dumps(config, indent=1), encoding="utf-8")
 
     torch.manual_seed(args.seed)
@@ -493,7 +519,8 @@ def main(argv: list[str] | None = None) -> int:
             skipped = {why: ckpt["skipped"].get(why, 0) for why in SKIPS}
             seen = ckpt.get("seen", {})  # checkpoints before the bc_weight change have no sample counts
         _drop_rows_after(metrics_path, start)
-        config["resumes"].append({"step": start, "git": git, "git_dirty": dirty})
+        config["resumes"].append({"step": start, "git": git, "git_dirty": dirty, "encoder_hash": enc,
+                                  "allow_code_change": bool(code_problems), "code_changes": code_problems})
         config_path.write_text(json.dumps(config, indent=1), encoding="utf-8")
 
     def checkpoint(step: int) -> None:
@@ -550,7 +577,8 @@ def main(argv: list[str] | None = None) -> int:
                 checkpoint(step)
         del batches
 
-    _save({"version": STROKEQ_VERSION, "arch": arch, "state_dict": model.state_dict()}, out / "model.pt")
+    _save({"version": STROKEQ_VERSION, "arch": arch, "state_dict": model.state_dict(), "encoder_hash": enc},
+          out / "model.pt")
     model.eval()
     reports = {}
     if args.overfit:

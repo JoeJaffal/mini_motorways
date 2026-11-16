@@ -36,6 +36,16 @@ def games(host, tmp_path_factory):
     return paths
 
 
+HEAD = train_bc.git_state()[0]
+
+
+@pytest.fixture(autouse=True)
+def _same_code(monkeypatch):
+    """Every run here sees the same, clean code (the HEAD of this checkout), so --resume works while strokeq/ has
+    uncommitted edits; test_resume_refuses_code_change patches _git itself."""
+    monkeypatch.setattr(train_bc, "_git", lambda: (HEAD, False))
+
+
 def _argv(games, out, steps, *extra):
     return ["--games", *map(str, games), "--setting", "B", "--flood", "1", "--out", str(out), "--steps", str(steps),
             "--batch", "8", "--overfit", "40", "--device", "cpu", "--workers", "0", "--log-every", "1", "--allow-smoke", *extra]
@@ -60,6 +70,8 @@ def test_train_smoke(games, tmp_path):
     assert config["version"] == STROKEQ_VERSION
     assert config["seeds"] == list(SEEDS)
     assert len(config["git"]) == 40
+    assert config["encoder_hash"] == train_bc.encoder_hash()
+    assert torch.load(out / "model.pt", weights_only=True)["encoder_hash"] == train_bc.encoder_hash()
     assert config["args"]["steps"] == 30 and config["args"]["overfit"] == 40
 
     overfit = _rows(out, "g0_overfit")
@@ -379,3 +391,41 @@ def test_cli_refusal_exit_code(games, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["train_bc"] + [a for a in _argv(games, tmp_path / "m", 2) if a != "--allow-smoke"])
     assert train_bc._cli() == train_bc.EXIT_REFUSED
     assert "SMOKE" in capsys.readouterr().err
+
+
+
+# --- encoder hash and code-change refusal on --resume (pre-Task-13 hardening item 3) ------------------------------
+
+def test_resume_refuses_code_change(games, tmp_path, monkeypatch, capsys):
+    """--resume is refused on another git HEAD, a dirty strokeq/ or another encoder hash, unless --allow-code-change
+    is given; the override is recorded in config.json and the next resume compares against the code it recorded."""
+    out = tmp_path / "model"
+    argv = _argv(games, out, 2)
+    assert train_bc.main(argv) == 0
+    for state, match in ((("0" * 40, False), "git HEAD"), ((HEAD, True), "uncommitted")):
+        monkeypatch.setattr(train_bc, "_git", lambda state=state: state)
+        with pytest.raises(SystemExit, match=match):
+            train_bc.main(argv + ["--resume"])
+    monkeypatch.setattr(train_bc, "_git", lambda: (HEAD, False))
+    monkeypatch.setattr(train_bc, "encoder_hash", lambda: "f" * 64)
+    with pytest.raises(SystemExit, match="encoder_hash"):
+        train_bc.main(argv + ["--resume"])
+    assert json.loads((out / "config.json").read_text())["resumes"] == []
+
+    monkeypatch.setattr(train_bc, "_git", lambda: ("1" * 40, False))
+    assert train_bc.main(argv + ["--resume", "--allow-code-change"]) == 0  # the override is not a run setting
+    assert "code change" in capsys.readouterr().err
+    (resume,) = json.loads((out / "config.json").read_text())["resumes"]
+    assert resume["allow_code_change"] is True and resume["git"] == "1" * 40 and resume["encoder_hash"] == "f" * 64
+    assert len(resume["code_changes"]) == 2
+    assert train_bc.main(argv + ["--resume"]) == 0  # same code as the last resume: no override needed
+    resumes = json.loads((out / "config.json").read_text())["resumes"]
+    assert resumes[-1]["allow_code_change"] is False and resumes[-1]["code_changes"] == []
+
+
+def test_resume_problems_of_a_legacy_run():
+    """A run from before encoder hashes (no encoder_hash in config.json) cannot be resumed without the override."""
+    config = {"git": HEAD, "resumes": []}
+    assert train_bc.resume_code_problems(config, HEAD, False, "e" * 64) == ["encoder_hash eeeeeeeeeeee.. is not the "
+                                                                             "run's None"]
+    assert train_bc.resume_code_problems({**config, "encoder_hash": "e" * 64}, HEAD, False, "e" * 64) == []

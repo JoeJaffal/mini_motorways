@@ -16,6 +16,12 @@ Heads, all at full resolution except the pooled ones:
 """
 from __future__ import annotations
 
+import functools
+import hashlib
+import json
+import sys
+from pathlib import Path
+
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -29,6 +35,7 @@ HAZARD_WEIGHT = 0.25  # total = bc + HAZARD_WEIGHT * hazard
 TRIPS_SCALE = 50.0  # the encoder's trips_60s scale
 ILLEGAL_LOGIT = -1e9
 GLOB_EMBED = 64
+ENCODE_PY = Path(__file__).with_name("encode.py")
 
 
 def _groups(ch: int) -> int:
@@ -103,12 +110,42 @@ class StrokeNet(nn.Module):
                 "gameover": self.gameover_head(pooled).squeeze(1), "trips60": self.trips_head(pooled).squeeze(1)}
 
 
-def load_model(path, device="cpu") -> StrokeNet:
+@functools.lru_cache(maxsize=1)
+def encoder_hash() -> str:
+    """sha256 of the encoder a model is trained on: encode.CHANNELS, encode.GLOBALS_IN and the source of encode.py
+    with its line endings normalised to LF (a CRLF and an LF checkout of the same commit agree). Stored in model.pt
+    and config.json by train_bc and checked by load_model, so a model never meets an encoder whose code changed
+    while the planes kept their shapes."""
+    from strokeq.encode import CHANNELS, GLOBALS_IN
+    h = hashlib.sha256()
+    h.update(json.dumps({"channels": list(CHANNELS), "globals_in": list(GLOBALS_IN)}).encode("utf-8"))
+    h.update(b"\0")
+    h.update(ENCODE_PY.read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()
+
+
+def check_encoder_hash(saved_hash: str | None, where, allow_legacy: bool = False) -> None:
+    """ValueError when saved_hash (a model's or run's encoder_hash) is not this code's encoder_hash(); a missing
+    hash (a legacy model, saved before the hash existed) passes only with allow_legacy, and then with a warning."""
+    if saved_hash is None:
+        if not allow_legacy:
+            raise ValueError(f"{where}: no encoder_hash (a legacy model saved before encoder hashes); pass "
+                             "allow_legacy / --allow-legacy to load it anyway")
+        print(f"warning: {where} has no encoder_hash (legacy); loading it on the say-so of --allow-legacy, "
+              "without proof that its encoder equals this code's", file=sys.stderr, flush=True)
+    elif saved_hash != encoder_hash():
+        raise ValueError(f"{where}: encoder_hash {saved_hash[:12]}.. differs from this code's {encoder_hash()[:12]}.. "
+                         "(encode.py, CHANNELS or GLOBALS_IN changed since it was trained)")
+
+
+def load_model(path, device="cpu", allow_legacy: bool = False) -> StrokeNet:
     """The StrokeNet saved in a model.pt (strokeq.train_bc), in eval mode; ValueError if another STROKEQ_VERSION
-    saved it."""
+    saved it, or if its encoder_hash differs from this code's (check_encoder_hash; a model.pt without one loads only
+    with allow_legacy, with a warning)."""
     saved = torch.load(path, map_location=device, weights_only=True)
     if saved["version"] != STROKEQ_VERSION:
         raise ValueError(f"{path}: model version {saved['version']!r}, this code is {STROKEQ_VERSION!r}")
+    check_encoder_hash(saved.get("encoder_hash"), path, allow_legacy)
     model = StrokeNet(**saved["arch"]).to(device)
     model.load_state_dict(saved["state_dict"])
     return model.eval()

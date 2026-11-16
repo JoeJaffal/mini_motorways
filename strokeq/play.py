@@ -15,7 +15,10 @@ histogram, terminated, the replay path and wall_s; replay-verified games add ver
 replays/<seed>.json and summary.json (over every ok game in games.jsonl). noop_draws are accepted draws that
 changed no link bit of the frame. --verify-sample N replay-verifies N games spread evenly over the seed list
 (evolved_rules.verify). A run resumes: seeds with an ok line in games.jsonl are skipped, failed ones are played
-again, and a run whose settings differ from its config.json is refused. A games.jsonl whose last line an OS crash
+again, and a run whose settings differ from its config.json is refused, as is one whose code changed since it
+last ran (another git HEAD, uncommitted changes under strokeq/, another encoder_hash) unless --allow-code-change is
+given (each continuation is recorded in config.json's continues). A model whose encoder_hash differs from this
+code's is refused; one saved before encoder hashes needs --allow-legacy (model.load_model). A games.jsonl whose last line an OS crash
 truncated (or filled with NUL bytes) is rewritten without it, with a message; a bad line before the last one is
 refused as corruption. Games are verified when they are played,
 so a resume does not verify seeds played before it.
@@ -48,8 +51,8 @@ from evolved_rules.host import Host, HostError
 from strokeq.actions import decode
 from strokeq.encode import encode
 from strokeq.env import StrokeEnv
-from strokeq.model import load_model
-from strokeq.runlog import read_jsonl, repair_jsonl
+from strokeq.model import check_encoder_hash, encoder_hash, load_model
+from strokeq.runlog import git_state, read_jsonl, repair_jsonl
 from strokeq import seeds as seed_blocks
 from strokeq.version import STROKEQ_VERSION
 
@@ -97,14 +100,21 @@ def verify_sample(seeds: list[int], n: int) -> set[int]:
     return {seeds[i * len(seeds) // n] for i in range(n)}
 
 
-def model_settings(model_path) -> dict:
+def model_settings(model_path, allow_legacy: bool = False) -> dict:
     """flood and setting of a trained model, from config.json next to its model.pt; ValueError for a model folder
-    of another STROKEQ_VERSION."""
+    of another STROKEQ_VERSION, or whose encoder_hash differs from this code's (one without an encoder_hash, from
+    before the hash existed, passes only with allow_legacy; model.check_encoder_hash)."""
     config_path = Path(model_path).with_name("config.json")
     config = json.loads(config_path.read_text(encoding="utf-8"))
     if config.get("version") != STROKEQ_VERSION:
         raise ValueError(f"{config_path}: version {config.get('version')!r}, this code is {STROKEQ_VERSION!r}")
+    check_encoder_hash(config.get("encoder_hash"), config_path, allow_legacy)
     return {"flood": bool(config["args"]["flood"]), "setting": str(config["args"]["setting"])}
+
+
+def _git() -> tuple[str, bool]:
+    """(HEAD, whether strokeq/ has uncommitted changes)."""
+    return git_state(("strokeq",))
 
 
 class Student:
@@ -160,7 +170,8 @@ class Worker:
         self.verify = verify
         self.host_factory = host_factory
         self.host = None
-        self.student = Student(load_model(config["model"]), config["flood"])
+        self.student = Student(load_model(config["model"], allow_legacy=config.get("allow_legacy", False)),
+                               config["flood"])
 
     def play(self, seed: int) -> dict:
         c = self.config
@@ -280,6 +291,10 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=Path, default=RUNS_DIR, help="folder of the runs")
     p.add_argument("--allow-block", action="append", choices=OPTIONAL_BLOCKS, default=None,
                    help="also allow seeds of this block (repeatable); recorded in config.json")
+    p.add_argument("--allow-legacy", action="store_true",
+                   help="play a model saved before encoder hashes (model.load_model), with a warning")
+    p.add_argument("--allow-code-change", action="store_true",
+                   help="continue a run across a git HEAD, dirty strokeq/ or encoder change (recorded)")
     return p
 
 
@@ -298,21 +313,44 @@ def main(argv: list[str] | None = None, host_factory=Host) -> int:
         print("refused: --workers must be at least 1", file=sys.stderr)
         return 2
     model_path = args.model.resolve()
-    settings = model_settings(model_path)
+    try:
+        settings = model_settings(model_path, args.allow_legacy)
+    except ValueError as e:
+        print(f"refused: {e}", file=sys.stderr)
+        return 2
     config = {"version": STROKEQ_VERSION, "model": str(model_path), "model_sha256": _model_sha256(model_path),
               "setting": args.setting or settings["setting"], "model_setting": settings["setting"],
               "flood": settings["flood"], "cap_s": args.cap_s}
+    git, dirty = _git()
+    enc = encoder_hash()
     run_dir = args.out / args.run
     config_path = run_dir / "config.json"
+    continues: list[dict] = []
     if config_path.exists():
-        old = json.loads(config_path.read_text(encoding="utf-8"))
-        old = {k: old.get(k) for k in config}
+        written = json.loads(config_path.read_text(encoding="utf-8"))
+        old = {k: written.get(k) for k in config}
         if old != config:
             print(f"refused: {config_path} was written with other settings: {old} (now {config})", file=sys.stderr)
             return 2
+        continues = list(written.get("continues", []))
+        last = continues[-1] if continues else written
+        problems = ([f"git HEAD {git[:12] or '?'} is not the run's {str(last.get('git'))[:12]}"]
+                    * (git != last.get("git")) + ["strokeq/ has uncommitted changes"] * dirty
+                    + [f"encoder_hash {enc[:12]}.. is not the run's {str(last.get('encoder_hash'))[:12]}"]
+                    * (enc != last.get("encoder_hash")))
+        if problems and not args.allow_code_change:
+            print(f"refused: {run_dir} would continue across a code change: {'; '.join(problems)} (pass "
+                  "--allow-code-change to continue anyway; it is recorded in config.json)", file=sys.stderr)
+            return 2
+        continues.append({"git": git, "git_dirty": dirty, "encoder_hash": enc,
+                          "allow_code_change": bool(problems), "code_changes": problems})
+    config["allow_legacy"] = bool(args.allow_legacy)  # read by the workers; not compared on a continuation
     (run_dir / "replays").mkdir(parents=True, exist_ok=True)
+    first = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
     _write_json(config_path, {**config, "seeds": args.seeds, "workers": args.workers,
-                              "verify_sample": args.verify_sample, "allow_block": allow_block})
+                              "verify_sample": args.verify_sample, "allow_block": allow_block,
+                              "git": first.get("git", git), "git_dirty": first.get("git_dirty", dirty),
+                              "encoder_hash": first.get("encoder_hash", enc), "continues": continues})
     for stale in (run_dir / "replays").glob("*.tmp"):
         stale.unlink()
 

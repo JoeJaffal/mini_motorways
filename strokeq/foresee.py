@@ -344,6 +344,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--batch", type=int, default=64)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--out", required=True, help="the report's JSON path")
+    p.add_argument("--allow-legacy", action="store_true",
+                   help="load a model.pt saved before encoder hashes (model.load_model), with a warning")
     args = p.parse_args(argv)
 
     config_path = Path(args.model).with_name("config.json")
@@ -352,7 +354,7 @@ def main(argv: list[str] | None = None) -> int:
     flood = bool(args.flood if args.flood is not None else run.get("flood", 1))
     heldout = [_wave(h) for h in args.heldout]
     check_unseen(args.model, heldout, setting)
-    model = load_model(args.model, args.device)
+    model = load_model(args.model, args.device, allow_legacy=args.allow_legacy)
     report = g0b(model, heldout, train_files=[_wave(t) for t in args.train],
                  setting=setting, flood=flood, n_boot=args.boot, seed=args.seed, batch=args.batch,
                  log=lambda msg: print(msg, flush=True))

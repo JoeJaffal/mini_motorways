@@ -9,7 +9,9 @@ torch = pytest.importorskip("torch")
 from strokeq.actions import MAXLEN, N_ACTIONS, Action, encode  # noqa: E402
 from strokeq.encode import CHANNELS, GLOBALS_IN  # noqa: E402
 from strokeq.frames import H, W  # noqa: E402
-from strokeq.model import HAZARD_WEIGHT, StrokeNet, bc_loss, hazard_loss, pad_sets, total_loss  # noqa: E402
+from strokeq.model import (HAZARD_WEIGHT, StrokeNet, bc_loss, encoder_hash, hazard_loss, load_model,  # noqa: E402
+                           pad_sets, total_loss)
+from strokeq.version import STROKEQ_VERSION  # noqa: E402
 
 
 def _net() -> StrokeNet:
@@ -110,3 +112,37 @@ def test_bc_loss_weighted():
     zero.backward()
     assert torch.equal(logits.grad, torch.zeros_like(logits))
     assert torch.equal(bc_loss(logits, mask, sets, weight=torch.zeros(3), reduction="none"), per)
+
+
+
+def test_encoder_hash_and_load_model(tmp_path, monkeypatch, capsys):
+    """encoder_hash covers CHANNELS, GLOBALS_IN and encode.py with line endings normalised; load_model refuses a
+    model.pt with another hash, and one without a hash (legacy) unless allow_legacy, which warns."""
+    from strokeq import model as model_mod
+    h = encoder_hash()
+    assert len(h) == 64 and h == encoder_hash()
+    src = model_mod.ENCODE_PY.read_bytes().replace(b"\r\n", b"\n")
+    for variant, same in ((src.replace(b"\n", b"\r\n"), True), (src + b"# x\n", False)):
+        alt = tmp_path / "encode.py"
+        alt.write_bytes(variant)
+        monkeypatch.setattr(model_mod, "ENCODE_PY", alt)
+        model_mod.encoder_hash.cache_clear()
+        assert (model_mod.encoder_hash() == h) == same
+    monkeypatch.undo()
+    model_mod.encoder_hash.cache_clear()
+    assert encoder_hash() == h
+
+    net = StrokeNet(len(CHANNELS), len(GLOBALS_IN), width=8)
+    base = {"version": STROKEQ_VERSION, "arch": {"in_ch": len(CHANNELS), "n_glob": len(GLOBALS_IN), "width": 8},
+            "state_dict": net.state_dict()}
+    torch.save({**base, "encoder_hash": h}, tmp_path / "ok.pt")
+    torch.save(base, tmp_path / "legacy.pt")
+    torch.save({**base, "encoder_hash": "0" * 64}, tmp_path / "other.pt")
+    assert not load_model(tmp_path / "ok.pt").training
+    with pytest.raises(ValueError, match="legacy"):
+        load_model(tmp_path / "legacy.pt")
+    load_model(tmp_path / "legacy.pt", allow_legacy=True)
+    assert "warning" in capsys.readouterr().err
+    for allow in (False, True):
+        with pytest.raises(ValueError, match="encoder_hash"):
+            load_model(tmp_path / "other.pt", allow_legacy=allow)

@@ -13,6 +13,7 @@ torch = pytest.importorskip("torch")
 from strokeq import play  # noqa: E402
 from strokeq.actions import N_ACTIONS  # noqa: E402
 from strokeq.encode import CHANNELS, GLOBALS_IN  # noqa: E402
+from strokeq.model import encoder_hash  # noqa: E402
 from strokeq.tests.conftest import skip_without_host_dll  # noqa: E402
 from strokeq.tests.helpers import WORKTREE  # noqa: E402
 from strokeq.version import STROKEQ_VERSION  # noqa: E402
@@ -49,8 +50,10 @@ def _save_student(folder, setting: str = "B", flood: int = 1, seed: int = 0):
     folder.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(seed)
     model = StrokeNet(**ARCH)
-    torch.save({"version": STROKEQ_VERSION, "arch": ARCH, "state_dict": model.state_dict()}, folder / "model.pt")
-    config = {"version": STROKEQ_VERSION, "args": {"setting": setting, "flood": flood}, "arch": ARCH}
+    torch.save({"version": STROKEQ_VERSION, "arch": ARCH, "state_dict": model.state_dict(),
+                "encoder_hash": encoder_hash()}, folder / "model.pt")
+    config = {"version": STROKEQ_VERSION, "args": {"setting": setting, "flood": flood}, "arch": ARCH,
+              "encoder_hash": encoder_hash()}
     (folder / "config.json").write_text(json.dumps(config), encoding="utf-8")
     return folder / "model.pt"
 
@@ -195,8 +198,10 @@ def test_greedy_is_masked_argmax(monkeypatch):
 
 # --- resume and verification ------------------------------------------------------------------------------------
 
-def test_play_resume(student, tmp_path):
+def test_play_resume(student, tmp_path, monkeypatch):
     skip_without_host_dll()
+    head = play.git_state()[0]
+    monkeypatch.setattr(play, "_git", lambda: (head, False))  # the same, clean code throughout
     run = tmp_path / "t"
     assert play.main(_argv(student, tmp_path, "60501-60502", "--workers", "1", "--cap-s", "60")) == 0
     first = _rows(run)
@@ -222,6 +227,18 @@ def test_play_resume(student, tmp_path):
 
     # A resume with other settings is refused before any game is played.
     assert play.main(_argv(student, tmp_path, "60501-60504", "--workers", "1", "--cap-s", "90")) == 2
+    assert len(_rows(run)) == 4
+
+    # So is a continuation across a code change, unless --allow-code-change (recorded in config.json).
+    monkeypatch.setattr(play, "_git", lambda: ("0" * 40, False))
+    assert play.main(_argv(student, tmp_path, "60501-60503", "--workers", "1", "--cap-s", "60")) == 2
+    monkeypatch.setattr(play, "_git", lambda: (head, True))
+    assert play.main(_argv(student, tmp_path, "60501-60503", "--workers", "1", "--cap-s", "60")) == 2
+    assert play.main(_argv(student, tmp_path, "60501-60503", "--workers", "1", "--cap-s", "60",
+                           "--allow-code-change")) == 0  # every seed is done: nothing is played
+    config = json.loads((run / "config.json").read_text(encoding="utf-8"))
+    assert config["git"] == head and config["continues"][-1]["allow_code_change"] is True
+    assert config["continues"][-1]["code_changes"] == ["strokeq/ has uncommitted changes"]
     assert len(_rows(run)) == 4
 
 
@@ -267,3 +284,23 @@ def test_block_guard_cli(student, tmp_path, capsys):
     with pytest.raises(SystemExit):
         play.main(_argv(student, tmp_path, "61000", "--allow-block", "final"))
     assert not (tmp_path / "t").exists()
+
+
+
+# --- encoder hash (pre-Task-13 hardening item 3) ------------------------------------------------------------------
+
+def test_legacy_or_other_encoder_model_refused(tmp_path, capsys):
+    """A model folder without an encoder_hash (saved before the hash existed) is refused unless --allow-legacy; one
+    with another encoder_hash always is. The refusal comes before any run folder is made."""
+    folder = _save_student(tmp_path / "legacy")
+    config = json.loads((folder.parent / "config.json").read_text(encoding="utf-8"))
+    del config["encoder_hash"]
+    (folder.parent / "config.json").write_text(json.dumps(config), encoding="utf-8")
+    assert play.main(_argv(folder, tmp_path, "60500")) == 2
+    assert "legacy" in capsys.readouterr().err and not (tmp_path / "t").exists()
+    assert play.model_settings(folder, allow_legacy=True)["setting"] == "B"
+    assert "warning" in capsys.readouterr().err
+    config["encoder_hash"] = "0" * 64
+    (folder.parent / "config.json").write_text(json.dumps(config), encoding="utf-8")
+    assert play.main(_argv(folder, tmp_path, "60500", "--allow-legacy")) == 2
+    assert "encoder_hash" in capsys.readouterr().err
