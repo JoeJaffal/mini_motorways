@@ -429,3 +429,22 @@ def test_resume_problems_of_a_legacy_run():
     assert train_bc.resume_code_problems(config, HEAD, False, "e" * 64) == ["encoder_hash eeeeeeeeeeee.. is not the "
                                                                              "run's None"]
     assert train_bc.resume_code_problems({**config, "encoder_hash": "e" * 64}, HEAD, False, "e" * 64) == []
+
+
+def test_eval_bc(games, tmp_path):
+    """strokeq.eval_bc scores a saved model on unseen files; files of its training seeds are refused, and a legacy
+    model.pt (no encoder_hash) needs --allow-legacy."""
+    from strokeq import eval_bc
+    out = tmp_path / "model"
+    assert train_bc.main([a for a in _argv(games[:1], out, 2) if a != "--overfit" and a != "40"]) == 0
+    argv = ["--model", str(out / "model.pt"), "--batch", "16", "--workers", "0", "--device", "cpu"]
+    assert eval_bc.main(argv + ["--games", str(games[1]), "--out", str(tmp_path / "r.json")]) == 0
+    rep = json.loads((tmp_path / "r.json").read_text())
+    assert rep["n"] == len(read_game(games[1]).intended["B"]) and rep["allow_legacy"] is False
+    assert eval_bc.main(argv + ["--games", str(games[0]), "--out", str(tmp_path / "x.json")]) == 2
+    saved = torch.load(out / "model.pt", weights_only=True)
+    del saved["encoder_hash"]
+    torch.save(saved, out / "model.pt")
+    assert eval_bc.main(argv + ["--games", str(games[1]), "--out", str(tmp_path / "y.json")]) == 2
+    assert eval_bc.main(argv + ["--games", str(games[1]), "--out", str(tmp_path / "z.json"), "--allow-legacy"]) == 0
+    assert json.loads((tmp_path / "z.json").read_text())["top1"] == rep["top1"]
