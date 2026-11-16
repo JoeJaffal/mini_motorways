@@ -244,6 +244,13 @@ def make_sample(game: _Game, k: int, setting: str, flood: bool) -> tuple[dict | 
     return sample, ""
 
 
+def _load_game(path: str, setting: str) -> _Game:
+    try:
+        return _Game(path, setting)
+    except Exception as e:  # noqa: BLE001 - re-raised with the game file
+        raise RuntimeError(f"could not load game file {path}: {e!r}") from e
+
+
 def _shard(items: list[tuple[str, np.ndarray]], wid: int, nw: int) -> list[tuple[str, np.ndarray]]:
     """A worker's share: whole files when there are at least as many files as workers, else every nw-th decision."""
     if len(items) >= nw:
@@ -274,12 +281,15 @@ class DecisionStream(IterableDataset):
             yielded = 0
             for start in range(0, len(order), pool):
                 group = [mine[j] for j in order[start:start + pool]]
-                games = [_Game(p, self.setting) for p, _ in group]
+                games = [_load_game(p, self.setting) for p, _ in group]
                 pairs = [(g, int(k)) for g, (_, ks) in enumerate(group) for k in ks]
                 if self.train:
                     pairs = [pairs[j] for j in rng.permutation(len(pairs))]
                 for g, k in pairs:
-                    sample, why = make_sample(games[g], k, self.setting, self.flood)
+                    try:
+                        sample, why = make_sample(games[g], k, self.setting, self.flood)
+                    except Exception as e:  # noqa: BLE001 - re-raised with the game and decision, never skipped
+                        raise RuntimeError(f"make_sample failed on {group[g][0]} decision k={k}: {e!r}") from e
                     if sample is None:
                         skipped[why] += 1
                         continue
@@ -454,7 +464,10 @@ def main(argv: list[str] | None = None) -> int:
     amp = device.type == "cuda"
     flood = bool(args.flood)
 
-    refs = index_games(list_games(args.games), args.setting)
+    try:
+        refs = index_games(list_games(args.games), args.setting)
+    except (ValueError, FileNotFoundError) as e:  # another STROKEQ_VERSION, a missing folder: a refusal, not a crash
+        raise SystemExit(str(e)) from None
     if not refs:
         raise SystemExit("no game files")
     check_training_seeds(refs, args.allow_smoke)
@@ -464,7 +477,10 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("no decisions to train on")
     heldout = None
     if args.eval_heldout:
-        heldout = index_games(list_games([_wave(args.eval_heldout)]), args.setting)
+        try:
+            heldout = index_games(list_games([_wave(args.eval_heldout)]), args.setting)
+        except (ValueError, FileNotFoundError) as e:
+            raise SystemExit(f"--eval-heldout: {e}") from None
         check_heldout(heldout, args.allow_nonheldout)
         check_perturb_scheme(heldout)
         shared = sorted({r.seed for r in heldout} & {r.seed for r in refs})
