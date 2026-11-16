@@ -1,7 +1,7 @@
 """Student play: greedy games of a trained StrokeNet on a seed block, with AiReplay recordings and a summary.
 
     python -m strokeq.play --model output/strokeq/models/<name>/model.pt --seeds 60000-60199 --run <run>
-                           [--workers 8] [--setting B] [--verify-sample 10] [--cap-s 3600]
+                           [--workers 8] [--setting B] [--verify-sample 10] [--cap-s 3600] [--allow-block train]
 
 Each worker loads the model on CPU (torch threads 1) and plays each seed in a StrokeEnv, taking the argmax of the
 masked logits at every decision. The flood flag and the wait setting come from the model folder's config.json
@@ -17,6 +17,9 @@ changed no link bit of the frame. --verify-sample N replay-verifies N games spre
 (evolved_rules.verify). A run resumes: seeds with an ok line in games.jsonl are skipped, failed ones are played
 again, and a run whose settings differ from its config.json is refused. Games are verified when they are played,
 so a resume does not verify seeds played before it.
+
+Seeds must lie in seeds.DEV or seeds.SMOKE; seeds.TRAIN and seeds.HELDOUT need --allow-block train / heldout
+(recorded in config.json as allow_block); seeds.FINAL, the avoided blocks and seeds in no block are always refused.
 
 Exit code: 0 when every game is ok and every verified replay passes, 1 otherwise, 2 for a refused run.
 """
@@ -44,13 +47,18 @@ from strokeq.actions import decode
 from strokeq.encode import encode
 from strokeq.env import StrokeEnv
 from strokeq.model import load_model
-from strokeq.seeds import AVOID, FINAL
+from strokeq import seeds as seed_blocks
 from strokeq.version import STROKEQ_VERSION
 
 RUNS_DIR = Path("output") / "strokeq" / "runs"
 MP_CONTEXT = multiprocessing.get_context("spawn")
 SURVIVAL_S = (300, 600, 900, 1200, 1500)
 COLLAPSE_S = 600
+# The seed blocks play may use: DEV and SMOKE by default, TRAIN and HELDOUT only behind --allow-block (recorded in
+# config.json). FINAL is never played in Plan 1 (seeds.py: it stays untouched), nor are the avoided blocks or seeds
+# in no block.
+DEFAULT_BLOCKS = ("dev", "smoke")
+OPTIONAL_BLOCKS = ("train", "heldout")
 
 
 def parse_seeds(spec: str) -> list[int]:
@@ -63,6 +71,21 @@ def parse_seeds(spec: str) -> list[int]:
     if lo > hi:
         raise ValueError(f"empty seed range {spec!r}")
     return list(range(lo, hi + 1))
+
+
+def block_of(seed: int) -> str | None:
+    """The name of the seed block seed lies in ("train", "heldout", "dev", "smoke", "final", "avoid"), or None."""
+    for name in ("train", "heldout", "dev", "smoke", "final"):
+        if seed in getattr(seed_blocks, name.upper()):
+            return name
+    return "avoid" if any(seed in r for r in seed_blocks.AVOID) else None
+
+
+def refused_seeds(seeds: list[int], allow_blocks=()) -> list[tuple[int, str | None]]:
+    """(seed, block) of every seed play may not use: allowed are DEFAULT_BLOCKS plus those of allow_blocks (a subset
+    of OPTIONAL_BLOCKS)."""
+    allowed = set(DEFAULT_BLOCKS) | (set(allow_blocks) & set(OPTIONAL_BLOCKS))
+    return [(s, b) for s in seeds if (b := block_of(s)) not in allowed]
 
 
 def verify_sample(seeds: list[int], n: int) -> set[int]:
@@ -252,15 +275,21 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--verify-sample", type=int, default=0, help="replay-verify this many games")
     p.add_argument("--cap-s", type=float, default=3600.0)
     p.add_argument("--out", type=Path, default=RUNS_DIR, help="folder of the runs")
+    p.add_argument("--allow-block", action="append", choices=OPTIONAL_BLOCKS, default=None,
+                   help="also allow seeds of this block (repeatable); recorded in config.json")
     return p
 
 
 def main(argv: list[str] | None = None, host_factory=Host) -> int:
     args = _parser().parse_args(argv)
     seeds = parse_seeds(args.seeds)
-    banned = [s for s in seeds if s in FINAL or any(s in r for r in AVOID)]
+    allow_block = sorted(set(args.allow_block or ()))
+    banned = refused_seeds(seeds, allow_block)
     if banned:
-        print(f"refused: seeds {banned[0]}.. are in the final block or an avoided block", file=sys.stderr)
+        seed, block = banned[0]
+        print(f"refused: seed {seed} ({len(banned)} seed(s) in all) is in block {block or 'none'}; play takes "
+              f"{' and '.join(DEFAULT_BLOCKS)} by default, {' or '.join(OPTIONAL_BLOCKS)} only with --allow-block, "
+              "never final or an avoided block", file=sys.stderr)
         return 2
     if args.workers < 1:
         print("refused: --workers must be at least 1", file=sys.stderr)
@@ -280,7 +309,7 @@ def main(argv: list[str] | None = None, host_factory=Host) -> int:
             return 2
     (run_dir / "replays").mkdir(parents=True, exist_ok=True)
     _write_json(config_path, {**config, "seeds": args.seeds, "workers": args.workers,
-                              "verify_sample": args.verify_sample})
+                              "verify_sample": args.verify_sample, "allow_block": allow_block})
     for stale in (run_dir / "replays").glob("*.tmp"):
         stale.unlink()
 

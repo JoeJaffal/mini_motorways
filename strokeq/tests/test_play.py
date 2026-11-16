@@ -206,6 +206,7 @@ def test_play_resume(student, tmp_path):
         assert (run / "replays" / f"{row['seed']}.json").is_file()
     config = json.loads((run / "config.json").read_text(encoding="utf-8"))
     assert config["version"] == STROKEQ_VERSION and config["setting"] == "B" and config["flood"] is True
+    assert config["allow_block"] == []
 
     # A failed row is played again; ok seeds are skipped.
     with open(run / "games.jsonl", "a", encoding="utf-8") as f:
@@ -240,3 +241,29 @@ def test_play_two_games_verify(student, tmp_path):
         assert recording["source"] == f"strokeq {STROKEQ_VERSION}"
     summary = json.loads((run / "summary.json").read_text(encoding="utf-8"))
     assert summary["verified"] == 2 and summary["verify_failed"] == []
+
+
+# --- seed block guard (pre-Task-13 hardening, item 7) -------------------------------------------------------------
+
+def test_block_guard():
+    """DEV and SMOKE by default; TRAIN and HELDOUT only behind --allow-block; FINAL, avoided blocks and seeds in no
+    block never."""
+    assert play.refused_seeds([60000, 60199, 60500, 60599]) == []
+    assert play.refused_seeds([50000, 59899, 59900, 59999]) == [(50000, "train"), (59899, "train"),
+                                                                 (59900, "heldout"), (59999, "heldout")]
+    assert play.refused_seeds([50000, 59900], ["train"]) == [(59900, "heldout")]
+    assert play.refused_seeds([50000, 59900], ["train", "heldout"]) == []
+    for allow in ([], ["train", "heldout"], ["train", "heldout", "final"]):
+        assert play.refused_seeds([61000, 61399, 7000, 60200, 60600], allow) == [
+            (61000, "final"), (61399, "final"), (7000, "avoid"), (60200, None), (60600, None)]
+
+
+def test_block_guard_cli(student, tmp_path, capsys):
+    """Refused seeds give exit 2 before any model is loaded or run folder made; --allow-block final is no option.
+    (test_play_resume checks that config.json records allow_block.)"""
+    for seeds, extra in (("59950", ()), ("50000-50001", ()), ("61000", ()), ("50000", ("--allow-block", "heldout"))):
+        assert play.main(_argv(tmp_path / "missing.pt", tmp_path, seeds, *extra)) == 2
+        assert "refused" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        play.main(_argv(student, tmp_path, "61000", "--allow-block", "final"))
+    assert not (tmp_path / "t").exists()
