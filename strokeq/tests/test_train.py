@@ -283,3 +283,41 @@ def test_smoke_training_needs_flag(games, tmp_path):
     with pytest.raises(SystemExit, match="SMOKE"):
         train_bc.main(argv)
     assert not (tmp_path / "model").exists()
+
+
+# --- non-finite abort and exit codes (pre-Task-13 hardening items 4-5) --------------------------------------------
+
+def test_nonfinite_windows_abort(games, tmp_path, monkeypatch):
+    """K log windows in a row with no finite step stop the run with EXIT_NONFINITE before that step's checkpoint; a
+    finite window resets the count; --max-nonfinite-windows 0 never stops."""
+    nan = float("nan")
+    finite = {"loss": 1.0, "bc": 1.0, "hazard": 1.0, "grad_norm": 1.0}
+    bad = {"loss": nan, "bc": nan, "hazard": nan, "grad_norm": nan}
+    plan = [bad, bad, finite, bad, bad, bad, finite, finite]
+    calls = []
+
+    def fake_step(*_args, **_kwargs):
+        calls.append(1)
+        return dict(plan[len(calls) - 1])
+
+    monkeypatch.setattr(train_bc, "_train_step", fake_step)
+    out = tmp_path / "model"
+    assert train_bc.main(_argv(games, out, 8, "--ckpt-every", "1")) == train_bc.EXIT_NONFINITE
+    assert len(calls) == 6
+    assert torch.load(out / "ckpt.pt", weights_only=True)["step"] == 5
+    assert not (out / "model.pt").exists()
+    rows = [json.loads(line) for line in (out / "metrics.jsonl").read_text().splitlines()]
+    assert [r["nonfinite_steps"] for r in rows if r["kind"] == "train"] == [1, 1, 0, 1, 1, 1]
+    assert rows[-1]["kind"] == "abort" and rows[-1]["step"] == 6
+
+    calls.clear()
+    out2 = tmp_path / "model2"
+    assert train_bc.main(_argv(games, out2, 8, "--max-nonfinite-windows", "0")) == 0
+    assert len(calls) == 8 and (out2 / "model.pt").exists()
+
+
+def test_cli_refusal_exit_code(games, tmp_path, monkeypatch, capsys):
+    """python -m strokeq.train_bc exits EXIT_REFUSED (not 1, a crash) on a refused run."""
+    monkeypatch.setattr("sys.argv", ["train_bc"] + [a for a in _argv(games, tmp_path / "m", 2) if a != "--allow-smoke"])
+    assert train_bc._cli() == train_bc.EXIT_REFUSED
+    assert "SMOKE" in capsys.readouterr().err

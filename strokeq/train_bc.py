@@ -29,6 +29,10 @@ scheduler and scaler state every --ckpt-every steps and at the end), model.pt (t
 g0.json. --resume continues from ckpt.pt with the same settings (only RESUME_MAY_CHANGE may differ); rows past the
 checkpoint are dropped, and the data stream is reseeded with the step, so a resumed run sees a new order, not a
 replay of the old one.
+
+Exit codes (python -m strokeq.train_bc): 0 done; 1 a crash (a launcher may retry with --resume); 2 a refused run;
+5 (EXIT_NONFINITE) stopped after --max-nonfinite-windows log windows in a row (default 3) in which every step was
+non-finite, before that step's checkpoint (an "abort" row goes to metrics.jsonl). Neither 2 nor 5 is worth a retry.
 """
 from __future__ import annotations
 
@@ -67,7 +71,10 @@ WAIT_1 = OFF_GLOBAL + GLOBALS.index("WAIT_1")  # the waits are the last GLOBALS
 # Seed blocks no training file may ever come from (foresee's baseline uses this blacklist too). train_bc itself
 # takes a whitelist on top of it: check_training_seeds.
 NOT_FOR_TRAINING = (seeds.HELDOUT, seeds.DEV, seeds.FINAL) + seeds.AVOID
-RESUME_MAY_CHANGE = ("workers", "log_every", "ckpt_every")  # run-time knobs a resumed run may change
+# Run-time knobs a resumed run may change.
+RESUME_MAY_CHANGE = ("workers", "log_every", "ckpt_every", "max_nonfinite_windows")
+EXIT_REFUSED = 2  # a refused run (SystemExit with a message): a launcher must not retry it
+EXIT_NONFINITE = 5  # --max-nonfinite-windows log windows in a row had no finite step: a launcher must not retry it
 _REPO = Path(__file__).resolve().parents[1]
 _HAZARD_KEYS = ("gameover", "gameover_mask", "trips60", "trips60_mask")
 SKIPS = ("perturbed", "other", "eps_wait")  # why make_sample skips a decision
@@ -365,6 +372,9 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--log-every", type=int, default=50)
     p.add_argument("--ckpt-every", type=int, default=1000)
     p.add_argument("--resume", action="store_true", help="continue the run in --out from its ckpt.pt")
+    p.add_argument("--max-nonfinite-windows", type=int, default=3,
+                   help=f"stop with exit {EXIT_NONFINITE} after this many log windows in a row with no finite step "
+                        "(0: never)")
     return p
 
 
@@ -400,8 +410,9 @@ def main(argv: list[str] | None = None) -> int:
         if not args.resume:
             raise SystemExit(f"{out} already holds a run; pass --resume to continue it")
         config = json.loads(config_path.read_text(encoding="utf-8"))
-        changed = sorted(k for k in config["args"].keys() | run_args.keys()
-                         if k not in RESUME_MAY_CHANGE and config["args"].get(k) != run_args.get(k))
+        parser = _parser()  # a flag added since the run started counts as its default there
+        changed = sorted(k for k in config["args"].keys() | run_args.keys() if k not in RESUME_MAY_CHANGE
+                         and config["args"].get(k, parser.get_default(k)) != run_args.get(k, parser.get_default(k)))
         if changed:
             raise SystemExit(f"--resume with other settings than {config_path}: {changed}")
         check_resume_seeds(config, refs)
@@ -442,6 +453,7 @@ def main(argv: list[str] | None = None) -> int:
         batches = iter(make_loader(items, args.setting, flood, args.batch, args.workers, args.seed + start,
                                    train=True, pin=amp))
         window, waited, t_window = [], 0.0, time.perf_counter()
+        bad_windows = 0  # log windows in a row in which no step was finite
         for step in range(start + 1, args.steps + 1):
             t0 = time.perf_counter()
             batch = next(batches)
@@ -466,6 +478,14 @@ def main(argv: list[str] | None = None) -> int:
                     row["gpu_mem_gb"] = torch.cuda.max_memory_allocated(device) / 1024 ** 3
                 _append(metrics_path, row)
                 print(json.dumps(row), flush=True)
+                bad_windows = bad_windows + 1 if row["nonfinite_steps"] == len(window) else 0
+                if args.max_nonfinite_windows and bad_windows >= args.max_nonfinite_windows:
+                    msg = (f"aborted at step {step}: {bad_windows} log windows in a row with no finite step (loss or "
+                           f"gradients NaN/inf); ckpt.pt keeps the last checkpoint before this window and no model.pt is "
+                           "written")
+                    _append(metrics_path, {"kind": "abort", "step": step, "reason": "nonfinite", "message": msg})
+                    print(msg, file=sys.stderr, flush=True)
+                    return EXIT_NONFINITE
                 window, waited, t_window = [], 0.0, time.perf_counter()
             if step % args.ckpt_every == 0 or step == args.steps:
                 checkpoint(step)
@@ -563,5 +583,17 @@ def g0_report(model, files, setting: str = "B", *, flood: bool = True, limit: in
             "skipped_other": c["skip_other"], "skipped_eps_wait": c["skip_eps_wait"]}
 
 
+def _cli() -> int:
+    """main for the command line: a refusal (SystemExit with a message) prints it and exits EXIT_REFUSED, so a
+    launcher can tell it from a crash (exit 1)."""
+    try:
+        return main()
+    except SystemExit as e:
+        if isinstance(e.code, str):
+            print(e.code, file=sys.stderr, flush=True)
+            return EXIT_REFUSED
+        raise
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_cli())
