@@ -5,8 +5,9 @@
 # teacher.PERTURB_SCHEME (meta perturb_scheme in eps game files), not by a bump.
 # sq1-v2: game files store intended_<s> and perturbed_<s> per decision (perturbed steps are 1-step decisions).
 # sq1-v3: frames carry the trips_60s glob column (frames.TripWindow), which the encoder reads.
-# sq1-v4: labels only (labels._Walker: Connect's crossing-diagonal rule, and its water rule and DrawRoad's bridge
-#         gate after a stroke's first change; R35 and R36); game-file layout and content unchanged
+# sq1-v4: labels only (labels._Walker: Connect's crossing-diagonal rule, its water rule and DrawRoad's bridge gate
+#         after a stroke's first change, and NativeJoinAt recomputed after a stroke's driveway turns; R35, R36 and
+#         R37); game-file layout and content unchanged
 STROKEQ_VERSION = "sq1-v4"
 
 # The game-file versions this code reads (new game files are still stamped STROKEQ_VERSION). sq1-v3 files stay

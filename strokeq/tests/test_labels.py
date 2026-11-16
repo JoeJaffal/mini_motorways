@@ -334,3 +334,110 @@ def test_r35_review_50112_k27_equivalent_set_shrinks():
     for j, equal in host.tolist():
         b = decode(j)
         assert (w.effect(_cells(b.x, b.y, b.d, b.length)) == ei) == bool(equal), j
+
+
+# --- native joins recomputed after a stroke's driveway turns (R37) ------------------------------------------------
+
+S_, N_ = 2, 6  # DIRS indices of south and north
+
+
+def test_walker_traversability_splits_into_base_and_native_join():
+    # The walker's CanTraverse is mask._Map's, split so that a turn can move a native-join count: the base term (no
+    # NativeJoinAt) OR a count of 2+ on an unblocked non-centre cell, on synthetic frames and on the stored frame.
+    frames = [_join_frame(), _loss_frame(), _review_fixture()[2], _r37_fixture()[2]]
+    for f in frames:
+        w = _Walker(f)
+        join = np.zeros_like(w.m.can_traverse)
+        for (x, y), n in w.join_ends.items():
+            if 0 <= x < 50 and 0 <= y < 30:
+                join[y, x] = n >= 2
+        assert np.array_equal(w.trav_base | (w.join_ok & join), w.m.can_traverse)
+        assert all(w.can_traverse((x, y), {}) == w.m.can_traverse[y, x] for y in range(30) for x in range(50))
+
+
+def _join_frame():
+    """House H (10, 5) faces north; house G (11, 4) faces south, so its driveway ends at (11, 5). Turning H east makes
+    (11, 5) the driveway end of both: a native join."""
+    return _frame(buildings=[_house(0, 3, 10, Y, N_), _house(1, 3, 11, Y - 1, S_)], inv0=40, inv1=2)
+
+
+def _loss_frame():
+    """Road (10, 5); house B (11, 5) faces east and house G (12, 4) faces south, so (12, 5) is a native join with no
+    tile. A stroke into B from the west turns B toward it, and (12, 5) stops being a join."""
+    return _frame(buildings=[_house(0, 3, 11, Y, E), _house(1, 3, 12, Y - 1, S_)], roads=[(10, Y)], inv0=40, inv1=2)
+
+
+def test_turn_moves_native_join_count():
+    w = _Walker(_join_frame())
+    assert (10, Y) in w.join_house and (11, Y - 1) in w.join_house
+    assert w.join_ends[(11, Y)] == 1 and not w.can_traverse((11, Y), {})
+    assert w.can_traverse((11, Y), {(10, Y - 1): -1, (11, Y): 1})
+    v = _Walker(_loss_frame())
+    assert v.join_ends[(12, Y)] == 2 and v.can_traverse((12, Y), {})
+    assert not v.can_traverse((12, Y), {(12, Y): -1, (10, Y): 1})
+
+
+def test_start_turn_makes_a_native_join_that_needs_no_tile():
+    # H -> (12, 5): SetHouseDriveway turns H east first, so (11, 5) is a native join that the host traverses (and
+    # AttachNativeDrivewaysAt links) without a tile. (12, 5) -> H reaches (11, 5) before the turn and builds a tile.
+    f = _join_frame()
+    fwd = _effect(f, (10, Y), E, 2)
+    rev = _effect(f, (12, Y), W_, 2)
+    assert fwd == (frozenset({((10, Y), (11, Y)), ((11, Y), (12, Y))}), frozenset({(12, Y)}), frozenset({((10, Y), E)}))
+    assert rev == (fwd[0], frozenset({(11, Y), (12, Y)}), fwd[2])
+    i, j = _draw((10, Y), E, 2), _draw((12, Y), W_, 2)
+    mask = legal_mask(f)
+    assert mask[i] and mask[j]
+    assert j not in _set(equivalent_set(f, i, mask)) and i not in _set(equivalent_set(f, j, mask))
+
+
+def test_entry_turn_ends_a_native_join_which_then_gets_a_tile():
+    # (9, 5) -> B: B turns west toward (10, 5), so (12, 5) is no longer a native join; going on to (12, 5) builds a
+    # road tile there (no link: B's driveway now points west). The walker on the frame's static CanTraverse saw
+    # (12, 5) as traversable and called the two strokes equivalent.
+    f = _loss_frame()
+    short, long_ = _effect(f, (9, Y), E, 2), _effect(f, (9, Y), E, 3)
+    assert short == (frozenset({((9, Y), (10, Y)), ((10, Y), (11, Y))}), frozenset({(9, Y)}), frozenset({((11, Y), W_)}))
+    assert long_ == (short[0], frozenset({(9, Y), (12, Y)}), short[2])
+    i, j = _draw((9, Y), E, 2), _draw((9, Y), E, 3)
+    mask = legal_mask(f)
+    assert mask[i] and mask[j] and j not in _set(equivalent_set(f, i, mask))
+
+
+def _r37_fixture():
+    z = np.load(DATA / "r37_native_join_50710_k340.npz")
+    return int(z["i"]), z["host"], unstack({k[2:]: z[k] for k in z.files if k.startswith("f_")}, 0)
+
+
+def test_r37_50710_k340_equivalent_set_matches_host():
+    """Seed 50710 decision k=340 (setting B), found by the R21 re-run on sq1-v4 and host-confirmed (R37): the
+    teacher's draw 87393 ((41,6) -> (39,8)) turns house 73's driveway south-west first, which makes (40,7) the
+    driveway end of houses 73 and 74, a native join the host traverses without a tile. Its reverse 112609 reaches
+    (40,7) before the turn and builds a road tile there; the host judged it different."""
+    i, host, frame = _r37_fixture()
+    stored = Path("output/strokeq/games/w1-clean/50710.npz")
+    if stored.exists():  # the fixture frame is the stored frame (the game files live only in output/)
+        g = read_game(stored)
+        assert frames_equal(frame, g.frame(g.decisions["B"][340, 0])) and int(g.intended["B"][340]) == i
+    eq = _set(equivalent_set(frame, i, legal_mask(frame, "B")))
+    assert eq == {i} | {j for j, equal in host.tolist() if equal} == {87393}
+    w, a = _Walker(frame), decode(i)
+    ei = w.effect(_cells(a.x, a.y, a.d, a.length))
+    assert ei == (frozenset({((40, 7), (41, 6)), ((39, 8), (40, 7))}), frozenset({(39, 8)}), frozenset({((41, 6), 3)}))
+    for j, equal in host.tolist():
+        b = decode(j)
+        assert (w.effect(_cells(b.x, b.y, b.d, b.length)) == ei) == bool(equal), j
+
+
+def test_r37_50710_entry_turn_loss_matches_host():
+    """The loss geometry on the same stored frame, host-checked (R37): house (37,6) faces east toward (38,6), a
+    tileless native join. Strokes eastward into (37,6) turn it west; those that go on to (38,6) build a road tile
+    there, so the host judged them different, while strokes that stop at (37,6) (or start in it) stay equal. The
+    walker on the frame's static CanTraverse called all of them equal."""
+    _, _, frame = _r37_fixture()
+    loss = np.load(DATA / "r37_native_join_50710_k340.npz")["loss"]
+    mask = legal_mask(frame, "B")
+    for i in sorted({int(i) for i in loss[:, 0]}):
+        eq = _set(equivalent_set(frame, i, mask))
+        for j, equal in ((int(j), bool(e)) for a, j, e in loss.tolist() if a == i):
+            assert (j in eq) == equal, (i, j)

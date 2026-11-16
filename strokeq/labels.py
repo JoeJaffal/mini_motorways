@@ -10,6 +10,12 @@ stroke's first change, which follow Connect and DrawRoad (ruling R35 and its rev
     is not clear, which the mask rules out for legal strokes);
     a step into a house cell through a side other than its driveway turns the driveway back toward the arriving
     cell when that cell is clear (TrafficWorld.cs:306-307);
+    CanTraverse reads NativeJoinAt (NativeDriveways.cs:8-23: a cell that is the driveway end of two or more access
+    cells), which the host recomputes after every Changed(), so after a driveway turn earlier in the stroke: a turn
+    moves the house's driveway end, and a tileless cell can become traversable (a stroke out of a house that turns
+    it toward a cell another driveway already ends at: no tile there, AttachNativeDrivewaysAt links it) or stop
+    being traversable (a stroke into a house that turns it away from such a cell: the cell after the house then
+    gets a tile). The walk keeps NativeJoinAt as counts and moves one per turn (ruling R37, seed 50710 k=340);
     a cell that cannot be traversed gets a new tile when DrawMayChange's "new tile" test holds, except a bridge
     that DrawRoad's gate refuses (TrafficWorld.cs:309-311): on the stroke's first cell or after a broken step (no
     previous cell), or when the link from the previous cell would break the water rule below; any untraversable
@@ -38,6 +44,12 @@ RoundaboutAllowsConnection is left out (C# reading only; no w1 frame holds a rou
 and reads nothing a stroke changes, so every stroke over a given pair of cells gets the same verdict. Its one reach
 into the stroke's state is a link it refuses that has a water end: the walk would count that road toward the water
 rule.
+Native joins are where they part as well (ruling R37): may_change reads NativeJoinAt on the pre-stroke map, as
+DrawMayChange does. NativeJoinAt moves only with a driveway turn, and a stroke that turns a driveway always changes the
+network in DrawRoad (the turn's AttachNativeDrivewaysAt or the Build of the outside cell links the house, and Connect
+then accepts), so a stale join never makes a no-op stroke legal; it only changes which strokes have equal effects.
+The links AttachNativeDrivewaysAt and Build make for access cells off the stroke (another house's driveway into a
+new join or tile) are not counted, as before R37: they follow from the stroke's tiles and turns.
 Legal strokes fit the road and bridge stock (draw_mask), so the stock never cuts a link.
 """
 from __future__ import annotations
@@ -49,7 +61,7 @@ import numpy as np
 from evolved_rules.state import DIRS
 from strokeq.actions import MAXLEN, N_DRAW, decode
 from strokeq.frames import B_COLS, H, W, Frame
-from strokeq.mask import _ACCESS_COLS, _Map, legal_mask
+from strokeq.mask import _ACCESS_COLS, NONE, _Map, legal_mask
 
 if TYPE_CHECKING:  # type hints only: gamefile imports strokeq.teacher, which play processes must not load
     from strokeq.gamefile import GameFile
@@ -86,6 +98,40 @@ class _Walker:
             shared = frozenset(acc) if not row[_B["is_house"]] and len(acc) >= 2 else frozenset()
             for c in acc:
                 self.lot_access.setdefault(c, shared)
+        # NativeJoinAt (NativeDriveways.cs:8-23), kept as counts so that a driveway turn can move one: join_ends[c] is
+        # the number of distinct access cells whose driveway ends at c (each access cell counted once, with the
+        # direction of the first building that lists it, as _Map counts them); a cell with 2 or more is a native join.
+        # join_house holds the house cells whose own driveway is the one counted for that cell, so that
+        # SetHouseDriveway moves its count from the old end to the new one. The host recomputes NativeJoinAt after
+        # every Changed(), so a turn early in a stroke changes which later cells CanTraverse admits.
+        self.join_ends: dict[Cell, int] = {}
+        self.join_house: set[Cell] = set()
+        seen: set[Cell] = set()
+        for row in frame.buildings:
+            for cx, cy, cd in _ACCESS_COLS:
+                if row[cx] < 0:
+                    break  # unused slots are -1
+                c = (int(row[cx]), int(row[cy]))
+                if c in seen:
+                    continue
+                seen.add(c)
+                d = int(row[cd])
+                e = (c[0] + DIRS[d][0], c[1] + DIRS[d][1])
+                self.join_ends[e] = self.join_ends.get(e, 0) + 1
+                if row[_B["is_house"]] and c == (int(row[_B["x"]]), int(row[_B["y"]])):
+                    self.join_house.add(c)
+        # CanTraverse without its NativeJoinAt term, and the cells where that term can make a difference.
+        self.trav_base = ~m.blocked & ~m.round_centre & (m.access | ((m.infra != NONE) & ~m.pending))
+        self.join_ok = ~m.blocked & ~m.round_centre
+
+    def can_traverse(self, c: Cell, moved: dict[Cell, int]) -> bool:
+        """CanTraverse(c) after the driveway turns of a stroke so far; moved holds their changes to join_ends."""
+        x, y = c
+        if not moved:
+            return bool(self.m.can_traverse[y, x])
+        if self.trav_base[y, x]:
+            return True
+        return bool(self.join_ok[y, x]) and self.join_ends.get(c, 0) + moved.get(c, 0) >= 2
 
     def effect(self, cells: list[Cell]) -> tuple[frozenset[Link], frozenset[Cell], frozenset[tuple[Cell, int]]]:
         m = self.m
@@ -103,12 +149,18 @@ class _Walker:
                         return False
             return True
 
+        moved: dict[Cell, int] = {}  # changes to join_ends made by this stroke's driveway turns
+
         def turn(house: Cell, d: int) -> bool:  # SetHouseDriveway
             ox, oy = house[0] + DIRS[d][0], house[1] + DIRS[d][1]
             if not (0 <= ox < W and 0 <= oy < H and self.clear[oy, ox]):
                 return False
-            if d != access_dir(house):
+            old = access_dir(house)
+            if d != old:
                 drive[house] = d
+                if old >= 0 and house in self.join_house:  # NativeJoinAt follows the new driveway end
+                    a, b = (house[0] + DIRS[old][0], house[1] + DIRS[old][1]), (ox, oy)
+                    moved[a], moved[b] = moved.get(a, 0) - 1, moved.get(b, 0) + 1
             return True
 
         # Degree(c) after the links this stroke has added so far (the stroke's own links count for the water rule).
@@ -132,7 +184,7 @@ class _Walker:
             x, y = c
             if prev is not None and m.house[y, x] and not parcel_ok(prev, c):
                 turn(c, _direction(c, prev))
-            if not m.can_traverse[y, x]:
+            if not self.can_traverse(c, moved):
                 # DrawRoad's bridge gate (TrafficWorld.cs:309-311): no bridge tile without a previous cell, or when
                 # the link from it would break the water rule; the stroke goes on from the next cell.
                 if (m.water[y, x] and (prev is None or water_refuses(prev, c))) or not m.buildable[y, x]:
