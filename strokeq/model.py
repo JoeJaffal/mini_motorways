@@ -123,14 +123,28 @@ def pad_sets(sets) -> torch.Tensor:
     return out
 
 
-def bc_loss(logits: torch.Tensor, mask: torch.Tensor, target_sets: torch.Tensor,
-            reduction: str = "mean") -> torch.Tensor:
+def bc_loss(logits: torch.Tensor, mask: torch.Tensor, target_sets: torch.Tensor, reduction: str = "mean",
+            weight: torch.Tensor | None = None) -> torch.Tensor:
     """-log of the masked-softmax mass on each target set. logits [B, N], mask [B, N] bool (illegal logits are set
-    to ILLEGAL_LOGIT before the softmax), target_sets [B, K] int64 padded with -1 (pad_sets). Computed in float32."""
+    to ILLEGAL_LOGIT before the softmax), target_sets [B, K] int64 padded with -1 (pad_sets). Computed in float32.
+
+    weight [B] (the per-sample bc_weight, >= 0): "mean" is then the weight-normalised mean sum(w * per) / sum(w),
+    and 0 (with zero gradients, never NaN) when every weight is 0; a weight-0 sample's target set is replaced by a
+    dummy one-action set (its first legal action) so that an empty or illegal set cannot put inf * 0 into the sum
+    or its gradient. "none" ignores weight and returns each sample's loss on its own target set."""
+    if weight is not None and reduction == "mean":
+        weight = weight.to(device=logits.device, dtype=torch.float32)
+        dummy = mask.float().argmax(dim=1, keepdim=True)  # the first legal action (0 when none is legal)
+        dummy_sets = torch.cat([dummy, dummy.new_full((len(dummy), target_sets.shape[1] - 1), -1)], dim=1)
+        target_sets = torch.where((weight > 0)[:, None], target_sets, dummy_sets)
     logp = torch.log_softmax(logits.float().masked_fill(~mask, ILLEGAL_LOGIT), dim=-1)
     picked = logp.gather(1, target_sets.clamp(min=0)).masked_fill(target_sets < 0, float("-inf"))
     per = -torch.logsumexp(picked, dim=1)
-    return per.mean() if reduction == "mean" else per
+    if reduction != "mean":
+        return per
+    if weight is None:
+        return per.mean()
+    return (per * weight).sum() / weight.sum().clamp(min=torch.finfo(torch.float32).tiny)
 
 
 def _masked_mean(values: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
@@ -154,7 +168,11 @@ def hazard_loss(out: dict[str, torch.Tensor], tgt: dict[str, torch.Tensor]) -> t
 
 def total_loss(out: dict[str, torch.Tensor], mask: torch.Tensor, target_sets: torch.Tensor,
                tgt: dict[str, torch.Tensor]) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
-    """bc + HAZARD_WEIGHT * hazard, and the two parts."""
-    bc = bc_loss(out["logits"], mask, target_sets)
+    """bc + HAZARD_WEIGHT * hazard, and the parts: bc, hazard and bc_weight_sum. bc is weighted by tgt["bc_weight"]
+    when tgt has it (bc_loss; 0 for a batch with no BC weight at all), else a plain mean; the hazard and auxiliary
+    terms always use every sample."""
+    weight = tgt.get("bc_weight")
+    bc = bc_loss(out["logits"], mask, target_sets, weight=weight)
     hz = hazard_loss(out, tgt)
-    return bc + HAZARD_WEIGHT * hz, {"bc": bc.detach(), "hazard": hz.detach()}
+    weight_sum = weight.float().sum() if weight is not None else torch.tensor(float(len(mask)))
+    return bc + HAZARD_WEIGHT * hz, {"bc": bc.detach(), "hazard": hz.detach(), "bc_weight_sum": weight_sum.detach()}

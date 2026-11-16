@@ -9,9 +9,13 @@ stored frame with the PrevAction rebuilt along the game's decision list from the
 frame's legal mask; the target set, equivalent_set of the teacher's intended action (never the random move a
 perturbed decision sent); the burst set; and the hazard labels. Masks and target sets are computed in the DataLoader
 workers (torch threads 1 per worker). A decision whose intended action is illegal under its frame's mask is skipped
-and counted (ruling R12; expected only for perturbed decisions), and so is every decision of an eps game whose
-intended action is a wait (skip_eps_wait, ruling R18: those wait labels depend on where the perturbations cut the
-teacher's wait runs).
+and counted (ruling R12; expected only for perturbed decisions). Each sample carries a bc_weight: 0 for every
+decision of a weak game (rulings R19, R32: the hand / separated rules are not the teacher) and for every decision of
+an eps game whose intended action is a wait (ruling R18: those wait labels depend on where the perturbations cut
+the teacher's wait runs), 1 otherwise. The BC loss is the bc_weight-weighted mean (0 for a batch without weight);
+the hazard and auxiliary losses use every sample. Each "train" row of metrics.jsonl counts the window's samples per
+game kind (samples_by_kind), with weight (bc_samples) and without (bc0_weak, bc0_eps_wait), and the wait-label
+histogram of the weighted samples (wait_hist), plus run totals (samples_by_kind_total, bc_samples_total).
 
 Refused before anything is written: training files whose seeds are not in seeds.TRAIN (seeds.SMOKE only with
 --allow-smoke; HELDOUT, DEV and FINAL never); eps files without the
@@ -77,7 +81,9 @@ EXIT_REFUSED = 2  # a refused run (SystemExit with a message): a launcher must n
 EXIT_NONFINITE = 5  # --max-nonfinite-windows log windows in a row had no finite step: a launcher must not retry it
 _REPO = Path(__file__).resolve().parents[1]
 _HAZARD_KEYS = ("gameover", "gameover_mask", "trips60", "trips60_mask")
-SKIPS = ("perturbed", "other", "eps_wait")  # why make_sample skips a decision
+SKIPS = ("perturbed", "other")  # why make_sample skips a decision (its intended action is illegal, ruling R12)
+BC0 = ("weak", "eps_wait")  # why a sample has bc_weight 0 (rulings R18, R19, R32)
+WAITS = tuple(name for name in GLOBALS if name.startswith("WAIT_"))  # WAIT_1 .. in index order
 
 
 # --- the game index -------------------------------------------------------------------------------------------
@@ -202,22 +208,36 @@ class _Game:
         self.prevs = prevs
 
 
+def bc0_reason(kind: str, intended: int) -> str:
+    """Why a decision of a game of this kind carries bc_weight 0, or "" when it carries 1: "weak" for every decision
+    of a weak game (the hand / separated rules are not the teacher; rulings R19, R32), "eps_wait" for an eps game's
+    decision whose intended action is a wait (those labels depend on where the perturbations cut the teacher's wait
+    runs; ruling R18)."""
+    if kind == "weak":
+        return "weak"
+    if kind == "eps" and intended >= WAIT_1:
+        return "eps_wait"
+    return ""
+
+
 def make_sample(game: _Game, k: int, setting: str, flood: bool) -> tuple[dict | None, str]:
-    """Decision k of game as a sample, or (None, reason): "eps_wait" for an eps game's decision whose intended
-    action is a wait (ruling R18), else "perturbed" or "other" when its intended action is illegal under the frame's
-    mask (ruling R12)."""
+    """Decision k of game as a sample, or (None, reason) when its intended action is illegal under the frame's mask:
+    "perturbed" or "other" (ruling R12; this skip holds for every kind, so each sample has a legal target set).
+    The sample's bc_weight is 0 for weak games and eps intended waits (bc0_reason, kept in "bc0"), else 1; its
+    hazard and auxiliary labels train either way. "kind" is the game's kind."""
     gf = game.gf
     intended = int(gf.intended[setting][k])
-    if gf.meta.get("kind") == "eps" and intended >= WAIT_1:
-        return None, "eps_wait"
     frame = gf.frame(gf.decisions[setting][k, 0])
     mask = legal_mask(frame, setting)
     if not mask[intended]:
         return None, "perturbed" if gf.perturbed[setting][k] else "other"
+    kind = str(gf.meta.get("kind"))
+    bc0 = bc0_reason(kind, intended)
     planes, glob = encode(frame, game.prevs[k], flood)
     hazard, hazard_w = hazard_maps(game.hz, k)
     sample = {"planes": planes, "glob": glob, "mask": mask, "target": equivalent_set(frame, intended, mask=mask),
-              "burst": burst_set(gf, setting, k), "intended": intended, "hazard": hazard, "hazard_w": hazard_w}
+              "burst": burst_set(gf, setting, k), "intended": intended, "hazard": hazard, "hazard_w": hazard_w,
+              "bc_weight": 0.0 if bc0 else 1.0, "bc0": bc0, "kind": kind}
     for key in _HAZARD_KEYS:
         sample[key] = float(game.hz[key][k])
     return sample, ""
@@ -284,7 +304,37 @@ def collate(samples: list[dict]) -> dict:
         out[key] = torch.as_tensor([s[key] for s in samples], dtype=torch.float32)
     for why in SKIPS:
         out["skip_" + why] = sum(s["skip_" + why] for s in samples)
+    out["bc_weight"] = torch.as_tensor([s["bc_weight"] for s in samples], dtype=torch.float32)
+    out["bc0"] = [s["bc0"] for s in samples]
+    out["kind"] = [s["kind"] for s in samples]
     return out
+
+
+def batch_counts(batch: dict) -> dict:
+    """Sample counts of a collated batch: per game kind (samples_by_kind), with bc_weight > 0 (bc_samples), with
+    bc_weight 0 per reason (bc0_weak, bc0_eps_wait), and the wait-label histogram of the bc-weighted samples
+    (wait_hist: the intended WAIT_k of each, by name)."""
+    out: dict = {"samples_by_kind": {}, "bc_samples": 0, **{"bc0_" + why: 0 for why in BC0},
+                 "wait_hist": dict.fromkeys(WAITS, 0)}
+    for kind, bc0, intended in zip(batch["kind"], batch["bc0"], batch["intended"].tolist()):
+        out["samples_by_kind"][kind] = out["samples_by_kind"].get(kind, 0) + 1
+        if bc0:
+            out["bc0_" + bc0] += 1
+            continue
+        out["bc_samples"] += 1
+        if intended >= WAIT_1:
+            out["wait_hist"][WAITS[intended - WAIT_1]] += 1
+    return out
+
+
+def add_counts(total: dict, part: dict) -> dict:
+    """total + part for batch_counts dicts (nested dicts added key by key); returns total."""
+    for key, value in part.items():
+        if isinstance(value, dict):
+            add_counts(total.setdefault(key, {}), value)
+        else:
+            total[key] = total.get(key, 0) + value
+    return total
 
 
 def _worker_init(_worker_id: int) -> None:
@@ -317,7 +367,7 @@ def _train_step(model, opt, sched, scaler, batch: dict, device: torch.device, am
     scaler.update()
     sched.step()
     return {"loss": loss.item(), "bc": parts["bc"].item(), "hazard": parts["hazard"].item(),
-            "grad_norm": grad_norm.item()}
+            "bc_weight_sum": parts["bc_weight_sum"].item(), "grad_norm": grad_norm.item()}
 
 
 def _save(obj, path: Path) -> None:
@@ -431,7 +481,7 @@ def main(argv: list[str] | None = None) -> int:
     opt = torch.optim.AdamW(model.parameters(), lr=LR)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.steps)
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
-    start, skipped = 0, dict.fromkeys(SKIPS, 0)
+    start, skipped, seen = 0, dict.fromkeys(SKIPS, 0), {}
     if args.resume:
         if ckpt_path.exists():
             ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)
@@ -439,20 +489,22 @@ def main(argv: list[str] | None = None) -> int:
             opt.load_state_dict(ckpt["optimizer"])
             sched.load_state_dict(ckpt["scheduler"])
             scaler.load_state_dict(ckpt["scaler"])
-            start, skipped = ckpt["step"], {**dict.fromkeys(SKIPS, 0), **ckpt["skipped"]}
+            start = ckpt["step"]
+            skipped = {why: ckpt["skipped"].get(why, 0) for why in SKIPS}
+            seen = ckpt.get("seen", {})  # checkpoints before the bc_weight change have no sample counts
         _drop_rows_after(metrics_path, start)
         config["resumes"].append({"step": start, "git": git, "git_dirty": dirty})
         config_path.write_text(json.dumps(config, indent=1), encoding="utf-8")
 
     def checkpoint(step: int) -> None:
         _save({"model": model.state_dict(), "optimizer": opt.state_dict(), "scheduler": sched.state_dict(),
-               "scaler": scaler.state_dict(), "step": step, "skipped": skipped}, ckpt_path)
+               "scaler": scaler.state_dict(), "step": step, "skipped": skipped, "seen": seen}, ckpt_path)
 
     model.train()
     if start < args.steps:
         batches = iter(make_loader(items, args.setting, flood, args.batch, args.workers, args.seed + start,
                                    train=True, pin=amp))
-        window, waited, t_window = [], 0.0, time.perf_counter()
+        window, waited, t_window, counts = [], 0.0, time.perf_counter(), {}
         bad_windows = 0  # log windows in a row in which no step was finite
         for step in range(start + 1, args.steps + 1):
             t0 = time.perf_counter()
@@ -460,20 +512,27 @@ def main(argv: list[str] | None = None) -> int:
             waited += time.perf_counter() - t0
             for why in SKIPS:
                 skipped[why] += batch["skip_" + why]
+            part = batch_counts(batch)
+            add_counts(counts, part)
+            add_counts(seen, part)
             lr = opt.param_groups[0]["lr"]
             window.append(_train_step(model, opt, sched, scaler, batch, device, amp))
             if step % args.log_every == 0 or step == args.steps:
                 elapsed = time.perf_counter() - t_window
                 # AMP skips the optimiser step when the scaled gradients overflow (a non-finite grad norm).
                 norms = [m["grad_norm"] for m in window if np.isfinite(m["grad_norm"])]
+                bc_w = sum(m.get("bc_weight_sum", 1.0) for m in window)  # bc: weighted by each step's weight sum
                 row = {"kind": "train", "step": step, "lr": lr,
-                       **{k: float(np.mean([m[k] for m in window])) for k in ("loss", "bc", "hazard")},
+                       **{k: float(np.mean([m[k] for m in window])) for k in ("loss", "hazard")},
+                       "bc": float(sum(m["bc"] * m.get("bc_weight_sum", 1.0) for m in window) / bc_w) if bc_w
+                       else None,
                        "grad_norm": float(np.mean(norms)) if norms else None,
                        "nonfinite_steps": len(window) - len(norms),
                        "steps_per_s": len(window) / elapsed, "samples_per_s": len(window) * args.batch / elapsed,
                        "data_wait": waited / elapsed, "skipped_illegal": skipped["perturbed"] + skipped["other"],
                        "skipped_perturbed": skipped["perturbed"], "skipped_other": skipped["other"],
-                       "skipped_eps_wait": skipped["eps_wait"]}
+                       **counts, "samples_by_kind_total": dict(seen.get("samples_by_kind", {})),
+                       "bc_samples_total": seen.get("bc_samples", 0)}
                 if amp:
                     row["gpu_mem_gb"] = torch.cuda.max_memory_allocated(device) / 1024 ** 3
                 _append(metrics_path, row)
@@ -486,7 +545,7 @@ def main(argv: list[str] | None = None) -> int:
                     _append(metrics_path, {"kind": "abort", "step": step, "reason": "nonfinite", "message": msg})
                     print(msg, file=sys.stderr, flush=True)
                     return EXIT_NONFINITE
-                window, waited, t_window = [], 0.0, time.perf_counter()
+                window, waited, t_window, counts = [], 0.0, time.perf_counter(), {}
             if step % args.ckpt_every == 0 or step == args.steps:
                 checkpoint(step)
         del batches
@@ -533,7 +592,8 @@ def g0_report(model, files, setting: str = "B", *, flood: bool = True, limit: in
 
     Rates are None when no decision qualifies; n, n_nonwait, n_nonwait_noupgrade, n_upgrade and n_wait count the
     decisions scored, skipped_illegal (skipped_perturbed + skipped_other) those skipped as illegal targets (ruling
-    R12) and skipped_eps_wait the eps games' wait decisions (ruling R18)."""
+    R12). Only decisions with bc_weight 1 are scored: skipped_eps_wait counts the eps games' wait decisions (ruling
+    R18) and skipped_weak the weak games' decisions (rulings R19, R32), which carry bc_weight 0."""
     param = next(model.parameters(), None)
     device = param.device if param is not None else torch.device("cpu")
     amp = device.type == "cuda"
@@ -543,14 +603,19 @@ def g0_report(model, files, setting: str = "B", *, flood: bool = True, limit: in
     model.eval()
     c = dict.fromkeys(("n", "top1", "n_nonwait", "top5_nonwait", "n_nonwait_noupgrade", "top5_nonwait_noupgrade",
                        "n_upgrade", "upgrade", "n_wait", "wait", "illegal", "illegal_raw", "skip_perturbed",
-                       "skip_other", "skip_eps_wait"), 0)
+                       "skip_other", "skip_eps_wait", "skip_weak"), 0)
     for b in loader:
         for why in SKIPS:
             c["skip_" + why] += b["skip_" + why]
         b = _to(b, device)
         with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
             logits = model(b["planes"], b["glob"])["logits"].float()
-        mask, intended = b["mask"], b["intended"]
+        for why in BC0:
+            c["skip_" + why] += sum(r == why for r in b["bc0"])
+        keep = b["bc_weight"] > 0  # score the bc-weighted decisions only
+        logits = logits[keep]
+        mask, intended = b["mask"][keep], b["intended"][keep]
+        b = {**b, "target": b["target"][keep], "burst": b["burst"][keep]}
         top = logits.masked_fill(~mask, float("-inf")).topk(TOPK, dim=1).indices
         arg = top[:, 0]
         top_legal = mask.gather(1, top)
@@ -580,7 +645,7 @@ def g0_report(model, files, setting: str = "B", *, flood: bool = True, limit: in
             "n_wait": c["n_wait"], "wait_acc": _rate(c["wait"], c["n_wait"]),
             "illegal_argmax": _rate(c["illegal"], c["n"]), "illegal_argmax_raw": _rate(c["illegal_raw"], c["n"]),
             "skipped_illegal": c["skip_perturbed"] + c["skip_other"], "skipped_perturbed": c["skip_perturbed"],
-            "skipped_other": c["skip_other"], "skipped_eps_wait": c["skip_eps_wait"]}
+            "skipped_other": c["skip_other"], "skipped_eps_wait": c["skip_eps_wait"], "skipped_weak": c["skip_weak"]}
 
 
 def _cli() -> int:

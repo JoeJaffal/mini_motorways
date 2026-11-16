@@ -86,3 +86,27 @@ def test_hazard_loss_footprint_and_censor():
 def test_param_count():
     n = sum(p.numel() for p in _net().parameters())
     assert 1_000_000 <= n <= 2_500_000
+
+
+def test_bc_loss_weighted():
+    """Per-sample bc_weight (pre-Task-13 hardening item 1): the weighted mean over the weighted samples; weight-0
+    samples add nothing, not even NaN from an empty or illegal target set; an all-zero batch gives 0 and zero
+    gradients."""
+    logits = torch.tensor([[0.0, 0.0, 1.0, 2.0], [math.log(2.0), 5.0, 1.0, 2.0], [1.0, 2.0, 3.0, 4.0]],
+                          requires_grad=True)
+    mask = torch.tensor([[True, True, True, True], [True, False, True, True], [True, True, False, False]])
+    sets = pad_sets([[0, 1], [0], [3]])  # the third target is illegal: a 1e9 loss if it counted
+    per = bc_loss(logits, mask, sets, reduction="none")
+    assert per[2].item() > 1e8
+    assert math.isinf(bc_loss(logits, mask, pad_sets([[0], [0], []]), reduction="none")[2].item())  # empty set
+    weighted = bc_loss(logits, mask, sets, weight=torch.tensor([1.0, 1.0, 0.0]))
+    assert weighted.item() == pytest.approx(per[:2].mean().item(), rel=1e-6)
+    weighted.backward()
+    assert torch.isfinite(logits.grad).all() and torch.equal(logits.grad[2], torch.zeros(4))
+    assert bc_loss(logits, mask, sets, weight=torch.tensor([2.0, 0.0, 0.0])).item() == pytest.approx(per[0].item())
+    logits.grad = None
+    zero = bc_loss(logits, mask, pad_sets([[], [], [3]]), weight=torch.zeros(3))
+    assert zero.item() == 0.0
+    zero.backward()
+    assert torch.equal(logits.grad, torch.zeros_like(logits))
+    assert torch.equal(bc_loss(logits, mask, sets, weight=torch.zeros(3), reduction="none"), per)

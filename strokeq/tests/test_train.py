@@ -150,33 +150,91 @@ def test_g0_metrics_on_oracle(games):
     assert rep["illegal_argmax"] == 0.0
 
 
-# --- data guards (final review items 1, 4, 5; rulings R17-R19) ---------------------------------------------------
+# --- data guards and bc_weight (final review items 1, 4, 5; rulings R17-R19, R32) ------------------------------
 
-class _StubGF:
-    def __init__(self, kind, intended):
-        self.meta = {"kind": kind}
-        self.intended = {"B": np.asarray(intended)}
-        self.decisions = {"B": np.zeros((len(intended), 4), dtype=np.int32)}
-        self.perturbed = {"B": np.zeros(len(intended), dtype=bool)}
-
-    def frame(self, i):
-        raise AssertionError("an eps wait decision is skipped before its frame is read")
-
-
-class _StubGame:
-    def __init__(self, kind, intended):
-        self.gf = _StubGF(kind, intended)
+def _with_kind(src, dst, kind):
+    """A copy of game file src whose meta says kind (eps copies get the current perturb_scheme)."""
+    z = dict(np.load(src))
+    meta = json.loads(z["meta"].tobytes().decode("utf-8"))
+    meta["kind"] = kind
+    if kind == "eps":
+        meta["perturb_scheme"] = train_bc.PERTURB_SCHEME
+    z["meta"] = np.frombuffer(json.dumps(meta).encode("utf-8"), dtype=np.uint8)
+    np.savez_compressed(dst, **z)
+    return dst
 
 
-def test_make_sample_skips_eps_waits():
-    """Ruling R18: every decision of an eps game whose intended move is a wait is skipped and counted as eps_wait,
-    before any frame is read; waits of clean games are not."""
-    for wait in (WAIT_1, OFF_GLOBAL + GLOBALS.index("WAIT_30")):
-        assert train_bc.make_sample(_StubGame("eps", [wait]), 0, "B", True) == (None, "eps_wait")
-    with pytest.raises(AssertionError, match="frame is read"):
-        train_bc.make_sample(_StubGame("clean", [WAIT_1]), 0, "B", True)
-    with pytest.raises(AssertionError, match="frame is read"):
-        train_bc.make_sample(_StubGame("eps", [5]), 0, "B", True)  # eps command decisions are kept
+def test_bc_weight_per_kind(games, tmp_path):
+    """bc_weight 0 for every decision of a weak game and for an eps game's intended waits (rulings R18, R19, R32),
+    1 otherwise; no decision is skipped for its kind, and every sample keeps its hazard labels."""
+    intended = read_game(games[0]).intended["B"]
+    for kind in ("clean", "weak", "eps"):
+        game = train_bc._Game(str(_with_kind(games[0], tmp_path / f"{kind}.npz", kind)), "B")
+        weights, reasons = [], []
+        for k in range(len(intended)):
+            sample, why = train_bc.make_sample(game, k, "B", True)
+            assert sample is not None, (kind, k, why)
+            assert sample["kind"] == kind and "hazard" in sample and "gameover" in sample
+            weights.append(sample["bc_weight"])
+            reasons.append(sample["bc0"])
+        is_wait = intended >= WAIT_1
+        expected = {"clean": np.ones(len(intended)), "weak": np.zeros(len(intended)),
+                    "eps": np.where(is_wait, 0.0, 1.0)}[kind]
+        assert np.array_equal(weights, expected), kind
+        assert set(reasons) == {"clean": {""}, "weak": {"weak"}, "eps": {"", "eps_wait"}}[kind], kind
+    assert train_bc.bc0_reason("clean", WAIT_1) == "" and train_bc.bc0_reason("eps", WAIT_1 - 1) == ""
+
+
+def test_train_with_weak_and_eps_games(games, tmp_path):
+    """A run on a clean, a weak and an eps file (ruling R32: weak waves are accepted, at bc_weight 0): finite losses,
+    per-kind sample counts and the wait-label histogram in each train row, and a held-out report that scores only the
+    bc-weighted decisions."""
+    folder = tmp_path / "wave"
+    folder.mkdir()
+    files = [_with_kind(games[0], folder / "a.npz", "clean"), _with_kind(games[1], folder / "b.npz", "weak"),
+             _with_kind(games[0], folder / "c.npz", "eps")]
+    out = tmp_path / "model"
+    argv = ["--games", str(folder), "--setting", "B", "--flood", "1", "--out", str(out), "--steps", "6",
+            "--batch", "64", "--device", "cpu", "--workers", "0", "--log-every", "2", "--allow-smoke"]
+    assert train_bc.main(argv) == 0
+    config = json.loads((out / "config.json").read_text())
+    assert config["kinds"] == ["clean", "eps", "weak"]
+    train = _rows(out, "train")
+    assert len(train) == 3
+    for r in train:
+        assert math.isfinite(r["loss"]) and math.isfinite(r["hazard"]) and r["bc"] is not None
+        assert sum(r["samples_by_kind"].values()) == 2 * 64
+        assert r["bc_samples"] + r["bc0_weak"] + r["bc0_eps_wait"] == 2 * 64
+        assert r["bc0_weak"] == r["samples_by_kind"].get("weak", 0)
+        assert list(r["wait_hist"]) == list(train_bc.WAITS)
+        assert sum(r["wait_hist"].values()) <= r["bc_samples"]
+    assert train[-1]["bc_samples_total"] == sum(r["bc_samples"] for r in train)
+    assert {k for r in train for k in r["samples_by_kind"]} == {"clean", "eps", "weak"}
+
+    intended = read_game(files[0]).intended["B"]
+    rep = train_bc.g0_report(_Fixed(np.concatenate([intended, read_game(files[1]).intended["B"], intended])),
+                             [folder], "B", batch=16, workers=0)
+    n_wait = int((intended >= WAIT_1).sum())
+    assert rep["n"] == len(intended) + (len(intended) - n_wait)  # clean all, eps commands only, weak none
+    assert rep["skipped_weak"] == len(read_game(files[1]).intended["B"]) and rep["skipped_eps_wait"] == n_wait
+    assert rep["top1"] == 1.0
+
+
+def test_all_zero_bc_weight_batch_is_finite(games):
+    """A batch in which every sample has bc_weight 0 gives bc 0, a finite total and finite gradients."""
+    game = train_bc._Game(str(games[0]), "B")
+    samples = [train_bc.make_sample(game, k, "B", True)[0] for k in range(8)]
+    for s_ in samples:
+        s_.update(skip_perturbed=0, skip_other=0, bc_weight=0.0, bc0="weak", kind="weak")
+    batch = train_bc.collate(samples)
+    model = train_bc.StrokeNet(**{"in_ch": batch["planes"].shape[1], "n_glob": batch["glob"].shape[1],
+                                  "width": 8, "levels": 4})
+    out = model(batch["planes"], batch["glob"])
+    loss, parts = train_bc.total_loss(out, batch["mask"], batch["target"], batch)
+    assert parts["bc"].item() == 0.0 and parts["bc_weight_sum"].item() == 0.0 and math.isfinite(loss.item())
+    loss.backward()
+    assert all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None)
+    assert train_bc.batch_counts(batch)["bc0_weak"] == 8
 
 
 def _ref(seed, kind="clean", scheme=None):
@@ -243,7 +301,7 @@ def test_g0_top5_without_upgrades(games):
     n_draw = int(((intended < WAIT_1) & ~np.isin(intended, UPGRADES)).sum())
     assert rep["n_nonwait_noupgrade"] == n_draw == rep["n_nonwait"] - rep["n_upgrade"]
     assert rep["top5_nonwait_noupgrade"] == 1.0
-    assert "illegal_argmax_raw" in rep and rep["skipped_eps_wait"] == 0
+    assert "illegal_argmax_raw" in rep and rep["skipped_eps_wait"] == rep["skipped_weak"] == 0
     always_wait = _Fixed(np.full(len(intended), WAIT_1))
     rep = train_bc.g0_report(always_wait, games, "B", batch=16, workers=0)
     expected = (rep["top5_nonwait"] * rep["n_nonwait"] - rep["n_upgrade"]) / (rep["n_nonwait"] - rep["n_upgrade"])
