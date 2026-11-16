@@ -227,3 +227,100 @@ def test_post_step_differs_is_a_warning(tmp_path):
     row["post_step_equal"] = True
     ce._report(args, [], plan, trunks, [row], [], [], 0.0)
     assert json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))["warnings"] == []
+
+
+# --- --probe and fixed-label sampling (ruling R35) ----------------------------------------------------------------
+
+R21_GAME = GAME.with_name("50899.npz")  # the R21 failure: decision k=338
+
+
+def _plan(tmp_path, games, *extra) -> tuple[int, dict]:
+    out = tmp_path / "out"
+    code = ce.main(["--games", str(games), "--draws", "1", "--min-games", "1", "--max-step", "0", "--workers", "1",
+                    "--out", str(out), "--plan-only", *extra])
+    plan = json.loads((out / "plan.json").read_text(encoding="utf-8")) if (out / "plan.json").exists() else {}
+    return code, plan
+
+
+def test_probe_is_added_beyond_max_step_and_kept_apart(tmp_path):
+    """A probe is checked although --max-step would drop it, is not part of the base sample, carries probe: true in
+    plan.json, and a probe that the sample already holds is marked, not added twice."""
+    games = _one_game_dir(tmp_path)
+    code, plan = _plan(tmp_path, games, "--probe", "50000:6", "--probe", "50000:0", "--probe", "50000:6")
+    assert code == ce.EXIT_PASS
+    assert plan["selection"]["base_sample"] == 1 and plan["n_draws"] == 2 and plan["n_probes"] == 2
+    assert [(c["k"], c["probe"]) for c in plan["checks"]] == [(0, True), (6, True)]
+    assert [p["k"] for p in plan["probes"]] == [0, 6] and plan["probes"][1]["n_j"] >= 1
+    assert plan["version"] == ce.STROKEQ_VERSION and "git_head" in plan
+    code, plan = _plan(tmp_path, games)
+    assert code == ce.EXIT_PASS and plan["n_probes"] == 0 and [c["probe"] for c in plan["checks"]] == [False]
+
+
+@pytest.mark.parametrize("probe, reason", [("50000:1", "no pair"), ("50000:3", "not a draw"),
+                                           ("50000:999999", "decisions 0.."), ("50001:0", "no 50001.npz"),
+                                           ("59950:0", "not a TRAIN seed"), ("60500:0", "not a TRAIN seed")])
+def test_probe_that_cannot_be_checked_is_refused(tmp_path, capsys, probe, reason):
+    """A singleton set, a non-draw, a missing decision or game, or a seed outside TRAIN: exit 2, nothing written."""
+    games = _one_game_dir(tmp_path)
+    code, plan = _plan(tmp_path, games, "--probe", probe)
+    assert code == ce.EXIT_REFUSED and not plan
+    assert reason in capsys.readouterr().err
+
+
+def test_probe_argument_format():
+    assert ce._probe_arg("50899:338") == (50899, 338)
+    for bad in ("50899", "50899:", ":338", "a:1", "1:-2"):
+        with pytest.raises(Exception):
+            ce._probe_arg(bad)
+
+
+def test_sample_uses_the_fixed_equivalent_set(tmp_path):
+    """The R21 failure decision, probed: its pairs come from the fixed labels (R35), so the four j's the host found
+    different (lengths 2-3 reaching road cell (11,10)) are gone and only the host-equal j 143456 is left."""
+    if not R21_GAME.exists():
+        pytest.skip(f"w1-clean game file not here ({R21_GAME})")
+    games = tmp_path / "games"
+    games.mkdir()
+    shutil.copy(R21_GAME, games / R21_GAME.name)
+    check = ce.probe_check(str(games / R21_GAME.name), 338)
+    assert check["i"] == 156128 and check["js"] == [143456] and check["probe"]
+    code, plan = _plan(tmp_path, games, "--probe", "50899:338")
+    assert code == ce.EXIT_PASS
+    assert [p for p in plan["probes"] if p["k"] == 338] == [{"seed": 50899, "k": 338, "s": check["s"], "i": 156128,
+                                                            "near": check["near"], "n_j": 1}]
+
+
+def test_probe_pairs_count_in_the_verdict(tmp_path):
+    """End to end on the host: the probe's pairs are checked and reported apart (summary.probes), its rows carry
+    probe: true, and they are part of n_pairs and of the verdict."""
+    skip_without_host_dll()
+    games = _one_game_dir(tmp_path)
+    out = tmp_path / "out"
+    code = ce.main(["--games", str(games), "--draws", "1", "--min-games", "1", "--max-step", "0",
+                    "--workers", "1", "--out", str(out), "--probe", "50000:6"])
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    s = report["summary"]
+    assert code == ce.EXIT_PASS, report
+    (probe,) = s["probes"]
+    assert probe["k"] == 6 and probe["reached"] and probe["effect_ok_i"] is True
+    assert s["probe_draws"] == 1 and s["probe_pairs"] == s["probe_pairs_checked"] == probe["n_pairs"] > 0
+    assert s["probe_failing_pairs"] == 0 and s["n_pairs"] == s["pairs_checked"] > s["probe_pairs"]
+    rows = [json.loads(line) for line in (out / "pairs.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert sum(r["probe"] for r in rows) == s["probe_pairs"] and all(r["k"] == 6 for r in rows if r["probe"])
+
+
+def test_failing_probe_pair_fails_the_verdict(tmp_path, monkeypatch):
+    """A probe pair that is not equal makes the run an R21 fail, like any sampled pair (no host: _report alone)."""
+    import types
+    monkeypatch.setattr(ce, "load_recording", lambda path: (50000, "sim", ()))
+    args = types.SimpleNamespace(out=tmp_path)
+    plan = {"n_pairs": 1, "games": [50000], "n_draws": 1, "n_near": 0, "args": {}, "scan_counts": {},
+            "set_size_hist": [], "selection": {"games_ok": True, "draws_ok": True, "near_ok": True}}
+    check = {"path": "50000.npz", "seed": 50000, "k": 6, "s": 10, "i": 3, "near": False, "probe": True, "js": [4]}
+    trunks = {(50000, 6): {"ok": True, "accepted_i": True, "changed_i": True, "effect_ok": True}}
+    row = {"seed": 50000, "k": 6, "s": 10, "i": 3, "j": 4, "near": False, "probe": True, "ok": True, "wall_s": 0.1,
+           "equal": False, "accepted": True, "changed": True, "rejected_or_noop": False, "post_step_equal": True,
+           "calls": 3}
+    assert ce._report(args, [check], plan, trunks, [row], [], [], 0.0) == ce.EXIT_R21_FAIL
+    s = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))["summary"]
+    assert s["probe_failing_pairs"] == s["mismatches"] == 1 and s["probes"][0]["failing_pairs"] == 1

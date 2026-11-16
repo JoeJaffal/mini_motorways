@@ -1,7 +1,7 @@
 """Ruling R21 / R21a: a lockstep check of labels.equivalent_set against the real host.
 
     python -m strokeq.check_equivalent --games DIR --draws N [--near-min N] [--min-games N] [--max-step N]
-                                       [--workers N] [--seed N] --out DIR [--plan-only]
+                                       [--probe SEED:K ...] [--workers N] [--seed N] --out DIR [--plan-only]
 
 For a teacher draw i in stored frame f, equivalent_set(f, i) claims that every j in the set has the same effect on
 the network as i. R21a checks the claim: from the same pre-state, the host network right after j must equal the
@@ -39,6 +39,15 @@ min(--min-games, --draws) games with candidates are in, there are --draws candid
 --near-min near candidates. The base sample is --draws candidates taken round-robin over those games, each game's
 candidates in a seeded random order. With --near-min > 0 (the R21a mode) every near candidate of those games is
 added. --max-step keeps only decisions at or before that primitive step (tests and quick smokes).
+The candidates and their pairs come from labels.equivalent_set as this code defines it (the version and git head are
+stamped into plan.json), so a re-run after a labels change samples the sets that change made.
+
+--probe SEED:K (repeatable; ruling R35) forces setting-B decision K of game SEED.npz in DIR into the sample, on top of
+the base and near samples (never counted toward --draws or --near-min, and not limited by --max-step). A probe must
+be an unperturbed draw, legal in its frame, with |equivalent_set| >= 2 (else no pair could test it): any other probe,
+a seed outside TRAIN or a game not in DIR is refused (exit 2, --plan-only too). A probe already in the sample is
+marked, not added twice. Probe checks and their pair rows carry probe: true; report.json lists each probe's result
+(summary.probes) next to the probe totals, and probe pairs count in the verdict exactly like sampled pairs.
 
 Outputs in --out: plan.json (the sampled checks and the projected replay calls), pairs.jsonl (one row per pair),
 mismatches.jsonl (one row per failing pair: game seed, decision k, step, i and j decoded with their requests, the
@@ -296,6 +305,44 @@ def scan_game(path: str, max_step: int | None = None) -> dict:
     return out
 
 
+def probe_check(path: str, k: int) -> dict:
+    """The check of a --probe: decision k of the game file at path, in scan_game's candidate form plus path, seed and
+    probe True. ValueError when it cannot be a check (see the module docstring)."""
+    g = read_game(path)
+    seed, _, actions = load_recording(path)
+    dec, intended, perturbed = g.decisions[SETTING], g.intended[SETTING], g.perturbed[SETTING]
+    where = f"--probe {seed}:{k}"
+    if not 0 <= k < len(dec):
+        raise ValueError(f"{where}: the game has decisions 0..{len(dec) - 1}")
+    i = int(intended[k])
+    if i >= N_DRAW:
+        raise ValueError(f"{where}: the intended action {i} ({decode(i).kind}) is not a draw")
+    if perturbed[k] or int(dec[k, 1]) != i:
+        raise ValueError(f"{where}: the decision is perturbed")
+    f = int(dec[k, 0])
+    s = int(g.frame_step[f])
+    frame = g.frame(f)
+    legal = legal_mask(frame, SETTING)
+    if not legal[i]:
+        raise ValueError(f"{where}: the draw {i} is not legal in its frame")
+    eq = equivalent_set(frame, i, legal)
+    if len(eq) < 2:
+        raise ValueError(f"{where}: equivalent_set of draw {i} holds only {i}, so there is no pair to check")
+    return {"path": path, "seed": seed, "k": k, "f": f, "s": s, "i": i, "js": [int(j) for j in eq if j != i],
+            "near": bool(is_near(near_hot(frame), i)), "calls": merged_calls(actions, s), "probe": True}
+
+
+def add_probes(checks: list[dict], probes: list[dict]) -> list[dict]:
+    """checks (select's) with every probe marked (when sampled already) or added, sorted as select sorts."""
+    by_key = {(c["seed"], c["k"]): c for c in checks}
+    for p in probes:
+        if (p["seed"], p["k"]) in by_key:
+            by_key[(p["seed"], p["k"])]["probe"] = True
+        else:
+            by_key[(p["seed"], p["k"])] = dict(p)
+    return sorted(by_key.values(), key=lambda c: (c["seed"], c["s"]))
+
+
 def select(scans, draws: int, near_min: int, min_games: int, seed: int) -> tuple[list[dict], dict]:
     """The sampled checks from scans (in visiting order; only the leading scans the rule needs are used) and
     selection stats. See the module docstring."""
@@ -327,7 +374,7 @@ def select(scans, draws: int, near_min: int, min_games: int, seed: int) -> tuple
             for sc, c in q:
                 if c["near"]:
                     chosen.setdefault((sc["seed"], c["k"]), (sc, c))
-    checks = [{"path": sc["path"], "seed": sc["seed"], **c} for sc, c in chosen.values()]
+    checks = [{"path": sc["path"], "seed": sc["seed"], **c, "probe": False} for sc, c in chosen.values()]
     checks.sort(key=lambda c: (c["seed"], c["s"]))
     stats = {"games_scanned_used": len(used), "candidates_in_used_games": n_cand, "near_in_used_games": n_near,
              "base_sample": base, "need_games": need_games,
@@ -436,7 +483,7 @@ def judge(check: dict, tr: dict, pr: dict, j: int) -> dict:
     """One pair's row: equal (network after j == after i), rejected_or_noop (j not accepted or no network change),
     and, when it fails, the network diff."""
     row = {"seed": check["seed"], "k": check["k"], "s": check["s"], "i": check["i"], "j": j, "near": check["near"],
-           "ok": pr["ok"], "wall_s": pr["wall_s"]}
+           "probe": bool(check.get("probe")), "ok": pr["ok"], "wall_s": pr["wall_s"]}
     if not pr["ok"]:
         row["reason"] = pr["reason"]
         if pr.get("host_error"):  # counted as a host error in the report, not as a replay divergence
@@ -451,7 +498,8 @@ def judge(check: dict, tr: dict, pr: dict, j: int) -> dict:
 
 def mismatch_detail(check: dict, tr: dict, pr: dict, row: dict) -> dict:
     ai, aj = decode(check["i"]), decode(row["j"])
-    return {**{k: row[k] for k in ("seed", "k", "s", "near", "equal", "accepted", "changed", "rejected_or_noop")},
+    return {**{k: row[k] for k in ("seed", "k", "s", "near", "probe", "equal", "accepted", "changed",
+                                   "rejected_or_noop")},
             "path": check["path"],
             "i": {"index": check["i"], "action": vars(ai), "request": to_request(ai), "accepted": tr["accepted_i"],
                   "networkVersion": tr["nv_i"], "changed": tr["changed_i"]},
@@ -552,6 +600,13 @@ def _game_files(games: Path) -> list[Path]:
     return files
 
 
+def _probe_arg(text: str) -> tuple[int, int]:
+    seed, sep, k = text.partition(":")
+    if not sep or not seed.strip().isdigit() or not k.strip().isdigit():
+        raise argparse.ArgumentTypeError(f"--probe takes SEED:K (two non-negative integers), not {text!r}")
+    return int(seed), int(k)
+
+
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m strokeq.check_equivalent", description=__doc__.split("\n\n")[0])
     p.add_argument("--games", type=Path, required=True, help="folder of game files (TRAIN seeds only)")
@@ -560,6 +615,9 @@ def _parser() -> argparse.ArgumentParser:
                    help="R21a mode when > 0: add every near draw of the sampled games, taking games until this many")
     p.add_argument("--min-games", type=int, default=30, help="games to spread over (capped at --draws)")
     p.add_argument("--max-step", type=int, default=None, help="only decisions at or before this primitive step")
+    p.add_argument("--probe", type=_probe_arg, action="append", default=[], metavar="SEED:K",
+                   help="force setting-B decision K of game SEED into the sample (repeatable; not limited by "
+                        "--max-step)")
     p.add_argument("--workers", type=int, default=MAX_WORKERS)
     p.add_argument("--seed", type=int, default=0, help="sampling seed")
     p.add_argument("--out", type=Path, required=True)
@@ -587,6 +645,11 @@ def main(argv: list[str] | None = None) -> int:
     if not files:
         print(f"refused: no game files in {args.games}", file=sys.stderr)
         return EXIT_REFUSED
+    try:
+        probes = _probes(args.probe, files)
+    except ValueError as e:
+        print(f"refused: {e}", file=sys.stderr)
+        return EXIT_REFUSED
     args.out.mkdir(parents=True, exist_ok=True)
     start = time.monotonic()
     order = [files[o] for o in np.random.default_rng(args.seed).permutation(len(files))]
@@ -598,11 +661,25 @@ def main(argv: list[str] | None = None) -> int:
         executor = ProcessPoolExecutor(max_workers=args.workers, mp_context=MP_CONTEXT, initializer=_init_worker)
     try:
         with keep_awake():
-            return _run(args, order, executor, start)
+            return _run(args, order, executor, start, probes)
     except Exception:  # noqa: BLE001 - any unexpected failure still leaves a report and reads as infrastructure
         return _crash_report(args, start, traceback.format_exc())
     finally:
         executor.shutdown(wait=True, cancel_futures=True)
+
+
+def _probes(wanted: list[tuple[int, int]], files: list[Path]) -> list[dict]:
+    """The checks of the --probe decisions (deduplicated, in the order given); ValueError for a probe that cannot be
+    one (a seed outside TRAIN, a game not in --games, or see probe_check)."""
+    by_seed = {int(f.stem): f for f in files}
+    out = []
+    for seed, k in dict.fromkeys(wanted):
+        if seed not in TRAIN:
+            raise ValueError(f"--probe {seed}:{k}: seed {seed} is not a TRAIN seed")
+        if seed not in by_seed:
+            raise ValueError(f"--probe {seed}:{k}: no {seed}.npz in --games")
+        out.append(probe_check(str(by_seed[seed]), k))
+    return out
 
 
 def _crash_report(args, start, tb: str) -> int:
@@ -632,9 +709,10 @@ def _scan_in_order(args, order, executor) -> list[dict]:
     return scans
 
 
-def _run(args, order, executor, start) -> int:
+def _run(args, order, executor, start, probes=()) -> int:
     scans = _scan_in_order(args, order, executor)
     checks, stats = select(scans, args.draws, args.near_min, args.min_games, args.seed)
+    checks = add_probes(checks, list(probes))
     used = sorted({c["seed"] for c in checks})
     n_pairs = sum(len(c["js"]) for c in checks)
     trunk_calls = {}
@@ -642,16 +720,21 @@ def _run(args, order, executor, start) -> int:
         trunk_calls[c["seed"]] = max(trunk_calls.get(c["seed"], 0), c["s"] + 1)
     sizes = [len(c["js"]) + 1 for c in checks]
     plan = {"args": {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()},
+            "version": STROKEQ_VERSION, "git_head": _git_head(),
             "selection": stats, "games": used, "n_draws": len(checks), "n_near": sum(c["near"] for c in checks),
+            "n_probes": sum(c["probe"] for c in checks),
+            "probes": [{k: c[k] for k in ("seed", "k", "s", "i", "near")} | {"n_j": len(c["js"])}
+                       for c in checks if c["probe"]],
             "n_pairs": n_pairs, "set_size_hist": np.bincount(sizes).tolist() if sizes else [],
             "projected_pair_calls": int(sum(c["calls"] * len(c["js"]) for c in checks)),
             "projected_trunk_steps": int(sum(trunk_calls.values())),
             "scan_counts": {k: int(sum(s[k] for s in scans if s["seed"] in used))
                             for k in ("draws", "illegal", "perturbed", "singletons", "roundabout_frames")},
-            "checks": [{k: c[k] for k in ("seed", "k", "s", "i", "near", "calls")} | {"n_j": len(c["js"])}
+            "checks": [{k: c[k] for k in ("seed", "k", "s", "i", "near", "probe", "calls")} | {"n_j": len(c["js"])}
                        for c in checks]}
     (args.out / "plan.json").write_text(json.dumps(plan, indent=1), encoding="utf-8")
-    _log(f"plan: {len(checks)} draws ({plan['n_near']} near) over {len(used)} games, {n_pairs} pairs, "
+    _log(f"plan: {len(checks)} draws ({plan['n_near']} near, {plan['n_probes']} probes) over {len(used)} games, "
+         f"{n_pairs} pairs, "
          f"projected {plan['projected_pair_calls']} pair calls + {plan['projected_trunk_steps']} trunk steps; "
          f"selection {stats}")
     if args.plan_only:
@@ -726,6 +809,24 @@ def _as_done(futures: dict):
         yield from done
 
 
+def _probe_summary(checks, trunks, rows) -> dict:
+    """The probe totals and one entry per probe: its pairs (checked, failing), whether the trunk reached it, and the
+    walker-vs-host effect of i. Probe pairs are also in every verdict count; this only reports them apart."""
+    probes = []
+    for c in checks:
+        if not c["probe"]:
+            continue
+        tr = trunks.get((c["seed"], c["k"]), {"ok": False})
+        mine = [r for r in rows if r["seed"] == c["seed"] and r["k"] == c["k"] and r["ok"]]
+        probes.append({"seed": c["seed"], "k": c["k"], "s": c["s"], "i": c["i"], "near": c["near"],
+                       "n_pairs": len(c["js"]), "pairs_checked": len(mine),
+                       "failing_pairs": sum((not r["equal"]) or r["rejected_or_noop"] for r in mine),
+                       "reached": bool(tr["ok"]), "effect_ok_i": tr.get("effect_ok")})
+    return {"probe_draws": len(probes), "probe_pairs": sum(p["n_pairs"] for p in probes),
+            "probe_pairs_checked": sum(p["pairs_checked"] for p in probes),
+            "probe_failing_pairs": sum(p["failing_pairs"] for p in probes), "probes": probes}
+
+
 def _report(args, checks, plan, trunks, rows, infra, trunk_walls, start) -> int:
     ok_rows = [r for r in rows if r["ok"]]
     trunk_div = [t for t in trunks.values() if not t["ok"]]
@@ -762,6 +863,7 @@ def _report(args, checks, plan, trunks, rows, infra, trunk_walls, start) -> int:
         "pair_s_per_call": float(walls.sum() / calls.sum()) if len(calls) and calls.sum() else None,
         "trunk_wall_s_sum": round(sum(w for w, _ in trunk_walls), 1),
         "trunk_s_per_step": (sum(w for w, _ in trunk_walls) / sum(s for _, s in trunk_walls)) if trunk_walls else None,
+        **_probe_summary(checks, trunks, rows),
     }
     infra_fail = (summary["replay_divergences"] or summary["host_errors"] or unchecked
                   or not summary["selection_ok"])
