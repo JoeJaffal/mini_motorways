@@ -42,11 +42,14 @@ added. --max-step keeps only decisions at or before that primitive step (tests a
 
 Outputs in --out: plan.json (the sampled checks and the projected replay calls), pairs.jsonl (one row per pair),
 mismatches.jsonl (one row per failing pair: game seed, decision k, step, i and j decoded with their requests, the
-host's accepted flag and networkVersion, and the network diff), report.json (summary, version, simulator, git head).
+host's accepted flag and networkVersion, and the network diff), report.json (summary, version, simulator, git head;
+"warnings" lists post_step_differs > 0, pairs whose observation one step after j differs from the one after i,
+which is not part of the verdict).
 Exit codes: 0 pass (every sampled pair checked, 0 mismatches, every j accepted and changing the network, no
 infrastructure failure); 3 R21 fail (a mismatch or a rejected / no-op j among the checked pairs: a definite failure,
 whatever else went wrong); 4 infrastructure failure (a replay divergence, a host error, an unchecked pair, a
-simulator version that differs from the games', too few games or near draws); 2 refused arguments.
+simulator version that differs from the games', too few games or near draws, or any unexpected exception: a
+worker's makes its game or pair unchecked, one in this process still writes report.json); 2 refused arguments.
 """
 from __future__ import annotations
 
@@ -60,6 +63,7 @@ import os
 import subprocess
 import sys
 import time
+import traceback
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from pathlib import Path
 
@@ -436,6 +440,8 @@ def judge(check: dict, tr: dict, pr: dict, j: int) -> dict:
            "ok": pr["ok"], "wall_s": pr["wall_s"]}
     if not pr["ok"]:
         row["reason"] = pr["reason"]
+        if pr.get("host_error"):  # counted as a host error in the report, not as a replay divergence
+            row["host_error"] = True
         return row
     equal = pr["net"] == tr["net_i"]
     row.update(equal=equal, accepted=pr["accepted"], changed=pr["changed"],
@@ -594,8 +600,21 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with keep_awake():
             return _run(args, order, executor, start)
+    except Exception:  # noqa: BLE001 - any unexpected failure still leaves a report and reads as infrastructure
+        return _crash_report(args, start, traceback.format_exc())
     finally:
         executor.shutdown(wait=True, cancel_futures=True)
+
+
+def _crash_report(args, start, tb: str) -> int:
+    """report.json for a run that an unexpected exception stopped (exit EXIT_INFRA): never a pass."""
+    report = {"summary": None, "verdict": "infrastructure failure", "exit_code": EXIT_INFRA,
+              "error": tb[-4000:], "version": STROKEQ_VERSION, "git_head": _git_head(),
+              "wall_s": round(time.monotonic() - start, 1),
+              "args": {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()}}
+    (args.out / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    _log(f"infrastructure failure (unexpected exception): {tb.strip().splitlines()[-1]}")
+    return EXIT_INFRA
 
 
 def _scan_in_order(args, order, executor) -> list[dict]:
@@ -648,8 +667,11 @@ def _run(args, order, executor, start) -> int:
     futures = {executor.submit(_call, "trunk", cs[0]["path"], cs): seed for seed, cs in by_game.items()}
     trunk_walls = []
     for f in _as_done(futures):
-        res = f.result()
-        if isinstance(res, dict):  # host error twice
+        try:
+            res = f.result()
+        except Exception as e:  # noqa: BLE001 - a worker's unexpected exception: that game's checks are infra
+            res = {"host_error": f"worker exception {e!r}"}
+        if isinstance(res, dict):  # host error twice, or a worker exception
             infra.append(f"trunk {futures[f]}: host error {res['host_error'][:300]}")
             for c in by_game[futures[f]]:
                 trunks[(c["seed"], c["k"])] = {"ok": False, "reason": "host error"}
@@ -672,11 +694,17 @@ def _run(args, order, executor, start) -> int:
                for c, j in tasks}
     rows = []
     n_mis = 0
+    total = len(futures)
     with open(args.out / "pairs.jsonl", "w", encoding="utf-8") as pairs_f, \
             open(args.out / "mismatches.jsonl", "w", encoding="utf-8") as mis_f:
         for n, f in enumerate(_as_done(futures), 1):
-            c, j = futures[f]
-            tr, pr = trunks[(c["seed"], c["k"])], f.result()
+            c, j = futures.pop(f)  # the future holds the pair's network dict: let both go once judged
+            tr = trunks[(c["seed"], c["k"])]
+            try:
+                pr = f.result()
+            except Exception as e:  # noqa: BLE001 - a worker's unexpected exception: an unchecked pair (infra)
+                pr = {"ok": False, "reason": f"worker exception {e!r}", "wall_s": 0.0, "host_error": True}
+            del f
             row = judge(c, tr, pr, j)
             rows.append(row)
             pairs_f.write(json.dumps(row) + "\n")
@@ -684,9 +712,10 @@ def _run(args, order, executor, start) -> int:
                 n_mis += 1
                 mis_f.write(json.dumps(mismatch_detail(c, tr, pr, row)) + "\n")
                 mis_f.flush()
-            if n % 50 == 0 or n == len(futures):
+            pr.pop("net", None)
+            if n % 50 == 0 or n == total:
                 pairs_f.flush()
-                _log(f"pairs {n}/{len(futures)}, failing so far {n_mis}")
+                _log(f"pairs {n}/{total}, failing so far {n_mis}")
 
     return _report(args, checks, plan, trunks, rows, infra, trunk_walls, start)
 
@@ -739,13 +768,21 @@ def _report(args, checks, plan, trunks, rows, infra, trunk_walls, start) -> int:
                   or not summary["selection_ok"])
     r21_fail = mismatches or rejected
     code = EXIT_R21_FAIL if r21_fail else EXIT_INFRA if infra_fail else EXIT_PASS
+    warnings = []
+    if summary["post_step_differs"]:  # equal networks right after i and j, yet the next step's observations differ
+        examples = [{k: r[k] for k in ("seed", "k", "s", "i", "j")} for r in ok_rows if not r["post_step_equal"]]
+        warnings.append({"warning": "post_step_differs", "count": summary["post_step_differs"],
+                         "note": "the observation one step after j differs from the one after i although the "
+                                 "check is on the network right after them (not part of the verdict)",
+                         "examples": examples[:10]})
+        _log(f"warning: post_step_differs = {summary['post_step_differs']}")
     report = {"summary": summary, "verdict": {EXIT_PASS: "pass", EXIT_R21_FAIL: "R21 fail",
                                               EXIT_INFRA: "infrastructure failure"}[code], "exit_code": code,
               "version": STROKEQ_VERSION, "simulator": sim, "git_head": _git_head(),
               "args": plan["args"], "selection": plan["selection"], "scan_counts": plan["scan_counts"],
               "set_size_hist": plan["set_size_hist"],
               "divergences": [t.get("reason") for t in trunk_div][:20] + [r["reason"] for r in pair_div][:20],
-              "infra_notes": infra[:20],
+              "infra_notes": infra[:20], "warnings": warnings,
               "walker_effect_examples": [{"seed": t["seed"], "k": t["k"], **t["effect_detail"]}
                                          for t in good_trunks if not t["effect_ok"]][:10]}
     (args.out / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")

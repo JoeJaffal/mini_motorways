@@ -147,3 +147,83 @@ def test_non_equivalent_j_is_reported_as_a_mismatch(tmp_path, monkeypatch):
     assert not rows[0]["equal"] and rows[0]["diff_i_vs_j"]
     report = json.loads((out / "report.json").read_text(encoding="utf-8"))
     assert report["summary"]["mismatches"] >= 1 and report["verdict"] == "R21 fail"
+
+
+# --- R33 parked minors (pre-Task-13 hardening item 10) -------------------------------------------------------------
+
+def test_rejected_j_is_an_r21_fail(tmp_path, monkeypatch):
+    """A j the host does not accept fails R21 (exit 3, rejected_or_noop_j >= 1) even when its network equals i's.
+    The host's reply for one j is overridden to accepted = False; everything else is the real replay."""
+    skip_without_host_dll()
+    games = _one_game_dir(tmp_path)
+    real = ce.pair
+    seen = []
+
+    def rejecting(host, path, s, j, pre_hash):
+        r = real(host, path, s, j, pre_hash)
+        if not seen and r["ok"]:
+            seen.append(j)
+            r = {**r, "accepted": False}
+        return r
+
+    monkeypatch.setattr(ce, "pair", rejecting)  # --workers 1 runs the pairs in this process
+    out = tmp_path / "out"
+    code = ce.main(["--games", str(games), "--draws", "1", "--min-games", "1", "--max-step", "0",
+                    "--workers", "1", "--out", str(out)])
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    s = report["summary"]
+    assert code == ce.EXIT_R21_FAIL and report["verdict"] == "R21 fail", report
+    assert s["rejected_or_noop_j"] >= 1 and s["rejected_not_accepted"] == 1 and s["mismatches"] == 0
+    rows = [json.loads(line) for line in (out / "mismatches.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [r["j"]["index"] for r in rows] == seen and rows[0]["rejected_or_noop"] and rows[0]["equal"]
+
+
+def test_worker_exception_in_a_pair_is_infrastructure(tmp_path, monkeypatch):
+    skip_without_host_dll()
+    games = _one_game_dir(tmp_path)
+
+    def broken(*_args):
+        raise RuntimeError("unexpected")
+
+    monkeypatch.setattr(ce, "pair", broken)
+    out = tmp_path / "out"
+    code = ce.main(["--games", str(games), "--draws", "1", "--min-games", "1", "--max-step", "0",
+                    "--workers", "1", "--out", str(out)])
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    assert code == ce.EXIT_INFRA and report["verdict"] == "infrastructure failure"
+    assert report["summary"]["host_errors"] >= 1 and report["summary"]["pairs_checked"] == 0
+
+
+def test_unexpected_exception_still_writes_report(tmp_path, monkeypatch):
+    """An exception outside the workers (here in select) gives exit 4 and a report.json, never exit 1 without one."""
+    games = _one_game_dir(tmp_path)
+
+    def broken(*_args, **_kwargs):
+        raise KeyError("boom")
+
+    monkeypatch.setattr(ce, "select", broken)
+    out = tmp_path / "out"
+    code = ce.main(["--games", str(games), "--draws", "1", "--min-games", "1", "--max-step", "0",
+                    "--workers", "1", "--out", str(out)])
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    assert code == ce.EXIT_INFRA and report["exit_code"] == ce.EXIT_INFRA
+    assert report["verdict"] == "infrastructure failure" and "KeyError" in report["error"]
+
+
+def test_post_step_differs_is_a_warning(tmp_path):
+    """post_step_differs > 0 is listed under report.json's warnings and does not change the verdict."""
+    import types
+    args = types.SimpleNamespace(out=tmp_path)
+    plan = {"n_pairs": 1, "games": [50000], "n_draws": 1, "n_near": 0, "args": {}, "scan_counts": {},
+            "set_size_hist": [], "selection": {"games_ok": True, "draws_ok": True, "near_ok": True}}
+    trunks = {(50000, 0): {"ok": True, "accepted_i": True, "changed_i": True, "effect_ok": True}}
+    row = {"seed": 50000, "k": 0, "s": 5, "i": 3, "j": 4, "near": False, "ok": True, "wall_s": 0.1, "equal": True,
+           "accepted": True, "changed": True, "rejected_or_noop": False, "post_step_equal": False, "calls": 3}
+    assert ce._report(args, [], plan, trunks, [row], [], [], 0.0) == ce.EXIT_PASS
+    report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+    assert report["summary"]["post_step_differs"] == 1
+    assert report["warnings"][0]["warning"] == "post_step_differs" and report["warnings"][0]["count"] == 1
+    assert report["warnings"][0]["examples"] == [{"seed": 50000, "k": 0, "s": 5, "i": 3, "j": 4}]
+    row["post_step_equal"] = True
+    ce._report(args, [], plan, trunks, [row], [], [], 0.0)
+    assert json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))["warnings"] == []
