@@ -13,7 +13,8 @@ and counted (ruling R12; expected only for perturbed decisions), and so is every
 intended action is a wait (skip_eps_wait, ruling R18: those wait labels depend on where the perturbations cut the
 teacher's wait runs).
 
-Refused before anything is written: training files from seed blocks no training may use; eps files without the
+Refused before anything is written: training files whose seeds are not in seeds.TRAIN (seeds.SMOKE only with
+--allow-smoke; HELDOUT, DEV and FINAL never); eps files without the
 current perturb_scheme (ruling R17); an --eval-heldout folder that indexes nothing, or whose seeds are not all in
 seeds.HELDOUT (unless --allow-nonheldout); held-out seeds that are also training seeds; and a --resume whose --games
 now index other seeds than the run's config.json.
@@ -62,7 +63,8 @@ POOL = 16  # game files a training worker holds and shuffles together
 TOPK = 5
 UPGRADES = (OFF_GLOBAL + GLOBALS.index("UPGRADE_0"), OFF_GLOBAL + GLOBALS.index("UPGRADE_1"))
 WAIT_1 = OFF_GLOBAL + GLOBALS.index("WAIT_1")  # the waits are the last GLOBALS
-# Seed blocks no training file may come from (the smoke block is allowed, for tests).
+# Seed blocks no training file may ever come from (foresee's baseline uses this blacklist too). train_bc itself
+# takes a whitelist on top of it: check_training_seeds.
 NOT_FOR_TRAINING = (seeds.HELDOUT, seeds.DEV, seeds.FINAL) + seeds.AVOID
 RESUME_MAY_CHANGE = ("workers", "log_every", "ckpt_every")  # run-time knobs a resumed run may change
 _REPO = Path(__file__).resolve().parents[1]
@@ -106,6 +108,29 @@ def index_games(paths, setting: str) -> list[GameRef]:
             refs.append(GameRef(str(p), int(meta["seed"]), str(meta["kind"]), len(z[f"decisions_{setting}"]),
                                 meta.get("perturb_scheme")))
     return refs
+
+
+def training_seed_refusal(seed: int, allow_smoke: bool = False) -> str | None:
+    """Why seed may not be a training seed, or None when it may: only seeds.TRAIN (50000-59899, which excludes
+    seeds.HELDOUT), plus seeds.SMOKE when allow_smoke (tests and smoke runs). HELDOUT, DEV, FINAL, the avoided blocks
+    and seeds in no block are always refused."""
+    if seed in seeds.TRAIN and not any(seed in block for block in NOT_FOR_TRAINING):
+        return None
+    if seed in seeds.SMOKE:
+        return None if allow_smoke else "SMOKE (pass --allow-smoke)"
+    for name in ("HELDOUT", "DEV", "FINAL"):
+        if seed in getattr(seeds, name):
+            return name
+    return "AVOID" if any(seed in block for block in seeds.AVOID) else "in no seed block"
+
+
+def check_training_seeds(refs: list[GameRef], allow_smoke: bool = False) -> None:
+    """SystemExit when a training file's seed is not in the whitelist (training_seed_refusal)."""
+    bad = [(r.seed, why) for r in refs if (why := training_seed_refusal(r.seed, allow_smoke)) is not None]
+    if bad:
+        raise SystemExit(f"training files from seeds that must not be trained on (only seeds.TRAIN "
+                         f"{seeds.TRAIN.start}-{seeds.TRAIN.stop - 1} is allowed): "
+                         + ", ".join(f"{seed} ({why})" for seed, why in sorted(bad)[:10]))
 
 
 def check_perturb_scheme(refs: list[GameRef]) -> None:
@@ -331,6 +356,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--eval-heldout", default=None, help="wave folder (or name under output/strokeq/games)")
     p.add_argument("--allow-nonheldout", action="store_true",
                    help="let --eval-heldout hold seeds outside seeds.HELDOUT")
+    p.add_argument("--allow-smoke", action="store_true", help="let training files come from seeds.SMOKE (tests)")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--seed", type=int, default=0)
@@ -352,9 +378,7 @@ def main(argv: list[str] | None = None) -> int:
     refs = index_games(list_games(args.games), args.setting)
     if not refs:
         raise SystemExit("no game files")
-    banned = sorted(r.seed for r in refs if any(r.seed in block for block in NOT_FOR_TRAINING))
-    if banned:
-        raise SystemExit(f"training files from seeds that must not be trained on: {banned[:10]}")
+    check_training_seeds(refs, args.allow_smoke)
     check_perturb_scheme(refs)
     items = select(refs, args.overfit)
     if not items:

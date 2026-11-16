@@ -38,7 +38,7 @@ def games(host, tmp_path_factory):
 
 def _argv(games, out, steps, *extra):
     return ["--games", *map(str, games), "--setting", "B", "--flood", "1", "--out", str(out), "--steps", str(steps),
-            "--batch", "8", "--overfit", "40", "--device", "cpu", "--workers", "0", "--log-every", "1", *extra]
+            "--batch", "8", "--overfit", "40", "--device", "cpu", "--workers", "0", "--log-every", "1", "--allow-smoke", *extra]
 
 
 def _rows(out, kind):
@@ -220,7 +220,7 @@ def test_resume_with_more_files_refused(games, tmp_path):
     (folder / games[0].name).write_bytes(games[0].read_bytes())
     out = tmp_path / "model"
     argv = ["--games", str(folder), "--setting", "B", "--flood", "1", "--out", str(out), "--steps", "2",
-            "--batch", "8", "--overfit", "20", "--device", "cpu", "--workers", "0", "--log-every", "1"]
+            "--batch", "8", "--overfit", "20", "--device", "cpu", "--workers", "0", "--log-every", "1", "--allow-smoke"]
     assert train_bc.main(argv) == 0
     (folder / games[1].name).write_bytes(games[1].read_bytes())
     with pytest.raises(SystemExit, match="seeds"):
@@ -248,3 +248,38 @@ def test_g0_top5_without_upgrades(games):
     rep = train_bc.g0_report(always_wait, games, "B", batch=16, workers=0)
     expected = (rep["top5_nonwait"] * rep["n_nonwait"] - rep["n_upgrade"]) / (rep["n_nonwait"] - rep["n_upgrade"])
     assert rep["top5_nonwait_noupgrade"] == pytest.approx(expected)
+
+
+# --- training seed whitelist (pre-Task-13 hardening, item 6) -------------------------------------------------------
+
+def test_training_seed_whitelist():
+    """Only seeds.TRAIN (50000-59899) trains by default: the fill 51600-52199, the weak waves 52200-52499 and the
+    wave-2 extras 56500-57499 included; SMOKE only with allow_smoke; HELDOUT, DEV, FINAL, avoided blocks and seeds
+    in no block never."""
+    allowed = [50000, 50040, 51599, 51600, 52199, 52200, 52349, 52350, 52499, 56500, 57000, 57499, 59899]
+    for seed in allowed:
+        assert train_bc.training_seed_refusal(seed) is None, seed
+        assert train_bc.training_seed_refusal(seed, allow_smoke=True) is None, seed
+    train_bc.check_training_seeds([_ref(s) for s in allowed])
+    train_bc.check_training_seeds([_ref(52200, "weak"), _ref(52499, "weak")])  # weak waves (R32)
+    for seed in (60500, 60566, 60599):
+        assert "SMOKE" in train_bc.training_seed_refusal(seed)
+        assert train_bc.training_seed_refusal(seed, allow_smoke=True) is None
+    never = {59900: "HELDOUT", 59999: "HELDOUT", 60000: "DEV", 60199: "DEV", 61000: "FINAL", 61399: "FINAL",
+             49999: "AVOID", 7000: "AVOID", 100000: "AVOID", 60200: "in no seed block", 60499: "in no seed block",
+             60600: "in no seed block", 61400: "in no seed block"}
+    for seed, why in never.items():
+        for allow_smoke in (False, True):
+            assert train_bc.training_seed_refusal(seed, allow_smoke) == why, (seed, allow_smoke)
+    with pytest.raises(SystemExit, match=r"59950 \(HELDOUT\)"):
+        train_bc.check_training_seeds([_ref(50000), _ref(59950)], allow_smoke=True)
+    with pytest.raises(SystemExit, match=r"60530 \(SMOKE"):
+        train_bc.check_training_seeds([_ref(50000), _ref(60530)])
+
+
+def test_smoke_training_needs_flag(games, tmp_path):
+    """The CLI refuses smoke-block training files without --allow-smoke, before anything is written."""
+    argv = [a for a in _argv(games, tmp_path / "model", 2) if a != "--allow-smoke"]
+    with pytest.raises(SystemExit, match="SMOKE"):
+        train_bc.main(argv)
+    assert not (tmp_path / "model").exists()
