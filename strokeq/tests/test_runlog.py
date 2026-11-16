@@ -76,3 +76,13 @@ def test_play_rows_tolerate_tail(tmp_path):
     path = tmp_path / "games.jsonl"
     path.write_bytes(_body([{"seed": 60500, "status": "ok"}]) + b'{"seed": 605')
     assert play._rows(path) == [{"seed": 60500, "status": "ok"}]
+
+
+def test_write_json_is_atomic_and_round_trips(tmp_path):
+    import json
+    from strokeq.runlog import write_json
+    p = tmp_path / "config.json"
+    p.write_text("{\"old\": tru", encoding="utf-8")  # a truncated file from a crash mid-write
+    write_json(p, {"version": "x", "resumes": [{"step": 3}]})
+    assert json.loads(p.read_text(encoding="utf-8")) == {"version": "x", "resumes": [{"step": 3}]}
+    assert not (tmp_path / "config.json.tmp").exists()

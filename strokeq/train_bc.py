@@ -69,7 +69,7 @@ from strokeq.gamefile import check_gamefile_version, read_game
 from strokeq.labels import burst_set, equivalent_set, hazard_labels, hazard_maps
 from strokeq.mask import legal_mask
 from strokeq.model import StrokeNet, encoder_hash, load_model, pad_sets, total_loss  # noqa: F401 (re-exported)
-from strokeq.runlog import git_state, read_jsonl, write_jsonl
+from strokeq.runlog import git_state, read_jsonl, write_json, write_jsonl
 from strokeq.teacher import PERTURB_SCHEME
 from strokeq.version import STROKEQ_VERSION
 
@@ -547,7 +547,7 @@ def main(argv: list[str] | None = None) -> int:
                   "kinds": sorted({r.kind for r in refs}), "decisions": sum(len(ks) for _, ks in items),
                   "heldout_seeds": [r.seed for r in heldout] if heldout else None, "git": git, "git_dirty": dirty,
                   "encoder_hash": enc, "resumes": []}
-        config_path.write_text(json.dumps(config, indent=1), encoding="utf-8")
+        write_json(config_path, config)
 
     torch.manual_seed(args.seed)
     model = StrokeNet(**arch).to(device)
@@ -568,7 +568,7 @@ def main(argv: list[str] | None = None) -> int:
         _drop_rows_after(metrics_path, start)
         config["resumes"].append({"step": start, "git": git, "git_dirty": dirty, "encoder_hash": enc,
                                   "allow_code_change": bool(code_problems), "code_changes": code_problems})
-        config_path.write_text(json.dumps(config, indent=1), encoding="utf-8")
+        write_json(config_path, config)
 
     def checkpoint(step: int) -> None:
         _save({"model": model.state_dict(), "optimizer": opt.state_dict(), "scheduler": sched.state_dict(),

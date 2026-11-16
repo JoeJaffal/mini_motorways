@@ -71,6 +71,18 @@ def write_jsonl(path, rows) -> None:
     os.replace(tmp, path)
 
 
+def write_json(path, obj) -> None:
+    """Replace the file at path with obj as indented JSON, through path.tmp and os.replace, so a crash mid-write
+    never leaves a truncated file (train.ps1 adds --resume whenever config.json exists)."""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(obj, indent=1))
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
 def repair_jsonl(path, log=print) -> list[dict]:
     """The rows of path (read_jsonl), rewriting the file without its crash tail first when it has one."""
     rows, needs_rewrite = read_jsonl(path, log)
