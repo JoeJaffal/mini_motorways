@@ -3,16 +3,22 @@
 equivalent_set (rulings R2, R11) widens the teacher's draw to every legal draw on the same line, both directions,
 lengths 1..MAXLEN, that has the same physical effect: the same new links, the same new tiles and the same house
 driveway turns. The effect comes from a walk over the stroke's cells that follows TrafficWorld.DrawRoad with the
-predicates of strokeq.mask (the may_change rules), except for crossing diagonals, which follow Connect (ruling R35):
+predicates of strokeq.mask (the may_change rules), except for crossing diagonals and for the water rule after a
+stroke's first change, which follow Connect and DrawRoad (ruling R35 and its review):
 
     a stroke from a house sets its driveway toward the second cell (SetHouseDriveway; nothing when the cell outside
     is not clear, which the mask rules out for legal strokes);
     a step into a house cell through a side other than its driveway turns the driveway back toward the arriving
     cell when that cell is clear (TrafficWorld.cs:306-307);
-    a cell that cannot be traversed gets a new tile when DrawMayChange's "new tile" test holds, except a bridge on
-    the stroke's first cell (no road before it); any other untraversable cell breaks the stroke;
+    a cell that cannot be traversed gets a new tile when DrawMayChange's "new tile" test holds, except a bridge
+    that DrawRoad's gate refuses (TrafficWorld.cs:309-311): on the stroke's first cell or after a broken step (no
+    previous cell), or when the link from the previous cell would break the water rule below; any untraversable
+    cell that gets no tile breaks the stroke;
     consecutive traversable cells gain a link when they have none, the link is a valid parcel link under the
-    driveways so far, and a diagonal is not refused by Connect's crossing rule (_Walker._crosses): a diagonal across
+    driveways so far, Connect's water rule allows it (WaterLinkViolation, MaterialInventory.cs:89-96: no water end
+    with two roads already, no link starting from a water tile without a road; roads count the stroke's own earlier
+    links, and the rule reads the drawing direction), and a diagonal is not refused by Connect's crossing rule
+    (_Walker._crosses): a diagonal across
     an existing diagonal of the same 2x2 square is refused only when an end of the new link is water, a corner of the
     square is a roundabout cell, or either diagonal is a transit between two entrances of one shared lot. A land
     crossing is a corner junction and gets its link (TrafficWorld.cs:250-257, OriginalReference; OriginalMovement.cs
@@ -22,8 +28,16 @@ The crossing rule is where the walk and may_change part: DrawMayChange (DrawDiag
 mask.py) refuses every crossing, so a stroke whose only change is a land crossing is masked, while the walk counts the
 link Connect builds and pays for. R21 found the old walk (which refused every crossing, as may_change does) dropping
 such links (ruling R35).
-Connect's other rules are left out (WaterLinkViolation, RoundaboutAllowsConnection): unlike the crossing rule,
-they can only reject links the walk counts, never add one.
+The water rule is where they part too: the mask (strict may_change) applies it to a stroke's first change only, so
+legal strokes reach it on later steps, where it depends on the stroke so far and on its direction. A rule that
+refuses a link for one stroke and not for another on the same line changes which strokes have equal effects, so
+leaving it out of the walk can make a set too wide, not only too narrow (the R35 review, seed 50112 k=27: a bridge
+tile whose land link fails, then a refused link out of that empty water tile, which the old walk counted). The water
+rule's exemption for erased-but-used links (retiredConnectionConcrete) is not in the frame and is left out.
+RoundaboutAllowsConnection is left out (C# reading only; no w1 frame holds a roundabout): it is checked both ways
+and reads nothing a stroke changes, so every stroke over a given pair of cells gets the same verdict. Its one reach
+into the stroke's state is a link it refuses that has a water end: the walk would count that road toward the water
+rule.
 Legal strokes fit the road and bridge stock (draw_mask), so the stock never cuts a link.
 """
 from __future__ import annotations
@@ -97,6 +111,19 @@ class _Walker:
                 drive[house] = d
             return True
 
+        # Degree(c) after the links this stroke has added so far (the stroke's own links count for the water rule).
+        deg: dict[Cell, int] = {}
+
+        def degree(p: Cell) -> int:
+            return deg.get(p, int(m.degree[p[1], p[0]]))
+
+        def water_refuses(a: Cell, b: Cell) -> bool:
+            """WaterLinkViolation(a, b) != null (MaterialInventory.cs:89-96), in drawing order a -> b: a water end
+            would get a third road, or the link starts from a water tile with no road. The exemption and the extra
+            count for erased-but-used links (retiredConnectionConcrete) are not in the frame, so they are left out."""
+            wa, wb = m.water[a[1], a[0]], m.water[b[1], b[0]]
+            return bool((wa and degree(a) != 1) or (wb and degree(b) > 1))
+
         x0, y0 = cells[0]
         if m.house[y0, x0] and len(cells) > 1 and not turn(cells[0], _direction(cells[0], cells[1])):
             return frozenset(), frozenset(), frozenset()
@@ -106,15 +133,18 @@ class _Walker:
             if prev is not None and m.house[y, x] and not parcel_ok(prev, c):
                 turn(c, _direction(c, prev))
             if not m.can_traverse[y, x]:
-                if m.buildable[y, x] and not (m.water[y, x] and prev is None):
-                    tiles.add(c)
-                else:
+                # DrawRoad's bridge gate (TrafficWorld.cs:309-311): no bridge tile without a previous cell, or when
+                # the link from it would break the water rule; the stroke goes on from the next cell.
+                if (m.water[y, x] and (prev is None or water_refuses(prev, c))) or not m.buildable[y, x]:
                     prev = None
                     continue
+                tiles.add(c)
             if prev is not None and parcel_ok(prev, c):
                 d = _direction(prev, c)
-                if not (m.conn[prev[1], prev[0]] >> d) & 1 and not self._crosses(prev, c, d):
+                if (not (m.conn[prev[1], prev[0]] >> d) & 1 and not water_refuses(prev, c)
+                        and not self._crosses(prev, c, d)):
                     links.add((prev, c) if prev < c else (c, prev))
+                    deg[prev], deg[c] = degree(prev) + 1, degree(c) + 1
             prev = c
         turns = frozenset((h, d) for h, d in drive.items() if d != int(m.driveway[h[1], h[0]]))
         return frozenset(links), frozenset(tiles), turns

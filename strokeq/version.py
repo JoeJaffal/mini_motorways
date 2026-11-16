@@ -1,10 +1,12 @@
-# Written into every game file and run config; loaders refuse other versions.
+# Written into every game file and run config. Loaders refuse other versions, except the older game-file versions
+# in GAMEFILE_VERSIONS and (with --allow-legacy) the model versions in LEGACY_MODEL_VERSIONS below.
 # Bump on any change to frames, actions, masks, interrupts, teacher behaviour, the game-file layout, the encoder
 # (encode.py) or the labels (labels.py). Ruling R17: the eps-only perturbation scheme is versioned by
 # teacher.PERTURB_SCHEME (meta perturb_scheme in eps game files), not by a bump.
 # sq1-v2: game files store intended_<s> and perturbed_<s> per decision (perturbed steps are 1-step decisions).
 # sq1-v3: frames carry the trips_60s glob column (frames.TripWindow), which the encoder reads.
-# sq1-v4: labels only (labels._Walker crossing-diagonal rule, R35); game-file layout and content unchanged
+# sq1-v4: labels only (labels._Walker: Connect's crossing-diagonal rule, and its water rule and DrawRoad's bridge
+#         gate after a stroke's first change; R35 and R36); game-file layout and content unchanged
 STROKEQ_VERSION = "sq1-v4"
 
 # The game-file versions this code reads (new game files are still stamped STROKEQ_VERSION). sq1-v3 files stay

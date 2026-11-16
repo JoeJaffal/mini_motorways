@@ -255,3 +255,82 @@ def test_walker_agrees_with_host_on_r21_pairs():
         if same != bool(equal):
             wrong.append((tuple(dec[n]), i, j, equal))
     assert not wrong
+
+
+# --- Connect's water rule and DrawRoad's bridge gate after a stroke's first change (R35 review) ----------------------
+
+def _water_row(water, roads=(), links=(), buildings=()):
+    """A land map with road tiles, links and buildings, and water terrain at the given cells (no tile unless given
+    in roads)."""
+    f = _frame(buildings=buildings, roads=roads, links=links, inv0=40, inv1=2)
+    for x, y in water:
+        f.terrain[y, x] = 1
+    return f
+
+
+def _effect(frame, start, d, length):
+    return _Walker(frame).effect(_cells(start[0], start[1], d, length))
+
+
+def test_water_crossing_land_to_land_builds_every_tile_and_link():
+    # land -> water -> water -> land: each link from a water tile starts from a road the stroke itself just built.
+    f = _water_row(water=[(11, Y), (12, Y)], roads=[(10, Y), (13, Y)])
+    links, tiles, _ = _effect(f, (10, Y), E, 3)
+    assert tiles == {(11, Y), (12, Y)}
+    assert links == {((10, Y), (11, Y)), ((11, Y), (12, Y)), ((12, Y), (13, Y))}
+    assert _effect(f, (13, Y), W_, 3)[:2] == (links, tiles)
+
+
+def test_link_out_of_an_empty_water_tile_is_refused():
+    # A house at (10, 5) faces west and is linked to road (9, 5). A stroke from (9, 5) east builds the bridge tile
+    # (11, 5) (the gate reads the land link (10, 5) -> (11, 5)), but that link fails ValidParcelLink, so (11, 5) has
+    # no road and Connect refuses (11, 5) -> (12, 5) (WaterLinkViolation). Drawn the other way, (12, 5) -> (11, 5) is
+    # a link from land onto the new tile and forms.
+    hx = 10
+    f = _water_row(water=[(11, Y)], roads=[(9, Y), (12, Y)], links=[((9, Y), (hx, Y))],
+                   buildings=[_house(0, 3, hx, Y, W_)])
+    east = _effect(f, (9, Y), E, 3)
+    assert east == (frozenset(), frozenset({(11, Y)}), frozenset())
+    west = _effect(f, (12, Y), W_, 1)
+    assert west == (frozenset({((11, Y), (12, Y))}), frozenset({(11, Y)}), frozenset())
+    assert _effect(f, (12, Y), W_, 2) == west  # into the house: (11, 5) -> (10, 5) fails ValidParcelLink, no turn
+    i = _draw((12, Y), W_, 1)
+    eq = _set(equivalent_set(f, i))
+    assert _draw((12, Y), W_, 2) in eq and _draw((9, Y), E, 3) not in eq
+
+
+def test_bridge_gate_refuses_a_tile_after_a_full_water_tile():
+    # Water road (11, 5) already holds two roads (north and south): Connect refuses (10, 5) -> (11, 5), and the gate
+    # builds no tile at (12, 5) after it, so the stroke from (10, 5) to (13, 5) changes nothing.
+    full = (11, Y)
+    f = _water_row(water=[full, (12, Y)], roads=[(10, Y), full, (11, Y - 1), (11, Y + 1), (13, Y)],
+                   links=[((11, Y - 1), full), (full, (11, Y + 1))])
+    assert _effect(f, (10, Y), E, 3) == (frozenset(), frozenset(), frozenset())
+    # With one road on (11, 5) the stroke links into it, which gives it a second road, and the gate then refuses the
+    # tile at (12, 5): (11, 5) -> (12, 5) would give (11, 5) a third.
+    g = _water_row(water=[full, (12, Y)], roads=[(10, Y), full, (11, Y - 1), (13, Y)], links=[((11, Y - 1), full)])
+    assert _effect(g, (10, Y), E, 3) == (frozenset({((10, Y), full)}), frozenset(), frozenset())
+
+
+def _review_fixture():
+    z = np.load(DATA / "r35_review_50112_k27.npz")
+    return int(z["i"]), z["host"], unstack({k[2:]: z[k] for k in z.files if k.startswith("f_")}, 0)
+
+
+def test_r35_review_50112_k27_equivalent_set_shrinks():
+    """Seed 50112 decision k=27 (setting B), the R35 review's host-confirmed case: the teacher's draw 223616
+    ((23,17) -> (22,17), land onto new water) builds the bridge tile and the link. The long eastward strokes from
+    (13..20, 17) also build the tile (22,17), but their link out of house (21,17) fails, so (22,17) has no road and
+    the host refuses (22,17) -> (23,17). The host judged all 8 of them different and 223617 equal."""
+    i, host, frame = _review_fixture()
+    stored = Path("output/strokeq/games/w1-clean/50112.npz")
+    if stored.exists():  # the fixture frame is the stored frame (the game files live only in output/)
+        g = read_game(stored)
+        assert frames_equal(frame, g.frame(g.decisions["B"][27, 0])) and int(g.intended["B"][27]) == i
+    eq = _set(equivalent_set(frame, i, legal_mask(frame, "B")))
+    assert eq == {i} | {j for j, equal in host.tolist() if equal} == {223616, 223617}
+    w, a = _Walker(frame), decode(i)
+    ei = w.effect(_cells(a.x, a.y, a.d, a.length))
+    for j, equal in host.tolist():
+        b = decode(j)
+        assert (w.effect(_cells(b.x, b.y, b.d, b.length)) == ei) == bool(equal), j
