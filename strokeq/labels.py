@@ -3,7 +3,7 @@
 equivalent_set (rulings R2, R11) widens the teacher's draw to every legal draw on the same line, both directions,
 lengths 1..MAXLEN, that has the same physical effect: the same new links, the same new tiles and the same house
 driveway turns. The effect comes from a walk over the stroke's cells that follows TrafficWorld.DrawRoad with the
-predicates of strokeq.mask (the may_change rules):
+predicates of strokeq.mask (the may_change rules), except for crossing diagonals, which follow Connect (ruling R35):
 
     a stroke from a house sets its driveway toward the second cell (SetHouseDriveway; nothing when the cell outside
     is not clear, which the mask rules out for legal strokes);
@@ -12,9 +12,18 @@ predicates of strokeq.mask (the may_change rules):
     a cell that cannot be traversed gets a new tile when DrawMayChange's "new tile" test holds, except a bridge on
     the stroke's first cell (no road before it); any other untraversable cell breaks the stroke;
     consecutive traversable cells gain a link when they have none, the link is a valid parcel link under the
-    driveways so far, and a diagonal does not cross an existing diagonal.
+    driveways so far, and a diagonal is not refused by Connect's crossing rule (_Walker._crosses): a diagonal across
+    an existing diagonal of the same 2x2 square is refused only when an end of the new link is water, a corner of the
+    square is a roundabout cell, or either diagonal is a transit between two entrances of one shared lot. A land
+    crossing is a corner junction and gets its link (TrafficWorld.cs:250-257, OriginalReference; OriginalMovement.cs
+    SplitsCorner).
 
-Connect's water and roundabout rules are left out, as in may_change: they can only reject links the walk counts.
+The crossing rule is where the walk and may_change part: DrawMayChange (DrawDiagnostics.cs:40-42, ported as is in
+mask.py) refuses every crossing, so a stroke whose only change is a land crossing is masked, while the walk counts the
+link Connect builds and pays for. R21 found the old walk (which refused every crossing, as may_change does) dropping
+such links (ruling R35).
+Connect's other rules are left out (WaterLinkViolation, RoundaboutAllowsConnection): unlike the crossing rule,
+they can only reject links the walk counts, never add one.
 Legal strokes fit the road and bridge stock (draw_mask), so the stock never cuts a link.
 """
 from __future__ import annotations
@@ -26,7 +35,7 @@ import numpy as np
 from evolved_rules.state import DIRS
 from strokeq.actions import MAXLEN, N_DRAW, decode
 from strokeq.frames import B_COLS, H, W, Frame
-from strokeq.mask import _Map, legal_mask
+from strokeq.mask import _ACCESS_COLS, _Map, legal_mask
 
 if TYPE_CHECKING:  # type hints only: gamefile imports strokeq.teacher, which play processes must not load
     from strokeq.gamefile import GameFile
@@ -52,6 +61,17 @@ class _Walker:
         m = self.m = _Map(frame)
         # SetHouseDriveway's test of the cell outside the house.
         self.clear = m.playable & ~m.blocked & ~m.water & ~m.in_building & ~m.pending & ~m.round_centre
+        # SharedTransitBetween(p, q) (SharedCarparkTransit.cs:8-12) reads AccessBuildingAt(p), the first building in
+        # observation order with p among its access cells, and holds when that building is a shared lot with q among
+        # its access cells too. A shared lot is a shop with two or more entrances (SharedCarparks.cs:43-51; other
+        # shops and houses have one). Per access cell: the access cells of its first building when that is a shared
+        # lot, else an empty set.
+        self.lot_access: dict[Cell, frozenset[Cell]] = {}
+        for row in frame.buildings:
+            acc = [(int(row[cx]), int(row[cy])) for cx, cy, _ in _ACCESS_COLS if row[cx] >= 0]
+            shared = frozenset(acc) if not row[_B["is_house"]] and len(acc) >= 2 else frozenset()
+            for c in acc:
+                self.lot_access.setdefault(c, shared)
 
     def effect(self, cells: list[Cell]) -> tuple[frozenset[Link], frozenset[Cell], frozenset[tuple[Cell, int]]]:
         m = self.m
@@ -99,12 +119,29 @@ class _Walker:
         turns = frozenset((h, d) for h, d in drive.items() if d != int(m.driveway[h[1], h[0]]))
         return frozenset(links), frozenset(tiles), turns
 
+    def _shared_transit(self, p: Cell, q: Cell) -> bool:
+        """SharedTransitBetween(p, q) != null."""
+        return p != q and q in self.lot_access.get(p, ())
+
     def _crosses(self, a: Cell, c: Cell, d: int) -> bool:
-        """A diagonal a -> c whose 2x2 square already holds the other diagonal."""
+        """Whether Connect refuses the diagonal a -> c for crossing the other diagonal of its 2x2 square
+        (TrafficWorld.cs:250-257 under OriginalReference): only when that diagonal crossA = (a.x, c.y) -> crossB =
+        (c.x, a.y) is linked and NOT (no water at a or c AND SplitsCorner(a, c) AND SplitsCorner(crossA, crossB)).
+        SplitsCorner (OriginalMovement.cs:175-176) of a diagonal pair: no roundabout cell (RoundaboutAt: centre or
+        ring) at either end, no motorway between them, no shared-lot transit between them. The motorway term is left
+        out: StrokeQ builds no motorways (decision 3), so none exists in its games. A crossing on land with none of
+        these is a corner junction: the host builds and pays for the link."""
         if d % 2 == 0:
             return False
-        xa, ya = a[0], c[1]  # Connect's crossA = (from.X, to.Y), crossB = (to.X, from.Y)
-        return bool((self.m.conn[ya, xa] >> _direction((xa, ya), (c[0], a[1]))) & 1)
+        m = self.m
+        xa, ya, xb, yb = a[0], c[1], c[0], a[1]  # crossA, crossB
+        if not (m.conn[ya, xa] >> _direction((xa, ya), (xb, yb))) & 1:
+            return False
+        if m.water[a[1], a[0]] or m.water[c[1], c[0]]:
+            return True
+        if m.round_any[a[1], a[0]] or m.round_any[c[1], c[0]] or m.round_any[ya, xa] or m.round_any[yb, xb]:
+            return True
+        return self._shared_transit(a, c) or self._shared_transit((xa, ya), (xb, yb))
 
 
 def _cells(x: int, y: int, d: int, length: int) -> list[Cell]:

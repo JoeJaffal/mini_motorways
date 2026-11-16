@@ -425,7 +425,7 @@ def test_resume_refuses_code_change(games, tmp_path, monkeypatch, capsys):
 
 def test_resume_problems_of_a_legacy_run():
     """A run from before encoder hashes (no encoder_hash in config.json) cannot be resumed without the override."""
-    config = {"git": HEAD, "resumes": []}
+    config = {"version": STROKEQ_VERSION, "git": HEAD, "resumes": []}
     assert train_bc.resume_code_problems(config, HEAD, False, "e" * 64) == ["encoder_hash eeeeeeeeeeee.. is not the "
                                                                              "run's None"]
     assert train_bc.resume_code_problems({**config, "encoder_hash": "e" * 64}, HEAD, False, "e" * 64) == []

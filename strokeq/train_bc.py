@@ -58,7 +58,7 @@ from strokeq import seeds
 from strokeq.actions import GLOBALS, OFF_GLOBAL, decode
 from strokeq.encode import CHANNELS, GLOBALS_IN, encode
 from strokeq.env import PREV0, prev_after
-from strokeq.gamefile import read_game
+from strokeq.gamefile import check_gamefile_version, read_game
 from strokeq.labels import burst_set, equivalent_set, hazard_labels, hazard_maps
 from strokeq.mask import legal_mask
 from strokeq.model import StrokeNet, encoder_hash, load_model, pad_sets, total_loss  # noqa: F401 (re-exported)
@@ -113,13 +113,12 @@ def list_games(sources) -> list[Path]:
 
 def index_games(paths, setting: str) -> list[GameRef]:
     """Seed, kind and decision count of each game file (reads only meta and decisions_<setting>); ValueError for a
-    file of another STROKEQ_VERSION."""
+    file whose version is not in version.GAMEFILE_VERSIONS."""
     refs = []
     for p in paths:
         with np.load(p) as z:
             meta = json.loads(z["meta"].tobytes().decode("utf-8"))
-            if meta.get("version") != STROKEQ_VERSION:
-                raise ValueError(f"{p}: game file version {meta.get('version')!r}, this code is {STROKEQ_VERSION!r}")
+            check_gamefile_version(meta, p)
             refs.append(GameRef(str(p), int(meta["seed"]), str(meta["kind"]), len(z[f"decisions_{setting}"]),
                                 meta.get("perturb_scheme")))
     return refs
@@ -393,11 +392,14 @@ def _git() -> tuple[str, bool]:
 
 
 def resume_code_problems(config: dict, git: str, dirty: bool, enc: str) -> list[str]:
-    """Why resuming the run of config on this code would cross a code change: a git HEAD other than the one the run
-    last ran on (its latest resume's, else its start's), uncommitted changes under strokeq/, or an encoder_hash other
-    than the run's (a run from before encoder hashes has none). Empty when the code is the same."""
+    """Why resuming the run of config on this code would cross a code change: a STROKEQ_VERSION other than the run's
+    (ruling R35: a sq1-v3 run is not resumed under sq1-v4), a git HEAD other than the one the run last ran on (its
+    latest resume's, else its start's), uncommitted changes under strokeq/, or an encoder_hash other than the run's
+    (a run from before encoder hashes has none). Empty when the code is the same."""
     last = config["resumes"][-1] if config.get("resumes") else config
     problems = []
+    if config.get("version") != STROKEQ_VERSION:
+        problems.append(f"the run is version {config.get('version')!r}, this code is {STROKEQ_VERSION!r}")
     if git != last.get("git"):
         problems.append(f"git HEAD {git[:12] or '?'} is not the run's {str(last.get('git'))[:12]}")
     if dirty:

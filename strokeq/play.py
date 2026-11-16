@@ -18,7 +18,8 @@ changed no link bit of the frame. --verify-sample N replay-verifies N games spre
 again, and a run whose settings differ from its config.json is refused, as is one whose code changed since it
 last ran (another git HEAD, uncommitted changes under strokeq/, another encoder_hash) unless --allow-code-change is
 given (each continuation is recorded in config.json's continues). A model whose encoder_hash differs from this
-code's is refused; one saved before encoder hashes needs --allow-legacy (model.load_model). A games.jsonl whose last line an OS crash
+code's is refused; one saved before encoder hashes, or of an older version listed in version.LEGACY_MODEL_VERSIONS,
+needs --allow-legacy (model.load_model, model.check_model_version). A games.jsonl whose last line an OS crash
 truncated (or filled with NUL bytes) is rewritten without it, with a message; a bad line before the last one is
 refused as corruption. Games are verified when they are played,
 so a resume does not verify seeds played before it.
@@ -51,7 +52,7 @@ from evolved_rules.host import Host, HostError
 from strokeq.actions import decode
 from strokeq.encode import encode
 from strokeq.env import StrokeEnv
-from strokeq.model import check_encoder_hash, encoder_hash, load_model
+from strokeq.model import check_encoder_hash, check_model_version, encoder_hash, load_model
 from strokeq.runlog import git_state, read_jsonl, repair_jsonl
 from strokeq import seeds as seed_blocks
 from strokeq.version import STROKEQ_VERSION
@@ -102,12 +103,12 @@ def verify_sample(seeds: list[int], n: int) -> set[int]:
 
 def model_settings(model_path, allow_legacy: bool = False) -> dict:
     """flood and setting of a trained model, from config.json next to its model.pt; ValueError for a model folder
-    of another STROKEQ_VERSION, or whose encoder_hash differs from this code's (one without an encoder_hash, from
+    of another STROKEQ_VERSION (an older one in version.LEGACY_MODEL_VERSIONS passes only with allow_legacy;
+    model.check_model_version), or whose encoder_hash differs from this code's (one without an encoder_hash, from
     before the hash existed, passes only with allow_legacy; model.check_encoder_hash)."""
     config_path = Path(model_path).with_name("config.json")
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    if config.get("version") != STROKEQ_VERSION:
-        raise ValueError(f"{config_path}: version {config.get('version')!r}, this code is {STROKEQ_VERSION!r}")
+    check_model_version(config.get("version"), config_path, allow_legacy)
     check_encoder_hash(config.get("encoder_hash"), config_path, allow_legacy)
     return {"flood": bool(config["args"]["flood"]), "setting": str(config["args"]["setting"])}
 
@@ -292,7 +293,8 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--allow-block", action="append", choices=OPTIONAL_BLOCKS, default=None,
                    help="also allow seeds of this block (repeatable); recorded in config.json")
     p.add_argument("--allow-legacy", action="store_true",
-                   help="play a model saved before encoder hashes (model.load_model), with a warning")
+                   help="play a model saved before encoder hashes or of a version in LEGACY_MODEL_VERSIONS "
+                        "(model.load_model), with a warning")
     p.add_argument("--allow-code-change", action="store_true",
                    help="continue a run across a git HEAD, dirty strokeq/ or encoder change (recorded)")
     return p

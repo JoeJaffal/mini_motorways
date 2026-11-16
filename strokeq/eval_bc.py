@@ -5,7 +5,8 @@
 
 The wait setting and the flood flag come from the model folder's config.json. Refused: game files whose seeds the
 model was trained on (config.json seeds), files from seeds.FINAL, and a model whose encoder_hash differs from this
-code's; a model saved before encoder hashes loads only with --allow-legacy, with a warning (model.load_model). The
+code's; a model saved before encoder hashes, or stamped with an older version listed in
+version.LEGACY_MODEL_VERSIONS (sq1-v3), loads only with --allow-legacy, with a warning (model.load_model). The
 report (the g0_report fields plus the model, files, setting, flood, batch and git head) goes to --out, never into the
 model folder. Exit codes: 0 done, 2 refused.
 """
@@ -33,7 +34,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--batch", type=int, default=64)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-    p.add_argument("--allow-legacy", action="store_true", help="load a model.pt saved before encoder hashes")
+    p.add_argument("--allow-legacy", action="store_true",
+                   help="load a model.pt saved before encoder hashes or of a version in LEGACY_MODEL_VERSIONS")
     args = p.parse_args(argv)
 
     config = json.loads(args.model.with_name("config.json").read_text(encoding="utf-8"))

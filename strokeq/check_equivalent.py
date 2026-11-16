@@ -74,7 +74,7 @@ from evolved_rules.power import keep_awake
 from evolved_rules.state import DIRS
 from strokeq.actions import N_DRAW, decode, to_request
 from strokeq.frames import ShopDemandAverager, TripWindow, frames_equal, pack_frame
-from strokeq.gamefile import read_game
+from strokeq.gamefile import check_gamefile_version, read_game
 from strokeq.labels import _cells, _Walker, equivalent_set
 from strokeq.mask import BRIDGE, NONE, _Map, legal_mask
 from strokeq.seeds import TRAIN
@@ -183,11 +183,10 @@ def _request(action: dict) -> dict | None:
 
 @functools.lru_cache(maxsize=4)
 def load_recording(path: str) -> tuple[int, str | None, tuple[dict, ...]]:
-    """(seed, simulator_version, actions) of a game file's recording, refusing other STROKEQ_VERSIONs."""
+    """(seed, simulator_version, actions) of a game file's recording, refusing versions outside GAMEFILE_VERSIONS."""
     with np.load(path) as z:
         meta = json.loads(z["meta"].tobytes().decode("utf-8"))
-        if meta.get("version") != STROKEQ_VERSION:
-            raise ValueError(f"{path}: game file version {meta.get('version')!r}, this code is {STROKEQ_VERSION!r}")
+        check_gamefile_version(meta, path)
         if "recording" not in z.files:
             raise ValueError(f"{path}: the game file has no recording")
         rec = json.loads(z["recording"].tobytes().decode("utf-8"))

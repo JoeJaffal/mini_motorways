@@ -345,7 +345,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--out", required=True, help="the report's JSON path")
     p.add_argument("--allow-legacy", action="store_true",
-                   help="load a model.pt saved before encoder hashes (model.load_model), with a warning")
+                   help="load a model.pt saved before encoder hashes or of a version in LEGACY_MODEL_VERSIONS "
+                        "(model.load_model), with a warning")
     args = p.parse_args(argv)
 
     config_path = Path(args.model).with_name("config.json")

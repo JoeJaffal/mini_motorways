@@ -244,6 +244,6 @@ def test_gamefile_roundtrip(host, teacher, tmp_path, monkeypatch):
     assert np.array_equal(counts, ps["trips"][:-1] - ps["trips"][np.maximum(starts, 0)])
     assert counts.max() > 0 and (counts < ps["trips"][:-1]).any()  # the window does drop old trips
 
-    monkeypatch.setattr(gamefile, "STROKEQ_VERSION", "sq-other")
+    monkeypatch.setattr(gamefile, "GAMEFILE_VERSIONS", frozenset({"sq-other"}))
     with pytest.raises(ValueError, match="version"):
         read_game(path)

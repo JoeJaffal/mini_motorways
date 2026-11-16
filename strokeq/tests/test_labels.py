@@ -1,14 +1,17 @@
 """Labels: canonical BC target sets (equivalent strokes on the same line, legal only: ruling R11), burst sets read
 from the teacher's intended moves, and censored hazard labels."""
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-from strokeq.actions import GLOBALS, N_DRAW, OFF_GLOBAL, Action, encode
-from strokeq.frames import stack
-from strokeq.gamefile import GameFile
-from strokeq.labels import (HORIZONS, burst_set, equivalent_set, hazard_labels, hazard_maps, new_links)
+from strokeq.actions import GLOBALS, N_DRAW, OFF_GLOBAL, Action, decode, encode
+from strokeq.frames import frames_equal, stack, unstack
+from strokeq.gamefile import GameFile, read_game
+from strokeq.labels import (HORIZONS, _cells, _direction, _Walker, burst_set, equivalent_set, hazard_labels,
+                            hazard_maps, new_links)
 from strokeq.mask import legal_mask, reverse_duplicates
-from strokeq.tests.test_encode import _frame, _house, _shop
+from strokeq.tests.test_encode import _building, _frame, _house, _shop
 
 E, W_ = 0, 4  # DIRS indices of east and west
 Y = 5
@@ -152,3 +155,103 @@ def test_hazard_censoring():
     assert hz["overflow"].sum() == 0
     assert hz["gameover"].sum() == 0
     assert hz["gameover_mask"].tolist() == [1, 1, 0, 0] and hz["trips60_mask"].tolist() == [1, 1, 1, 0]
+
+
+# --- crossing diagonals follow Connect (ruling R35) ----------------------------------------------------------------
+
+DATA = Path(__file__).resolve().parent / "data"
+SQ = ((10, 10), (11, 11), (10, 11), (11, 10))  # a, c (the new diagonal) and crossA = (a.x, c.y), crossB = (c.x, a.y)
+
+
+def _square(crossed=True, water=(), roundabout_at=None, buildings=()):
+    """Road tiles on the 2x2 square SQ, the other diagonal crossA-crossB linked when crossed, water terrain at the
+    given cells, and a roundabout whose ring holds roundabout_at (centre one row further out)."""
+    a, c, xa, xb = SQ
+    rounds = []
+    if roundabout_at is not None:
+        x, y = roundabout_at
+        rounds = [(x, y - 1 if y == 10 else y + 1, 0)]
+    f = _frame(buildings=buildings, roads=list(SQ), links=[(xa, xb)] if crossed else [], roundabouts=rounds,
+               inv0=40, inv1=2)
+    for x, y in water:
+        f.terrain[y, x] = 1
+    return f
+
+
+def _crosses(frame) -> bool:
+    a, c = SQ[0], SQ[1]
+    return _Walker(frame)._crosses(a, c, _direction(a, c))
+
+
+def test_crosses_land_crossing_is_allowed():
+    # Connect builds a corner junction: the new diagonal gets its link, also through the walk.
+    f = _square()
+    assert not _crosses(f)
+    assert new_links(f, SQ[:2]) == {SQ[:2]}
+    assert not _crosses(_square(water=SQ[2:]))  # water only at crossA/crossB: Connect reads water at from/to only
+    assert not _crosses(_square(crossed=False))  # no other diagonal: nothing to cross
+
+
+@pytest.mark.parametrize("end", [0, 1])
+def test_crosses_water_end_refused(end):
+    f = _square(water=[SQ[end]])
+    assert _crosses(f)
+    assert new_links(f, SQ[:2]) == frozenset()
+
+
+@pytest.mark.parametrize("corner", range(4))
+def test_crosses_roundabout_corner_refused(corner):
+    f = _square(roundabout_at=SQ[corner])
+    assert _crosses(f)
+    assert not _crosses(_square(crossed=False, roundabout_at=SQ[corner]))
+
+
+@pytest.mark.parametrize("pair", [(0, 1), (2, 3)])
+def test_crosses_shared_lot_transit_refused(pair):
+    # A synthetic shared lot (two entrances) whose entrances are the two ends of one diagonal. Real shared lots put
+    # their entrances 3 cells apart (SharedCarparks.cs LotCell along 0 and 3), so this clause never fires in games.
+    (x0, y0), (x1, y1) = SQ[pair[0]], SQ[pair[1]]
+    lot = _building(id=0, color=0, is_house=0, x=20, y=20, w=3, h=4, driveway_dir=6,
+                    e0_x=x0, e0_y=y0, e0_dir=6, e1_x=x1, e1_y=y1, e1_dir=2)
+    assert _crosses(_square(buildings=[lot]))
+    one = _shop(0, 0, 20, 20, 2, 2, x0, y0, 6)  # a shop with one entrance is no shared lot
+    assert not _crosses(_square(buildings=[one, _house(1, 0, x1, y1, 6)]))
+
+
+def _fixture():
+    z = np.load(DATA / "r21_pairs.npz")
+    frames = {k[2:]: z[k] for k in z.files if k.startswith("f_")}
+    return z["decisions"], z["pairs"], frames
+
+
+def test_r21_k338_equivalent_set_shrinks():
+    """Seed 50899 decision k=338 (setting B), the R21 failure: the teacher's draw 156128 ((9,12)->(10,11)) and the
+    longer draws on its line that reach road cell (11,10) differ, because those also cross the existing diagonal
+    (10,10)-(11,11) on land, which the host links and pays for. Only 143456 (judged equal by the host) stays."""
+    dec, _, frames = _fixture()
+    n = [tuple(d) for d in dec.tolist()].index((50899, 338))
+    frame = unstack(frames, n)
+    stored = Path("output/strokeq/games/w1-clean/50899.npz")
+    if stored.exists():  # the fixture frame is the stored frame (the game files live only in output/)
+        g = read_game(stored)
+        assert frames_equal(frame, g.frame(g.decisions["B"][338, 0])) and int(g.intended["B"][338]) == 156128
+    eq = _set(equivalent_set(frame, 156128, legal_mask(frame, "B")))
+    assert eq == {156128, 143456}
+    assert not eq & {156129, 156130, 118370, 130913}
+
+
+def test_walker_agrees_with_host_on_r21_pairs():
+    """Every pair the R21 run judged (213, output/strokeq/r21/pairs.jsonl, copied into data/r21_pairs.npz by
+    data/make_r21_pairs.py): the walker's effect of j equals its effect of i exactly when the host's network after
+    j equalled the network after i."""
+    dec, pairs, frames = _fixture()
+    assert len(pairs) == 213 and (pairs[:, 3] == 0).sum() == 4  # the four mismatches of 50899 k=338 are in
+    walkers = {}
+    wrong = []
+    for n, i, j, equal in pairs.tolist():
+        w = walkers.get(n) or walkers.setdefault(n, _Walker(unstack(frames, n)))
+        ai, aj = decode(i), decode(j)
+        same = w.effect(_cells(ai.x, ai.y, ai.d, ai.length)) == w.effect(_cells(aj.x, aj.y, aj.d, aj.length))
+        if same != bool(equal):
+            wrong.append((tuple(dec[n]), i, j, equal))
+    assert not wrong

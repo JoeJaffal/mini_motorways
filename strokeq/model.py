@@ -29,7 +29,7 @@ from torch import nn
 from strokeq.actions import GLOBALS, MAXLEN, N_ACTIONS, N_DRAW
 from strokeq.frames import H, W
 from strokeq.labels import HORIZONS
-from strokeq.version import STROKEQ_VERSION
+from strokeq.version import LEGACY_MODEL_VERSIONS, STROKEQ_VERSION
 
 HAZARD_WEIGHT = 0.25  # total = bc + HAZARD_WEIGHT * hazard
 TRIPS_SCALE = 50.0  # the encoder's trips_60s scale
@@ -138,13 +138,29 @@ def check_encoder_hash(saved_hash: str | None, where, allow_legacy: bool = False
                          "(encode.py, CHANNELS or GLOBALS_IN changed since it was trained)")
 
 
+def check_model_version(version, where, allow_legacy: bool = False) -> None:
+    """ValueError unless version (a model.pt's or its config.json's) is this STROKEQ_VERSION, or one of
+    version.LEGACY_MODEL_VERSIONS with allow_legacy, which then warns with the version. Any other version is refused
+    even with allow_legacy."""
+    if version == STROKEQ_VERSION:
+        return
+    if version in LEGACY_MODEL_VERSIONS:
+        if not allow_legacy:
+            raise ValueError(f"{where}: model version {version!r}, this code is {STROKEQ_VERSION!r}; pass "
+                             "allow_legacy / --allow-legacy to load a model of this older version anyway")
+        print(f"warning: {where} is a {version!r} model (this code is {STROKEQ_VERSION!r}); loading it on the say-so "
+              "of --allow-legacy", file=sys.stderr, flush=True)
+        return
+    raise ValueError(f"{where}: model version {version!r}, this code is {STROKEQ_VERSION!r}")
+
+
 def load_model(path, device="cpu", allow_legacy: bool = False) -> StrokeNet:
-    """The StrokeNet saved in a model.pt (strokeq.train_bc), in eval mode; ValueError if another STROKEQ_VERSION
-    saved it, or if its encoder_hash differs from this code's (check_encoder_hash; a model.pt without one loads only
-    with allow_legacy, with a warning)."""
+    """The StrokeNet saved in a model.pt (strokeq.train_bc), in eval mode; ValueError if its version is not this
+    STROKEQ_VERSION (an older version listed in version.LEGACY_MODEL_VERSIONS loads only with allow_legacy, with a
+    warning; check_model_version), or if its encoder_hash differs from this code's (check_encoder_hash; a model.pt
+    without one loads only with allow_legacy, with a warning)."""
     saved = torch.load(path, map_location=device, weights_only=True)
-    if saved["version"] != STROKEQ_VERSION:
-        raise ValueError(f"{path}: model version {saved['version']!r}, this code is {STROKEQ_VERSION!r}")
+    check_model_version(saved["version"], path, allow_legacy)
     check_encoder_hash(saved.get("encoder_hash"), path, allow_legacy)
     model = StrokeNet(**saved["arch"]).to(device)
     model.load_state_dict(saved["state_dict"])

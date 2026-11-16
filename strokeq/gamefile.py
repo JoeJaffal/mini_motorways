@@ -40,7 +40,7 @@ from strokeq.actions import GLOBALS, OFF_GLOBAL, encode, from_request
 from strokeq.frames import Frame, stack, unstack
 from strokeq.interrupts import WAIT_MENU, chunk_waits
 from strokeq.teacher import TeacherGame
-from strokeq.version import STROKEQ_VERSION
+from strokeq.version import GAMEFILE_VERSIONS, STROKEQ_VERSION
 
 SETTINGS = tuple(WAIT_MENU)
 KINDS = ("clean", "eps", "weak")
@@ -153,12 +153,19 @@ class GameFile:
         return None if self.recording is None else self.recording.tobytes().decode("utf-8")
 
 
+def check_gamefile_version(meta: dict, path) -> None:
+    """ValueError unless a game file's meta version is one this code reads (version.GAMEFILE_VERSIONS: this
+    STROKEQ_VERSION and older versions whose recorded data it left unchanged, ruling R35)."""
+    if meta.get("version") not in GAMEFILE_VERSIONS:
+        raise ValueError(f"{path}: game file version {meta.get('version')!r}, this code ({STROKEQ_VERSION!r}) reads "
+                         f"{sorted(GAMEFILE_VERSIONS)}")
+
+
 def read_game(path) -> GameFile:
-    """Load a game file; ValueError if it was written by another STROKEQ_VERSION."""
+    """Load a game file; ValueError if its version is not in version.GAMEFILE_VERSIONS."""
     with np.load(path) as z:
         meta = json.loads(z["meta"].tobytes().decode("utf-8"))
-        if meta.get("version") != STROKEQ_VERSION:
-            raise ValueError(f"{path}: game file version {meta.get('version')!r}, this code is {STROKEQ_VERSION!r}")
+        check_gamefile_version(meta, path)
         return GameFile(
             meta=meta,
             frame_step=z["frame_step"],
