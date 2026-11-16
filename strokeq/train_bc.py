@@ -53,6 +53,7 @@ from strokeq.gamefile import read_game
 from strokeq.labels import burst_set, equivalent_set, hazard_labels, hazard_maps
 from strokeq.mask import legal_mask
 from strokeq.model import StrokeNet, load_model, pad_sets, total_loss  # noqa: F401 (load_model: re-exported)
+from strokeq.runlog import read_jsonl, write_jsonl
 from strokeq.teacher import PERTURB_SCHEME
 from strokeq.version import STROKEQ_VERSION
 
@@ -336,12 +337,13 @@ def _append(path: Path, row: dict) -> None:
 
 
 def _drop_rows_after(path: Path, step: int) -> None:
-    """Keep only the train rows up to step (a resumed run re-logs everything after its checkpoint)."""
+    """Keep only the train rows up to step (a resumed run re-logs everything after its checkpoint). A crash-truncated
+    or NUL-filled last line is dropped with a message, a corrupt line before it raises (runlog.read_jsonl); the file
+    is replaced through a .tmp file and os.replace."""
     if not path.exists():
         return
-    rows = [r for r in map(json.loads, path.read_text(encoding="utf-8").splitlines())
-            if r["kind"] == "train" and r["step"] <= step]
-    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    rows, _ = read_jsonl(path)
+    write_jsonl(path, [r for r in rows if r.get("kind") == "train" and r["step"] <= step])
 
 
 def _parser() -> argparse.ArgumentParser:

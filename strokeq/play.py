@@ -15,7 +15,9 @@ histogram, terminated, the replay path and wall_s; replay-verified games add ver
 replays/<seed>.json and summary.json (over every ok game in games.jsonl). noop_draws are accepted draws that
 changed no link bit of the frame. --verify-sample N replay-verifies N games spread evenly over the seed list
 (evolved_rules.verify). A run resumes: seeds with an ok line in games.jsonl are skipped, failed ones are played
-again, and a run whose settings differ from its config.json is refused. Games are verified when they are played,
+again, and a run whose settings differ from its config.json is refused. A games.jsonl whose last line an OS crash
+truncated (or filled with NUL bytes) is rewritten without it, with a message; a bad line before the last one is
+refused as corruption. Games are verified when they are played,
 so a resume does not verify seeds played before it.
 
 Seeds must lie in seeds.DEV or seeds.SMOKE; seeds.TRAIN and seeds.HELDOUT need --allow-block train / heldout
@@ -47,6 +49,7 @@ from strokeq.actions import decode
 from strokeq.encode import encode
 from strokeq.env import StrokeEnv
 from strokeq.model import load_model
+from strokeq.runlog import read_jsonl, repair_jsonl
 from strokeq import seeds as seed_blocks
 from strokeq.version import STROKEQ_VERSION
 
@@ -220,9 +223,9 @@ def _play(seed: int) -> dict:
 
 
 def _rows(path: Path) -> list[dict]:
-    if not path.exists():
-        return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    """games.jsonl's rows; a crash-truncated or NUL-filled last line is dropped (runlog.read_jsonl), a corrupt line
+    before it raises."""
+    return read_jsonl(path)[0]
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -314,7 +317,8 @@ def main(argv: list[str] | None = None, host_factory=Host) -> int:
         stale.unlink()
 
     games_path = run_dir / "games.jsonl"
-    done = {r["seed"] for r in _rows(games_path) if r.get("status") == "ok"}
+    # Rewrite games.jsonl without a crash tail before appending, so no new row glues onto it.
+    done = {r["seed"] for r in repair_jsonl(games_path) if r.get("status") == "ok"}
     todo = [s for s in seeds if s not in done]
     verify = verify_sample(seeds, args.verify_sample)
     print(f"run {args.run}: {len(seeds) - len(todo)} of {len(seeds)} seeds done, {len(todo)} to play on "
