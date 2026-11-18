@@ -18,9 +18,9 @@ ARCH = {"in_ch": len(CHANNELS), "n_glob": len(GLOBALS_IN), "width": 8}
 
 
 def test_version_lists():
-    assert STROKEQ_VERSION == "sq1-v4"
-    assert GAMEFILE_VERSIONS == {"sq1-v3", "sq1-v4"} and STROKEQ_VERSION in GAMEFILE_VERSIONS
-    assert LEGACY_MODEL_VERSIONS == {"sq1-v3"} and STROKEQ_VERSION not in LEGACY_MODEL_VERSIONS
+    assert STROKEQ_VERSION == "sq1-v5"
+    assert GAMEFILE_VERSIONS == {"sq1-v3", "sq1-v4", "sq1-v5"} and STROKEQ_VERSION in GAMEFILE_VERSIONS
+    assert LEGACY_MODEL_VERSIONS == {"sq1-v3", "sq1-v4"} and STROKEQ_VERSION not in LEGACY_MODEL_VERSIONS
 
 
 def _game_file(path, version, seed=50000):
@@ -33,7 +33,7 @@ def _game_file(path, version, seed=50000):
     return path
 
 
-@pytest.mark.parametrize("version", ["sq1-v3", "sq1-v4"])
+@pytest.mark.parametrize("version", ["sq1-v3", "sq1-v4", "sq1-v5"])
 def test_listed_game_file_versions_load(tmp_path, version):
     path = _game_file(tmp_path / "50000.npz", version)
     assert read_game(path).meta["version"] == version
@@ -43,7 +43,7 @@ def test_listed_game_file_versions_load(tmp_path, version):
     assert load_recording(str(path))[0] == 50000
 
 
-@pytest.mark.parametrize("version", ["sq1-v2", "sq1-v5", None])
+@pytest.mark.parametrize("version", ["sq1-v2", "sq1-v6", None])
 def test_other_game_file_versions_refused(tmp_path, version):
     path = _game_file(tmp_path / "50000.npz", version)
     with pytest.raises(ValueError, match="game file version"):
@@ -94,8 +94,21 @@ def test_unlisted_model_version_refused_even_with_allow_legacy(tmp_path, version
             play.model_settings(model, allow_legacy=allow)
 
 
+def test_legacy_model_loads_with_flag(tmp_path, capsys):
+    """sq1-v5 (Plan 2 Task 6): a sq1-v4 model such as t13-main loads only with allow_legacy=True, with a warning
+    that names its version."""
+    model = _model_folder(tmp_path / "v4", "sq1-v4")
+    with pytest.raises(ValueError, match="allow-legacy"):
+        load_model(model)
+    with pytest.raises(ValueError, match="allow-legacy"):
+        play.model_settings(model)
+    capsys.readouterr()
+    assert not load_model(model, allow_legacy=True).training
+    assert "'sq1-v4' model" in capsys.readouterr().err
+
+
 def test_current_model_version_loads(tmp_path, capsys):
-    model = _model_folder(tmp_path / "v4", STROKEQ_VERSION)
+    model = _model_folder(tmp_path / "current", STROKEQ_VERSION)
     assert not load_model(model).training and play.model_settings(model)["flood"] is True
     assert "warning" not in capsys.readouterr().err
 

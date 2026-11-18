@@ -448,3 +448,238 @@ def test_eval_bc(games, tmp_path):
     assert eval_bc.main(argv + ["--games", str(games[1]), "--out", str(tmp_path / "y.json")]) == 2
     assert eval_bc.main(argv + ["--games", str(games[1]), "--out", str(tmp_path / "z.json"), "--allow-legacy"]) == 0
     assert json.loads((tmp_path / "z.json").read_text())["top1"] == rep["top1"]
+
+
+# --- sq1-v5 DAgger files, censored wait sets and --init-from (Plan 2 Task 6) ---------------------------------------
+
+WAIT = {k: OFF_GLOBAL + GLOBALS.index(f"WAIT_{k}") for k in (1, 3, 10, 30)}
+
+
+@pytest.fixture(scope="module")
+def dagger_wave(host, tmp_path_factory):
+    """Two short SMOKE DAgger files (Deviator student, markov labeller) in a wave folder named smoke-*; at least one
+    of them holds a censored and a complete wait label."""
+    from strokeq.tests.helpers import write_dagger_file
+    folder = tmp_path_factory.mktemp("d") / "smoke-test"
+    folder.mkdir()
+    paths = [write_dagger_file(host, seed, folder / f"{seed}.npz", cap_s=45.0)[0] for seed in (60534, 60535)]
+    censored = np.concatenate([read_game(p).wait_censored["B"] for p in paths])
+    intended = np.concatenate([read_game(p).intended["B"] for p in paths])
+    assert censored.any() and not censored[intended >= WAIT_1].all()
+    return paths
+
+
+def _patched(src, dst, meta=None, **arrays):
+    """A copy of game file src with meta keys and arrays replaced."""
+    z = dict(np.load(src))
+    m = json.loads(z["meta"].tobytes().decode("utf-8"))
+    m.update(meta or {})
+    z["meta"] = np.frombuffer(json.dumps(m).encode("utf-8"), dtype=np.uint8)
+    z.update(arrays)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(dst, **z)
+    return dst
+
+
+def _dagger_argv(files, out, steps, *extra):
+    return ["--games", *map(str, files), "--setting", "B", "--flood", "1", "--out", str(out), "--steps", str(steps),
+            "--batch", "16", "--device", "cpu", "--workers", "0", "--log-every", "1", "--allow-smoke", *extra]
+
+
+def test_train_dagger_smoke(games, dagger_wave, tmp_path):
+    n = sum(len(read_game(p).intended["B"]) for p in dagger_wave)
+    out = tmp_path / "model"
+    assert train_bc.main(_dagger_argv([*dagger_wave, games[0]], out, 30, "--overfit", str(n + 40))) == 0
+    train = _rows(out, "train")
+    loss = [r["loss"] for r in train]
+    assert all(math.isfinite(v) for v in loss) and np.mean(loss[-5:]) < np.mean(loss[:5]), loss
+    assert set(train[-1]["samples_by_kind_total"]) == {"dagger", "clean"}
+    for r in train:
+        for key in ("skipped_label", "skipped_label_total", "dagger_censored_wait", "dagger_censored_wait_total",
+                    "dagger_label_differs_share"):
+            assert key in r, key
+    assert train[-1]["dagger_censored_wait_total"] > 0
+    assert train[-1]["dagger_censored_wait_total"] == sum(r["dagger_censored_wait"] for r in train)
+    assert train[-1]["skipped_label_total"] == sum(r["skipped_label"] for r in train)
+    assert json.loads((out / "config.json").read_text())["kinds"] == ["clean", "dagger"]
+
+
+def _wait_decision(path):
+    """A decision of a DAgger file whose label is a wait and whose frame allows every wait."""
+    game = train_bc._Game(str(path), "B")
+    intended = game.gf.intended["B"]
+    for k in np.flatnonzero(intended >= WAIT_1):
+        sample, _ = train_bc.make_sample(game, int(k), "B", True)
+        if sample is not None and all(sample["mask"][w] for w in WAIT.values()):
+            return int(k)
+    raise AssertionError("no wait decision with every wait legal")
+
+
+def test_dagger_wait_target_set(dagger_wave, tmp_path):
+    """Review focus 3: a complete run trains exactly {WAIT_k}; a censored run every legal WAIT_j with j >= k."""
+    from strokeq import gamefile
+    src = dagger_wave[0]
+    k = _wait_decision(src)
+    gf = read_game(src)
+    for labels_wait, student_cmd, want in (([1] * 12 + [0], [0] * 13, {WAIT[10]}),
+                                           ([1] * 5, [0, 0, 0, 0, 1], {WAIT[3], WAIT[10], WAIT[30]})):
+        (wk, censored), = gamefile.dagger_wait_targets(np.asarray(labels_wait, bool), np.asarray(student_cmd, bool),
+                                                        [0])
+        intended, cens = gf.intended["B"].copy(), gf.wait_censored["B"].copy()
+        intended[k], cens[k] = WAIT[wk], censored
+        path = _patched(src, tmp_path / "smoke-x" / f"{wk}.npz", intended_B=intended, wait_censored_B=cens)
+        sample, why = train_bc.make_sample(train_bc._Game(str(path), "B"), k, "B", True)
+        assert why == "" and set(sample["target"].tolist()) == want, (wk, censored)
+        assert sample["bc_weight"] == 1.0 and sample["kind"] == "dagger"
+        assert sample["wait_censored"] is censored
+
+
+def test_dagger_illegal_label_skipped(dagger_wave, tmp_path):
+    """A DAgger label the frame's mask forbids, or one outside the action index (-1), is skipped under "label"."""
+    src = dagger_wave[0]
+    game = train_bc._Game(str(src), "B")
+    k = _wait_decision(src)
+    mask = train_bc.make_sample(game, k, "B", True)[0]["mask"]
+    illegal = int(np.flatnonzero(~mask[:OFF_GLOBAL])[0])
+    intended = read_game(src).intended["B"].copy()
+    intended[k], intended[k + 1] = illegal, -1
+    path = _patched(src, tmp_path / "smoke-x" / "bad.npz", intended_B=intended,
+                    wait_censored_B=np.zeros(len(intended), bool))
+    game = train_bc._Game(str(path), "B")
+    assert train_bc.make_sample(game, k, "B", True) == (None, "label")
+    assert train_bc.make_sample(game, k + 1, "B", True) == (None, "label")
+    assert "label" in train_bc.SKIPS
+    stream = train_bc.DecisionStream([(str(path), np.arange(len(intended)))], "B", True, train=False)
+    skipped = sum(s["skip_label"] for s in stream)
+    assert skipped >= 2
+
+
+def _source_model(folder, *, width=32, version=STROKEQ_VERSION, enc=None, seeds=(50000,), heldout=None, seed=123):
+    """A train_bc-style model folder (model.pt + config.json) to start from."""
+    folder.mkdir(parents=True)
+    arch = {"in_ch": 70, "n_glob": 30, "width": width, "levels": 4}
+    torch.manual_seed(seed)
+    torch.save({"version": version, "arch": arch, "state_dict": train_bc.StrokeNet(**arch).state_dict(),
+                "encoder_hash": enc or train_bc.encoder_hash()}, folder / "model.pt")
+    (folder / "config.json").write_text(json.dumps({"version": version, "args": {"setting": "B", "flood": 1},
+                                                    "arch": arch, "seeds": list(seeds), "heldout_seeds": heldout,
+                                                    "encoder_hash": enc or train_bc.encoder_hash()}))
+    return folder / "model.pt"
+
+
+def test_init_from(games, tmp_path, monkeypatch):
+    import hashlib
+    src = _source_model(tmp_path / "src", heldout=[60567])
+    want = torch.load(src, weights_only=True)["state_dict"]
+    real_step = train_bc._train_step
+    first = []
+
+    def spy(model, opt, *args, **kwargs):
+        if not first:
+            first.append(({k: v.clone() for k, v in model.state_dict().items()}, len(opt.state),
+                          opt.param_groups[0]["lr"]))
+        return real_step(model, opt, *args, **kwargs)
+
+    monkeypatch.setattr(train_bc, "_train_step", spy)
+    heldout = tmp_path / "held"
+    heldout.mkdir()
+    (heldout / games[1].name).write_bytes(games[1].read_bytes())
+    base = _argv(games[:1], tmp_path / "m", 2, "--eval-heldout", str(heldout), "--allow-nonheldout")
+    out = tmp_path / "m"
+    assert train_bc.main(base + ["--init-from", str(src)]) == 0
+    weights, opt_state, lr = first[0]
+    assert all(torch.equal(weights[k], want[k]) for k in want)  # step 0 = the source's weights
+    assert opt_state == 0 and lr == pytest.approx(train_bc.LR)  # a fresh optimiser and schedule
+    init = json.loads((out / "config.json").read_text())["init_from"]
+    assert init == {"path": str(src), "sha256": hashlib.sha256(src.read_bytes()).hexdigest(),
+                    "version": STROKEQ_VERSION}
+
+    # resume: the checkpoint wins; a different --init-from is refused
+    other = _source_model(tmp_path / "other", seed=7)
+    with pytest.raises(SystemExit, match="init_from"):
+        train_bc.main(base + ["--init-from", str(other), "--resume"])
+
+    # a resume that finds no checkpoint starts again from the init weights, never from a random init
+    out2 = tmp_path / "m2"
+    argv2 = _argv(games[:1], out2, 4, "--init-from", str(src), "--ckpt-every", "100")
+    calls = []
+
+    def crash(*args, **kwargs):
+        calls.append(1)
+        raise RuntimeError("simulated crash")
+
+    monkeypatch.setattr(train_bc, "_train_step", crash)
+    with pytest.raises(RuntimeError):
+        train_bc.main(argv2)
+    assert not (out2 / "ckpt.pt").exists()
+    first.clear()
+    monkeypatch.setattr(train_bc, "_train_step", spy)
+    assert train_bc.main(argv2 + ["--resume"]) == 0
+    assert all(torch.equal(first[0][0][k], want[k]) for k in want)
+
+    # refusals, before anything is written
+    bad_enc = _source_model(tmp_path / "enc", enc="0" * 64)
+    narrow = _source_model(tmp_path / "narrow", width=8)
+    trained_on_heldout = _source_model(tmp_path / "leak", seeds=(50000, 60567))
+    legacy = _source_model(tmp_path / "legacy", version="sq1-v4")
+    for source, match in ((bad_enc, "encoder_hash"), (narrow, "architecture"), (trained_on_heldout, "60567"),
+                          (legacy, "allow-legacy")):
+        dst = tmp_path / f"r-{source.parent.name}"
+        argv = _argv(games[:1], dst, 2, "--eval-heldout", str(heldout), "--allow-nonheldout", "--init-from",
+                     str(source))
+        with pytest.raises(SystemExit, match=match):
+            train_bc.main(argv)
+        assert not dst.exists()
+    dst = tmp_path / "r-legacy-ok"
+    assert train_bc.main(_argv(games[:1], dst, 1, "--init-from", str(legacy), "--allow-legacy")) == 0
+
+
+def test_train_dagger_setting_a_refused(dagger_wave, tmp_path):
+    out = tmp_path / "model"
+    argv = _dagger_argv(dagger_wave, out, 2)
+    argv[argv.index("--setting") + 1] = "A"
+    with pytest.raises(SystemExit, match="setting"):
+        train_bc.main(argv)
+    assert not out.exists()
+
+
+def test_point_tool_files_refused(dagger_wave, tmp_path):
+    path = _patched(dagger_wave[0], tmp_path / "smoke-pt" / "60534.npz", meta={"point_tool_frames": 3})
+    out = tmp_path / "model"
+    with pytest.raises(SystemExit, match="point_tool_frames"):
+        train_bc.main(_dagger_argv([path], out, 2))
+    assert not out.exists()
+    refs = train_bc.index_games([path], "B")
+    with pytest.raises(SystemExit, match="point_tool_frames"):
+        train_bc.check_dagger_files(refs, allow_smoke=True)
+    train_bc.check_dagger_files(refs, allow_smoke=True, allow_point_tools=True)
+
+
+def test_train_refuses_online_kind(dagger_wave, tmp_path):
+    path = _patched(dagger_wave[0], tmp_path / "smoke-on" / "60534.npz", meta={"kind": "online", "labeller": "none"})
+    out = tmp_path / "model"
+    with pytest.raises(SystemExit, match="online"):
+        train_bc.main(_dagger_argv([path], out, 2))
+    assert not out.exists()
+
+
+def test_dagger_wave_seed_guard(dagger_wave, tmp_path):
+    def ref(wave, seed):
+        return train_bc.GameRef(f"output/strokeq/games/{wave}/{seed}.npz", seed, "dagger", 10)
+
+    for wave, seed in (("dagger-r1", 57500), ("dagger-r1", 58699), ("dagger-r2", 58700), ("dagger-r1x", 52500),
+                       ("dagger-r2x", 56099)):
+        train_bc.check_dagger_files([ref(wave, seed)])
+    for wave, seed in (("dagger-r1", 58700), ("dagger-r2", 57500), ("dagger-r1x", 54300), ("w2-clean", 52500),
+                       ("other", 57500), ("smoke-pin", 57500)):
+        with pytest.raises(SystemExit, match="dagger_wave_range|smoke"):
+            train_bc.check_dagger_files([ref(wave, seed)], allow_smoke=True)
+    with pytest.raises(SystemExit, match="allow-smoke"):
+        train_bc.check_dagger_files([ref("smoke-pin", 60530)])
+    train_bc.check_dagger_files([ref("smoke-pin", 60530)], allow_smoke=True)
+    train_bc.check_dagger_files([train_bc.GameRef("x/other/50000.npz", 50000, "clean", 10)])  # teacher files: no guard
+    # the CLI: a SMOKE DAgger file outside a smoke-* wave is refused before anything is written
+    path = _patched(dagger_wave[0], tmp_path / "pilot" / "60534.npz")
+    with pytest.raises(SystemExit, match="dagger_wave_range"):
+        train_bc.main(_dagger_argv([path], tmp_path / "model", 2))
+    assert not (tmp_path / "model").exists()

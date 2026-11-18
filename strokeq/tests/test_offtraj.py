@@ -156,16 +156,17 @@ def _cli(tmp_path, run, reps, *extra):
 
 
 def test_offtraj_refuses_used_reps(tmp_path, monkeypatch, capsys, t13):
+    # t13-main is a sq1-v4 model: legacy under sq1-v5 (Plan 2 Task 6), so every call passes --allow-legacy
     monkeypatch.setattr(offtraj, "git_state", lambda paths=("strokeq",): ("f" * 40, False))
-    assert offtraj.main(_cli(tmp_path, "a", "0-1")) == 0
+    assert offtraj.main(_cli(tmp_path, "a", "0-1", "--allow-legacy")) == 0
     rows = [json.loads(x) for x in (tmp_path / "a" / "games.jsonl").read_text().splitlines()]
     assert sorted(r["rep"] for r in rows) == [0, 1] and all(r["status"] == "ok" for r in rows)
     ledger = [json.loads(x) for x in (tmp_path / offtraj.LEDGER).read_text().splitlines()]
     assert [(r["arm"], r["rep"], r["run"]) for r in ledger] == [("T", 0, "a"), ("T", 1, "a")]
     capsys.readouterr()
-    assert offtraj.main(_cli(tmp_path, "b", "1-2")) == 2  # rep 1 of arm T is taken
+    assert offtraj.main(_cli(tmp_path, "b", "1-2", "--allow-legacy")) == 2  # rep 1 of arm T is taken
     assert "already" in capsys.readouterr().err and not (tmp_path / "b").exists()
-    assert offtraj.main(_cli(tmp_path, "a", "0-1")) == 0  # resuming the same run is not a re-use
+    assert offtraj.main(_cli(tmp_path, "a", "0-1", "--allow-legacy")) == 0  # resuming the same run is not a re-use
     assert len((tmp_path / offtraj.LEDGER).read_text().splitlines()) == 2
     assert len((tmp_path / "a" / "games.jsonl").read_text().splitlines()) == 2  # nothing replayed
     summary = json.loads((tmp_path / "a" / "summary.json").read_text())

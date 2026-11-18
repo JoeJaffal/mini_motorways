@@ -3,7 +3,8 @@
     python -m strokeq.train_bc --games output/strokeq/games/<waves or .npz files...> --setting B --flood 1
                                --out output/strokeq/models/<name> --steps N --batch 64 [--overfit 2000]
                                [--eval-heldout <wave>] [--workers 4] [--ckpt-every 1000] [--resume]
-                               [--mask-cache output/strokeq/maskcache]
+                               [--mask-cache output/strokeq/maskcache] [--init-from MODEL.pt] [--allow-legacy]
+                               [--allow-point-tools]
 
 Each (game file, decision) under the wait setting is one sample: the encoded planes and globals of the decision's
 stored frame with the PrevAction rebuilt along the game's decision list from the moves sent (ruling R4); the
@@ -18,11 +19,31 @@ the hazard and auxiliary losses use every sample. Each "train" row of metrics.js
 game kind (samples_by_kind), with weight (bc_samples) and without (bc0_weak, bc0_eps_wait), and the wait-label
 histogram of the weighted samples (wait_hist), plus run totals (samples_by_kind_total, bc_samples_total).
 
+DAgger files (kind dagger, sq1-v5, setting B only; Plan 2 Task 6): the target of a command label is
+equivalent_set(frame, label); a wait label WAIT_k trains exactly [WAIT_k] when its run was complete (wait_censored_B
+False, as in teacher files) and every legal WAIT_j with j >= k when it was censored (decision D2). A label the
+frame's mask forbids, or one outside the action index (-1), is skipped under SKIPS reason "label". bc_weight is 1,
+and the PrevAction is rebuilt from the student's sent moves (R4). Each train row adds skipped_label (window) and
+skipped_label_total, dagger_censored_wait (window samples from censored wait labels) and its _total, and
+dagger_label_differs_share (window share of DAgger samples whose label differs from the student's move) with its
+_total. (The older skipped_illegal / skipped_perturbed / skipped_other fields are run totals; skipped_illegal
+counts the label skips too.)
+
+--init-from MODEL.pt starts from a train_bc model's weights (load_model's version and encoder checks;
+--allow-legacy passes an older version in version.LEGACY_MODEL_VERSIONS) with a fresh optimiser and schedule;
+config.json records its path, sha256 and version. On --resume the checkpoint wins (a resume that finds no ckpt.pt
+starts again from the init weights), and --init-from must name the same file with the same sha256. Refused: another
+architecture, and a source whose config.json lists training seeds (its "seeds") among the current --eval-heldout
+seeds (its own heldout_seeds key is not read).
+
 Refused before anything is written: training files whose seeds are not in seeds.TRAIN (seeds.SMOKE only with
 --allow-smoke; HELDOUT, DEV and FINAL never); eps files without the
 current perturb_scheme (ruling R17); an --eval-heldout folder that indexes nothing, or whose seeds are not all in
-seeds.HELDOUT (unless --allow-nonheldout); held-out seeds that are also training seeds; and a --resume whose --games
-now index other seeds than the run's config.json.
+seeds.HELDOUT (unless --allow-nonheldout); held-out seeds that are also training seeds; a --resume whose --games
+now index other seeds than the run's config.json; game files of kind online (always); --setting A with any DAgger
+file; DAgger files with point_tool_frames > 0 unless --allow-point-tools; DAgger files whose seed is outside
+seeds.dagger_wave_range(<wave folder>) (waves named smoke-* pass only with --allow-smoke, on SMOKE seeds); and every
+--init-from refusal above.
 
 Each worker streams its own share of the game files: it loads POOL files at a time, shuffles all their decisions
 and yields them, so a file is read once per pass. Training is AdamW at LR with a cosine schedule over --steps, grad
@@ -50,6 +71,7 @@ non-finite, before that step's checkpoint (an "abort" row goes to metrics.jsonl)
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -65,7 +87,7 @@ from strokeq import maskcache, seeds
 from strokeq.actions import GLOBALS, OFF_GLOBAL, decode
 from strokeq.encode import CHANNELS, GLOBALS_IN, encode
 from strokeq.env import PREV0, prev_after
-from strokeq.gamefile import check_gamefile_version, read_game
+from strokeq.gamefile import DAGGER_KINDS, check_gamefile_version, check_kind, file_settings, read_game
 from strokeq.labels import burst_set, equivalent_set, hazard_labels, hazard_maps
 from strokeq.mask import legal_mask
 from strokeq.model import StrokeNet, encoder_hash, load_model, pad_sets, total_loss  # noqa: F401 (re-exported)
@@ -86,13 +108,18 @@ NOT_FOR_TRAINING = (seeds.HELDOUT, seeds.DEV, seeds.FINAL) + seeds.AVOID
 # Run-time knobs a resumed run may change.
 # mask_cache: the cached masks are bit-identical to computed ones, so switching it changes no sample.
 RESUME_MAY_CHANGE = ("workers", "log_every", "ckpt_every", "max_nonfinite_windows", "mask_cache")
+# Game-file kinds train_bc never trains on: online games carry no labels (the pilot's Q trainer reads them).
+REFUSED_KINDS = ("online",)
 EXIT_REFUSED = 2  # a refused run (SystemExit with a message): a launcher must not retry it
 EXIT_NONFINITE = 5  # --max-nonfinite-windows log windows in a row had no finite step: a launcher must not retry it
 NOT_RUN_ARGS = ("resume", "allow_code_change")  # flags that are not settings of the run (never compared on resume)
 _HAZARD_KEYS = ("gameover", "gameover_mask", "trips60", "trips60_mask")
-SKIPS = ("perturbed", "other")  # why make_sample skips a decision (its intended action is illegal, ruling R12)
+# Why make_sample skips a decision: its intended action is illegal (ruling R12) in a teacher file, perturbed or
+# other; a DAgger label that is illegal or outside the action index, label.
+SKIPS = ("perturbed", "other", "label")
 BC0 = ("weak", "eps_wait")  # why a sample has bc_weight 0 (rulings R18, R19, R32)
 WAITS = tuple(name for name in GLOBALS if name.startswith("WAIT_"))  # WAIT_1 .. in index order
+WAIT_END = WAIT_1 + len(WAITS)  # the waits are the flat indices WAIT_1 .. WAIT_END - 1, by length ascending
 
 
 # --- the game index -------------------------------------------------------------------------------------------
@@ -104,6 +131,7 @@ class GameRef:
     kind: str
     n: int  # decisions under the setting
     perturb_scheme: str | None = None  # eps games: the PerturbingSession scheme (meta perturb_scheme)
+    point_tool_frames: int = 0  # dagger games: stored frames with a light or roundabout (meta point_tool_frames)
 
 
 def list_games(sources) -> list[Path]:
@@ -121,15 +149,59 @@ def list_games(sources) -> list[Path]:
 
 def index_games(paths, setting: str) -> list[GameRef]:
     """Seed, kind and decision count of each game file (reads only meta and decisions_<setting>); ValueError for a
-    file whose version is not in version.GAMEFILE_VERSIONS."""
+    file whose version is not in version.GAMEFILE_VERSIONS, whose kind is not one gamefile.read_game accepts, or
+    that does not hold setting (dagger and online files hold B only)."""
     refs = []
     for p in paths:
         with np.load(p) as z:
             meta = json.loads(z["meta"].tobytes().decode("utf-8"))
             check_gamefile_version(meta, p)
+            check_kind(meta, p)
+            if setting not in file_settings(meta):
+                raise ValueError(f"{p}: a {meta['kind']} game file holds wait settings {file_settings(meta)} only, "
+                                 f"not setting {setting!r} (DAgger files train under --setting B)")
             refs.append(GameRef(str(p), int(meta["seed"]), str(meta["kind"]), len(z[f"decisions_{setting}"]),
-                                meta.get("perturb_scheme")))
+                                meta.get("perturb_scheme"), int(meta.get("point_tool_frames", 0))))
     return refs
+
+
+def check_kinds(refs: list[GameRef], what: str = "training") -> None:
+    """SystemExit for game files of a kind train_bc never trains on (REFUSED_KINDS: online)."""
+    bad = sorted(r.path for r in refs if r.kind in REFUSED_KINDS)
+    if bad:
+        raise SystemExit(f"{what} files of kind online (exploration games carry no labels; train_bc refuses them): "
+                         + ", ".join(bad[:5]))
+
+
+def wave_of(path: str) -> str:
+    """The wave of a game file: the name of the folder it is in."""
+    return Path(path).parent.name
+
+
+def dagger_file_refusal(ref: GameRef, allow_smoke: bool = False, allow_point_tools: bool = False) -> str | None:
+    """Why a DAgger file may not train, or None: point_tool_frames > 0 without allow_point_tools (ruling R33); a
+    wave named smoke-* without allow_smoke or with a seed outside seeds.SMOKE; any other wave whose
+    seeds.dagger_wave_range is None or does not hold the seed. Files of other kinds: None."""
+    if ref.kind != "dagger":
+        return None
+    if ref.point_tool_frames > 0 and not allow_point_tools:
+        return f"point_tool_frames {ref.point_tool_frames} > 0 (pass --allow-point-tools)"
+    wave = wave_of(ref.path)
+    if wave.startswith("smoke-"):
+        if not allow_smoke:
+            return f"smoke wave {wave!r} (pass --allow-smoke)"
+        return None if ref.seed in seeds.SMOKE else f"smoke wave {wave!r} with a seed outside seeds.SMOKE"
+    rng = seeds.dagger_wave_range(wave)
+    if rng is None:
+        return f"wave {wave!r} has no seeds.dagger_wave_range"
+    return None if ref.seed in rng else f"outside seeds.dagger_wave_range({wave!r}) = {rng.start}-{rng.stop - 1}"
+
+
+def check_dagger_files(refs: list[GameRef], allow_smoke: bool = False, allow_point_tools: bool = False) -> None:
+    """SystemExit when any DAgger file may not train (dagger_file_refusal)."""
+    bad = [(r.path, why) for r in refs if (why := dagger_file_refusal(r, allow_smoke, allow_point_tools))]
+    if bad:
+        raise SystemExit(f"{len(bad)} DAgger files refused: " + "; ".join(f"{p}: {why}" for p, why in bad[:5]))
 
 
 def training_seed_refusal(seed: int, allow_smoke: bool = False) -> str | None:
@@ -215,8 +287,8 @@ class _Game:
             self.gf, self.masks = read_game(path), None
         self.hz = hazard_labels(self.gf, setting)
         prevs = [PREV0]
-        for a in self.gf.decisions[setting][:-1, 1]:
-            prevs.append(prev_after(prevs[-1], decode(int(a))))
+        for a in self.gf.decisions[setting][:-1, 1]:  # a DAgger move outside the action index (-1) changes nothing
+            prevs.append(prev_after(prevs[-1], decode(int(a))) if a >= 0 else prevs[-1])
         self.prevs = prevs
 
 
@@ -232,25 +304,43 @@ def bc0_reason(kind: str, intended: int) -> str:
     return ""
 
 
+def dagger_target(frame, intended: int, censored: bool, mask: np.ndarray) -> np.ndarray:
+    """The BC target set of a legal DAgger label: equivalent_set for a command; for a wait WAIT_k exactly [WAIT_k]
+    when its run was complete, every legal WAIT_j with j >= k when it was censored (decision D2)."""
+    if intended >= WAIT_1 and censored:
+        return (np.flatnonzero(mask[intended:WAIT_END]) + intended).astype(np.int64)
+    return equivalent_set(frame, intended, mask=mask)
+
+
 def make_sample(game: _Game, k: int, setting: str, flood: bool) -> tuple[dict | None, str]:
     """Decision k of game as a sample, or (None, reason) when its intended action is illegal under the frame's mask:
-    "perturbed" or "other" (ruling R12; this skip holds for every kind, so each sample has a legal target set).
-    The sample's bc_weight is 0 for weak games and eps intended waits (bc0_reason, kept in "bc0"), else 1; its
-    hazard and auxiliary labels train either way. "kind" is the game's kind."""
+    "perturbed" or "other" for a teacher file (ruling R12; this skip holds for every kind, so each sample has a legal
+    target set), "label" for a DAgger file (also for a label outside the action index, -1). The sample's bc_weight
+    is 0 for weak games and eps intended waits (bc0_reason, kept in "bc0"), else 1; its hazard and auxiliary labels
+    train either way. "kind" is the game's kind; "wait_censored" and "label_differs" (the label is not the student's
+    move) are True only for DAgger samples."""
     gf = game.gf
+    kind = str(gf.meta.get("kind"))
+    dagger = kind in DAGGER_KINDS
     intended = int(gf.intended[setting][k])
     fi = int(gf.decisions[setting][k, 0])
     frame = gf.frame(fi)
     mask = legal_mask(frame, setting) if game.masks is None else game.masks.mask(fi, frame, setting)
+    if dagger and not 0 <= intended < len(mask):
+        return None, "label"
     if not mask[intended]:
+        if dagger:
+            return None, "label"
         return None, "perturbed" if gf.perturbed[setting][k] else "other"
-    kind = str(gf.meta.get("kind"))
+    censored = dagger and bool(gf.wait_censored[setting][k])
     bc0 = bc0_reason(kind, intended)
     planes, glob = encode(frame, game.prevs[k], flood)
     hazard, hazard_w = hazard_maps(game.hz, k)
-    sample = {"planes": planes, "glob": glob, "mask": mask, "target": equivalent_set(frame, intended, mask=mask),
+    target = dagger_target(frame, intended, censored, mask) if dagger else equivalent_set(frame, intended, mask=mask)
+    sample = {"planes": planes, "glob": glob, "mask": mask, "target": target,
               "burst": burst_set(gf, setting, k), "intended": intended, "hazard": hazard, "hazard_w": hazard_w,
-              "bc_weight": 0.0 if bc0 else 1.0, "bc0": bc0, "kind": kind, "mask_cached": game.masks is not None}
+              "bc_weight": 0.0 if bc0 else 1.0, "bc0": bc0, "kind": kind, "mask_cached": game.masks is not None,
+              "wait_censored": censored, "label_differs": dagger and bool(gf.perturbed[setting][k])}
     for key in _HAZARD_KEYS:
         sample[key] = float(game.hz[key][k])
     return sample, ""
@@ -273,7 +363,7 @@ def _shard(items: list[tuple[str, np.ndarray]], wid: int, nw: int) -> list[tuple
 class DecisionStream(IterableDataset):
     """Samples of the given decisions. train: endless, reshuffled each pass (per worker: POOL files at a time, their
     decisions shuffled together); otherwise one pass in file and decision order. Each sample carries the number of
-    decisions this worker skipped since its previous sample (skip_perturbed, skip_other, skip_eps_wait)."""
+    decisions this worker skipped since its previous sample (skip_perturbed, skip_other, skip_label)."""
 
     def __init__(self, items, setting: str, flood: bool, seed: int = 0, train: bool = True,
                  mask_cache: str | None = None):
@@ -328,20 +418,26 @@ def collate(samples: list[dict]) -> dict:
     for key in _HAZARD_KEYS:
         out[key] = torch.as_tensor([s[key] for s in samples], dtype=torch.float32)
     for why in SKIPS:
-        out["skip_" + why] = sum(s["skip_" + why] for s in samples)
+        out["skip_" + why] = sum(s.get("skip_" + why, 0) for s in samples)
     out["bc_weight"] = torch.as_tensor([s["bc_weight"] for s in samples], dtype=torch.float32)
     out["bc0"] = [s["bc0"] for s in samples]
     out["kind"] = [s["kind"] for s in samples]
+    out["wait_censored"] = [bool(s.get("wait_censored")) for s in samples]
+    out["label_differs"] = [bool(s.get("label_differs")) for s in samples]
     out["mask_cached"] = sum(bool(s.get("mask_cached")) for s in samples)
     return out
 
 
 def batch_counts(batch: dict) -> dict:
     """Sample counts of a collated batch: per game kind (samples_by_kind), with bc_weight > 0 (bc_samples), with
-    bc_weight 0 per reason (bc0_weak, bc0_eps_wait), and the wait-label histogram of the bc-weighted samples
-    (wait_hist: the intended WAIT_k of each, by name)."""
+    bc_weight 0 per reason (bc0_weak, bc0_eps_wait), the wait-label histogram of the bc-weighted samples
+    (wait_hist: the intended WAIT_k of each, by name), and the DAgger samples built from a censored wait label
+    (dagger_censored_wait) or whose label differs from the student's move (dagger_label_differs)."""
     out: dict = {"samples_by_kind": {}, "bc_samples": 0, **{"bc0_" + why: 0 for why in BC0},
-                 "wait_hist": dict.fromkeys(WAITS, 0)}
+                 "wait_hist": dict.fromkeys(WAITS, 0), "dagger_censored_wait": 0, "dagger_label_differs": 0}
+    n = len(batch["kind"])
+    out["dagger_censored_wait"] = sum(batch.get("wait_censored", [False] * n))
+    out["dagger_label_differs"] = sum(batch.get("label_differs", [False] * n))
     for kind, bc0, intended in zip(batch["kind"], batch["bc0"], batch["intended"].tolist()):
         out["samples_by_kind"][kind] = out["samples_by_kind"].get(kind, 0) + 1
         if bc0:
@@ -435,6 +531,32 @@ def check_mask_cache(root, paths) -> None:
                          f"(python -m strokeq.maskcache build); first: " + "; ".join(why for _, why in bad[:3]))
 
 
+def load_init(path, arch: dict, allow_legacy: bool, heldout_seeds) -> tuple[dict, dict]:
+    """(state_dict, record) of an --init-from model.pt: load_model's version and encoder checks (allow_legacy for an
+    older version in version.LEGACY_MODEL_VERSIONS), then SystemExit when its architecture is not arch, when it has
+    no config.json beside it, or when that config's training seeds ("seeds") include any of heldout_seeds. record
+    is {"path", "sha256", "version"} for config.json."""
+    p = Path(path)
+    if not p.is_file():
+        raise SystemExit(f"--init-from: no model file {p}")
+    sha = hashlib.sha256(p.read_bytes()).hexdigest()
+    try:
+        model = load_model(p, allow_legacy=allow_legacy)
+    except ValueError as e:
+        raise SystemExit(f"--init-from: {e}") from None
+    saved = torch.load(p, map_location="cpu", weights_only=True)
+    if dict(saved["arch"]) != dict(arch):
+        raise SystemExit(f"--init-from {p}: architecture {saved['arch']} is not this run's {arch}")
+    config_path = p.with_name("config.json")
+    if not config_path.is_file():
+        raise SystemExit(f"--init-from {p}: no config.json beside it, so its training seeds cannot be checked")
+    source_seeds = set(json.loads(config_path.read_text(encoding="utf-8")).get("seeds") or [])
+    leak = sorted(source_seeds & set(heldout_seeds or []))
+    if leak:
+        raise SystemExit(f"--init-from {p}: the source model trained on held-out seeds of this run: {leak[:10]}")
+    return model.state_dict(), {"path": str(path), "sha256": sha, "version": saved["version"]}
+
+
 def _wave(name: str) -> Path:
     p = Path(name)
     return p if p.exists() else GAMES_DIR / name
@@ -478,6 +600,12 @@ def _parser() -> argparse.ArgumentParser:
                    help="let --resume cross a git HEAD, dirty strokeq/ or encoder change (recorded in config.json)")
     p.add_argument("--mask-cache", default=None,
                    help="sidecar mask cache root (strokeq.maskcache build --out); default off: masks are computed")
+    p.add_argument("--init-from", default=None,
+                   help="start from this train_bc model.pt's weights (fresh optimiser and schedule)")
+    p.add_argument("--allow-legacy", action="store_true",
+                   help="let --init-from load a model of an older version in version.LEGACY_MODEL_VERSIONS")
+    p.add_argument("--allow-point-tools", action="store_true",
+                   help="let DAgger files with point_tool_frames > 0 train (ruling R33 moves them out)")
     p.add_argument("--max-nonfinite-windows", type=int, default=3,
                    help=f"stop with exit {EXIT_NONFINITE} after this many log windows in a row with no finite step "
                         "(0: never)")
@@ -499,8 +627,10 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(str(e)) from None
     if not refs:
         raise SystemExit("no game files")
+    check_kinds(refs)
     check_training_seeds(refs, args.allow_smoke)
     check_perturb_scheme(refs)
+    check_dagger_files(refs, args.allow_smoke, args.allow_point_tools)
     items = select(refs, args.overfit)
     if not items:
         raise SystemExit("no decisions to train on")
@@ -510,6 +640,7 @@ def main(argv: list[str] | None = None) -> int:
             heldout = index_games(list_games([_wave(args.eval_heldout)]), args.setting)
         except (ValueError, FileNotFoundError) as e:
             raise SystemExit(f"--eval-heldout: {e}") from None
+        check_kinds(heldout, "--eval-heldout")
         check_heldout(heldout, args.allow_nonheldout)
         check_perturb_scheme(heldout)
         shared = sorted({r.seed for r in heldout} & {r.seed for r in refs})
@@ -522,6 +653,10 @@ def main(argv: list[str] | None = None) -> int:
     enc = encoder_hash()
     code_problems: list[str] = []
     arch = {"in_ch": len(CHANNELS), "n_glob": len(GLOBALS_IN), "width": 32, "levels": 4}
+    init_state, init_from = None, None
+    if args.init_from:
+        init_state, init_from = load_init(args.init_from, arch, args.allow_legacy,
+                                          [r.seed for r in heldout] if heldout else [])
     if config_path.exists():
         if not args.resume:
             raise SystemExit(f"{out} already holds a run; pass --resume to continue it")
@@ -532,6 +667,8 @@ def main(argv: list[str] | None = None) -> int:
         if changed:
             raise SystemExit(f"--resume with other settings than {config_path}: {changed}")
         check_resume_seeds(config, refs)
+        if config.get("init_from") != init_from:
+            raise SystemExit(f"--resume: init_from {init_from} is not the run's {config.get('init_from')}")
         code_problems = resume_code_problems(config, git, dirty, enc)
         if code_problems and not args.allow_code_change:
             raise SystemExit(f"--resume refused, the code changed since the run last ran: {'; '.join(code_problems)} "
@@ -546,7 +683,7 @@ def main(argv: list[str] | None = None) -> int:
         config = {"version": STROKEQ_VERSION, "args": run_args, "arch": arch, "seeds": [r.seed for r in refs],
                   "kinds": sorted({r.kind for r in refs}), "decisions": sum(len(ks) for _, ks in items),
                   "heldout_seeds": [r.seed for r in heldout] if heldout else None, "git": git, "git_dirty": dirty,
-                  "encoder_hash": enc, "resumes": []}
+                  "encoder_hash": enc, "init_from": init_from, "resumes": []}
         write_json(config_path, config)
 
     torch.manual_seed(args.seed)
@@ -555,6 +692,8 @@ def main(argv: list[str] | None = None) -> int:
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.steps)
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
     start, skipped, seen = 0, dict.fromkeys(SKIPS, 0), {}
+    if init_state is not None:  # the init weights; a checkpoint loaded below replaces them (the checkpoint wins)
+        model.load_state_dict(init_state)
     if args.resume:
         if ckpt_path.exists():
             ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)
@@ -580,6 +719,7 @@ def main(argv: list[str] | None = None) -> int:
                                    train=True, pin=amp, mask_cache=args.mask_cache))
         window, waited, t_window, counts = [], 0.0, time.perf_counter(), {}
         cached = 0  # samples of the window whose mask came from the mask cache
+        skipped_window = dict.fromkeys(SKIPS, 0)
         bad_windows = 0  # log windows in a row in which no step was finite
         for step in range(start + 1, args.steps + 1):
             t0 = time.perf_counter()
@@ -587,6 +727,7 @@ def main(argv: list[str] | None = None) -> int:
             waited += time.perf_counter() - t0
             for why in SKIPS:
                 skipped[why] += batch["skip_" + why]
+                skipped_window[why] += batch["skip_" + why]
             cached += batch["mask_cached"]
             part = batch_counts(batch)
             add_counts(counts, part)
@@ -605,10 +746,16 @@ def main(argv: list[str] | None = None) -> int:
                        "grad_norm": float(np.mean(norms)) if norms else None,
                        "nonfinite_steps": len(window) - len(norms),
                        "steps_per_s": len(window) / elapsed, "samples_per_s": len(window) * args.batch / elapsed,
-                       "data_wait": waited / elapsed, "skipped_illegal": skipped["perturbed"] + skipped["other"],
+                       "data_wait": waited / elapsed, "skipped_illegal": sum(skipped.values()),
                        "skipped_perturbed": skipped["perturbed"], "skipped_other": skipped["other"],
+                       "skipped_label": skipped_window["label"], "skipped_label_total": skipped["label"],
                        **counts, "samples_by_kind_total": dict(seen.get("samples_by_kind", {})),
-                       "bc_samples_total": seen.get("bc_samples", 0), "mask_cached": cached}
+                       "bc_samples_total": seen.get("bc_samples", 0), "mask_cached": cached,
+                       "dagger_censored_wait_total": seen.get("dagger_censored_wait", 0),
+                       "dagger_label_differs_share": _rate(counts.get("dagger_label_differs", 0),
+                                                           counts.get("samples_by_kind", {}).get("dagger", 0)),
+                       "dagger_label_differs_share_total": _rate(seen.get("dagger_label_differs", 0),
+                                                                 seen.get("samples_by_kind", {}).get("dagger", 0))}
                 if amp:
                     row["gpu_mem_gb"] = torch.cuda.max_memory_allocated(device) / 1024 ** 3
                 _append(metrics_path, row)
@@ -622,6 +769,7 @@ def main(argv: list[str] | None = None) -> int:
                     print(msg, file=sys.stderr, flush=True)
                     return EXIT_NONFINITE
                 window, waited, t_window, counts, cached = [], 0.0, time.perf_counter(), {}, 0
+                skipped_window = dict.fromkeys(SKIPS, 0)
             if step % args.ckpt_every == 0 or step == args.steps:
                 checkpoint(step)
         del batches
@@ -669,9 +817,10 @@ def g0_report(model, files, setting: str = "B", *, flood: bool = True, limit: in
         illegal_argmax_raw  the same for the argmax of the unmasked logits (report this one, ruling R19)
 
     Rates are None when no decision qualifies; n, n_nonwait, n_nonwait_noupgrade, n_upgrade and n_wait count the
-    decisions scored, skipped_illegal (skipped_perturbed + skipped_other) those skipped as illegal targets (ruling
-    R12). Only decisions with bc_weight 1 are scored: skipped_eps_wait counts the eps games' wait decisions (ruling
-    R18) and skipped_weak the weak games' decisions (rulings R19, R32), which carry bc_weight 0."""
+    decisions scored, skipped_illegal (skipped_perturbed + skipped_other + skipped_label) those skipped as illegal
+    targets (ruling R12; skipped_label counts DAgger labels). Only decisions with bc_weight 1 are scored:
+    skipped_eps_wait counts the eps games' wait decisions (ruling R18) and skipped_weak the weak games' decisions
+    (rulings R19, R32), which carry bc_weight 0."""
     param = next(model.parameters(), None)
     device = param.device if param is not None else torch.device("cpu")
     amp = device.type == "cuda"
@@ -682,7 +831,7 @@ def g0_report(model, files, setting: str = "B", *, flood: bool = True, limit: in
     model.eval()
     c = dict.fromkeys(("n", "top1", "n_nonwait", "top5_nonwait", "n_nonwait_noupgrade", "top5_nonwait_noupgrade",
                        "n_upgrade", "upgrade", "n_wait", "wait", "illegal", "illegal_raw", "skip_perturbed",
-                       "skip_other", "skip_eps_wait", "skip_weak"), 0)
+                       "skip_other", "skip_label", "skip_eps_wait", "skip_weak"), 0)
     for b in loader:
         for why in SKIPS:
             c["skip_" + why] += b["skip_" + why]
@@ -723,8 +872,10 @@ def g0_report(model, files, setting: str = "B", *, flood: bool = True, limit: in
             "n_upgrade": c["n_upgrade"], "upgrade_acc": _rate(c["upgrade"], c["n_upgrade"]),
             "n_wait": c["n_wait"], "wait_acc": _rate(c["wait"], c["n_wait"]),
             "illegal_argmax": _rate(c["illegal"], c["n"]), "illegal_argmax_raw": _rate(c["illegal_raw"], c["n"]),
-            "skipped_illegal": c["skip_perturbed"] + c["skip_other"], "skipped_perturbed": c["skip_perturbed"],
-            "skipped_other": c["skip_other"], "skipped_eps_wait": c["skip_eps_wait"], "skipped_weak": c["skip_weak"]}
+            "skipped_illegal": c["skip_perturbed"] + c["skip_other"] + c["skip_label"],
+            "skipped_perturbed": c["skip_perturbed"], "skipped_other": c["skip_other"],
+            "skipped_label": c["skip_label"],
+            "skipped_eps_wait": c["skip_eps_wait"], "skipped_weak": c["skip_weak"]}
 
 
 def _cli() -> int:
