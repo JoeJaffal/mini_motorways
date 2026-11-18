@@ -29,3 +29,32 @@ AVOID: tuple[range, ...] = (
 def overlaps(a: range, b: range) -> bool:
     """True when the step-1 ranges a and b share at least one seed."""
     return max(a.start, b.start) < min(a.stop, b.stop)
+
+
+def _incl(a: int, b: int) -> range:
+    """The plan's inclusive block a-b as a half-open range."""
+    return range(a, b + 1)
+
+
+# Plan 2 (Task 1). Training waves already played inside TRAIN, by wave folder name.
+USED_TRAIN: dict[str, range] = {
+    "w1-clean": _incl(50000, 51599),
+    "w2-fill": _incl(51600, 52199),
+    "w1-weak-hand": _incl(52200, 52349),
+    "w1-weak-separated": _incl(52350, 52499),
+    "w2-clean": _incl(52500, 56499),
+    "w2-extra": _incl(56500, 57499),
+}
+# DAgger waves on fresh maps (never played by the teacher).
+DAGGER_FRESH: dict[str, range] = {"dagger-r1": _incl(57500, 58699), "dagger-r2": _incl(58700, 59899)}
+# The most a DAgger re-use wave may take from w2-clean's maps; the wave uses the first x seeds (x in R44a).
+DAGGER_REUSE_MAX: dict[str, range] = {"dagger-r1x": _incl(52500, 54299), "dagger-r2x": _incl(54300, 56099)}
+# Plan 3 pilot exploration list (kind online), in this order; disjoint from both re-use ranges by construction.
+PILOT_EXPLORE: tuple[int, ...] = tuple(_incl(56100, 57499)) + tuple(_incl(50000, 52199))
+# Pilot power panel (scored only, never trained): inside dagger-r2's fresh block.
+PILOT_PANEL: range = _incl(58700, 59699)
+
+
+def dagger_wave_range(wave: str) -> range | None:
+    """The fresh range, or the re-use maximum, of a DAgger wave folder name; None for any other name."""
+    return DAGGER_FRESH.get(wave, DAGGER_REUSE_MAX.get(wave))

@@ -378,6 +378,7 @@ def test_reverse_duplicates():
     assert all(legal[encode(_reverse(decode(int(i))))] for i in np.flatnonzero(dup))
 
 
+@pytest.mark.speed
 def test_mask_speed(oracle_runs):
     _, frames = oracle_runs
     assert len(frames) >= 50

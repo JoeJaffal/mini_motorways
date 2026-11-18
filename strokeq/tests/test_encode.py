@@ -6,6 +6,7 @@ import statistics
 import time
 
 import numpy as np
+import pytest
 
 import strokeq.encode as encode_module
 from evolved_rules.state import DIRS
@@ -202,6 +203,7 @@ def test_no_banned_input():
     assert not found, f"banned observation key names in encode.py: {found}"
 
 
+@pytest.mark.speed
 def test_encode_speed():
     frame, prev = _busy_frame(), PrevAction((5, 4), "draw", True)
     encode(frame, prev)  # warm-up

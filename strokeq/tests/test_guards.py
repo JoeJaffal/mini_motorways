@@ -134,3 +134,87 @@ def test_blas_threads_default_to_one():
                          text=True, timeout=120)
     assert out.returncode == 0, out.stderr
     assert out.stdout.split()[:2] == ["3", "None"], out.stdout
+
+
+# ---- Plan 2 seed tables (Task 1) ----
+
+GAMES = ROOT / "output" / "strokeq" / "games"
+INCOMING = ROOT / "output" / "strokeq" / "incoming"
+
+
+def _disjoint(a, b) -> bool:
+    return not set(a) & set(b)
+
+
+def test_seed_tables_valid():
+    used, fresh, reuse = seeds.USED_TRAIN, seeds.DAGGER_FRESH, seeds.DAGGER_REUSE_MAX
+    assert used == {"w1-clean": range(50000, 51600), "w2-fill": range(51600, 52200),
+                    "w1-weak-hand": range(52200, 52350), "w1-weak-separated": range(52350, 52500),
+                    "w2-clean": range(52500, 56500), "w2-extra": range(56500, 57500)}
+    assert fresh == {"dagger-r1": range(57500, 58700), "dagger-r2": range(58700, 59900)}
+    assert reuse == {"dagger-r1x": range(52500, 54300), "dagger-r2x": range(54300, 56100)}
+    assert seeds.PILOT_PANEL == range(58700, 59700)
+
+    every = [*used.values(), *fresh.values(), *reuse.values(), seeds.PILOT_PANEL]
+    assert all(r.step == 1 and r.start >= seeds.TRAIN.start and r.stop <= seeds.TRAIN.stop for r in every)
+    assert all(x in seeds.TRAIN for x in seeds.PILOT_EXPLORE)
+    used_list = list(used.values())
+    for i, a in enumerate(used_list):  # the waves themselves never overlap
+        for b in used_list[i + 1:]:
+            assert not seeds.overlaps(a, b), (a, b)
+    for f in fresh.values():
+        assert all(not seeds.overlaps(f, u) for u in used.values()), f
+    assert not seeds.overlaps(fresh["dagger-r1"], fresh["dagger-r2"])
+    for r in reuse.values():
+        assert r.start >= used["w2-clean"].start and r.stop <= used["w2-clean"].stop, r
+    assert not seeds.overlaps(reuse["dagger-r1x"], reuse["dagger-r2x"])
+
+    explore = seeds.PILOT_EXPLORE
+    assert isinstance(explore, tuple) and len(explore) == 3600 and len(set(explore)) == 3600
+    assert explore == tuple(range(56100, 57500)) + tuple(range(50000, 52200))
+    for other in [*reuse.values(), *fresh.values(), seeds.PILOT_PANEL]:
+        assert _disjoint(explore, other), other
+    assert seeds.PILOT_PANEL.start >= fresh["dagger-r2"].start and seeds.PILOT_PANEL.stop <= fresh["dagger-r2"].stop
+    assert all(not seeds.overlaps(seeds.PILOT_PANEL, u) for u in used.values())
+
+    for wave, r in [*fresh.items(), *reuse.items()]:
+        assert seeds.dagger_wave_range(wave) == r
+    assert seeds.dagger_wave_range("w2-clean") is None
+    assert seeds.dagger_wave_range("dagger-r3") is None
+
+
+def _npz_seeds(folder) -> set[int]:
+    return {int(p.stem) for p in folder.glob("*.npz")}
+
+
+def test_used_train_matches_disk():
+    """Each USED_TRAIN wave folder present directly under output/strokeq/games/ holds exactly its range's seeds."""
+    present = [name for name in seeds.USED_TRAIN if (GAMES / name).is_dir()]
+    if not present:
+        import pytest
+        pytest.skip(f"no USED_TRAIN wave folder under {GAMES}")
+    for name in present:
+        got, want = _npz_seeds(GAMES / name), set(seeds.USED_TRAIN[name])
+        assert got == want, (name, sorted(got - want)[:5], sorted(want - got)[:5])
+
+
+def test_fresh_and_panel_seeds_untouched():
+    """No seed of DAGGER_FRESH or PILOT_PANEL appears in any game file under output/strokeq/games/** or
+    output/strokeq/incoming/** outside folders named dagger-r1*, dagger-r2* or pilot-panel-*."""
+    protected = set(seeds.PILOT_PANEL).union(*seeds.DAGGER_FRESH.values())
+    allowed = ("dagger-r1", "dagger-r2", "pilot-panel-")
+    found = []
+    for base in (GAMES, INCOMING):
+        if not base.is_dir():
+            continue
+        for path in base.rglob("*.npz"):
+            parts = path.relative_to(base).parts[:-1]
+            if any(part.startswith(allowed) for part in parts):
+                continue
+            try:
+                seed = int(path.stem)
+            except ValueError:
+                continue
+            if seed in protected:
+                found.append(str(path))
+    assert found == [], f"fresh/panel seeds outside their folders: {found[:10]}"
