@@ -1,7 +1,7 @@
 """The one-shot FINAL panel (Plan 2 Task 18; B7 and ruling R50): plays the pre-registered arms on 61000-61399.
 
     python -m strokeq.final --prereg strokeq/plans/final-panel.json --arm headline|partner [--rehearsal]
-                            [--out output/strokeq/runs]
+                            [--resume-aborted] [--out output/strokeq/runs]
 
 The prereg (final-panel.json, written and committed by Task 19 Step 1) names every arm by model path and sha256 and
 holds the claims as structured arm pairs; load_prereg checks its schema and B7's matched-pair rule from its "pair"
@@ -25,14 +25,26 @@ Refusals (exit 2, before any run folder is made or any game is played): a prereg
 untracked, staged or changed in the working tree, or that has a commit on any ref that is not an ancestor of HEAD;
 --arm partner with a null partner; a model whose sha256 is not the prereg's; a legacy model without its arm's
 allow_legacy (or allow_legacy on a current model); a flood-off model; an existing run of another prereg, model or
-arm; an existing run in which every seed has an ok row. There is no seed option: the seeds are the block.
+arm; an existing run in which every seed has an ok row; a run holding an ABORTED file without --resume-aborted (or
+--resume-aborted on a run without one); a failed host preflight. There is no seed option: the seeds are the block.
+
+Host preflight: before any seed is played (on a resume and in a rehearsal too), one host is started, sent "observe"
+(no scenario is reset, no seed is played), and must report simulator SIMULATOR (2026-11-10.f34); it is closed again.
+A host that does not start or reply, or reports another version, is a refusal, and nothing is written to the run.
+
+Failure breaker: if FAILURE_STREAK (3) finished rows in a row are failures (any status but ok) in one invocation (the
+first 3 rows of a run included), the pool is stopped, the run folder gets an ABORTED file (JSON: reason, aborted_at,
+the row count) and the exit code is 3. A later run of that folder is refused unless --resume-aborted is given; then
+ABORTED is renamed ABORTED.<n>, and failed rows finished before the newest aborted_at of any ABORTED.<n> file do not
+count as attempts (ok rows always count). Every row final.py writes carries finished_at (Unix time) for this.
 
 Resume (R50 only): an existing run is resumed when its config holds the same prereg and model sha256. Only seeds with
 no ok row are played, and each seed gets at most two attempts in all (the first play and one retry), counted from the
 failed rows in games.jsonl, so a seed that already failed twice is not replayed: it is dropped from all three arms by
 compare --final --intersect. A failed game is retried at once, in the same invocation.
 
-Exit code: 0 when every seed of the block has an ok row and every verified replay passed, 1 otherwise, 2 refused.
+Exit code: 0 when every seed of the block has an ok row and every verified replay passed, 1 otherwise, 2 refused,
+3 stopped by the failure breaker.
 """
 from __future__ import annotations
 
@@ -54,7 +66,10 @@ CAP_S = 3600
 SETTING = "B"
 VERIFY_SAMPLE = 10
 ATTEMPTS = 2  # the first play and one retry (R50 (1))
-HOST_FACTORY = None  # None: evolved_rules.host.Host (tests replace the worker instead)
+HOST_FACTORY = None  # None: evolved_rules.host.Host (tests replace it with a stand-in host)
+SIMULATOR = "2026-11-10.f34"  # the simulator commit the panel must run on (test_guards.test_simulator_version)
+FAILURE_STREAK = 3
+EXIT_ABORTED = 3
 
 ARM_NAMES = ("headline", "partner")
 CLAIM_ARMS = ("headline", "partner", "cma1")
@@ -256,36 +271,86 @@ def check_committed(path) -> str:
     return last
 
 
+def preflight(host_factory=None) -> str:
+    """Starts one host, asks it to observe (no reset: no seed is played), closes it, and returns the simulator
+    version it reported; Refused unless that is SIMULATOR."""
+    if host_factory is None:
+        from evolved_rules.host import Host
+        host_factory = Host
+    host = None
+    try:
+        host = host_factory()
+        host.call(command="observe")
+        version = host.simulator_version
+    except Exception as e:  # noqa: BLE001 - any failure to start or talk to the host is a refusal
+        raise Refused(f"host preflight failed: {type(e).__name__}: {str(e)[-500:]}") from None
+    finally:
+        if host is not None:
+            host.close()
+    if version != SIMULATOR:
+        raise Refused(f"host preflight: the simulator reports {version!r}, the panel runs on {SIMULATOR!r}")
+    return version
+
+
+def _abort_cutoff(run_dir: Path) -> float | None:
+    """The newest aborted_at of the run's renamed ABORTED.<n> files (None when it has none)."""
+    times = []
+    for f in run_dir.glob("ABORTED.*"):
+        try:
+            times.append(float(json.loads(f.read_text(encoding="utf-8"))["aborted_at"]))
+        except (OSError, ValueError, KeyError, TypeError):
+            raise Refused(f"{f}: unreadable abort record") from None
+    return max(times, default=None)
+
+
 def _make_worker(config: dict, run_dir: Path, verify: set[int], host_factory=None):
     """play.Worker (tests replace this with a stand-in)."""
     from strokeq import play
     return play.Worker(config, run_dir, verify, *([host_factory] if host_factory is not None else []))
 
 
-def _play_all(todo: list[int], config: dict, run_dir: Path, verify: set[int], workers: int, record) -> None:
+def _play_all(todo: list[int], config: dict, run_dir: Path, verify: set[int], workers: int, record) -> bool:
     """Plays todo (each seed once) on play.py's Worker, in process for one worker, else in a spawn pool; record
-    gets each row as it comes."""
+    gets each row as it comes and returns False to stop (the pool's pending games are cancelled and its worker
+    processes, and with them their hosts, ended). Returns False when stopped."""
     if workers == 1:
         worker = _make_worker(config, run_dir, verify, HOST_FACTORY)
         try:
             for seed in todo:
-                record(worker.play(seed))
+                if not record(worker.play(seed)):
+                    return False
         finally:
             worker.close()
-        return
+        return True
     from concurrent.futures import ProcessPoolExecutor, as_completed
 
     from evolved_rules.host import Host
     from strokeq import play
     host_factory = HOST_FACTORY or Host
-    with ProcessPoolExecutor(max_workers=min(workers, len(todo)), mp_context=play.MP_CONTEXT,
-                             initializer=play._init_worker,
-                             initargs=(config, str(run_dir), verify, host_factory)) as executor:
+    executor = ProcessPoolExecutor(max_workers=min(workers, len(todo)), mp_context=play.MP_CONTEXT,
+                                   initializer=play._init_worker,
+                                   initargs=(config, str(run_dir), verify, host_factory))
+    stopped = False
+    try:
         for future in as_completed([executor.submit(play._play, s) for s in todo]):
-            record(future.result())
+            if not record(future.result()):
+                stopped = True
+                break
+    finally:
+        if stopped:
+            procs = list((getattr(executor, "_processes", None) or {}).values())
+            executor.shutdown(wait=False, cancel_futures=True)
+            for proc in procs:  # a running game is not waited for: its seed has no row and stays to play
+                proc.terminate()
+            for proc in procs:
+                proc.join(timeout=30)
+        else:
+            executor.shutdown(wait=True, cancel_futures=True)
+    return not stopped
 
 
-def run_arm(prereg_path, arm: str, *, rehearsal: bool = False, out: Path = RUNS_DIR) -> int:
+def run_arm(prereg_path, arm: str, *, rehearsal: bool = False, out: Path = RUNS_DIR,
+            resume_aborted: bool = False) -> int:
     """Plays one arm of the prereg (see the module docstring). Returns the exit code."""
     from strokeq import play
     from strokeq.model import encoder_hash
@@ -336,6 +401,12 @@ def run_arm(prereg_path, arm: str, *, rehearsal: bool = False, out: Path = RUNS_
     enc = encoder_hash()
     continues: list[dict] = []
     first: dict = {}
+    aborted = run_dir / "ABORTED"
+    if aborted.exists() and not resume_aborted:
+        raise Refused(f"{run_dir} was stopped by the failure breaker ({aborted.read_text(encoding='utf-8')[:300]}); "
+                      "find the cause, then pass --resume-aborted")
+    if resume_aborted and not aborted.exists():
+        raise Refused(f"--resume-aborted: {run_dir} holds no ABORTED file")
     if run_dir.exists():
         if not config_path.exists():
             raise Refused(f"{run_dir} exists without config.json: not a run of this prereg")
@@ -352,13 +423,20 @@ def run_arm(prereg_path, arm: str, *, rehearsal: bool = False, out: Path = RUNS_
     else:
         rows = []
     ok = {r["seed"] for r in rows if r.get("status") == "ok"}
+    cutoff = _abort_cutoff(run_dir) if run_dir.exists() else None
+    if resume_aborted:
+        cutoff = max(cutoff or 0.0, float(json.loads(aborted.read_text(encoding="utf-8"))["aborted_at"]))
     failed: dict[int, int] = {}
-    for r in rows:
-        if r.get("status") != "ok":
+    for r in rows:  # failed rows count as attempts, except those finished before the last abort
+        if r.get("status") != "ok" and (cutoff is None or float(r.get("finished_at", 0.0)) > cutoff):
             failed[r["seed"]] = failed.get(r["seed"], 0) + 1
     exhausted = sorted(s for s in seeds if s not in ok and failed.get(s, 0) >= ATTEMPTS)
     todo = [s for s in seeds if s not in ok and failed.get(s, 0) < ATTEMPTS]
 
+    print(f"host preflight: simulator {preflight(HOST_FACTORY)}", flush=True)  # before anything is written
+    if resume_aborted:
+        n = 1 + sum(1 for _ in run_dir.glob("ABORTED.*"))
+        aborted.rename(run_dir / f"ABORTED.{n}")
     (run_dir / "replays").mkdir(parents=True, exist_ok=True)
     write_json(config_path, {**config, "git": first.get("git", git), "git_dirty": first.get("git_dirty", dirty),
                              "encoder_hash": first.get("encoder_hash", enc), "continues": continues})
@@ -372,17 +450,28 @@ def run_arm(prereg_path, arm: str, *, rehearsal: bool = False, out: Path = RUNS_
 
     start = time.monotonic()
     new_rows: list[dict] = []
+    streak = [0]
+    stop: list[str] = []
     with open(games_path, "a", encoding="utf-8") as games:
-        def record(row: dict) -> None:
+        def record(row: dict) -> bool:
+            row = {**row, "finished_at": round(time.time(), 3)}
             new_rows.append(row)
             games.write(json.dumps(row) + "\n")
             games.flush()
             print(f"{row['seed']} {row['status']} trips={row.get('trips')} seconds={row.get('seconds')} "
                   f"wall={row.get('wall_s')}s" + (f" verified={row['verified']}" if "verified" in row else "")
                   + (f" error={row['error'][-200:]!r}" if "error" in row else ""), flush=True)
+            streak[0] = streak[0] + 1 if row["status"] != "ok" else 0
+            if streak[0] >= FAILURE_STREAK:
+                which = (f"the first {FAILURE_STREAK} finished rows" if len(new_rows) == FAILURE_STREAK
+                         else f"{FAILURE_STREAK} finished rows in a row")
+                stop.append(f"{which} failed (last: seed {row['seed']} "
+                            f"{row['status']}: {str(row.get('error', ''))[-300:]})")
+                return False
+            return True
 
         batch = todo
-        while batch:  # the first play of every seed, then each failure once more until its attempts are spent
+        while batch and not stop:  # the first play of every seed, then each failure once more until spent
             before = len(new_rows)
             _play_all(batch, config, run_dir, verify, WORKERS, record)
             for r in new_rows[before:]:
@@ -391,6 +480,11 @@ def run_arm(prereg_path, arm: str, *, rehearsal: bool = False, out: Path = RUNS_
                 else:
                     ok.add(r["seed"])
             batch = [s for s in batch if s not in ok and failed.get(s, 0) < ATTEMPTS]
+    if stop:
+        write_json(aborted, {"reason": stop[0], "aborted_at": round(time.time(), 3),
+                             "aborted_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                             "rows": len(play._rows(games_path))})
+        print(f"{label}: ABORTED by the failure breaker: {stop[0]}", file=sys.stderr, flush=True)
 
     summary = play.summarize(play._rows(games_path))
     write_json(run_dir / "summary.json", summary)
@@ -400,6 +494,8 @@ def run_arm(prereg_path, arm: str, *, rehearsal: bool = False, out: Path = RUNS_
              if summary["games"] else ""), flush=True)
     complete = summary["games"] == len(seeds)
     bad_verify = [r for r in new_rows if r["status"] == "ok" and r.get("verified", True) is not True]
+    if stop:
+        return EXIT_ABORTED
     return 0 if complete and not bad_verify else 1
 
 
@@ -408,6 +504,8 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--prereg", required=True, type=Path, help="the committed final-panel.json")
     p.add_argument("--arm", required=True, choices=ARM_NAMES)
     p.add_argument("--rehearsal", action="store_true", help="play SMOKE 60500-60599 into rehearsal-<arm> instead")
+    p.add_argument("--resume-aborted", action="store_true",
+                   help="resume a run the failure breaker stopped (failed rows before the abort are not attempts)")
     p.add_argument("--out", type=Path, default=RUNS_DIR, help="folder of the runs")
     return p
 
@@ -415,7 +513,8 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
-        return run_arm(args.prereg, args.arm, rehearsal=args.rehearsal, out=args.out)
+        return run_arm(args.prereg, args.arm, rehearsal=args.rehearsal, out=args.out,
+                       resume_aborted=args.resume_aborted)
     except Refused as e:
         print(f"refused: {e}", file=sys.stderr)
         return 2

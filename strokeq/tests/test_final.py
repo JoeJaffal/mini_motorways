@@ -2,8 +2,9 @@
 the model sha256 guard, R50's resume rule (same prereg and model, seeds without an ok row only, one retry each), the
 legacy flag and the SMOKE rehearsal path.
 
-No game is played here: every test swaps the worker for a stand-in (final._make_worker) with workers 1, the host
-factory raises, and the stand-in refuses any seed of the real FINAL block 61000-61399. Tests that run the FINAL
+No game is played here: every test swaps the worker for a stand-in (final._make_worker) with workers 1, the
+preflight's host is a stand-in that answers only "observe", and the stand-in worker refuses any seed of the real
+FINAL block 61000-61399. test_final_preflight_real_host starts one real host and sends it only "observe". Tests that run the FINAL
 path monkeypatch seeds.FINAL to a short SMOKE range first.
 """
 import copy
@@ -125,22 +126,38 @@ class FakeWorker:
         pass
 
 
+class FakeHost:
+    """The preflight's host: answers "observe" with a simulator version and refuses every other command."""
+    version = "2026-11-10.f34"
+    started = 0
+
+    def __init__(self):
+        FakeHost.started += 1
+        self.simulator_version = None
+
+    def call(self, **request):
+        assert request == {"command": "observe"}, f"a test host was sent {request}"
+        self.simulator_version = FakeHost.version
+        return {"accepted": True}
+
+    def close(self):
+        pass
+
+
 @pytest.fixture(autouse=True)
 def no_games(monkeypatch):
-    """No test plays a game: the worker is the stand-in, the host factory raises, workers is 1."""
+    """No test plays a game: the worker is the stand-in, the preflight host answers only "observe", workers is 1."""
     FakeWorker.played, FakeWorker.fail = [], {}
+    FakeHost.version, FakeHost.started = "2026-11-10.f34", 0
     try:
         from strokeq import final as mod
     except ImportError:
         yield
         return
 
-    def no_host():
-        raise AssertionError("a host was started in a test")
-
     monkeypatch.setattr(mod, "_make_worker", FakeWorker)
     monkeypatch.setattr(mod, "WORKERS", 1)
-    monkeypatch.setattr(mod, "HOST_FACTORY", no_host, raising=False)
+    monkeypatch.setattr(mod, "HOST_FACTORY", FakeHost)  # the preflight's host; the stand-in worker needs none
     yield
 
 
@@ -362,3 +379,122 @@ def test_final_refuses_missing_partner(tmp_path):
     for key in ("branch", "rule_trace", "pair", "cma1"):
         with pytest.raises(ValueError):
             final.load_prereg(_commit_prereg(repo, {k: v for k, v in good.items() if k != key}))
+
+
+# --- flood and legacy-flag refusals -------------------------------------------------------------------------------
+
+def test_final_refuses_flood_off_model(tmp_path, fake_final):
+    model, sha = _model(tmp_path / "models" / "noflood" / "p2-r2", flood=0, payload=b"noflood")
+    prereg, out = _setup(tmp_path, headline=("p2-r2", sha, model))
+    assert _run(prereg, out) == 2
+    assert not (out / "final-headline").exists() and FakeWorker.played == []
+
+
+def test_final_refuses_legacy_flag_on_current_model(tmp_path, fake_final):
+    """allow_legacy: true on t13-main whose model is a current-version (sq1-v5) model is refused."""
+    t13, t13_sha = _model(tmp_path / "models" / "t13-main", version="sq1-v5", payload=b"t13-new")
+    h, h_sha = _model(tmp_path / "models" / "p2-c2", payload=b"control")
+    prereg = _commit_prereg(_repo(tmp_path), prereg_dict(
+        branch="C", headline=("p2-c2", h_sha, h), partner=("t13-main", t13_sha, t13), depth=None,
+        seeds=_spec(fake_final), legacy=(False, True)))
+    out = tmp_path / "runs"
+    assert _run(prereg, out, "partner") == 2
+    assert not (out / "final-partner").exists() and FakeWorker.played == []
+
+
+# --- host preflight -----------------------------------------------------------------------------------------------
+
+def test_final_host_preflight(tmp_path, fake_final, monkeypatch):
+    """One host is asked to observe before any seed is played, on a fresh run, a resume and a rehearsal; another
+    simulator version or a host that does not start is refused with nothing written."""
+    from strokeq import seeds
+    monkeypatch.setattr(seeds, "SMOKE", range(60500, 60502))
+    final = _final()
+    prereg, out = _setup(tmp_path)
+    FakeHost.version = "2026-11-08.1"
+    assert _run(prereg, out) == 2
+    assert FakeHost.started == 1 and FakeWorker.played == [] and not (out / "final-headline").exists()
+    assert _run(prereg, out, "headline", "--rehearsal") == 2 and not (out / "rehearsal-headline").exists()
+
+    def broken():
+        raise OSError("dotnet not found")
+    monkeypatch.setattr(final, "HOST_FACTORY", broken)
+    assert _run(prereg, out) == 2 and not (out / "final-headline").exists()
+    # A resume runs the preflight again; a failure leaves games.jsonl and config.json as they were.
+    monkeypatch.setattr(final, "HOST_FACTORY", FakeHost)
+    FakeHost.version = "2026-11-10.f34"
+    FakeWorker.fail = {fake_final[0]: 2}
+    assert _run(prereg, out) == 1
+    run = out / "final-headline"
+    before = ((run / "games.jsonl").read_bytes(), (run / "config.json").read_bytes())
+    FakeHost.version, FakeWorker.played = "2026-11-10.f33", []
+    assert _run(prereg, out) == 2
+    assert ((run / "games.jsonl").read_bytes(), (run / "config.json").read_bytes()) == before
+    assert FakeWorker.played == []
+
+
+def test_final_preflight_real_host():
+    """The real host reports the panel's simulator; only "observe" is sent (no reset, no seed)."""
+    from evolved_rules.host import Host
+    from strokeq.tests.conftest import skip_without_host_dll
+    skip_without_host_dll()
+    final = _final()
+    assert final.preflight(Host) == final.SIMULATOR == "2026-11-10.f34"
+
+
+# --- failure breaker ----------------------------------------------------------------------------------------------
+
+def test_final_failure_breaker(tmp_path, monkeypatch):
+    """3 failed rows in a row stop the run: no further seed is played, ABORTED holds the reason, exit 3."""
+    from strokeq import seeds
+    monkeypatch.setattr(seeds, "FINAL", range(60590, 60596))
+    prereg, out = _setup(tmp_path)
+    s = list(seeds.FINAL)
+    FakeWorker.fail = {s[2]: 1, s[3]: 1, s[4]: 1}  # two ok rows, then three failures
+    assert _run(prereg, out) == 3
+    assert FakeWorker.played == s[:5]  # s[5] and the retries are never played
+    run = out / "final-headline"
+    record = json.loads((run / "ABORTED").read_text())
+    assert "in a row" in record["reason"] and record["rows"] == 5
+    assert [r["status"] for r in _games(run)] == ["ok", "ok", "failed", "failed", "failed"]
+    assert all("finished_at" in r for r in _games(run))
+    # Two failures in a row do not trip it.
+    (tmp_path / "two").mkdir()
+    prereg2, out2 = _setup(tmp_path / "two")
+    FakeWorker.played, FakeWorker.fail = [], {s[1]: 1, s[2]: 1}
+    assert _run(prereg2, out2) == 0 and not (out2 / "final-headline" / "ABORTED").exists()
+
+
+def test_final_resume_aborted(tmp_path, fake_final):
+    """A run stopped by its first 3 rows is refused until --resume-aborted; then ABORTED becomes ABORTED.1 and the
+    failures before it are not attempts, in that resume and in every later one."""
+    prereg, out = _setup(tmp_path)
+    s0, s1, s2, s3 = fake_final
+    run = out / "final-headline"
+    assert _run(prereg, out, "headline", "--resume-aborted") == 2  # no ABORTED file to resume
+    FakeWorker.fail = {s0: 1, s1: 1, s2: 1}
+    assert _run(prereg, out) == 3
+    assert "the first" in json.loads((run / "ABORTED").read_text())["reason"]
+    assert FakeWorker.played == [s0, s1, s2]
+    # Without the flag: refused, nothing played, nothing written.
+    FakeWorker.played = []
+    before = (run / "games.jsonl").read_bytes()
+    assert _run(prereg, out) == 2
+    assert FakeWorker.played == [] and (run / "games.jsonl").read_bytes() == before
+    # A failed preflight leaves ABORTED in place.
+    FakeHost.version = "x"
+    assert _run(prereg, out, "headline", "--resume-aborted") == 2 and (run / "ABORTED").exists()
+    FakeHost.version = "2026-11-10.f34"
+    # With the flag: each seed has both attempts again; s0 fails twice more and is spent.
+    FakeWorker.fail = {s0: 2}
+    assert _run(prereg, out, "headline", "--resume-aborted") == 1
+    assert sorted(FakeWorker.played) == sorted([s0, s0, s1, s2, s3])
+    assert not (run / "ABORTED").exists() and (run / "ABORTED.1").exists()
+    # The cutoff stays: drop s0's last failure (an interruption before its retry); a plain resume gives s0 its one
+    # remaining attempt, since its pre-abort failure still does not count.
+    rows = _games(run)
+    last_s0 = max(i for i, r in enumerate(rows) if r["seed"] == s0)
+    (run / "games.jsonl").write_text("".join(json.dumps(r) + "\n" for i, r in enumerate(rows) if i != last_s0))
+    FakeWorker.played, FakeWorker.fail = [], {}
+    assert _run(prereg, out) == 0
+    assert FakeWorker.played == [s0]
