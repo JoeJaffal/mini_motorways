@@ -1,4 +1,5 @@
-# Launcher for long strokeq.train_bc runs (Windows PowerShell 5.1 or later). Run it detached, e.g.
+# Launcher for long strokeq.train_bc runs (Windows PowerShell 5.1 or later; -Module strokeq.train_q runs the pilot's
+# trainer the same way, default strokeq.train_bc). Run it detached, e.g.
 #   Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','strokeq\train.ps1',
 #       '-Out','output\strokeq\models\<name>','-TrainArgs','"--games output\strokeq\games\w1-clean --steps 100000"'
 #       -WindowStyle Hidden
@@ -6,7 +7,7 @@
 # evolved_rules.power.keep_awake in a helper process for the whole run, adds --resume only when <Out>\config.json
 # exists, and retries a crashed run up to -Tries times, sleeping -BackoffS * try seconds between tries. Exit codes
 # that a retry cannot fix end it at once: 0 done, 2 refused (bad arguments, seed guard, resume across a code change),
-# 5 aborted on non-finite losses (train_bc EXIT_NONFINITE). Each try's exit code goes to <Out>\launcher.log; the
+# 5 aborted on non-finite losses (EXIT_NONFINITE of train_bc and train_q). Each try's exit code goes to <Out>\launcher.log; the
 # trainer's output is appended to <Out>\train.log. The script exits with the last try's code.
 param(
     [Parameter(Mandatory = $true)][string]$Out,
@@ -14,7 +15,8 @@ param(
     [int]$Tries = 5,
     [int]$BackoffS = 120,
     [string]$Python = '.venv\Scripts\python.exe',
-    [switch]$NoKeepAwake
+    [switch]$NoKeepAwake,
+    [string]$Module = 'strokeq.train_bc'
 )
 $ErrorActionPreference = 'Continue'
 Set-Location (Split-Path -Parent $PSScriptRoot)
@@ -28,7 +30,7 @@ function Log($m) { "$(Get-Date -Format o) $m" | Out-File -Append -Encoding ascii
 
 $head = git rev-parse HEAD
 $dirty = git status --porcelain strokeq
-Log "pid $PID start: head $head dirty=[$dirty] out=$Out args=$TrainArgs tries=$Tries backoff=${BackoffS}s"
+Log "pid $PID start: head $head dirty=[$dirty] module=$Module out=$Out args=$TrainArgs tries=$Tries backoff=${BackoffS}s"
 
 $awake = $null
 if (-not $NoKeepAwake) {
@@ -42,7 +44,7 @@ try {
         $resume = ''
         if (Test-Path (Join-Path $Out 'config.json')) { $resume = '--resume' }
         Log "try $try of $Tries $resume"
-        $line = "`"$Python`" -m strokeq.train_bc $TrainArgs --out `"$Out`" $resume >> `"$runLog`" 2>&1"
+        $line = "`"$Python`" -m $Module $TrainArgs --out `"$Out`" $resume >> `"$runLog`" 2>&1"
         # Start-Process passes the argument string to cmd verbatim (PowerShell 5.1 would re-quote a native call's
         # arguments); cmd /c then strips the outer pair of quotes.
         $proc = Start-Process cmd -ArgumentList "/c `"$line`"" -NoNewWindow -Wait -PassThru
