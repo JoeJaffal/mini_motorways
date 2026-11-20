@@ -2,6 +2,7 @@
 
     python -m strokeq.compare --a RUN [RUN ...] --b RUN [RUN ...] [--level 0.95] [--cluster-by seed]
                               [--intersect] [--se-only] --out JSON
+    python -m strokeq.compare --final PREREG [--intersect] [--runs output/strokeq/runs] [--out JSON]
 
 load_run reads one run folder into {(seed, rep): ok row} (rep 0 when the run has none). It recognises
 (a) a strokeq.play run (games.jsonl + config.json), (b) an offtraj run (games.jsonl rows with "rep"), (c) a game-wave
@@ -24,10 +25,22 @@ Refusals (exit 2): differing key sets unless --intersect (n and the dropped coun
 seed whole seeds with incomplete or differing reps are dropped); unequal reps per seed when clustering; overlapping keys
 between runs merged on one side or between the progress files of one wave; any FINAL seed. --se-only (B2's
 extension trigger) prints and writes only n and the (cluster) SE of a - b.
+
+--final PREREG (Plan 2 Task 18, B7, R50) is the only way to read FINAL runs. It takes no --a / --b: the arms are the
+prereg's (strokeq.final.load_prereg): <runs>/final-headline and <runs>/final-partner, each read only when its
+config.json holds this prereg's sha256, its arm, its model sha256 and rehearsal false, and cma-1 from the prereg's
+cma1.run_dir, or its rerun_dir when run_dir has no summary.json (R50 (4); the two are never merged). Each claim is
+computed in the prereg's order (C2, then C1) from its structured arm names a - b, never from free text, at level
+1 - alpha: fixed sequence, C2 accepted when its BCa CI lies wholly above 0, C1 tested only when C2 is accepted or
+null (else reported descriptively), and for C1 not accepted, "matches" from the (1 - 2 alpha) BCa CI against
+[-tost_margin, +tost_margin]. --intersect keeps the seeds ok in every arm the claims use (one n for all claims, R50
+(2)); without it the arms' seed sets must be equal. The result goes to --out (default <runs>/final-compare.json).
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -35,8 +48,10 @@ import numpy as np
 from scipy import stats
 
 from strokeq.runlog import read_jsonl, write_json
+from strokeq import seeds as seed_blocks
 from strokeq.seeds import FINAL
 
+RUNS_DIR = Path("output") / "strokeq" / "runs"
 SURVIVAL_S = (300, 600, 900, 1200, 1500)  # as strokeq.play (not imported: play pulls in torch)
 COLLAPSE_S = 600
 FIELDS = ("trips", "seconds", "terminated", "rejected", "commands")
@@ -267,18 +282,135 @@ def markdown(res: dict, name_a: str, name_b: str) -> str:
     return "\n".join(lines)
 
 
+def _final_arm_run(runs_dir: Path, arm: str, spec: dict, prereg_sha: str) -> dict:
+    """load_run of <runs>/final-<arm>, refused unless its config.json binds it to this prereg and arm model."""
+    run = Path(runs_dir) / f"final-{arm}"
+    config_path = run / "config.json"
+    if not config_path.exists():
+        raise Refused(f"{run}: no config.json (not a strokeq.final run)")
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    want = {"prereg_sha256": prereg_sha, "arm": arm, "model_sha256": spec["sha256"], "rehearsal": False}
+    bad = {k: config.get(k) for k, v in want.items() if config.get(k) != v}
+    if bad:
+        raise Refused(f"{run}: not this prereg's {arm} run ({', '.join(f'{k} {v!r}' for k, v in bad.items())})")
+    return load_run(run)
+
+
+def _cma1_run(cma1: dict) -> tuple[Path, dict]:
+    """(folder, load_run) of the cma-1 arm: run_dir when it holds summary.json, else rerun_dir (R50 (4))."""
+    run_dir, rerun_dir = Path(cma1["run_dir"]), Path(cma1["rerun_dir"])
+    if (run_dir / "summary.json").exists():
+        return run_dir, load_run(run_dir)
+    if (rerun_dir / "summary.json").exists():
+        return rerun_dir, load_run(rerun_dir)
+    raise Refused(f"cma-1: neither {run_dir} nor {rerun_dir} holds summary.json")
+
+
+def final_claims(prereg_path, runs_dir=RUNS_DIR, *, intersect_seeds: bool = False, resamples: int = 10000,
+                 seed: int = 0) -> dict:
+    """The prereg's claims on its FINAL runs (see the module docstring); Refused for any run it does not bind."""
+    from strokeq.final import Refused as PreregRefused, load_prereg
+    prereg_path = Path(prereg_path)
+    try:
+        prereg = load_prereg(prereg_path)
+    except PreregRefused as e:
+        raise Refused(str(e)) from None
+    sha = hashlib.sha256(prereg_path.read_bytes()).hexdigest()
+    used = [n for c in prereg["order"] if prereg["claims"][c] for n in (prereg["claims"][c]["a"],
+                                                                         prereg["claims"][c]["b"])]
+    names = {"cma1": "cma-1"}
+    runs: dict[str, dict] = {}
+    folders: dict[str, str] = {}
+    for arm in dict.fromkeys(used):
+        if arm == "cma1":
+            folder, runs[arm] = _cma1_run(prereg["cma1"])
+        else:
+            spec = prereg["arms"][arm]
+            if spec is None:
+                raise Refused(f"a claim uses the {arm} arm, which the prereg does not have")
+            folder, runs[arm] = Path(runs_dir) / f"final-{arm}", _final_arm_run(runs_dir, arm, spec, sha)
+            names[arm] = spec["name"]
+        folders[arm] = str(folder)
+        outside = sorted(s for s, _ in runs[arm] if s not in seed_blocks.FINAL)
+        if outside:
+            raise Refused(f"{folder}: {len(outside)} seeds outside FINAL (first {outside[0]})")
+    keysets = {arm: set(r) for arm, r in runs.items()}
+    common = set.intersection(*keysets.values())
+    dropped = None
+    if intersect_seeds:
+        dropped = {arm: len(k - common) for arm, k in keysets.items()}
+        runs = {arm: {k: r[k] for k in common} for arm, r in runs.items()}
+    elif any(k != common for k in keysets.values()):
+        raise Refused("the arms' ok seed sets differ: "
+                      + ", ".join(f"{arm} {len(k)}" for arm, k in keysets.items())
+                      + f" ({len(common)} in all; use --intersect)")
+    level = 1 - prereg["alpha"]
+    margin = prereg["tost_margin"]
+    claims: dict[str, dict | None] = {}
+    gate_open = True  # fixed sequence: a claim is tested only when every earlier claim was accepted
+    for name in prereg["order"]:
+        claim = prereg["claims"][name]
+        if claim is None:
+            claims[name] = None
+            continue
+        a, b = claim["a"], claim["b"]
+        res = paired(runs[a], runs[b], resamples=resamples, seed=seed, level=level)
+        accepted = res["diff"]["ci"][0] > 0
+        entry = {**claim, "a_name": names[a], "b_name": names[b], "a_run": folders[a], "b_run": folders[b],
+                 "result": res, "tested": gate_open, "accepted": accepted if gate_open else None,
+                 "ci_above_0": accepted}
+        if name == "C1" and not (gate_open and accepted):
+            m = paired(runs[a], runs[b], resamples=resamples, seed=seed, level=1 - 2 * prereg["alpha"])
+            lo, hi = m["diff"]["ci"]
+            entry["matches"] = {"level": round(1 - 2 * prereg["alpha"], 10), "margin": margin, "ci": [lo, hi],
+                                "inside": bool(lo >= -margin and hi <= margin)}
+        claims[name] = entry
+        gate_open = gate_open and accepted
+    n = len(next(iter(runs.values())))
+    return {"prereg": str(prereg_path), "prereg_sha256": sha, "branch": prereg["branch"], "n": n,
+            "intersect": dropped, "arms": {arm: {"name": names[arm], "run": folders[arm]} for arm in runs},
+            "claims": claims}
+
+
+def _final_main(args) -> int:
+    out = Path(args.out) if args.out else Path(args.runs) / "final-compare.json"
+    try:
+        res = final_claims(args.final, args.runs, intersect_seeds=args.intersect, resamples=args.resamples,
+                           seed=args.seed)
+    except Refused as e:
+        print(f"refused: {e}", file=sys.stderr)
+        return 2
+    write_json(out, res)
+    if res["intersect"] is not None:
+        print(f"--intersect: n = {res['n']} (seeds dropped per arm: {res['intersect']})")
+    for name, c in res["claims"].items():
+        if c is None:
+            print(f"{name}: none in the prereg")
+            continue
+        state = ("accepted" if c["accepted"] else "not accepted") if c["tested"] else "descriptive (not tested)"
+        print(f"\n{name} ({c.get('label', '')}): {c['a_name']} - {c['b_name']}: {state}")
+        print(markdown(c["result"], c["a_name"], c["b_name"]))
+        if "matches" in c:
+            lo, hi = c["matches"]["ci"]
+            print(f"{name} matches ({c['matches']['level'] * 100:g}% BCa CI [{lo:.1f}, {hi:.1f}] inside "
+                  f"[-{c['matches']['margin']}, +{c['matches']['margin']}]): {c['matches']['inside']}")
+    return 0
+
+
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m strokeq.compare",
                                 description="Paired comparison of two sets of runs on the same maps.")
-    p.add_argument("--a", nargs="+", required=True, help="run folder(s) of arm a (merged; keys disjoint)")
-    p.add_argument("--b", nargs="+", required=True, help="run folder(s) of arm b (merged; keys disjoint)")
+    p.add_argument("--a", nargs="+", help="run folder(s) of arm a (merged; keys disjoint)")
+    p.add_argument("--b", nargs="+", help="run folder(s) of arm b (merged; keys disjoint)")
+    p.add_argument("--final", metavar="PREREG", help="the FINAL claims of this committed final-panel.json")
+    p.add_argument("--runs", default=str(RUNS_DIR), help="with --final: the folder of final-headline / -partner")
     p.add_argument("--level", type=float, default=0.95)
     p.add_argument("--cluster-by", choices=["seed"], default=None)
     p.add_argument("--intersect", action="store_true", help="compare only the keys with an ok row on both sides")
     p.add_argument("--se-only", action="store_true", help="print and write only n and the (cluster) SE of a - b")
     p.add_argument("--resamples", type=int, default=10000)
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--out", required=True, help="result JSON")
+    p.add_argument("--out", help="result JSON (required without --final)")
     return p
 
 
@@ -287,7 +419,15 @@ def _name(paths: list[str]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = _parser().parse_args(argv)
+    parser = _parser()
+    args = parser.parse_args(argv)
+    if args.final:
+        if args.a or args.b or args.se_only or args.cluster_by or args.level != 0.95:
+            parser.error("--final takes its arms, level and claims from the prereg: no --a, --b, --se-only, "
+                         "--cluster-by or --level")
+        return _final_main(args)
+    if not (args.a and args.b and args.out):
+        parser.error("--a, --b and --out are required (or --final PREREG)")
     try:
         a = merge_runs([load_run(p) for p in args.a])
         b = merge_runs([load_run(p) for p in args.b])

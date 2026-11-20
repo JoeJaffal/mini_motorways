@@ -2,6 +2,7 @@
 run loading for every run format, merging, and the refusals (mismatched seeds, FINAL seeds, --se-only)."""
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -181,3 +182,93 @@ def test_se_only_hides_estimate(tmp_path, capsys):
     assert res["n"] == 6 and res["se"] == pytest.approx(d.std(ddof=1) / np.sqrt(6))
     printed = capsys.readouterr().out
     assert f"{d.mean():.1f}" not in printed and "wins" not in printed.lower() and "ci" not in printed.lower()
+
+
+# --- compare --final (Plan 2 Task 18) ------------------------------------------------------------------------------
+
+def _final_setup(tmp_path, prereg: dict, trips: dict, *, prereg_sha=None, n=6):
+    """A prereg file, final-headline / final-partner runs whose config.json holds its sha256 (or prereg_sha), and an
+    evolved_rules.evaluate cma-1 run in the prereg's cma1.run_dir. trips: {arm: [trips per seed]}."""
+    import hashlib
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    cma1 = tmp_path / "evolved_rules" / "final-cma1"
+    prereg["cma1"]["run_dir"] = str(cma1)
+    prereg["cma1"]["rerun_dir"] = str(tmp_path / "evolved_rules" / "final-cma1-r2")
+    path = tmp_path / "final-panel.json"
+    path.write_text(json.dumps(prereg, indent=1))
+    sha = prereg_sha or hashlib.sha256(path.read_bytes()).hexdigest()
+    seeds = [61000 + i for i in range(n)]
+    for arm in ("headline", "partner"):
+        if arm not in trips:
+            continue
+        run = _play_run(runs, f"final-{arm}", [_row(s, t) for s, t in zip(seeds, trips[arm])])
+        spec = prereg["arms"][arm]
+        (run / "config.json").write_text(json.dumps({"arm": arm, "name": spec["name"], "rehearsal": False,
+                                                     "prereg_sha256": sha, "model_sha256": spec["sha256"]}))
+    cma1.mkdir(parents=True)
+    _write_jsonl(cma1 / "games.jsonl", [{"scenario_seed": s, "trips": t, "seconds": 3600.0, "terminated": False,
+                                         "rejected_actions": 0, "commands": 100}
+                                        for s, t in zip(seeds, trips["cma1"])])
+    (cma1 / "summary.json").write_text("{}")
+    return path, runs
+
+
+def test_compare_final_requires_prereg(tmp_path):
+    from strokeq.tests.test_final import prereg_dict
+    trips = {"headline": [500, 520, 610, 480, 700, 655], "partner": [450, 530, 560, 470, 610, 600],
+             "cma1": [800, 820, 790, 860, 900, 810]}
+    path, runs = _final_setup(tmp_path, prereg_dict(), trips, prereg_sha="0" * 64)
+    out = tmp_path / "claims.json"
+    final_argv = ["--final", str(path), "--runs", str(runs), "--out", str(out)]
+    assert compare.main(final_argv) == 2  # the runs were played under another prereg
+    assert not out.exists()
+    # Plain compare still refuses the FINAL runs, prereg or not.
+    assert compare.main(["--a", str(runs / "final-headline"), "--b", str(runs / "final-partner"),
+                         "--out", str(out)]) == 2
+    with pytest.raises(SystemExit):  # --final names its own runs
+        compare.main(final_argv + ["--a", str(runs / "final-headline")])
+    (tmp_path / "ok").mkdir()
+    path_ok, runs_ok = _final_setup(tmp_path / "ok", prereg_dict(), trips)
+    assert compare.main(["--final", str(path_ok), "--runs", str(runs_ok), "--out", str(out)]) == 0
+    # A run of another model under that prereg, or a rehearsal run, is refused.
+    config_path = runs_ok / "final-partner" / "config.json"
+    config = json.loads(config_path.read_text())
+    for bad in ({"model_sha256": "0" * 64}, {"rehearsal": True}, {"arm": "headline"}):
+        config_path.write_text(json.dumps({**config, **bad}))
+        assert compare.main(["--final", str(path_ok), "--runs", str(runs_ok), "--out", str(out)]) == 2, bad
+    config_path.write_text(json.dumps(config))
+    # A cma-1 folder without summary.json is no result, and the rerun_dir is used only when it is complete.
+    (Path(json.loads(path_ok.read_text())["cma1"]["run_dir"]) / "summary.json").unlink()
+    assert compare.main(["--final", str(path_ok), "--runs", str(runs_ok), "--out", str(out)]) == 2
+
+
+def test_compare_final_claim_direction(tmp_path):
+    """Branch B: C2 = partner - headline as written in claims (the DAgger-Markov arm minus its matched control),
+    C1 = headline - cma-1; C2 is computed first, and C1 is tested only when C2 is accepted."""
+    from strokeq.tests.test_final import prereg_dict
+    prereg = prereg_dict(branch="B", headline=("p2-c2", "c" * 64), partner=("p2-r2", "b" * 64))
+    trips = {"headline": [500, 520, 610, 480, 700, 655, 540, 590],
+             "partner": [560, 600, 640, 530, 760, 700, 600, 655],
+             "cma1": [800, 820, 790, 860, 900, 810, 770, 880]}
+    path, runs = _final_setup(tmp_path, prereg, trips, n=8)
+    out = tmp_path / "claims.json"
+    assert compare.main(["--final", str(path), "--runs", str(runs), "--out", str(out)]) == 0
+    res = json.loads(out.read_text())
+    assert list(res["claims"]) == ["C2", "C1"]
+    c2, c1 = res["claims"]["C2"], res["claims"]["C1"]
+    d2 = np.array(trips["partner"]) - np.array(trips["headline"])
+    d1 = np.array(trips["headline"]) - np.array(trips["cma1"])
+    assert (c2["a"], c2["b"], c2["label"]) == ("partner", "headline", "DAgger-Markov - matched control")
+    assert (c2["a_name"], c2["b_name"]) == ("p2-r2", "p2-c2")
+    assert c2["result"]["diff"]["mean"] == pytest.approx(d2.mean()) and c2["result"]["wins"] == 8
+    assert c2["result"]["diff"]["level"] == 0.95
+    assert c2["tested"] is True and c2["accepted"] is True  # every pair is a win
+    assert (c1["a"], c1["b"]) == ("headline", "cma1")
+    assert c1["result"]["diff"]["mean"] == pytest.approx(d1.mean())
+    assert c1["tested"] is True and c1["accepted"] is False
+    assert c1["matches"]["level"] == 0.90 and c1["matches"]["inside"] is False and c1["matches"]["margin"] == 50
+    assert res["n"] == 8 and res["prereg_sha256"]
+    # Swapping the arms of C2 in the prereg's claims would flip the sign: the direction comes from claims alone.
+    ref = compare.paired(compare.load_run(runs / "final-partner"), compare.load_run(runs / "final-headline"))
+    assert c2["result"]["diff"]["ci"] == pytest.approx(ref["diff"]["ci"])
