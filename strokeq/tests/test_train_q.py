@@ -194,6 +194,9 @@ def test_train_q_refusals(data, tmp_path, monkeypatch, capsys):
     argv = _argv(d, out)
     i = argv.index("--explore")
     refused(argv[:i] + argv[i + 2:], "--explore")
+    # --no-explore: only with --mode q, and never together with --explore
+    refused(_argv(d, out, "bc") + ["--no-explore"], "--mode q")
+    refused(_argv(d, out) + ["--no-explore"], "exclude")
     # --setting B only
     with pytest.raises(SystemExit):
         tq.main([a if a != "B" else "A" for a in _argv(d, out)])
@@ -385,3 +388,21 @@ def test_train_q_nonfinite_exit_5(data, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["train_q"] + argv + ["--resume"])
     calls.clear()
     assert tq._cli() == 5
+
+
+def test_train_q_no_explore_smoke_cpu(data, tmp_path, monkeypatch):
+    """P-nox (--mode q --no-explore): 30 steps on L only; TD and rho logged and finite, no X in the config."""
+    tq = _tq(monkeypatch)
+    out = tmp_path / "nox"
+    argv = _argv(data, out, "q", 10, 20, "--log-every", "10", "--ckpt-every", "10", "--monitor-every", "10")
+    i = argv.index("--explore")
+    argv = argv[:i] + argv[i + 2:] + ["--no-explore"]
+    assert tq.main(argv) == 0
+    rows = _rows(out)
+    assert [r["step"] for r in rows] == [10, 20, 30] and [r["phase"] for r in rows] == ["A", "B", "B"]
+    assert all(np.isfinite(r["td_loss_window_mean"]) and r["nonfinite_steps"] == 0 for r in rows)
+    assert all(r["explored_X"] == 0 for r in rows if "explored_X" in r)
+    rho = [r for r in rows if r.get("rho") is not None]
+    assert [r["step"] for r in rho] == [20, 30] and all(r["rho"] > 0 for r in rho)
+    cfg = json.loads((out / "config.json").read_text())
+    assert cfg["explore_seeds"] == [] and cfg["decisions"]["X"] == 0 and cfg["args"]["no_explore"] is True

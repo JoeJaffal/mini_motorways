@@ -16,6 +16,8 @@ sampler, the optimiser (Adam), its LR (1e-4 constant), the gradient clip (10) an
                            lambda_TD * L_TD + lambda * CE(label set) + lambda * L_margin + 0.1 * CQL + 0.25 * hazard
                        with lambda (lambda_BC = lambda_E) linear from 1.0 at the first phase-B step to 0.3 at the last,
                        and lambda_TD = --td-weight (required, 1 <= W <= 10; the probe's clip(0.5 / rho_probe, 1, 10)).
+    --mode q --no-explore (the descriptive P-nox arm, R72)  as --mode q with no X: every batch is batch samples
+                       of L, TD runs on L's transitions, and the CQL term (X greedy samples only) is 0.
     --mode bc (arm C)  batch samples of L, --steps-b steps of CE(label set) + 0.25 * hazard (train_bc's total_loss
                        terms) at lambda 1.0, Adam 1e-4 constant; the value head is not trained.
 
@@ -283,15 +285,17 @@ class QBatchStream(IterableDataset):
     """Endless collated batches: n_l samples of the labelled items then n_x of the exploration items per batch,
     each worker streaming its own share of both pools."""
 
-    def __init__(self, l_items, x_items, n_l: int, n_x: int, flood: bool, seed: int, mask_cache: str | None):
+    def __init__(self, l_items, x_items, n_l: int, n_x: int, flood: bool, seed: int, mask_cache: str | None,
+                 td: bool | None = None):
         self.l_items, self.x_items, self.n_l, self.n_x = l_items, x_items, n_l, n_x
+        self.td = (n_x > 0) if td is None else bool(td)
         self.flood, self.seed = flood, seed
         self.mask_cache = str(mask_cache) if mask_cache else None
 
     def __iter__(self):
         info = get_worker_info()
         wid, nw = (info.id, info.num_workers) if info is not None else (0, 1)
-        need_next = self.n_x > 0  # mode q (the only mode with an X share) has TD; mode bc does not
+        need_next = self.td  # mode q has TD (with or without an X share: --no-explore); mode bc does not
         gl = _samples(self.l_items, "L", wid, nw, self.seed, self.flood, self.mask_cache, need_next=need_next)
         gx = _samples(self.x_items, "X", wid, nw, self.seed, self.flood, self.mask_cache) if self.n_x else None
         while True:
@@ -300,15 +304,17 @@ class QBatchStream(IterableDataset):
 
 
 def make_loader(l_items, x_items, n_l: int, n_x: int, flood: bool, workers: int, seed: int,
-                mask_cache: str | None, pin: bool = False) -> DataLoader:
+                mask_cache: str | None, pin: bool = False, td: bool | None = None) -> DataLoader:
     extra = {"worker_init_fn": bc._worker_init, "prefetch_factor": 4} if workers else {}
-    return DataLoader(QBatchStream(l_items, x_items, n_l, n_x, flood, seed, mask_cache), batch_size=None,
+    return DataLoader(QBatchStream(l_items, x_items, n_l, n_x, flood, seed, mask_cache, td), batch_size=None,
                       num_workers=workers, pin_memory=pin, **extra)
 
 
 def rho_batch(l_items, x_items, flood: bool, mask_cache: str | None) -> dict:
     """The fixed rho batch: the first RHO_HALF samples of each pool's stream with seed 0, in this process (so it
     does not depend on --workers or --seed)."""
+    if not x_items:  # --no-explore (P-nox): the whole rho batch from L
+        return collate_q(_take(_samples(l_items, "L", 0, 1, 0, flood, mask_cache), 2 * RHO_HALF))
     part = _take(_samples(l_items, "L", 0, 1, 0, flood, mask_cache), RHO_HALF)
     part += _take(_samples(x_items, "X", 0, 1, 0, flood, mask_cache), RHO_HALF)
     return collate_q(part)
@@ -595,13 +601,16 @@ def check_args(args) -> None:
             raise SystemExit("--mode q needs --td-weight W (1 <= W <= 10: the probe's lambda_TD)")
         if not TD_WEIGHT_MIN <= args.td_weight <= TD_WEIGHT_MAX:
             raise SystemExit(f"--td-weight {args.td_weight} is outside [{TD_WEIGHT_MIN:g}, {TD_WEIGHT_MAX:g}]")
-        if not args.explore:
-            raise SystemExit("--mode q needs --explore (the exploration pool X)")
+        if not args.explore and not args.no_explore:
+            raise SystemExit("--mode q needs --explore (the exploration pool X), or --no-explore for P-nox")
+        if args.explore and args.no_explore:
+            raise SystemExit("--explore and --no-explore exclude each other")
         if args.batch < 2:
             raise SystemExit("--mode q needs --batch >= 2 (half from each pool)")
     else:
         given = [f for f, v in (("--explore", args.explore), ("--steps-a", args.steps_a),
-                                ("--td-weight", args.td_weight)) if v is not None]
+                                ("--td-weight", args.td_weight), ("--no-explore", args.no_explore or None))
+                 if v is not None]
         if given:
             raise SystemExit(f"{', '.join(given)}: only with --mode q")
     if args.steps_b < 0 or (args.steps_a or 0) < 0:
@@ -636,6 +645,8 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--init-from", required=True, help="W's model.pt (a train_bc model)")
     p.add_argument("--labelled", nargs="+", required=True, help="labelled pool L: wave folders and/or game files")
     p.add_argument("--explore", nargs="+", default=None, help="exploration pool X (--mode q): kind online waves")
+    p.add_argument("--no-explore", action="store_true",
+                   help="--mode q without X (the descriptive P-nox arm): every batch from L, TD on L only, no CQL")
     p.add_argument("--steps-a", type=int, default=None, help=f"phase A steps (--mode q; default {DEFAULT_STEPS_A})")
     p.add_argument("--steps-b", type=int, required=True, help="phase B steps (--mode q) or BC steps (--mode bc)")
     p.add_argument("--td-weight", type=float, default=None, help="lambda_TD (--mode q, required; 1 <= W <= 10)")
@@ -688,7 +699,7 @@ def main(argv: list[str] | None = None) -> int:
     bc.check_training_seeds(l_refs, args.allow_smoke)
     bc.check_perturb_scheme(l_refs)
     x_refs, held_back = [], []
-    if q_mode:
+    if q_mode and not args.no_explore:
         x_all = _index(args.explore, "--explore")
         check_waves(x_all, "--explore")
         check_pool_kinds(x_all, "--explore", (EXPLORE_KIND,))
@@ -801,12 +812,12 @@ def main(argv: list[str] | None = None) -> int:
         monitor = (sub, ref_sets)
     fixed = rho_batch(l_items, x_items, flood, args.mask_cache) if q_mode and args.steps_b else None
 
-    n_l = args.batch // 2 if q_mode else args.batch
+    n_l = args.batch // 2 if q_mode and not args.no_explore else args.batch
     n_x = args.batch - n_l if q_mode else 0
     qnet.train()
     if start < total:
         batches = iter(make_loader(l_items, x_items, n_l, n_x, flood, args.workers, args.seed + start,
-                                   args.mask_cache, pin=amp))
+                                   args.mask_cache, pin=amp, td=q_mode))
         window, waited, t_window, counts = [], 0.0, time.perf_counter(), {}
         skipped_window = dict.fromkeys(SKIPS, 0)
         bad_windows = 0
