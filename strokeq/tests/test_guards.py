@@ -74,7 +74,8 @@ def test_seed_blocks_disjoint():
     assert not seeds.overlaps(range(0, 10), range(10, 20))
     assert seeds.overlaps(range(0, 11), range(10, 20))
 
-    blocks = [seeds.TRAIN, seeds.HELDOUT, seeds.DEV, seeds.SMOKE, seeds.FINAL]
+    assert seeds.TRAIN2 == range(62000, 66000)  # R73
+    blocks = [seeds.TRAIN, seeds.HELDOUT, seeds.DEV, seeds.SMOKE, seeds.FINAL, seeds.TRAIN2]
     for i, a in enumerate(blocks):
         for b in blocks[i + 1:]:
             assert not seeds.overlaps(a, b), (a, b)
@@ -151,12 +152,18 @@ def test_seed_tables_valid():
     assert used == {"w1-clean": range(50000, 51600), "w2-fill": range(51600, 52200),
                     "w1-weak-hand": range(52200, 52350), "w1-weak-separated": range(52350, 52500),
                     "w2-clean": range(52500, 56500), "w2-extra": range(56500, 57500)}
-    assert fresh == {"dagger-r1": range(57500, 58700), "dagger-r2": range(58700, 59900)}
+    assert fresh == {"dagger-r1": range(57500, 58700), "dagger-r2": range(58700, 59900),
+                     "dagger-r3": range(62000, 65000)}
     assert reuse == {"dagger-r1x": range(52500, 54300), "dagger-r2x": range(54300, 56100)}
     assert seeds.PILOT_PANEL == range(58700, 59700)
 
-    every = [*used.values(), *fresh.values(), *reuse.values(), seeds.PILOT_PANEL]
-    assert all(r.step == 1 and r.start >= seeds.TRAIN.start and r.stop <= seeds.TRAIN.stop for r in every)
+    every = [*used.values(), *fresh.values(), *reuse.values(), seeds.PILOT_PANEL, seeds.PANEL2]
+    within = lambda r, b: r.start >= b.start and r.stop <= b.stop  # noqa: E731
+    assert all(r.step == 1 and (within(r, seeds.TRAIN) or within(r, seeds.TRAIN2)) for r in every)
+    # R73: r3 and PANEL2 fill TRAIN2, never overlap, and PANEL2 is disjoint from every training wave
+    assert seeds.PANEL2 == range(65000, 66000) and within(fresh["dagger-r3"], seeds.TRAIN2)
+    assert not seeds.overlaps(fresh["dagger-r3"], seeds.PANEL2)
+    assert all(not seeds.overlaps(seeds.PANEL2, r) for r in [*used.values(), *fresh.values(), *reuse.values()])
     assert all(x in seeds.TRAIN for x in seeds.PILOT_EXPLORE)
     used_list = list(used.values())
     for i, a in enumerate(used_list):  # the waves themselves never overlap
@@ -164,7 +171,8 @@ def test_seed_tables_valid():
             assert not seeds.overlaps(a, b), (a, b)
     for f in fresh.values():
         assert all(not seeds.overlaps(f, u) for u in used.values()), f
-    assert not seeds.overlaps(fresh["dagger-r1"], fresh["dagger-r2"])
+    fl = list(fresh.values())
+    assert all(not seeds.overlaps(a, b) for i, a in enumerate(fl) for b in fl[i + 1:])
     for r in reuse.values():
         assert r.start >= used["w2-clean"].start and r.stop <= used["w2-clean"].stop, r
     assert not seeds.overlaps(reuse["dagger-r1x"], reuse["dagger-r2x"])
@@ -180,7 +188,7 @@ def test_seed_tables_valid():
     for wave, r in [*fresh.items(), *reuse.items()]:
         assert seeds.dagger_wave_range(wave) == r
     assert seeds.dagger_wave_range("w2-clean") is None
-    assert seeds.dagger_wave_range("dagger-r3") is None
+    assert seeds.dagger_wave_range("dagger-r4") is None
 
 
 def _npz_seeds(folder) -> set[int]:
@@ -201,8 +209,8 @@ def test_used_train_matches_disk():
 def test_fresh_and_panel_seeds_untouched():
     """No seed of DAGGER_FRESH or PILOT_PANEL appears in any game file under output/strokeq/games/** or
     output/strokeq/incoming/** outside folders named dagger-r1*, dagger-r2* or pilot-panel-*."""
-    protected = set(seeds.PILOT_PANEL).union(*seeds.DAGGER_FRESH.values())
-    allowed = ("dagger-r1", "dagger-r2", "pilot-panel-")
+    protected = set(seeds.PILOT_PANEL).union(seeds.PANEL2, *seeds.DAGGER_FRESH.values())
+    allowed = ("dagger-r1", "dagger-r2", "dagger-r3", "pilot-panel-", "panel2-")
     found = []
     for base in (GAMES, INCOMING):
         if not base.is_dir():
@@ -218,3 +226,20 @@ def test_fresh_and_panel_seeds_untouched():
             if seed in protected:
                 found.append(str(path))
     assert found == [], f"fresh/panel seeds outside their folders: {found[:10]}"
+
+
+def test_train2_guards():
+    """R73: TRAIN2 seeds train except PANEL2; PANEL2 plays only into a panel2-* wave; dagger-r3 takes 62000-64999."""
+    from strokeq import dagger, explore, train_bc
+    assert train_bc.training_seed_refusal(62000) is None and train_bc.training_seed_refusal(64999) is None
+    assert train_bc.training_seed_refusal(65000) == "PANEL2" and train_bc.training_seed_refusal(65999) == "PANEL2"
+    assert train_bc.training_seed_refusal(61999) is not None and train_bc.training_seed_refusal(66000) is not None
+    assert train_bc.training_seed_refusal(59999) == "HELDOUT"  # unchanged
+    assert dagger.seed_refusal("dagger-r3", [62000, 64999], False) is None
+    assert "outside" in dagger.seed_refusal("dagger-r3", [65000], False)
+    assert "outside" in dagger.seed_refusal("dagger-r2", [62000], False)
+    assert explore.seed_refusal("panel2-R3", [65000, 65999], True, False) is None
+    assert "PANEL2" in explore.seed_refusal("panel2-R3", [64999], True, False)
+    assert "PILOT_PANEL" in explore.seed_refusal("pilot-panel-R3", [65000], True, False)
+    assert "--panel" in explore.seed_refusal("panel2-R3", [65000], False, False)
+    assert explore.seed_refusal("pilot-panel-W", [58700], True, False) is None  # unchanged

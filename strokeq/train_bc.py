@@ -104,7 +104,7 @@ UPGRADES = (OFF_GLOBAL + GLOBALS.index("UPGRADE_0"), OFF_GLOBAL + GLOBALS.index(
 WAIT_1 = OFF_GLOBAL + GLOBALS.index("WAIT_1")  # the waits are the last GLOBALS
 # Seed blocks no training file may ever come from (foresee's baseline uses this blacklist too). train_bc itself
 # takes a whitelist on top of it: check_training_seeds.
-NOT_FOR_TRAINING = (seeds.HELDOUT, seeds.DEV, seeds.FINAL) + seeds.AVOID
+NOT_FOR_TRAINING = (seeds.HELDOUT, seeds.DEV, seeds.FINAL, seeds.PANEL2) + seeds.AVOID
 # Run-time knobs a resumed run may change.
 # mask_cache: the cached masks are bit-identical to computed ones, so switching it changes no sample.
 RESUME_MAY_CHANGE = ("workers", "log_every", "ckpt_every", "max_nonfinite_windows", "mask_cache")
@@ -208,11 +208,11 @@ def training_seed_refusal(seed: int, allow_smoke: bool = False) -> str | None:
     """Why seed may not be a training seed, or None when it may: only seeds.TRAIN (50000-59899, which excludes
     seeds.HELDOUT), plus seeds.SMOKE when allow_smoke (tests and smoke runs). HELDOUT, DEV, FINAL, the avoided blocks
     and seeds in no block are always refused."""
-    if seed in seeds.TRAIN and not any(seed in block for block in NOT_FOR_TRAINING):
+    if (seed in seeds.TRAIN or seed in seeds.TRAIN2) and not any(seed in block for block in NOT_FOR_TRAINING):
         return None
     if seed in seeds.SMOKE:
         return None if allow_smoke else "SMOKE (pass --allow-smoke)"
-    for name in ("HELDOUT", "DEV", "FINAL"):
+    for name in ("HELDOUT", "DEV", "FINAL", "PANEL2"):
         if seed in getattr(seeds, name):
             return name
     return "AVOID" if any(seed in block for block in seeds.AVOID) else "in no seed block"
@@ -223,7 +223,8 @@ def check_training_seeds(refs: list[GameRef], allow_smoke: bool = False) -> None
     bad = [(r.seed, why) for r in refs if (why := training_seed_refusal(r.seed, allow_smoke)) is not None]
     if bad:
         raise SystemExit(f"training files from seeds that must not be trained on (only seeds.TRAIN "
-                         f"{seeds.TRAIN.start}-{seeds.TRAIN.stop - 1} is allowed): "
+                         f"{seeds.TRAIN.start}-{seeds.TRAIN.stop - 1} and seeds.TRAIN2 "
+                         f"{seeds.TRAIN2.start}-{seeds.TRAIN2.stop - 1} less PANEL2 are allowed): "
                          + ", ".join(f"{seed} ({why})" for seed, why in sorted(bad)[:10]))
 
 
