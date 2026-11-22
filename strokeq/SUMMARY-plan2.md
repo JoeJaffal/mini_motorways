@@ -2,7 +2,8 @@
 
 StrokeQ trains a neural network ("the student") to play the traffic game by copying a strong hand-built rule policy
 (cma-1, "the teacher"). The score is the number of trips completed before the city gridlocks (game cap 3,600 s).
-Every result below is on maps the student never trained on. "n" is the number of games, each on a different map.
+Every result below is on maps the compared students never trained on. The exception, noted below, is p2-r2 on the TRAIN
+panel. "n" is the number of games, each on a different map.
 
 ## What was tested
 
@@ -28,10 +29,11 @@ Brackets are 95% paired confidence intervals on the mean difference. Every rejec
 ## What it means
 
 - **DAgger works here.** Training on the student's own mistakes gives about 54 more trips (+9%) than the same budget spent on
-  plain copying. The effect appeared three times, on three disjoint map sets: DEV +57, TRAIN panel +36 and FINAL +54. Most of
-  it comes from fewer early gridlocks: on FINAL, 19 against 45 games ended before 600 s.
-- **The student is still well short of the teacher.** It scores about 26% fewer trips. The gap is in long games: 47% of
-  student games are still running at 1,200 s, against 76% for the teacher.
+  plain copying. The effect appeared on two disjoint sets of unseen maps, DEV (+57) and FINAL (+54). A TRAIN-map panel
+  gave +36, but p2-r2 had trained on teacher labels from those maps, so that panel is not a clean test. The gain coincides
+  with fewer early gridlocks: on FINAL, 19 against 45 games ended before 600 s.
+- **The student is still well short of the teacher.** It scores about 26% fewer trips. At 1,200 s, 47% of student games are
+  still running, against 76% for the teacher; at 600 s, 95% against 100%.
 - **The RL pilot was negative at its scale.** The Q fine-tune stayed numerically stable but steered play the wrong way.
   This is evidence against spending on stage C now. It is not evidence that RL cannot work: the pilot was about 1/30 of the
   planned stage-C scale.
