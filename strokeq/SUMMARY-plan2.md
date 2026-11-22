@@ -1,0 +1,45 @@
+# StrokeQ Plan 2: summary (2026-11-22)
+
+StrokeQ trains a neural network ("the student") to play the traffic game by copying a strong hand-built rule policy
+(cma-1, "the teacher"). The score is the number of trips completed before the city gridlocks (game cap 3,600 s).
+Every result below is on maps the student never trained on. "n" is the number of games, each on a different map.
+
+## What was tested
+
+1. **DAgger vs plain copying (stage B).**
+   - **DAgger arm:** the student plays, the teacher labels what it would have done in the student's own situations, and the
+     student retrains on those labels (two rounds: p2-r1, then p2-r2).
+   - **Control arm:** the same training budget spent on more ordinary copying (p2-c1, then p2-c2).
+2. **A small reinforcement-learning pilot (stage C).** Does a short Q-learning fine-tune improve on copying, enough to justify
+   renting larger machines?
+3. **FINAL.** One pre-registered look at 400 fresh maps (61000-61399), with the models, claims and analysis fixed before any game.
+
+## Results (mean / median / best, n)
+
+| stage | comparison | result | verdict |
+|---|---|---|---|
+| G2 gate (DEV, n 200) | p2-r2 626.5 / 597.0 / 1294 vs p2-c2 569.6 / 543.5 / 1415 | +56.9 [+3.9, +111.7] | pass |
+| RL pilot (TRAIN maps, n 1,000) | Q fine-tune 530.9 / 541.0 / 1518 vs BC continuation 573.5 / 583.5 / 1719 | −42.6 [−68.0, −17.8] | NO-GO: RL made play worse |
+| FINAL, C2 (n 400) | p2-r2 647.0 / 634.5 / 1558 vs p2-c2 593.5 / 601.5 / 1609 | **+53.5 [+13.5, +91.8]** | **accepted** |
+| FINAL, C1 (n 400) | p2-r2 647.0 / 634.5 / 1558 vs cma-1 870.4 / 871.0 / 1697 | **−223.4 [−261.0, −186.9]** | **not accepted, no match** |
+
+Brackets are 95% paired confidence intervals on the mean difference. Every rejected-command rate was 0.
+
+## What it means
+
+- **DAgger works here.** Training on the student's own mistakes gives about 54 more trips (+9%) than the same budget spent on
+  plain copying. The effect appeared three times, on three disjoint map sets: DEV +57, TRAIN panel +36 and FINAL +54. Most of
+  it comes from fewer early gridlocks: on FINAL, 19 against 45 games ended before 600 s.
+- **The student is still well short of the teacher.** It scores about 26% fewer trips. The gap is in long games: 47% of
+  student games are still running at 1,200 s, against 76% for the teacher.
+- **The RL pilot was negative at its scale.** The Q fine-tune stayed numerically stable but steered play the wrong way.
+  This is evidence against spending on stage C now. It is not evidence that RL cannot work: the pilot was about 1/30 of the
+  planned stage-C scale.
+
+## Next spend decision
+
+No rented compute this term: the pilot's NO-GO row rules it out, and a re-pilot would need a new pre-registration and
+budget. The cheap next steps are on owned machines and are exploratory only (FINAL is used up):
+- a training-seed replicate of the DAgger vs control pair (running);
+- the pilot ablations;
+- a third DAgger round on new TRAIN maps, to see whether the gain keeps growing.
