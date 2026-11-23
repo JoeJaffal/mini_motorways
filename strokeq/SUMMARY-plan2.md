@@ -44,6 +44,11 @@ No rented compute this term: the pilot's NO-GO row rules it out, and a re-pilot 
 budget. The cheap next steps are on owned machines and are exploratory only (FINAL is used up):
 - a training-seed replicate of the DAgger vs control pair (done, Mon 23: on the TRAIN panel, which is in-sample for DAgger, seed 1
   gives +11.8 [−11.7, +35.8] against seed 0's +35.8 [+10.5, +60.9]. The early-collapse advantage replicates, but the size of the
-  gain moves a lot with the training seed, so the DEV and FINAL figures are single-seed estimates; see EXPERIMENTS, item 2);
-- the pilot ablations;
-- a third DAgger round on new TRAIN maps, to see whether the gain keeps growing.
+  gain moves a lot with the training seed, so the DEV and FINAL figures are single-seed estimates; see EXPERIMENTS, item 2).
+  On the clean PANEL2 maps (R74) seed 1 gives +16.2 [−8.4, +41.1] against seed 0's +55.7 [+31.2, +80.0];
+- the pilot ablations (done, Mon 23: cutting λ_TD to 1 brings the pilot level with plain BC continuation; dropping the explore data
+  does not help. No variant beats its init; see EXPERIMENTS, item 3);
+- a third DAgger round on new TRAIN maps (done, Tue 24, on the clean PANEL2 maps: round 2's R2 − C2 +55.7 replicates FINAL's
+  size, but round 3 gives R3 − C3 only +23.2 [−0.3, +46.6]. The gain does not keep growing, and the drop is within one
+  training seed's spread; see EXPERIMENTS, item 4).
+- Item 1 (t13-main on the TRAIN panel): the control chain's gain over t13-main is +22.1 [−2.2, +47.3].
