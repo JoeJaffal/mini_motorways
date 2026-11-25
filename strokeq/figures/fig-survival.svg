@@ -1,0 +1,92 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='960' height='430' viewBox='0 0 960 430' font-family='Helvetica, Arial, sans-serif'>
+<rect width='960' height='430' fill='#fcfcfb'/>
+<text x='70' y='28' font-size='17' fill='#0b0b0b' font-weight='bold'>Share of games still running, by game time</text>
+<text x='70' y='66' font-size='13' fill='#0b0b0b'>FINAL 61000-61399 (n 400 per model)</text>
+<line x1='70' x2='430' y1='340' y2='340' stroke='#e4e3df'/>
+<text x='62' y='344' font-size='11' fill='#52514e' text-anchor='end'>0.00</text>
+<line x1='70' x2='430' y1='275.0' y2='275.0' stroke='#e4e3df'/>
+<text x='62' y='279.0' font-size='11' fill='#52514e' text-anchor='end'>0.25</text>
+<line x1='70' x2='430' y1='210.0' y2='210.0' stroke='#e4e3df'/>
+<text x='62' y='214.0' font-size='11' fill='#52514e' text-anchor='end'>0.50</text>
+<line x1='70' x2='430' y1='145.0' y2='145.0' stroke='#e4e3df'/>
+<text x='62' y='149.0' font-size='11' fill='#52514e' text-anchor='end'>0.75</text>
+<line x1='70' x2='430' y1='80' y2='80' stroke='#e4e3df'/>
+<text x='62' y='84' font-size='11' fill='#52514e' text-anchor='end'>1.00</text>
+<text x='70.0' y='358' font-size='11' fill='#52514e' text-anchor='middle'>300 s</text>
+<text x='160.0' y='358' font-size='11' fill='#52514e' text-anchor='middle'>600 s</text>
+<text x='250.0' y='358' font-size='11' fill='#52514e' text-anchor='middle'>900 s</text>
+<text x='340.0' y='358' font-size='11' fill='#52514e' text-anchor='middle'>1200 s</text>
+<text x='430.0' y='358' font-size='11' fill='#52514e' text-anchor='middle'>1500 s</text>
+<polyline points='70.0,80.0 160.0,80.0 250.0,88.4 340.0,143.1 430.0,289.3' fill='none' stroke='#1baf7a' stroke-width='2' stroke-dasharray='8 4'/>
+<circle cx='70.0' cy='80.0' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>cma-1 (teacher), 300 s: 1.000</title></circle>
+<circle cx='160.0' cy='80.0' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>cma-1 (teacher), 600 s: 1.000</title></circle>
+<circle cx='250.0' cy='88.4' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>cma-1 (teacher), 900 s: 0.968</title></circle>
+<circle cx='340.0' cy='143.1' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>cma-1 (teacher), 1200 s: 0.757</title></circle>
+<circle cx='430.0' cy='289.3' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>cma-1 (teacher), 1500 s: 0.195</title></circle>
+<line x1='70' x2='96' y1='374' y2='374' stroke='#1baf7a' stroke-width='2' stroke-dasharray='8 4'/>
+<text x='102' y='378' font-size='12' fill='#0b0b0b'>cma-1 (teacher)</text>
+<polyline points='70.0,80.0 160.0,92.3 250.0,128.1 340.0,217.8 430.0,323.8' fill='none' stroke='#2a78d6' stroke-width='2' stroke-dasharray=''/>
+<circle cx='70.0' cy='80.0' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2 (DAgger), 300 s: 1.000</title></circle>
+<circle cx='160.0' cy='92.3' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2 (DAgger), 600 s: 0.953</title></circle>
+<circle cx='250.0' cy='128.1' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2 (DAgger), 900 s: 0.815</title></circle>
+<circle cx='340.0' cy='217.8' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2 (DAgger), 1200 s: 0.470</title></circle>
+<circle cx='430.0' cy='323.8' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2 (DAgger), 1500 s: 0.062</title></circle>
+<line x1='255' x2='281' y1='374' y2='374' stroke='#2a78d6' stroke-width='2' stroke-dasharray=''/>
+<text x='287' y='378' font-size='12' fill='#0b0b0b'>p2-r2 (DAgger)</text>
+<polyline points='70.0,80.6 160.0,109.3 250.0,143.1 340.0,225.6 430.0,330.9' fill='none' stroke='#eb6834' stroke-width='2' stroke-dasharray=''/>
+<circle cx='70.0' cy='80.6' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2 (control), 300 s: 0.998</title></circle>
+<circle cx='160.0' cy='109.3' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2 (control), 600 s: 0.887</title></circle>
+<circle cx='250.0' cy='143.1' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2 (control), 900 s: 0.757</title></circle>
+<circle cx='340.0' cy='225.6' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2 (control), 1200 s: 0.440</title></circle>
+<circle cx='430.0' cy='330.9' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2 (control), 1500 s: 0.035</title></circle>
+<line x1='70' x2='96' y1='392' y2='392' stroke='#eb6834' stroke-width='2' stroke-dasharray=''/>
+<text x='102' y='396' font-size='12' fill='#0b0b0b'>p2-c2 (control)</text>
+<text x='550' y='66' font-size='13' fill='#0b0b0b'>PANEL2 65000-65999 (n 1,000 per model)</text>
+<line x1='550' x2='910' y1='340' y2='340' stroke='#e4e3df'/>
+<text x='542' y='344' font-size='11' fill='#52514e' text-anchor='end'>0.00</text>
+<line x1='550' x2='910' y1='275.0' y2='275.0' stroke='#e4e3df'/>
+<text x='542' y='279.0' font-size='11' fill='#52514e' text-anchor='end'>0.25</text>
+<line x1='550' x2='910' y1='210.0' y2='210.0' stroke='#e4e3df'/>
+<text x='542' y='214.0' font-size='11' fill='#52514e' text-anchor='end'>0.50</text>
+<line x1='550' x2='910' y1='145.0' y2='145.0' stroke='#e4e3df'/>
+<text x='542' y='149.0' font-size='11' fill='#52514e' text-anchor='end'>0.75</text>
+<line x1='550' x2='910' y1='80' y2='80' stroke='#e4e3df'/>
+<text x='542' y='84' font-size='11' fill='#52514e' text-anchor='end'>1.00</text>
+<text x='550.0' y='358' font-size='11' fill='#52514e' text-anchor='middle'>300 s</text>
+<text x='640.0' y='358' font-size='11' fill='#52514e' text-anchor='middle'>600 s</text>
+<text x='730.0' y='358' font-size='11' fill='#52514e' text-anchor='middle'>900 s</text>
+<text x='820.0' y='358' font-size='11' fill='#52514e' text-anchor='middle'>1200 s</text>
+<text x='910.0' y='358' font-size='11' fill='#52514e' text-anchor='middle'>1500 s</text>
+<polyline points='550.0,80.0 640.0,88.3 730.0,126.3 820.0,219.4 910.0,327.5' fill='none' stroke='#2a78d6' stroke-width='2' stroke-dasharray=''/>
+<circle cx='550.0' cy='80.0' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2, seed 0, 300 s: 1.000</title></circle>
+<circle cx='640.0' cy='88.3' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2, seed 0, 600 s: 0.968</title></circle>
+<circle cx='730.0' cy='126.3' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2, seed 0, 900 s: 0.822</title></circle>
+<circle cx='820.0' cy='219.4' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2, seed 0, 1200 s: 0.464</title></circle>
+<circle cx='910.0' cy='327.5' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2, seed 0, 1500 s: 0.048</title></circle>
+<line x1='550' x2='576' y1='374' y2='374' stroke='#2a78d6' stroke-width='2' stroke-dasharray=''/>
+<text x='582' y='378' font-size='12' fill='#0b0b0b'>p2-r2, seed 0</text>
+<polyline points='550.0,80.5 640.0,112.5 730.0,149.9 820.0,233.9 910.0,329.6' fill='none' stroke='#eb6834' stroke-width='2' stroke-dasharray=''/>
+<circle cx='550.0' cy='80.5' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2, seed 0, 300 s: 0.998</title></circle>
+<circle cx='640.0' cy='112.5' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2, seed 0, 600 s: 0.875</title></circle>
+<circle cx='730.0' cy='149.9' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2, seed 0, 900 s: 0.731</title></circle>
+<circle cx='820.0' cy='233.9' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2, seed 0, 1200 s: 0.408</title></circle>
+<circle cx='910.0' cy='329.6' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2, seed 0, 1500 s: 0.040</title></circle>
+<line x1='735' x2='761' y1='374' y2='374' stroke='#eb6834' stroke-width='2' stroke-dasharray=''/>
+<text x='767' y='378' font-size='12' fill='#0b0b0b'>p2-c2, seed 0</text>
+<polyline points='550.0,80.3 640.0,92.0 730.0,137.2 820.0,230.5 910.0,326.5' fill='none' stroke='#2a78d6' stroke-width='2' stroke-dasharray='6 4'/>
+<circle cx='550.0' cy='80.3' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2-s1, seed 1, 300 s: 0.999</title></circle>
+<circle cx='640.0' cy='92.0' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2-s1, seed 1, 600 s: 0.954</title></circle>
+<circle cx='730.0' cy='137.2' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2-s1, seed 1, 900 s: 0.780</title></circle>
+<circle cx='820.0' cy='230.5' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2-s1, seed 1, 1200 s: 0.421</title></circle>
+<circle cx='910.0' cy='326.5' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>p2-r2-s1, seed 1, 1500 s: 0.052</title></circle>
+<line x1='550' x2='576' y1='392' y2='392' stroke='#2a78d6' stroke-width='2' stroke-dasharray='6 4'/>
+<text x='582' y='396' font-size='12' fill='#0b0b0b'>p2-r2-s1, seed 1</text>
+<polyline points='550.0,81.3 640.0,109.4 730.0,140.1 820.0,230.0 910.0,324.9' fill='none' stroke='#eb6834' stroke-width='2' stroke-dasharray='6 4'/>
+<circle cx='550.0' cy='81.3' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2-s1, seed 1, 300 s: 0.995</title></circle>
+<circle cx='640.0' cy='109.4' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2-s1, seed 1, 600 s: 0.887</title></circle>
+<circle cx='730.0' cy='140.1' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2-s1, seed 1, 900 s: 0.769</title></circle>
+<circle cx='820.0' cy='230.0' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2-s1, seed 1, 1200 s: 0.423</title></circle>
+<circle cx='910.0' cy='324.9' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>p2-c2-s1, seed 1, 1500 s: 0.058</title></circle>
+<line x1='735' x2='761' y1='392' y2='392' stroke='#eb6834' stroke-width='2' stroke-dasharray='6 4'/>
+<text x='767' y='396' font-size='12' fill='#0b0b0b'>p2-c2-s1, seed 1</text>
+</svg>

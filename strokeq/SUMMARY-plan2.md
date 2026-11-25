@@ -1,4 +1,4 @@
-# StrokeQ Plan 2: summary (2026-11-22)
+# StrokeQ Plan 2: summary (2026-11-22; exploratory follow-ups added 2026-11-26)
 
 StrokeQ trains a neural network ("the student") to play the traffic game by copying a strong hand-built rule policy
 (cma-1, "the teacher"). The score is the number of trips completed before the city gridlocks (game cap 3,600 s).
@@ -28,15 +28,35 @@ Brackets are 95% paired confidence intervals on the mean difference. Every rejec
 
 ## What it means
 
-- **DAgger works here.** Training on the student's own mistakes gives about 54 more trips (+9%) than the same budget spent on
-  plain copying. The effect appeared on two disjoint sets of unseen maps, DEV (+57) and FINAL (+54). A TRAIN-map panel
-  gave +36, but p2-r2 had trained on teacher labels from those maps, so that panel is not a clean test. The gain coincides
-  with fewer early gridlocks: on FINAL, 19 against 45 games ended before 600 s.
+- **DAgger works here, but the size of the gain depends on the training seed.** FINAL's verdict is unchanged: C2 is accepted
+  (+53.5 [+13.5, +91.8]), and DEV gave +57. Both are one training seed. The exploratory follow-ups (below) retrained the
+  same pair with a second seed on clean maps:
+  - On PANEL2, seed 0 gives +55.7 [+31.2, +80.0] and seed 1 gives +16.2 [−8.4, +41.1]. Read FINAL's +53.5 as a single-seed
+    estimate, not as the effect of DAgger in general.
+  - The direction and the mechanism hold in every pair: far fewer early gridlocks (on FINAL, 19 against 45 games ended
+    before 600 s; on PANEL2, 32 against 125 for seed 0 and 46 against 113 for seed 1).
+  - A pre-registered seed-averaged test on two further seeds (R76-P, PANEL3) is running.
 - **The student is still well short of the teacher.** It scores about 26% fewer trips. At 1,200 s, 47% of student games are
   still running, against 76% for the teacher; at 600 s, 95% against 100%.
 - **The RL pilot was negative at its scale.** The Q fine-tune stayed numerically stable but steered play the wrong way.
   This is evidence against spending on stage C now. It is not evidence that RL cannot work: the pilot was about 1/30 of the
   planned stage-C scale.
+
+## Exploratory follow-ups after FINAL (never FINAL claims; EXPERIMENTS "After FINAL")
+
+DAgger − control on maps no compared model trained on (mean / median / best of each arm in EXPERIMENTS), n 1,000 per arm:
+
+| contrast | result |
+|---|---|
+| PANEL2, round 2, seed 0 (p2-r2 − p2-c2) | +55.7 [+31.2, +80.0] |
+| PANEL2, round 2, seed 1 (p2-r2-s1 − p2-c2-s1) | +16.2 [−8.4, +41.1] |
+| PANEL2, round 3, seed 0 (p2-r3 − p2-c3) | +23.2 [−0.3, +46.6] |
+| TRAIN panel, pilot ablation λ_TD 1 − BC continuation | −7.8 [−33.2, +16.9] |
+| TRAIN panel, control chain p2-c2 − t13-main | +22.1 [−2.2, +47.3] |
+
+![Survival curves](figures/fig-survival.svg)
+
+![DAgger − control contrasts](figures/fig-forest.svg)
 
 ## Next spend decision
 
