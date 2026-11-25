@@ -104,7 +104,7 @@ UPGRADES = (OFF_GLOBAL + GLOBALS.index("UPGRADE_0"), OFF_GLOBAL + GLOBALS.index(
 WAIT_1 = OFF_GLOBAL + GLOBALS.index("WAIT_1")  # the waits are the last GLOBALS
 # Seed blocks no training file may ever come from (foresee's baseline uses this blacklist too). train_bc itself
 # takes a whitelist on top of it: check_training_seeds.
-NOT_FOR_TRAINING = (seeds.HELDOUT, seeds.DEV, seeds.FINAL, seeds.PANEL2) + seeds.AVOID
+NOT_FOR_TRAINING = (seeds.HELDOUT, seeds.DEV, seeds.FINAL, seeds.PANEL2, seeds.PANEL3) + seeds.AVOID
 # Run-time knobs a resumed run may change.
 # mask_cache: the cached masks are bit-identical to computed ones, so switching it changes no sample.
 RESUME_MAY_CHANGE = ("workers", "log_every", "ckpt_every", "max_nonfinite_windows", "mask_cache")
@@ -212,7 +212,7 @@ def training_seed_refusal(seed: int, allow_smoke: bool = False) -> str | None:
         return None
     if seed in seeds.SMOKE:
         return None if allow_smoke else "SMOKE (pass --allow-smoke)"
-    for name in ("HELDOUT", "DEV", "FINAL", "PANEL2"):
+    for name in ("HELDOUT", "DEV", "FINAL", "PANEL2", "PANEL3"):
         if seed in getattr(seeds, name):
             return name
     return "AVOID" if any(seed in block for block in seeds.AVOID) else "in no seed block"

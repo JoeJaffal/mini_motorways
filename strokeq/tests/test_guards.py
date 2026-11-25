@@ -209,8 +209,8 @@ def test_used_train_matches_disk():
 def test_fresh_and_panel_seeds_untouched():
     """No seed of DAGGER_FRESH or PILOT_PANEL appears in any game file under output/strokeq/games/** or
     output/strokeq/incoming/** outside folders named dagger-r1*, dagger-r2* or pilot-panel-*."""
-    protected = set(seeds.PILOT_PANEL).union(seeds.PANEL2, *seeds.DAGGER_FRESH.values())
-    allowed = ("dagger-r1", "dagger-r2", "dagger-r3", "pilot-panel-", "panel2-")
+    protected = set(seeds.PILOT_PANEL).union(seeds.PANEL2, seeds.PANEL3, *seeds.DAGGER_FRESH.values())
+    allowed = ("dagger-r1", "dagger-r2", "dagger-r3", "pilot-panel-", "panel2-", "panel3-")
     found = []
     for base in (GAMES, INCOMING):
         if not base.is_dir():
@@ -243,3 +243,24 @@ def test_train2_guards():
     assert "PILOT_PANEL" in explore.seed_refusal("pilot-panel-R3", [65000], True, False)
     assert "--panel" in explore.seed_refusal("panel2-R3", [65000], False, False)
     assert explore.seed_refusal("pilot-panel-W", [58700], True, False) is None  # unchanged
+
+
+def test_panel3_guards():
+    """R76: PANEL3 66000-66999 is scored only: outside every training block and wave, never a training seed, and
+    played only by --panel into a panel3-* wave."""
+    from strokeq import explore, train_bc
+    p3 = seeds.PANEL3
+    assert p3 == range(66000, 67000)
+    blocks = [seeds.TRAIN, seeds.TRAIN2, seeds.HELDOUT, seeds.DEV, seeds.SMOKE, seeds.FINAL, seeds.PANEL2,
+              seeds.PILOT_PANEL, *seeds.AVOID, *seeds.USED_TRAIN.values(), *seeds.DAGGER_FRESH.values(),
+              *seeds.DAGGER_REUSE_MAX.values()]
+    assert all(not seeds.overlaps(p3, b) for b in blocks)
+    assert train_bc.training_seed_refusal(66000) == "PANEL3" and train_bc.training_seed_refusal(66999) == "PANEL3"
+    assert train_bc.training_seed_refusal(67000) == "in no seed block"
+    assert explore.seed_refusal("panel3-R2s2", [66000, 66999], True, False) is None
+    assert "PANEL3" in explore.seed_refusal("panel3-R2s2", [65999], True, False)
+    assert "PANEL3" in explore.seed_refusal("panel3-R2s2", [67000], True, False)
+    assert "PANEL2" in explore.seed_refusal("panel2-R2", [66000], True, False)
+    assert "PILOT_PANEL" in explore.seed_refusal("pilot-panel-R2", [66000], True, False)
+    assert "--panel" in explore.seed_refusal("panel3-R2s2", [66000], False, False)
+    assert explore.seed_refusal("pilot-x", [66000], False, False) is not None

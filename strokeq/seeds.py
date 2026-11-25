@@ -59,6 +59,8 @@ PILOT_EXPLORE: tuple[int, ...] = tuple(_incl(56100, 57499)) + tuple(_incl(50000,
 PILOT_PANEL: range = _incl(58700, 59699)
 # R73 panel (scored only, never trained): the last 1,000 seeds of TRAIN2, disjoint from every training wave.
 PANEL2: range = _incl(65000, 65999)
+# R76 panel (scored only, never trained; checked clear of every gp range, R76-F): the seed-averaged C2 block.
+PANEL3: range = _incl(66000, 66999)
 
 
 def dagger_wave_range(wave: str) -> range | None:
