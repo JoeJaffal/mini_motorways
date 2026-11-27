@@ -1,51 +1,76 @@
-<svg xmlns='http://www.w3.org/2000/svg' width='960' height='388' viewBox='0 0 960 388' font-family='Helvetica, Arial, sans-serif'>
-<rect width='960' height='388' fill='#fcfcfb'/>
+<svg xmlns='http://www.w3.org/2000/svg' width='960' height='608' viewBox='0 0 960 608' font-family='Helvetica, Arial, sans-serif'>
+<rect width='960' height='608' fill='#fcfcfb'/>
 <text x='20' y='28' font-size='17' fill='#0b0b0b' font-weight='bold'>DAgger − matched control, trips (mean difference, 95% BCa CI)</text>
 <text x='20' y='48' font-size='12' fill='#52514e'>Filled: maps no compared model trained on. Hollow: TRAIN panel, in-sample for the DAgger arm.</text>
-<line x1='330.0' x2='330.0' y1='62' y2='308' stroke='#e4e3df'/>
-<text x='330.0' y='326' font-size='11' fill='#52514e' text-anchor='middle'>-40</text>
-<line x1='397.5' x2='397.5' y1='62' y2='308' stroke='#e4e3df'/>
-<text x='397.5' y='326' font-size='11' fill='#52514e' text-anchor='middle'>-20</text>
-<line x1='465.0' x2='465.0' y1='62' y2='308' stroke='#52514e'/>
-<text x='465.0' y='326' font-size='11' fill='#52514e' text-anchor='middle'>+0</text>
-<line x1='532.5' x2='532.5' y1='62' y2='308' stroke='#e4e3df'/>
-<text x='532.5' y='326' font-size='11' fill='#52514e' text-anchor='middle'>+20</text>
-<line x1='600.0' x2='600.0' y1='62' y2='308' stroke='#e4e3df'/>
-<text x='600.0' y='326' font-size='11' fill='#52514e' text-anchor='middle'>+40</text>
-<line x1='667.5' x2='667.5' y1='62' y2='308' stroke='#e4e3df'/>
-<text x='667.5' y='326' font-size='11' fill='#52514e' text-anchor='middle'>+60</text>
-<line x1='735.0' x2='735.0' y1='62' y2='308' stroke='#e4e3df'/>
-<text x='735.0' y='326' font-size='11' fill='#52514e' text-anchor='middle'>+80</text>
-<line x1='802.5' x2='802.5' y1='62' y2='308' stroke='#e4e3df'/>
-<text x='802.5' y='326' font-size='11' fill='#52514e' text-anchor='middle'>+100</text>
-<line x1='870.0' x2='870.0' y1='62' y2='308' stroke='#e4e3df'/>
-<text x='870.0' y='326' font-size='11' fill='#52514e' text-anchor='middle'>+120</text>
-<text x='316' y='91.0' font-size='12' fill='#0b0b0b' text-anchor='end'>G2 gate, DEV, seed 0, round 2 (n 200)</text>
-<line x1='478.2' x2='842.1' y1='87.0' y2='87.0' stroke='#2a78d6' stroke-width='2'/>
-<circle cx='657.0' cy='87.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>G2 gate, DEV, seed 0, round 2 (n 200): +56.9 [+3.9, +111.7]</title></circle>
-<text x='882.0' y='91.0' font-size='12' fill='#52514e'>+56.9 [+3.9, +111.7]</text>
-<text x='316' y='125.0' font-size='12' fill='#0b0b0b' text-anchor='end'>FINAL C2, seed 0, round 2 (n 400)</text>
-<line x1='510.6' x2='774.7' y1='121.0' y2='121.0' stroke='#2a78d6' stroke-width='2'/>
-<circle cx='645.5' cy='121.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>FINAL C2, seed 0, round 2 (n 400): +53.5 [+13.5, +91.8]</title></circle>
-<text x='882.0' y='125.0' font-size='12' fill='#52514e'>+53.5 [+13.5, +91.8]</text>
-<text x='316' y='159.0' font-size='12' fill='#0b0b0b' text-anchor='end'>PANEL2, seed 0, round 2 (n 1,000)</text>
-<line x1='570.4' x2='734.9' y1='155.0' y2='155.0' stroke='#2a78d6' stroke-width='2'/>
-<circle cx='653.0' cy='155.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>PANEL2, seed 0, round 2 (n 1,000): +55.7 [+31.2, +80.0]</title></circle>
-<text x='882.0' y='159.0' font-size='12' fill='#52514e'>+55.7 [+31.2, +80.0]</text>
-<text x='316' y='193.0' font-size='12' fill='#0b0b0b' text-anchor='end'>PANEL2, seed 1, round 2 (n 1,000)</text>
-<line x1='436.6' x2='603.7' y1='189.0' y2='189.0' stroke='#2a78d6' stroke-width='2'/>
-<circle cx='519.8' cy='189.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>PANEL2, seed 1, round 2 (n 1,000): +16.2 [-8.4, +41.1]</title></circle>
-<text x='882.0' y='193.0' font-size='12' fill='#52514e'>+16.2 [-8.4, +41.1]</text>
-<text x='316' y='227.0' font-size='12' fill='#0b0b0b' text-anchor='end'>PANEL2, seed 0, round 3 (n 1,000)</text>
-<line x1='463.8' x2='622.1' y1='223.0' y2='223.0' stroke='#2a78d6' stroke-width='2'/>
-<circle cx='543.4' cy='223.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>PANEL2, seed 0, round 3 (n 1,000): +23.2 [-0.3, +46.6]</title></circle>
-<text x='882.0' y='227.0' font-size='12' fill='#52514e'>+23.2 [-0.3, +46.6]</text>
-<text x='316' y='261.0' font-size='12' fill='#0b0b0b' text-anchor='end'>TRAIN panel, seed 0, round 2 (n 1,000)</text>
-<line x1='500.4' x2='670.4' y1='257.0' y2='257.0' stroke='#2a78d6' stroke-width='2'/>
-<circle cx='585.8' cy='257.0' r='5' fill='#fcfcfb' stroke='#2a78d6' stroke-width='2'><title>TRAIN panel, seed 0, round 2 (n 1,000): +35.8 [+10.5, +60.9]</title></circle>
-<text x='882.0' y='261.0' font-size='12' fill='#52514e'>+35.8 [+10.5, +60.9]</text>
-<text x='316' y='295.0' font-size='12' fill='#0b0b0b' text-anchor='end'>TRAIN panel, seed 1, round 2 (n 1,000)</text>
-<line x1='425.6' x2='586.0' y1='291.0' y2='291.0' stroke='#2a78d6' stroke-width='2'/>
-<circle cx='504.9' cy='291.0' r='5' fill='#fcfcfb' stroke='#2a78d6' stroke-width='2'><title>TRAIN panel, seed 1, round 2 (n 1,000): +11.8 [-11.7, +35.8]</title></circle>
-<text x='882.0' y='295.0' font-size='12' fill='#52514e'>+11.8 [-11.7, +35.8]</text>
+<text x='20' y='64' font-size='12' fill='#52514e'>Large: PANEL3 P1, the only pre-registered accept/reject test here; other PANEL3 rows are descriptive.</text>
+<line x1='330.0' x2='330.0' y1='78' y2='528' stroke='#e4e3df'/>
+<text x='330.0' y='546' font-size='11' fill='#52514e' text-anchor='middle'>-40</text>
+<line x1='397.5' x2='397.5' y1='78' y2='528' stroke='#e4e3df'/>
+<text x='397.5' y='546' font-size='11' fill='#52514e' text-anchor='middle'>-20</text>
+<line x1='465.0' x2='465.0' y1='78' y2='528' stroke='#52514e'/>
+<text x='465.0' y='546' font-size='11' fill='#52514e' text-anchor='middle'>+0</text>
+<line x1='532.5' x2='532.5' y1='78' y2='528' stroke='#e4e3df'/>
+<text x='532.5' y='546' font-size='11' fill='#52514e' text-anchor='middle'>+20</text>
+<line x1='600.0' x2='600.0' y1='78' y2='528' stroke='#e4e3df'/>
+<text x='600.0' y='546' font-size='11' fill='#52514e' text-anchor='middle'>+40</text>
+<line x1='667.5' x2='667.5' y1='78' y2='528' stroke='#e4e3df'/>
+<text x='667.5' y='546' font-size='11' fill='#52514e' text-anchor='middle'>+60</text>
+<line x1='735.0' x2='735.0' y1='78' y2='528' stroke='#e4e3df'/>
+<text x='735.0' y='546' font-size='11' fill='#52514e' text-anchor='middle'>+80</text>
+<line x1='802.5' x2='802.5' y1='78' y2='528' stroke='#e4e3df'/>
+<text x='802.5' y='546' font-size='11' fill='#52514e' text-anchor='middle'>+100</text>
+<line x1='870.0' x2='870.0' y1='78' y2='528' stroke='#e4e3df'/>
+<text x='870.0' y='546' font-size='11' fill='#52514e' text-anchor='middle'>+120</text>
+<text x='316' y='107.0' font-size='12' fill='#0b0b0b' text-anchor='end'>G2 gate, DEV, seed 0, round 2 (n 200)</text>
+<line x1='478.2' x2='842.1' y1='103.0' y2='103.0' stroke='#2a78d6' stroke-width='2'/>
+<circle cx='657.0' cy='103.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>G2 gate, DEV, seed 0, round 2 (n 200): +56.9 [+3.9, +111.7]</title></circle>
+<text x='882.0' y='107.0' font-size='12' fill='#52514e'>+56.9 [+3.9, +111.7]</text>
+<text x='316' y='141.0' font-size='12' fill='#0b0b0b' text-anchor='end'>FINAL C2, seed 0, round 2 (n 400)</text>
+<line x1='510.6' x2='774.7' y1='137.0' y2='137.0' stroke='#2a78d6' stroke-width='2'/>
+<circle cx='645.5' cy='137.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>FINAL C2, seed 0, round 2 (n 400): +53.5 [+13.5, +91.8]</title></circle>
+<text x='882.0' y='141.0' font-size='12' fill='#52514e'>+53.5 [+13.5, +91.8]</text>
+<text x='316' y='175.0' font-size='12' fill='#0b0b0b' text-anchor='end'>PANEL2, seed 0, round 2 (n 1,000)</text>
+<line x1='570.4' x2='734.9' y1='171.0' y2='171.0' stroke='#2a78d6' stroke-width='2'/>
+<circle cx='653.0' cy='171.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>PANEL2, seed 0, round 2 (n 1,000): +55.7 [+31.2, +80.0]</title></circle>
+<text x='882.0' y='175.0' font-size='12' fill='#52514e'>+55.7 [+31.2, +80.0]</text>
+<text x='316' y='209.0' font-size='12' fill='#0b0b0b' text-anchor='end'>PANEL2, seed 1, round 2 (n 1,000)</text>
+<line x1='436.6' x2='603.7' y1='205.0' y2='205.0' stroke='#2a78d6' stroke-width='2'/>
+<circle cx='519.8' cy='205.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>PANEL2, seed 1, round 2 (n 1,000): +16.2 [-8.4, +41.1]</title></circle>
+<text x='882.0' y='209.0' font-size='12' fill='#52514e'>+16.2 [-8.4, +41.1]</text>
+<text x='316' y='243.0' font-size='12' fill='#0b0b0b' text-anchor='end'>PANEL2, seed 0, round 3 (n 1,000)</text>
+<line x1='463.8' x2='622.1' y1='239.0' y2='239.0' stroke='#2a78d6' stroke-width='2'/>
+<circle cx='543.4' cy='239.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>PANEL2, seed 0, round 3 (n 1,000): +23.2 [-0.3, +46.6]</title></circle>
+<text x='882.0' y='243.0' font-size='12' fill='#52514e'>+23.2 [-0.3, +46.6]</text>
+<text x='316' y='277.0' font-size='12' fill='#0b0b0b' text-anchor='end'>PANEL3 P1 (primary), seeds 2+3 averaged (n 1,000)</text>
+<line x1='427.6' x2='550.5' y1='273.0' y2='273.0' stroke='#2a78d6' stroke-width='2'/>
+<circle cx='489.3' cy='273.0' r='7' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>PANEL3 P1 (primary), seeds 2+3 averaged (n 1,000): +7.2 [-11.1, +25.3]</title></circle>
+<text x='882.0' y='277.0' font-size='12' fill='#52514e'>+7.2 [-11.1, +25.3]</text>
+<text x='316' y='311.0' font-size='12' fill='#0b0b0b' text-anchor='end'>PANEL3 S1, seeds 0-3 averaged (n 1,000)</text>
+<line x1='494.4' x2='584.6' y1='307.0' y2='307.0' stroke='#2a78d6' stroke-width='2'/>
+<circle cx='540.2' cy='307.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>PANEL3 S1, seeds 0-3 averaged (n 1,000): +22.3 [+8.7, +35.4]</title></circle>
+<text x='882.0' y='311.0' font-size='12' fill='#52514e'>+22.3 [+8.7, +35.4]</text>
+<text x='316' y='345.0' font-size='12' fill='#0b0b0b' text-anchor='end'>PANEL3 S3, seed 0 (n 1,000)</text>
+<line x1='484.7' x2='649.5' y1='341.0' y2='341.0' stroke='#2a78d6' stroke-width='2'/>
+<circle cx='568.1' cy='341.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>PANEL3 S3, seed 0 (n 1,000): +30.5 [+5.8, +54.7]</title></circle>
+<text x='882.0' y='345.0' font-size='12' fill='#52514e'>+30.5 [+5.8, +54.7]</text>
+<text x='316' y='379.0' font-size='12' fill='#0b0b0b' text-anchor='end'>PANEL3 S3, seed 1 (n 1,000)</text>
+<line x1='531.4' x2='695.4' y1='375.0' y2='375.0' stroke='#2a78d6' stroke-width='2'/>
+<circle cx='614.1' cy='375.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>PANEL3 S3, seed 1 (n 1,000): +44.2 [+19.7, +68.3]</title></circle>
+<text x='882.0' y='379.0' font-size='12' fill='#52514e'>+44.2 [+19.7, +68.3]</text>
+<text x='316' y='413.0' font-size='12' fill='#0b0b0b' text-anchor='end'>PANEL3 S3, seed 2 (n 1,000)</text>
+<line x1='344.4' x2='511.5' y1='409.0' y2='409.0' stroke='#2a78d6' stroke-width='2'/>
+<circle cx='430.0' cy='409.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>PANEL3 S3, seed 2 (n 1,000): -10.4 [-35.7, +13.8]</title></circle>
+<text x='882.0' y='413.0' font-size='12' fill='#52514e'>-10.4 [-35.7, +13.8]</text>
+<text x='316' y='447.0' font-size='12' fill='#0b0b0b' text-anchor='end'>PANEL3 S3, seed 3 (n 1,000)</text>
+<line x1='461.0' x2='636.7' y1='443.0' y2='443.0' stroke='#2a78d6' stroke-width='2'/>
+<circle cx='548.6' cy='443.0' r='5' fill='#2a78d6' stroke='#2a78d6' stroke-width='2'><title>PANEL3 S3, seed 3 (n 1,000): +24.8 [-1.2, +50.9]</title></circle>
+<text x='882.0' y='447.0' font-size='12' fill='#52514e'>+24.8 [-1.2, +50.9]</text>
+<text x='316' y='481.0' font-size='12' fill='#0b0b0b' text-anchor='end'>TRAIN panel, seed 0, round 2 (n 1,000)</text>
+<line x1='500.4' x2='670.4' y1='477.0' y2='477.0' stroke='#2a78d6' stroke-width='2'/>
+<circle cx='585.8' cy='477.0' r='5' fill='#fcfcfb' stroke='#2a78d6' stroke-width='2'><title>TRAIN panel, seed 0, round 2 (n 1,000): +35.8 [+10.5, +60.9]</title></circle>
+<text x='882.0' y='481.0' font-size='12' fill='#52514e'>+35.8 [+10.5, +60.9]</text>
+<text x='316' y='515.0' font-size='12' fill='#0b0b0b' text-anchor='end'>TRAIN panel, seed 1, round 2 (n 1,000)</text>
+<line x1='425.6' x2='586.0' y1='511.0' y2='511.0' stroke='#2a78d6' stroke-width='2'/>
+<circle cx='504.9' cy='511.0' r='5' fill='#fcfcfb' stroke='#2a78d6' stroke-width='2'><title>TRAIN panel, seed 1, round 2 (n 1,000): +11.8 [-11.7, +35.8]</title></circle>
+<text x='882.0' y='515.0' font-size='12' fill='#52514e'>+11.8 [-11.7, +35.8]</text>
 </svg>

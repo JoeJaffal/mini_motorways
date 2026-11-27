@@ -3,7 +3,7 @@
     python strokeq/figures/make_figures.py   (from the repo root; reads output/strokeq/runs)
 
 fig-survival.svg: share of games still running at 300-1,500 s (FINAL from final-compare.json's aggregated alive_at;
-PANEL2 from the R73/R74 compares). fig-forest.svg: every DAgger - control contrast with its 95% BCa CI.
+PANEL2 from the R73/R74 compares). fig-forest.svg: every DAgger - control contrast with its 95% BCa CI (PANEL3 from panel3-P1/S1.json).
 """
 import json
 from pathlib import Path
@@ -67,16 +67,20 @@ def forest():
             ("PANEL2, seed 0, round 2 (n 1,000)", j("desc-p2-R2-C2_panel2.json")["diff"], "clean"),
             ("PANEL2, seed 1, round 2 (n 1,000)", j("desc-p2-R2s1-C2s1_panel2.json")["diff"], "clean"),
             ("PANEL2, seed 0, round 3 (n 1,000)", j("desc-p2-R3-C3_panel2.json")["diff"], "clean"),
+            ("PANEL3 P1 (primary), seeds 2+3 averaged (n 1,000)", j("panel3-P1.json")["pooled"]["diff"], "primary"),
+            ("PANEL3 S1, seeds 0-3 averaged (n 1,000)", j("panel3-S1.json")["pooled"]["diff"], "clean"),
+            *[(f"PANEL3 S3, seed {k} (n 1,000)", j("panel3-S1.json")["per_pair"][k]["diff"], "clean") for k in range(4)],
             ("TRAIN panel, seed 0, round 2 (n 1,000)", j("desc-R2-W_pow.json")["diff"], "in-sample"),
             ("TRAIN panel, seed 1, round 2 (n 1,000)", j("desc-R2s1-C2s1_pow.json")["diff"], "in-sample")]
-    W, rh, ml, mt, pw = 960, 34, 330, 70, 540
+    W, rh, ml, mt, pw = 960, 34, 330, 86, 540
     H = mt + rh * len(rows) + 80
     lo, hi = -40, 120
     X = lambda v: ml + (v - lo) / (hi - lo) * pw  # noqa: E731
     s = [f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' viewBox='0 0 {W} {H}' {FONT}>",
          f"<rect width='{W}' height='{H}' fill='{SURF}'/>",
          f"<text x='20' y='28' font-size='17' fill='{INK}' font-weight='bold'>DAgger − matched control, trips (mean difference, 95% BCa CI)</text>",
-         f"<text x='20' y='48' font-size='12' fill='{INK2}'>Filled: maps no compared model trained on. Hollow: TRAIN panel, in-sample for the DAgger arm.</text>"]
+         f"<text x='20' y='48' font-size='12' fill='{INK2}'>Filled: maps no compared model trained on. Hollow: TRAIN panel, in-sample for the DAgger arm.</text>",
+         f"<text x='20' y='64' font-size='12' fill='{INK2}'>Large: PANEL3 P1, the only pre-registered accept/reject test here; other PANEL3 rows are descriptive.</text>"]
     yb = mt + rh * len(rows)
     for v in range(lo, hi + 1, 20):
         s.append(f"<line x1='{X(v)}' x2='{X(v)}' y1='{mt - 8}' y2='{yb}' stroke='{GRID if v else INK2}'/>")
@@ -86,8 +90,9 @@ def forest():
         a, b = d["ci"]
         s.append(f"<text x='{ml - 14}' y='{y + 4}' font-size='12' fill='{INK}' text-anchor='end'>{name}</text>")
         s.append(f"<line x1='{X(a):.1f}' x2='{X(b):.1f}' y1='{y}' y2='{y}' stroke='{C[0]}' stroke-width='2'/>")
-        fill = C[0] if kind == "clean" else SURF
-        s.append(f"<circle cx='{X(d['mean']):.1f}' cy='{y}' r='5' fill='{fill}' stroke='{C[0]}' stroke-width='2'>"
+        fill = C[0] if kind in ("clean", "primary") else SURF
+        r = 7 if kind == "primary" else 5
+        s.append(f"<circle cx='{X(d['mean']):.1f}' cy='{y}' r='{r}' fill='{fill}' stroke='{C[0]}' stroke-width='2'>"
                  f"<title>{name}: {d['mean']:+.1f} [{a:+.1f}, {b:+.1f}]</title></circle>")
         s.append(f"<text x='{X(hi) + 12}' y='{y + 4}' font-size='12' fill='{INK2}'>{d['mean']:+.1f} [{a:+.1f}, {b:+.1f}]</text>")
     s.append("</svg>")
