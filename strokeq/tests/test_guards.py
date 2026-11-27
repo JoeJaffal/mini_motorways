@@ -209,8 +209,8 @@ def test_used_train_matches_disk():
 def test_fresh_and_panel_seeds_untouched():
     """No seed of DAGGER_FRESH or PILOT_PANEL appears in any game file under output/strokeq/games/** or
     output/strokeq/incoming/** outside folders named dagger-r1*, dagger-r2* or pilot-panel-*."""
-    protected = set(seeds.PILOT_PANEL).union(seeds.PANEL2, seeds.PANEL3, *seeds.DAGGER_FRESH.values())
-    allowed = ("dagger-r1", "dagger-r2", "dagger-r3", "pilot-panel-", "panel2-", "panel3-")
+    protected = set(seeds.PILOT_PANEL).union(seeds.PANEL2, seeds.PANEL3, seeds.PANEL4, *seeds.DAGGER_FRESH.values())
+    allowed = ("dagger-r1", "dagger-r2", "dagger-r3", "pilot-panel-", "panel2-", "panel3-", "panel4-")
     found = []
     for base in (GAMES, INCOMING):
         if not base.is_dir():
@@ -256,7 +256,7 @@ def test_panel3_guards():
               *seeds.DAGGER_REUSE_MAX.values()]
     assert all(not seeds.overlaps(p3, b) for b in blocks)
     assert train_bc.training_seed_refusal(66000) == "PANEL3" and train_bc.training_seed_refusal(66999) == "PANEL3"
-    assert train_bc.training_seed_refusal(67000) == "in no seed block"
+    assert train_bc.training_seed_refusal(67000) == "PANEL4"  # R78: the next block
     assert explore.seed_refusal("panel3-R2s2", [66000, 66999], True, False) is None
     assert "PANEL3" in explore.seed_refusal("panel3-R2s2", [65999], True, False)
     assert "PANEL3" in explore.seed_refusal("panel3-R2s2", [67000], True, False)
@@ -264,3 +264,24 @@ def test_panel3_guards():
     assert "PILOT_PANEL" in explore.seed_refusal("pilot-panel-R2", [66000], True, False)
     assert "--panel" in explore.seed_refusal("panel3-R2s2", [66000], False, False)
     assert explore.seed_refusal("pilot-x", [66000], False, False) is not None
+
+
+def test_panel4_guards():
+    """R78: PANEL4 67000-67999 is scored only: outside every training block and wave, never a training seed, and
+    played only by --panel into a panel4-* wave."""
+    from strokeq import explore, train_bc
+    p4 = seeds.PANEL4
+    assert p4 == range(67000, 68000)
+    blocks = [seeds.TRAIN, seeds.TRAIN2, seeds.HELDOUT, seeds.DEV, seeds.SMOKE, seeds.FINAL, seeds.PANEL2, seeds.PANEL3,
+              seeds.PILOT_PANEL, *seeds.AVOID, *seeds.USED_TRAIN.values(), *seeds.DAGGER_FRESH.values(),
+              *seeds.DAGGER_REUSE_MAX.values()]
+    assert all(not seeds.overlaps(p4, b) for b in blocks)
+    assert train_bc.training_seed_refusal(67000) == "PANEL4" and train_bc.training_seed_refusal(67999) == "PANEL4"
+    assert train_bc.training_seed_refusal(68000) == "in no seed block"
+    assert explore.seed_refusal("panel4-R2L", [67000, 67999], True, False) is None
+    assert "PANEL4" in explore.seed_refusal("panel4-R2L", [66999], True, False)
+    assert "PANEL4" in explore.seed_refusal("panel4-R2L", [68000], True, False)
+    assert "PANEL3" in explore.seed_refusal("panel3-R2", [67000], True, False)
+    assert "PILOT_PANEL" in explore.seed_refusal("pilot-panel-R2", [67000], True, False)
+    assert "--panel" in explore.seed_refusal("panel4-R2L", [67000], False, False)
+    assert explore.seed_refusal("pilot-x", [67000], False, False) is not None

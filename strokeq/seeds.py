@@ -61,6 +61,8 @@ PILOT_PANEL: range = _incl(58700, 59699)
 PANEL2: range = _incl(65000, 65999)
 # R76 panel (scored only, never trained; checked clear of every gp range, R76-F): the seed-averaged C2 block.
 PANEL3: range = _incl(66000, 66999)
+# R78 panel (scored only, never trained; checked clear of every gp range, R78): the longer-student (C) block.
+PANEL4: range = _incl(67000, 67999)
 
 
 def dagger_wave_range(wave: str) -> range | None:

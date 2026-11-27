@@ -29,7 +29,7 @@ summary.json (dagger.summarize's statistics plus explored and explore_share).
 
 Modes: without --panel the wave is pilot-x (the exploration pool X) and every seed must be in seeds.PILOT_EXPLORE;
 eps defaults to 0.10. With --panel the wave is pilot-panel-<ARM> (ARM in [A-Za-z0-9._-], e.g. P, C, W, Cs1), every
-seed must be in seeds.PILOT_PANEL (or, for a wave panel2-<ARM>, in seeds.PANEL2: R73; for panel3-<ARM>, in seeds.PANEL3: R76), eps is 0 (any other --eps is refused) and no labeller runs. --allow-smoke (as
+seed must be in seeds.PILOT_PANEL (or, for a wave panel2-<ARM>, in seeds.PANEL2: R73; for panel3-<ARM>, in seeds.PANEL3: R76; for panel4-<ARM>, in seeds.PANEL4: R78), eps is 0 (any other --eps is refused) and no labeller runs. --allow-smoke (as
 dagger: an addition for rehearsals and tests) lets an explore-mode run put SMOKE seeds into a wave named smoke-*,
 and nothing else.
 
@@ -82,6 +82,7 @@ EXPLORE_WAVE = "pilot-x"
 PANEL_WAVE = re.compile(r"^pilot-panel-[A-Za-z0-9._-]+$")
 PANEL2_WAVE = re.compile(r"^panel2-[A-Za-z0-9._-]+$")  # R73: --panel on seeds.PANEL2
 PANEL3_WAVE = re.compile(r"^panel3-[A-Za-z0-9._-]+$")  # R76: --panel on seeds.PANEL3
+PANEL4_WAVE = re.compile(r"^panel4-[A-Za-z0-9._-]+$")  # R78: --panel on seeds.PANEL4
 SAMPLING = ("softmax(logits / temp) over the topk highest-logit legal moves outside the point tools (light, "
             "roundabout, remove), with probability eps per decision; else the greedy move; eps 0 when seed % 4 == 0; "
             "explore 1 for every sampled decision")
@@ -207,6 +208,12 @@ def seed_refusal(wave: str, seeds: list[int], panel: bool, allow_smoke: bool) ->
         if bad:
             return f"seed {bad[0]} ({len(bad)} in all) is outside seeds.PANEL3 {p3.start}-{p3.stop - 1}"
         return None
+    if panel and PANEL4_WAVE.match(wave):  # R78: a panel4-<ARM> wave takes seeds.PANEL4 only
+        p4 = seed_blocks.PANEL4
+        bad = [s for s in seeds if s not in p4]
+        if bad:
+            return f"seed {bad[0]} ({len(bad)} in all) is outside seeds.PANEL4 {p4.start}-{p4.stop - 1}"
+        return None
     if panel:
         if not PANEL_WAVE.match(wave):
             return f"--panel writes a wave named pilot-panel-<ARM> ([A-Za-z0-9._-]), not {wave!r}"
@@ -215,13 +222,13 @@ def seed_refusal(wave: str, seeds: list[int], panel: bool, allow_smoke: bool) ->
             return (f"seed {bad[0]} ({len(bad)} in all) is outside seeds.PILOT_PANEL "
                     f"{panel_seeds.start}-{panel_seeds.stop - 1}")
         return None
-    if wave.startswith(("pilot-panel-", "panel2-", "panel3-")):
-        return f"wave {wave!r} is a panel wave: pass --panel (eps 0, PILOT_PANEL, PANEL2 or PANEL3 seeds)"
+    if wave.startswith(("pilot-panel-", "panel2-", "panel3-", "panel4-")):
+        return f"wave {wave!r} is a panel wave: pass --panel (eps 0, PILOT_PANEL, PANEL2, PANEL3 or PANEL4 seeds)"
     if wave != EXPLORE_WAVE:
         return f"collect writes the exploration pool {EXPLORE_WAVE!r} (or a pilot-panel-* wave with --panel), not {wave!r}"
-    bad = [s for s in seeds if s in panel_seeds or s in seed_blocks.PANEL2 or s in seed_blocks.PANEL3]
+    bad = [s for s in seeds if s in panel_seeds or s in seed_blocks.PANEL2 or s in seed_blocks.PANEL3 or s in seed_blocks.PANEL4]
     if bad:
-        return (f"seed {bad[0]} ({len(bad)} in all) is in seeds.PILOT_PANEL, PANEL2 or PANEL3 (scored only, never trained): only with "
+        return (f"seed {bad[0]} ({len(bad)} in all) is in seeds.PILOT_PANEL, PANEL2, PANEL3 or PANEL4 (scored only, never trained): only with "
                 "--panel into a pilot-panel-* wave")
     explore_list = set(seed_blocks.PILOT_EXPLORE)
     bad = [s for s in seeds if s not in explore_list]
