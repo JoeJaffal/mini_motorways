@@ -83,4 +83,4 @@ budget. The cheap next steps are on owned machines and are exploratory only (FIN
 - Item 1 (t13-main on the TRAIN panel): the control chain's gain over t13-main is +22.1 [−2.2, +47.3].
 - R75 (Thu 26-Fri 27): A, the gap diagnosis, is MIXED (late S/T 1.49), so C (a longer or larger student) is not indicated. B, two more
   training seeds with a pre-registered seed-averaged test on PANEL3: P1 +7.2 [−11.1, +25.3], not accepted (EXPERIMENTS, "R76-P
-  results"). C stays off unless the user asks.
+  results"). C was declined by the user ("ok no C", R78-W), so R75 is closed.
