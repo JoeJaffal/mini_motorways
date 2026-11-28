@@ -261,7 +261,7 @@ def test_wait_stats_use_every_vehicle_after_each_step(host):
     {"command": "connect", "x": 0, "y": 0, "toX": 1, "toY": 0},
     {"command": "reference"},
     {"command": "driveway", "id": 0, "x": 0, "y": 0, "toX": 1, "toY": 0},
-    {"command": "motorway", "x": 0, "y": 0, "toX": 5, "toY": 0},
+    # gp-9 stage 2: "motorway" is allowed (AiReplay.cs replays it as World.AddMotorway, like the host)
     {"command": "build", "tool": "remove", "x": 0, "y": 0},   # wrong casing: the host accepts it, the replay does not
     {"command": "build", "x": 5, "y": 5},                     # no tool: the host builds Road, the replay rejects ""
     {"command": "build", "tool": "Road", "x": 5, "y": 5},
