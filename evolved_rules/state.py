@@ -63,6 +63,18 @@ class Car:
 
 
 @dataclass(frozen=True)
+class Motorway:
+    """One motorway (gp-9 stage 2): a jump link between its two end cells (MotorwayNetwork.cs). A pending one is
+    retiring: no new route may use it (like a tile pending removal)."""
+
+    id: int
+    number: int
+    start: Cell
+    end: Cell
+    pending: bool
+
+
+@dataclass(frozen=True)
 class Roundabout:
     """One built roundabout (gp-4): its centre cell, its four ring cells in host order N, W, S, E (centre +
     (0,-1), (-1,0), (0,1), (1,0)), and whether it is pending removal. Traffic circulates N -> W -> S -> E."""
@@ -103,6 +115,20 @@ class CityState:
     vehicles_waiting: tuple[float, ...]
     cars: tuple[Car, ...] = ()  # in observation order
     roundabouts: tuple[Roundabout, ...] = ()  # in observation order
+    motorways: tuple[Motorway, ...] = ()  # gp-9: in observation order
+
+    def motorway_jumps(self) -> dict[Cell, tuple[Cell, ...]]:
+        """gp-9: end cell -> the other ends of the active (not pending) motorways at it."""
+        out: dict[Cell, tuple[Cell, ...]] = {}
+        for m in self.motorways:
+            if not m.pending:
+                out[m.start] = out.get(m.start, ()) + (m.end,)
+                out[m.end] = out.get(m.end, ()) + (m.start,)
+        return out
+
+    def motorway_ends(self, retired: bool = False) -> frozenset[Cell]:
+        """gp-9: cells that are a motorway end (active ones; with retired, also pending ones)."""
+        return frozenset(c for m in self.motorways if retired or not m.pending for c in (m.start, m.end))
 
     def playable(self, c: Cell) -> bool:
         x0, y0, x1, y1 = self.bounds
@@ -118,6 +144,7 @@ class CityState:
         """Cells reachable from c over link bits, skipping cells pending removal.
 
         c itself is included (a pending c is not expanded); an out-of-grid c has an empty component.
+        gp-9: an active motorway joins its two ends (cars drive it), so the component crosses it.
         """
         if not _in_grid(c):
             return frozenset()
@@ -125,8 +152,13 @@ class CityState:
             return frozenset({c})
         seen = {c}
         queue = deque([c])
+        jumps = self.motorway_jumps() if self.motorways else {}
         while queue:
             x, y = queue.popleft()
+            for n in jumps.get((x, y), ()):
+                if n not in seen and self.pending[n[1], n[0]] != 1:
+                    seen.add(n)
+                    queue.append(n)
             mask = int(self.conn[y, x])
             for d, (dx, dy) in enumerate(DIRS):
                 if not (mask >> d) & 1:
@@ -207,6 +239,11 @@ def _building(b: dict) -> Building:
     )
 
 
+def _motorway(m: dict) -> Motorway:
+    return Motorway(id=int(m["id"]), number=int(m["number"]), start=_cell(m["start"]), end=_cell(m["end"]),
+                    pending=bool(m["pendingRemoval"]))
+
+
 def _roundabout(r: dict) -> Roundabout:
     ring = tuple(_cell(c) for c in r["ring"])
     if len(ring) != 4:
@@ -249,4 +286,5 @@ def parse_observation(obs: dict) -> CityState:
         vehicles_waiting=tuple(waiting),
         cars=tuple(cars),
         roundabouts=tuple(_roundabout(r) for r in obs.get("roundabouts", [])),
+        motorways=tuple(_motorway(m) for m in obs.get("motorways", [])),
     )

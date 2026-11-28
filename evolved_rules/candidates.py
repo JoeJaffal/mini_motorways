@@ -280,6 +280,8 @@ def _enterable(state: CityState, c: Cell) -> bool:
         # infra 3 is a roundabout: its ring cells are enterable (in driving order, see _astar), its centre and any
         # infra 3 cell that belongs to no known roundabout never. Other cells never reach the ring scan.
         and (int(state.infra[y, x]) != 3 or _is_ring(state, c))
+        # gp-9: no route links into a motorway end (its ramp blocks one side, which the observation does not show)
+        and not (state.motorways and c in state.motorway_ends(retired=True))
     )
 
 
@@ -755,6 +757,7 @@ def _labels_without(state: CityState, starts: list[Cell], blocked: Cell) -> dict
     pending removal (like CityState.component). Starts are visited in the given order."""
     label: dict[Cell, int] = {}
     lab = -1
+    jumps = state.motorway_jumps() if state.motorways else {}  # gp-9: an active motorway joins its ends
     for start in starts:
         if start in label or start == blocked:
             continue
@@ -764,10 +767,8 @@ def _labels_without(state: CityState, starts: list[Cell], blocked: Cell) -> dict
         while stack:
             x, y = stack.pop()
             mask = int(state.conn[y, x])
-            for d, (dx, dy) in enumerate(DIRS):
-                if not (mask >> d) & 1:
-                    continue
-                n = (x + dx, y + dy)
+            nbrs = [(x + dx, y + dy) for d, (dx, dy) in enumerate(DIRS) if (mask >> d) & 1]
+            for n in nbrs + list(jumps.get((x, y), ())):
                 if n == blocked or n in label or not _in_grid(n) or int(state.pending[n[1], n[0]]) == 1:
                     continue
                 label[n] = lab
@@ -813,6 +814,8 @@ def _is_stub(state: CityState, c: Cell, step_cells: set[Cell]) -> bool:
     x, y = c
     if c in step_cells or int(state.infra[y, x]) != 1 or int(state.pending[y, x]) == 1 or int(state.kinds[y, x]) != 0:
         return False
+    if state.motorways and c in state.motorway_ends(retired=True):
+        return False  # gp-9: removing a motorway end retires the motorway
     links = _live_links(state, c)
     return len(links) == 1 and not _building(state, links[0])
 
@@ -839,7 +842,7 @@ def removal_candidates(state: CityState, stubs: bool = False) -> list[RemovalCan
     for c in sorted(near_cells(tuple(step_cells), NEAR_SHOP_RADIUS), key=lambda c: (c[1], c[0])):
         x, y = c
         if c in step_cells or int(state.infra[y, x]) != 1 or int(state.pending[y, x]) == 1 \
-                or int(state.kinds[y, x]) != 0:
+                or int(state.kinds[y, x]) != 0 or (state.motorways and c in state.motorway_ends(retired=True)):
             continue
         degree = link_degree(state, c)
         mask = int(state.conn[y, x])

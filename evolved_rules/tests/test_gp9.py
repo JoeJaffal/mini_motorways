@@ -317,3 +317,51 @@ def test_the_race_check_ignores_buildings_that_were_there_when_the_route_started
     sess = _Session(s)
     execute_route(sess, cand)
     assert len(sess.sent) == 1
+# --- Task 7 (stage 2): motorways in the state and in every connectivity check -------------------------------------
+
+from evolved_rules.candidates import _astar, _served_colours  # noqa: E402
+
+MW_A, MW_B = (11, 20), (22, 11)
+# Red house 1 at (10, 20) links east to A = (11, 20), a motorway end on clear land (infra 0). The motorway runs to
+# B = (22, 11), the west end of a road (22, 11)-(29, 11) that reaches red shop 5's doorstep (29, 11).
+MW_ROADS = _merge(_links((10, 20), MW_A), _links(*_row(22, 30, 11)))
+
+
+def _mw_state(motorways=((MW_A, MW_B),), extra_roads=None):
+    roads = _merge(MW_ROADS, extra_roads) if extra_roads else MW_ROADS
+    return parse_observation(make_obs(buildings=[_shop(5, 0, 30, 10), house(1, 0, 10, 20, E)], roads=roads,
+                                      infra={MW_A: 0}, motorways=motorways))
+
+
+def test_a_motorway_connects_its_two_ends():
+    s = _mw_state()
+    assert s.motorways and s.motorway_ends() == {MW_A, MW_B}
+    assert s.house_connected(_house(s)) and MW_B in s.component((10, 20))
+    assert not _mw_state(motorways=()).house_connected(_house(_mw_state(motorways=())))
+
+
+def test_keeps_connections_sees_the_motorway():
+    s = _mw_state()
+    # (25, 11) is on the house's only way (through the motorway) to the shop
+    assert not keeps_connections(s, (25, 11))
+
+
+def test_routes_never_step_onto_a_motorway_end():
+    # a second red house at (20, 14) with no road: its route may not use B or A as a cell
+    s = parse_observation(make_obs(buildings=[_shop(5, 0, 30, 10), house(1, 0, 10, 20, E), house(2, 0, 20, 14, E)],
+                                   roads=MW_ROADS, infra={MW_A: 0}, motorways=((MW_A, MW_B),)))
+    h2 = _house(s, 2)
+    shop5 = next(b for b in s.buildings if b.id == 5)
+    for c in route_candidates(s, h2, (shop5,)):
+        assert MW_A not in c.path and MW_B not in c.path
+
+
+def test_a_motorway_end_is_never_a_removal_candidate():
+    # B is a dead-end road tile; without the motorway it would be a stub
+    s = _mw_state()
+    assert MW_B not in {rc.cell for rc in removal_candidates(s, stubs=True)}
+
+
+def test_an_unrelated_stub_stays_removable_next_to_a_motorway():
+    s = _mw_state(extra_roads=_links((26, 11), (26, 12), (26, 13)))
+    assert (26, 13) in {rc.cell for rc in removal_candidates(s, stubs=True)}
