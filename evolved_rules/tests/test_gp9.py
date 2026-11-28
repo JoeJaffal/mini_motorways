@@ -447,7 +447,106 @@ def test_the_agent_sends_the_draw_then_the_motorway():
     x = list(x)
     x[linear.INDEX["mw.bias"]] = 5.0  # forced on
     p = gp.TreePolicy(linear.text_from_x(x, _space_with(space, removes=True, turns=True, motorways=True)))
-    sess = _Session(_mw_target_state(stock=1))
+    sess = _LinkingSession(link=True)
     assert agent._place_one(sess, p, sess.memory, True)
     assert [r["command"] for r in sess.sent] == ["draw", "motorway"]
     assert sess.memory.motorways_sent == 1
+
+
+# --- stage 2 review fixes ------------------------------------------------------------------------------------------
+
+from evolved_rules.placement import placement_candidates  # noqa: E402
+from evolved_rules.features import _network_key  # noqa: E402
+from evolved_rules.state import DIRS  # noqa: E402
+
+
+def _sign_dir(a, b):
+    return DIRS.index(((b[0] > a[0]) - (b[0] < a[0]), (b[1] > a[1]) - (b[1] < a[1])))
+
+
+def test_no_light_or_roundabout_on_a_motorway_end():
+    # B = (25, 11) is a 4-link junction on the shop road and a motorway end
+    s = parse_observation(make_obs(
+        buildings=[_shop(5, 0, 30, 10), house(1, 0, 10, 20, E)],
+        roads=_merge(MW_ROADS, _links((25, 10), (25, 11), (25, 12))), infra={MW_A: 0},
+        motorways=(((11, 20), (25, 11)),), inventory=(25, 1, 0, 2, 2, 0)))
+    for pc in placement_candidates(s, True, True):
+        assert (25, 11) not in pc.footprint and MW_A not in pc.footprint
+
+
+def test_motorway_end_a_is_the_native_side_first_and_never_diagonal():
+    N = 6
+    s = parse_observation(make_obs(buildings=[_shop(5, 0, 30, 10), house(1, 0, 10, 20, N)],
+                                   roads=_links(*_row(22, 30, 11)), inventory=(25, 1, 1, 0, 0, 0)))
+    (mc,) = motorway_candidates(s)
+    assert mc.a == (10, 19)  # the house's own driveway side
+    water = {(10, 19): 1, (11, 20): 1}  # native side and east are water: next orthogonal side, never a diagonal
+    s = parse_observation(make_obs(buildings=[_shop(5, 0, 30, 10), house(1, 0, 10, 20, N)],
+                                   roads=_links(*_row(22, 30, 11)), terrain=water, inventory=(25, 1, 1, 0, 0, 0)))
+    for mc in motorway_candidates(s):
+        assert abs(mc.a[0] - 10) + abs(mc.a[1] - 20) == 1
+
+
+def test_far_end_never_needs_a_u_turn_at_a():
+    # house (10, 20) drives east onto A = (11, 20); the shop network lies west along row 20 and up column 1:
+    # every B straight west of A would need a reversal at A (FindRoute drops it), so B is up the column
+    s = parse_observation(make_obs(buildings=[_shop(5, 0, 2, 10), house(1, 0, 10, 20, E)],
+                                   roads=_merge(_links((2, 11), *[(1, y) for y in range(11, 21)]), _links(*_row(1, 9, 20))),
+                                   inventory=(25, 1, 1, 0, 0, 0)))
+    (mc,) = motorway_candidates(s)
+    assert mc.a == (11, 20)
+    assert _sign_dir(mc.a, mc.b) != (_sign_dir((10, 20), mc.a) + 4) % 8 and mc.b[0] == 1
+
+
+def test_a_pending_motorway_connects_nothing():
+    s = parse_observation(make_obs(buildings=[_shop(5, 0, 30, 10), house(1, 0, 10, 20, E)], roads=MW_ROADS,
+                                   infra={MW_A: 0}, motorways=((MW_A, MW_B),), pending_motorways=(0,)))
+    assert s.motorways[0].pending and not s.house_connected(_house(s))
+    assert MW_A in s.motorway_ends(retired=True) and MW_A not in s.motorway_ends()
+
+
+def test_the_network_cache_key_sees_motorways():
+    assert _network_key(_mw_state()) != _network_key(_mw_state(motorways=()))
+
+
+def test_the_shut_motorway_head_sends_nothing():
+    from evolved_rules import agent
+    from evolved_rules.tests.test_gp3 import _Session
+    x, space = x0_gp9.build(shut=True)
+    x = list(x)
+    x[linear.INDEX["mw.bias"]] = -5.0
+    p = gp.TreePolicy(linear.text_from_x(x, _space_with(space, removes=True, turns=True, motorways=True)))
+    sess = _Session(_mw_target_state(stock=1))
+    assert not agent._place_one(sess, p, sess.memory, True) and sess.sent == []
+
+
+class _LinkingSession:
+    """Accepts every command; a draw links the house to A (like the host), a motorway adds itself."""
+
+    def __init__(self, link: bool):
+        self.state, self.link, self.done, self.sent = _mw_target_state(stock=1), link, False, []
+        from evolved_rules.features import GameMemory
+        self.memory = GameMemory()
+
+    def command(self, request):
+        self.sent.append(request)
+        if request["command"] == "draw" and self.link:
+            self.state = parse_observation(make_obs(
+                buildings=[_shop(5, 0, 30, 10), house(1, 0, 10, 20, E)],
+                roads=_merge(_links((10, 20), (11, 20)), _links(*_row(22, 30, 11))),
+                inventory=(25, 1, 1, 0, 0, 0)))
+        return True, self.state
+
+
+def _forced_motorway_policy():
+    x, space = x0_gp9.build(shut=True)
+    x = list(x)
+    x[linear.INDEX["mw.bias"]] = 5.0
+    return gp.TreePolicy(linear.text_from_x(x, _space_with(space, removes=True, turns=True, motorways=True)))
+
+
+def test_no_motorway_when_the_draw_left_the_house_unlinked():
+    from evolved_rules import agent
+    sess = _LinkingSession(link=False)
+    agent._place_one(sess, _forced_motorway_policy(), sess.memory, True)
+    assert [r["command"] for r in sess.sent] == ["draw"] and sess.memory.motorways_sent == 0

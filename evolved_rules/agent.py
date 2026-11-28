@@ -16,6 +16,7 @@ from .features import (candidate_features, global_features, is_driving, offer_fe
                        removal_features)
 from .gp import CANDIDATE_TERMS, GLOBAL_TERMS, PLACEMENT_TERMS, V7_CANDIDATE_TERMS
 from .host import Host
+from .candidates import _linked as linked
 from .motorway import MotorwayCandidate, motorway_candidates, motorway_features, motorway_requests
 from .placement import placement_candidates
 from .rules import Policy
@@ -179,12 +180,16 @@ def _place_one(session: GameSession, policy: Policy, memory, merge: bool) -> boo
         if best is None:
             return placed
         if isinstance(best[1], MotorwayCandidate):
-            for req in motorway_requests(state, best[1]):
+            mc = best[1]
+            house_cell = next(b for b in state.buildings if b.id == mc.house_id).cell
+            for req in motorway_requests(state, mc):
+                if req["command"] == "motorway" and not linked(session.state, house_cell, mc.a):
+                    break  # review I1: the draw was accepted without linking the house to A: no motorway
                 accepted, _ = session.command(req)
+                if req["command"] == "motorway" and accepted and memory is not None:
+                    memory.motorways_sent += 1  # accepted motorway commands
                 if not accepted or session.done:
                     break
-            if memory is not None:
-                memory.motorways_sent += 1
             return True  # at most one motorway per check: the network changed
         place_item(session, best[1])
         placed = True  # a sent command (accepted or not) changes the state
@@ -422,7 +427,7 @@ class GameResult:
     removals_stub: int = 0  # removal commands sent for dead-end stubs
     removals_junction: int = 0  # removal commands sent for gp-3 near-shop junction tiles
     motorway_offers_taken: int = 0  # upgrade offers of type 2 taken
-    motorway_stock_end: int = 0  # motorways in stock at the end (never used: the agent cannot build them yet)
+    motorway_stock_end: int = 0  # motorways in stock at the end
     bridges_built: int = 0  # bridge tiles on the map at the end (information only)
     race_stops: int = 0  # routes the parcel-race check stopped (they would have sent a rejected draw before gp-9)
     motorways_built: int = 0  # gp-9 stage 2: motorway candidates executed

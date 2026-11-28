@@ -138,7 +138,8 @@ class GameMemory:
 
 def _network_key(state: CityState) -> tuple:
     return (state.conn.tobytes(), state.pending.tobytes(),
-            tuple((b.id, b.color, b.cell, b.access) for b in state.buildings))
+            tuple((b.id, b.color, b.cell, b.access) for b in state.buildings),
+            tuple((m.start, m.end, m.pending) for m in state.motorways))  # gp-9: motorways join networks
 
 
 def _popcount(mask: int) -> int:

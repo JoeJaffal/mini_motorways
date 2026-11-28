@@ -88,6 +88,7 @@ def make_obs(
     vehicles: Iterable[dict] = (),
     roundabouts: Iterable[tuple[Cell, Iterable[Cell]]] = (),
     motorways: Iterable[tuple[Cell, Cell]] = (),
+    pending_motorways: Iterable[int] = (),
 ) -> dict:
     """A full observation dict.
 
@@ -156,7 +157,8 @@ def make_obs(
         "playableXMin": x0, "playableYMin": y0, "playableXMax": x1, "playableYMax": y1,
         # gp-9: the host's MotorwaySnapshot list (start, end); ends get infrastructure 1 only if a road is there
         "motorways": [
-            {"id": i, "number": i + 1, "start": _xy(*a), "end": _xy(*b), "pendingRemoval": False}
+            {"id": i, "number": i + 1, "start": _xy(*a), "end": _xy(*b),
+             "pendingRemoval": i in set(pending_motorways)}
             for i, (a, b) in enumerate(motorways)
         ],
     }

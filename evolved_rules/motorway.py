@@ -38,19 +38,45 @@ def _end_ok(state: CityState, c: Cell) -> bool:
             and c not in state.motorway_ends(retired=True))
 
 
+def _free_side(state: CityState, c: Cell) -> bool:
+    """The end tile keeps a free direction for its ramp (ChooseRampDirections): fewer than 8 links."""
+    return bin(int(state.conn[c[1], c[0]])).count("1") < 8
+
+
 def _side(state: CityState, house) -> tuple[Cell, bool] | None:
-    """End A for `house` and whether a draw house -> A is still needed."""
+    """End A for `house` and whether a draw house -> A is still needed.
+
+    A linked house uses its driveway cell. An unlinked one tries its native driveway side first (review I4: no
+    needless turn), then the other orthogonal sides in DIRS order, never a diagonal (review I1: a diagonal draw can
+    be accepted without linking, across an existing opposite diagonal)."""
     if int(state.conn[house.cell[1], house.cell[0]]) != 0:
         a = house.outside[0]
-        return (a, not _linked(state, house.cell, a)) if _end_ok(state, a) else None
-    for dx, dy in DIRS:  # SetHouseDriveway's rules are a subset of _end_ok's
-        a = (house.cell[0] + dx, house.cell[1] + dy)
-        if _end_ok(state, a) and int(state.infra[a[1], a[0]]) == 0 and not _water(state, a):
+        return (a, not _linked(state, house.cell, a)) if _end_ok(state, a) and _free_side(state, a) else None
+    sides = [house.outside[0]] + [(house.cell[0] + dx, house.cell[1] + dy) for dx, dy in DIRS if dx == 0 or dy == 0]
+    for a in sides:  # SetHouseDriveway's rules are a subset of _end_ok's
+        if (abs(a[0] - house.cell[0]) + abs(a[1] - house.cell[1]) == 1 and _end_ok(state, a)
+                and int(state.infra[a[1], a[0]]) == 0 and not _water(state, a)):
             return a, True
     return None
 
 
-def _far_end(state: CityState, a: Cell, shops) -> Cell | None:
+def _sign_dir(a: Cell, b: Cell) -> int:
+    """TrafficWorld.Direction: the DIRS index of (sign dx, sign dy)."""
+    return DIRS.index(((b[0] > a[0]) - (b[0] < a[0]), (b[1] > a[1]) - (b[1] < a[1])))
+
+
+def _no_u_turn(state: CityState, house_cell: Cell, a: Cell, b: Cell) -> bool:
+    """Review I2: FindRoute drops a reversal at a cell with RoadDegree > 1, and the motorway counts. The motorway
+    step A -> B heads _sign_dir(A, B): it must not reverse the house -> A heading, and B needs a live link that does
+    not reverse it either (the return trip mirrors both checks)."""
+    d = _sign_dir(a, b)
+    if d == (_sign_dir(house_cell, a) + 4) % 8:
+        return False
+    back = (d + 4) % 8
+    return any(_linked(state, b, (b[0] + dx, b[1] + dy)) and i != back for i, (dx, dy) in enumerate(DIRS))
+
+
+def _far_end(state: CityState, house_cell: Cell, a: Cell, shops) -> Cell | None:
     """The plain road cell nearest to A (Chebyshev, then (y, x)) on a target shop's network, >= 2 tiles from A, not a
     doorstep and with a free side for its ramp (fewer than 8 links)."""
     steps = {o for s in state.shops() for o in s.outside}
@@ -61,10 +87,10 @@ def _far_end(state: CityState, a: Cell, shops) -> Cell | None:
                 x, y = c
                 if int(state.infra[y, x]) != 1 or c in steps or _building(state, c) or not _end_ok(state, c):
                     continue
-                if bin(int(state.conn[y, x])).count("1") >= 8:
+                if not _free_side(state, c):
                     continue
                 d = max(abs(c[0] - a[0]), abs(c[1] - a[1]))
-                if d < 2:
+                if d < 2 or not _no_u_turn(state, house_cell, a, c):
                     continue
                 key = (d, y, x)
                 if best is None or key < best[0]:
@@ -81,7 +107,7 @@ def motorway_candidates(state: CityState) -> list[MotorwayCandidate]:
         if side is None:
             continue
         a, draw = side
-        b = _far_end(state, a, [s for s in shops if s.color == house.color])
+        b = _far_end(state, house.cell, a, [s for s in shops if s.color == house.color])
         if b is None:
             continue
         routes = route_candidates(state, house, shops)

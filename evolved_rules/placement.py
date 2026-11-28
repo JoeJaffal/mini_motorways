@@ -92,7 +92,8 @@ def cars_near(state: CityState, footprint: tuple[Cell, ...]) -> tuple[Car, ...]:
 def _light_cells(state: CityState) -> list[Cell]:
     """Playable ordinary road tiles, not pending removal, with at least three live links, row by row."""
     cells = [(int(x), int(y)) for y, x in np.argwhere(state.infra == 1)]
-    return [c for c in cells if state.playable(c) and link_degree(state, c) >= 3]
+    ends = state.motorway_ends(retired=True) if state.motorways else frozenset()  # gp-9: the host rejects a light there
+    return [c for c in cells if state.playable(c) and link_degree(state, c) >= 3 and c not in ends]
 
 
 def _plus_all(g: np.ndarray) -> np.ndarray:
@@ -112,6 +113,8 @@ def _roundabout_centres(state: CityState) -> list[Cell]:
     clear[max(y0, 0):min(y1, H), max(x0, 0):min(x1, W)] = True
     clear &= ((state.terrain != 1) & (state.terrain != 2) & (state.kinds == 0)
               & (state.infra != 3) & (state.infra != 4) & (state.pending != 1))
+    for ex, ey in (state.motorway_ends(retired=True) if state.motorways else ()):
+        clear[ey, ex] = False  # gp-9: the host rejects a roundabout whose footprint holds a motorway end
     outside = np.zeros((H, W), dtype=bool)
     for b in state.buildings:
         for ox, oy in b.outside:
