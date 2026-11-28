@@ -652,6 +652,10 @@ class TreePolicy:
         self.turns = bool(flags is not None and flags.turns)
         # a remove tree that is one constant <= 0 can never remove: skip the removal step (and its cost) then
         self.removes = self.trees >= 4 and not _never_positive(exprs[3])
+        # gp-9: a remove tree that reads a stub term also gets the stub candidates (older remove trees never do, so
+        # their games are unchanged)
+        self.stub_removal = self.removes and any(t in exprs[3].replace("(", " ").replace(")", " ").replace(",", " ").split()
+                                                 for t in REMOVAL_TERMS9)
         # gp-3: also offer clean routes; default on for a 4- or 5-tree text, off (plays exactly as before) for 3 trees.
         # gp-7: a flags trailer says it instead (clean=0|1).
         default_clean = bool(flags.clean) if flags is not None else self.trees >= 4

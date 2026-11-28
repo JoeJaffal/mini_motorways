@@ -775,13 +775,38 @@ def keeps_connections(state: CityState, cell: Cell, need: list | None = None) ->
     )
 
 
-def removal_candidates(state: CityState) -> list[RemovalCandidate]:
+def _live_links(state: CityState, c: Cell) -> list[Cell]:
+    """The neighbours c has a live link to (candidates._linked)."""
+    return [(c[0] + dx, c[1] + dy) for dx, dy in DIRS if _linked(state, c, (c[0] + dx, c[1] + dy))]
+
+
+def _refund(state: CityState, c: Cell) -> int:
+    """gp-9: road stock that removing plain road tile c refunds once its cars clear: its paid links (a link to a
+    building cell is free, TrafficWorld.Unlink refunds only paid connections)."""
+    return sum(1 for n in _live_links(state, c) if not _building(state, n))
+
+
+def _is_stub(state: CityState, c: Cell, step_cells: set[Cell]) -> bool:
+    """gp-9 (design 6.2b): a dead end: a plain road tile (infra 1, no building, not pending) with exactly one live
+    link, not to a building cell, that is not a shop doorstep."""
+    x, y = c
+    if c in step_cells or int(state.infra[y, x]) != 1 or int(state.pending[y, x]) == 1 or int(state.kinds[y, x]) != 0:
+        return False
+    links = _live_links(state, c)
+    return len(links) == 1 and not _building(state, links[0])
+
+
+def removal_candidates(state: CityState, stubs: bool = False) -> list[RemovalCandidate]:
     """Plain road tiles near a shop doorstep that feed a junction there, and whose removal keeps every
     connection (keeps_connections). In (y, x) order.
 
     A tile qualifies if it lies within NEAR_SHOP_RADIUS of a doorstep, is not itself a doorstep, carries a plain
     road (infra 1: not a bridge, roundabout or traffic light) and is not pending removal, and either is a
     junction (>= 3 links) or is linked to a doorstep with >= 3 links.
+
+    gp-9, stubs=True: every dead-end tile (_is_stub) anywhere on the map whose removal keeps every connection is
+    also a candidate (appended after the gp-3 ones, in (y, x) order), and every candidate that is a dead end is
+    marked stub. Each candidate carries its refund. With stubs False the list is exactly gp-3's (plus refunds).
     """
     shops = state.shops()
     steps = [(o, s) for s in shops for o in s.outside if _in_grid(o)]
@@ -807,5 +832,23 @@ def removal_candidates(state: CityState) -> list[RemovalCandidate]:
         if not keeps_connections(state, c, need):
             continue
         out.append(RemovalCandidate(cell=c, shop_id=s.id, dist=max(abs(o[0] - x), abs(o[1] - y)), degree=degree,
-                                    links_doorstep=feeds, doorstep_degree=link_degree(state, o)))
+                                    links_doorstep=feeds, doorstep_degree=link_degree(state, o),
+                                    stub=stubs and _is_stub(state, c, step_cells), refund=_refund(state, c)))
+    if stubs:
+        have = {rc.cell for rc in out}
+        H, W = state.conn.shape
+        for y in range(H):
+            for x in range(W):
+                c = (x, y)
+                if c in have or not _is_stub(state, c, step_cells):
+                    continue
+                if need is None:
+                    need = _pairs_to_keep(state)
+                if not keeps_connections(state, c, need):
+                    continue
+                o, s = min(steps, key=lambda p: (max(abs(p[0][0] - x), abs(p[0][1] - y)), p[1].id))
+                out.append(RemovalCandidate(cell=c, shop_id=s.id, dist=max(abs(o[0] - x), abs(o[1] - y)),
+                                            degree=link_degree(state, c), links_doorstep=False,
+                                            doorstep_degree=link_degree(state, o), stub=True,
+                                            refund=_refund(state, c)))
     return out

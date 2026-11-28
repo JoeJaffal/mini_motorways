@@ -90,3 +90,64 @@ def test_space_json_round_trips_the_new_flags():
     s2 = _space_with(space, removes=True, turns=True)
     back = linear.Space.from_json(s2.to_json())
     assert back.removes and back.turns and back == s2
+
+
+# --- Task 2: stub removal candidates --------------------------------------------------------------------------
+
+from evolved_rules.candidates import keeps_connections, removal_candidates  # noqa: E402
+from evolved_rules.features import GameMemory, removal_features  # noqa: E402
+from evolved_rules.state import parse_observation  # noqa: E402
+from evolved_rules.tests.helpers import house, make_obs  # noqa: E402
+from evolved_rules.tests.test_features import _links, _merge, _row, _shop  # noqa: E402
+
+E = 0
+# gp-3's fixture (test_gp3.ROADS): red house 1 drives east along row 11 to shop 5's doorstep (29, 11), plus a loop
+# and the near-shop stub (29, 12). gp-9 adds a 3-tile spur (24, 12)-(24, 14) off the row, far from the shop, and a
+# blue house 2 (no blue shop) whose driveway tile (11, 20) is a dead end linked to the house.
+ROADS9 = _merge(_links(*_row(19, 30, 11)), _links((28, 11), (28, 10), (29, 10), (29, 11)),
+                _links((29, 12), (29, 11)), _links((24, 11), (24, 12), (24, 13), (24, 14)),
+                _links((10, 20), (11, 20)))
+
+
+def _state9():
+    return parse_observation(make_obs(buildings=[_shop(5, 0, 30, 10), house(1, 0, 19, 11, E), house(2, 1, 10, 20, E)],
+                                      roads=ROADS9))
+
+
+def test_dead_end_stub_is_a_candidate_with_its_refund():
+    s = _state9()
+    by_cell = {rc.cell: rc for rc in removal_candidates(s, stubs=True)}
+    rc = by_cell[(24, 14)]
+    assert rc.stub and rc.refund == 1
+    assert (24, 13) not in by_cell  # not a dead end
+    f = removal_features(s, rc, GameMemory())
+    assert f["rm_is_stub"] == 1.0 and f["rm_refund"] == 1.0
+    assert by_cell[(29, 12)].stub  # gp-3's near-shop stub is a dead end too
+
+
+def test_a_tile_linked_to_a_house_is_never_a_stub():
+    s = _state9()
+    assert (11, 20) not in {rc.cell for rc in removal_candidates(s, stubs=True)}
+
+
+def test_stubs_off_keeps_gp3_candidates_exactly():
+    s = _state9()
+    old = removal_candidates(s)
+    assert [rc.cell for rc in old] == [(29, 10), (29, 12)]
+    assert old == removal_candidates(s, stubs=False)
+    assert not any(rc.stub for rc in old)
+
+
+def test_stub_removal_never_disconnects():
+    s = _state9()
+    for rc in removal_candidates(s, stubs=True):
+        assert keeps_connections(s, rc.cell)
+
+
+def test_only_remove_trees_reading_stub_terms_get_stubs():
+    space, x = _cma8()
+    x = list(x)
+    x[linear.INDEX["rm.bias"]] = -5.0
+    assert gp.TreePolicy(linear.text_from_x(x, _space_with(space, removes=True))).stub_removal
+    gp3 = gp.with_remove(gp.HAND_TEXT, "sub(rm_degree, 0.25)")
+    assert gp.TreePolicy(gp3).removes and not gp.TreePolicy(gp3).stub_removal

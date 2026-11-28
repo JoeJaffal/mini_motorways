@@ -180,13 +180,14 @@ def _remove_one(session: GameSession, policy: Policy, memory, merge: bool) -> No
     re-planned at the next decision). Ties keep the earliest candidate in removal_candidates' (y, x) order; a
     non-finite score never removes anything.
     """
+    stubs = bool(getattr(policy, "stub_removal", False))  # gp-9: only remove trees that read the stub terms
     for _ in range(MAX_REMOVALS_PER_DECISION):
         if session.done:
             return
         state = session.state
         g = global_features(state, memory) if merge else {}
         best = None
-        for rc in removal_candidates(state):
+        for rc in removal_candidates(state, stubs=stubs):
             score = float(policy.remove({**removal_features(state, rc, memory), **g}))
             if math.isfinite(score) and score > 0 and (best is None or score > best[0]):
                 best = (score, rc)
