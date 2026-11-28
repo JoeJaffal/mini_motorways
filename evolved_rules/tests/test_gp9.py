@@ -215,3 +215,37 @@ def test_an_unlinked_house_gets_no_turn_route():
                                    roads=_links(*_row(22, 30, 11))))
     shop5 = next(b for b in s.buildings if b.id == 5)
     assert not [c for c in route_candidates(s, _house(s), (shop5,), turns=True) if c.kind == "turn"]
+
+
+# --- Task 4: parcel race ---------------------------------------------------------------------------------------
+
+from evolved_rules.candidates import split_strokes, RouteCandidate  # noqa: E402
+from evolved_rules.executor import execute_route  # noqa: E402
+
+RACE_PATH = tuple((x, 11) for x in range(19, 25)) + ((24, 12), (24, 13), (24, 14))
+
+
+class _RaceSession:
+    """Accepts every command; after the first one a house has spawned on (24, 13), the second stroke's path."""
+
+    def __init__(self):
+        b = [_shop(5, 0, 30, 10), house(1, 0, 19, 11, E)]
+        self.state = parse_observation(make_obs(buildings=b))
+        self.after = parse_observation(make_obs(buildings=b + [house(3, 2, 24, 13, E)],
+                                                roads=_links(*RACE_PATH[:6])))
+        self.done, self.sent = False, []
+
+    def command(self, request):
+        self.sent.append(request)
+        self.state = self.after
+        return True, self.state
+
+
+def test_a_route_stops_when_a_building_spawned_on_its_next_stroke():
+    strokes = split_strokes(RACE_PATH)
+    assert len(strokes) == 2
+    cand = RouteCandidate(kind="attach", house_id=1, shop_ids=(5,), path=RACE_PATH, tiles_needed=8,
+                          bridges_needed=0, turns=1, new_junctions=0, shared_cells=0, strokes=strokes)
+    sess = _RaceSession()
+    assert execute_route(sess, cand) is False
+    assert len(sess.sent) == 1

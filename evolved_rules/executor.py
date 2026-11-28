@@ -1,7 +1,7 @@
 """Execute a route candidate on a GameSession, one draw stroke at a time."""
 from __future__ import annotations
 
-from .candidates import RouteCandidate, Stroke, crossings, road_cost
+from .candidates import RouteCandidate, Stroke, _building, crossings, road_cost
 from .placement import PlacementCandidate
 from .session import GameSession
 from .state import DIRS, Cell, CityState, _in_grid
@@ -39,7 +39,9 @@ def execute_route(session: GameSession, cand: RouteCandidate) -> bool:
     """Send cand.strokes in order; True if the candidate's house ends up connected to a same-colour shop.
 
     Stops early (never retries; the next decision re-plans) when the game is over, when the road or bridge
-    stock cannot pay for the next stroke, or when a stroke leaves any of its steps unlinked.
+    stock cannot pay for the next stroke, when a stroke leaves any of its steps unlinked, or (gp-9) when a
+    building has spawned on the next stroke's cells since the route was planned (the host would reject the draw:
+    "Building parcel; use its driveway"). A stroke's first cell may be a building: the route's own house.
     """
     for stroke in cand.strokes:
         if session.done:
@@ -49,6 +51,8 @@ def execute_route(session: GameSession, cand: RouteCandidate) -> bool:
         bridge_stock = state.inventory[1] if len(state.inventory) > 1 else 0
         if _new_tiles(state, cells) > state.inventory[0] or _new_spans(state, cells) > bridge_stock:
             break
+        if any(_building(state, c) for c in cells[1:]):
+            break  # gp-9: the parcel race
         _, state = session.command(stroke.request())
         if not all(_linked(state, a, b) for a, b in zip(cells, cells[1:])):
             break
