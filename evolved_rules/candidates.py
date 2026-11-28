@@ -725,6 +725,8 @@ class RemovalCandidate:
     degree: int
     links_doorstep: bool
     doorstep_degree: int
+    stub: bool = False  # gp-9: a dead-end tile (removal_candidates(stubs=True))
+    refund: int = 0  # gp-9: road stock its removal refunds (its paid links)
 
 
 def _labels_without(state: CityState, starts: list[Cell], blocked: Cell) -> dict[Cell, int]:

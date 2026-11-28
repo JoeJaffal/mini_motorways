@@ -79,12 +79,16 @@ PLACEMENT_TERMS = ("pl_is_light", "pl_is_roundabout", "pl_degree", "pl_doorstep"
 # gp-7 (plan 2026-11-14 section 3.1): three more priority terms, read only by texts with a `planner:` trailer
 # (moves=v7). The v6 term tuples and psets above stay unchanged, so tune_cmaes still imports with DIM 81.
 V7_CANDIDATE_TERMS = ("is_evo", "pair_connected", "tiles_saved")
+# gp-9 (plan 2026-11-28-gp9-design.md 6.1, 6.2): the driveway-turn priority term (read by v7 texts; 0 for every
+# route but a turn route) and two removal terms (stub tiles and the road stock their removal refunds)
+V9_CANDIDATE_TERMS = ("driveway_turn",)
+REMOVAL_TERMS9 = ("rm_is_stub", "rm_refund")
 
 PRIORITY_TERMS = CANDIDATE_TERMS + GLOBAL_TERMS
-PRIORITY7_TERMS = PRIORITY_TERMS + V7_CANDIDATE_TERMS
+PRIORITY7_TERMS = PRIORITY_TERMS + V7_CANDIDATE_TERMS + V9_CANDIDATE_TERMS
 HOLD_TERMS = GLOBAL_TERMS
 UPGRADE_TERMS = OFFER_TERMS + GLOBAL_TERMS
-REMOVE_TERMS = REMOVAL_TERMS + GLOBAL_TERMS
+REMOVE_TERMS = REMOVAL_TERMS + REMOVAL_TERMS9 + GLOBAL_TERMS
 PLACE_TERMS = PLACEMENT_TERMS + GLOBAL_TERMS
 
 TILES = PINS = COUNT = 64  # tiles, stock, pins, pin rates and counts
@@ -122,6 +126,8 @@ _ALL_SCALES: dict[str, int] = {
     "pl_placed": COUNT,  # gp-8: this kind's placements so far in the game
     # gp-7 priority terms (moves=v7)
     "is_evo": FLAG, "pair_connected": FLAG, "tiles_saved": TILES,
+    # gp-9
+    "driveway_turn": FLAG, "rm_is_stub": FLAG, "rm_refund": DEGREE,
 }
 SCALE: dict[str, int] = {k: v for k, v in _ALL_SCALES.items() if k not in DROPPED_TERMS}
 
@@ -382,7 +388,7 @@ def _parse_tree(expr: str, index: int, v7: bool = False, pset=None, name=None) -
 # A text without trailers canonicalises byte-identically to before gp-7. The planner line turns on moves=v7 (the
 # evolvable planner, agent._build_routes) and the v7 priority terms; its floats are written with repr.
 
-FLAG_NAMES = ("clean", "lights", "roundabouts")
+FLAG_NAMES = ("clean", "lights", "roundabouts", "turns")  # gp-9: turns (written only when 1)
 COST_FIELDS = ("w_paid", "w_reuse", "w_step", "w_jn", "w_jl", "w_ns", "w_for", "w_car", "w_stop", "w_qstop")
 TARGET_FIELDS = ("b_t", "w_con", "w_det", "w_dem", "w_over", "w_ttmpl", "n_t")
 MAX_TARGET_PAIRS = 6  # M_eff = clip(floor(n_t), 0, MAX_TARGET_PAIRS)
@@ -391,8 +397,8 @@ MAX_TARGET_PAIRS = 6  # M_eff = clip(floor(n_t), 0, MAX_TARGET_PAIRS)
 class Flags(tuple):
     """(clean, lights, roundabouts), each 0 or 1: what the policy may do, in place of the tree-count defaults."""
 
-    def __new__(cls, clean: int = 0, lights: int = 0, roundabouts: int = 0):
-        vals = (clean, lights, roundabouts)
+    def __new__(cls, clean: int = 0, lights: int = 0, roundabouts: int = 0, turns: int = 0):
+        vals = (clean, lights, roundabouts, turns)
         if any(v not in (0, 1) or isinstance(v, bool) for v in vals):
             raise ValueError(f"flags are 0 or 1, got {vals}")
         return super().__new__(cls, vals)
@@ -403,9 +409,12 @@ class Flags(tuple):
     clean = property(lambda self: self[0])
     lights = property(lambda self: self[1])
     roundabouts = property(lambda self: self[2])
+    turns = property(lambda self: self[3])  # gp-9: driveway turn routes
 
     def text(self) -> str:
-        return "flags: " + " ".join(f"{n}={v}" for n, v in zip(FLAG_NAMES, self))
+        # gp-9: turns=0 is not written, so every older text keeps its exact flags line (and hash)
+        vals = tuple(self) if self.turns else tuple(self)[:3]
+        return "flags: " + " ".join(f"{n}={v}" for n, v in zip(FLAG_NAMES, vals))
 
 
 class Planner(tuple):
@@ -461,16 +470,17 @@ def _finite(v, what: str) -> float:
     return x + 0.0  # never -0.0: one text per value
 
 
-_FLAGS_RE = re.compile(r"^flags:\s*clean=(\S+)\s+lights=(\S+)\s+roundabouts=(\S+)$")
+_FLAGS_RE = re.compile(r"^flags:\s*clean=(\S+)\s+lights=(\S+)\s+roundabouts=(\S+)(?:\s+turns=(\S+))?$")
 _PLANNER_RE = re.compile(r"^planner:\s*cost=([^;]*);\s*target=([^;]*);\s*theta=([^;\s]+)"
                          r"(?:;\s*cslot=([^;]+?))?(?:;\s*tslot=([^;]+?))?\s*$")
 
 
 def _parse_flags(line: str) -> Flags:
     m = _FLAGS_RE.match(line)
-    if not m or any(g not in ("0", "1") for g in m.groups()):
-        raise ValueError(f"bad flags line {line!r} (expected 'flags: clean=0|1 lights=0|1 roundabouts=0|1')")
-    return Flags(*(int(g) for g in m.groups()))
+    if not m or any(g not in ("0", "1") for g in m.groups() if g is not None) or m.group(4) == "0":
+        raise ValueError(f"bad flags line {line!r} (expected 'flags: clean=0|1 lights=0|1 roundabouts=0|1"
+                         f"[ turns=1]')")
+    return Flags(*(int(g) for g in m.groups() if g is not None))
 
 
 def _floats(s: str, what: str) -> tuple[float, ...]:
@@ -638,6 +648,8 @@ class TreePolicy:
         # gp-7: a planner trailer turns on the evolvable planner (agent._build_routes) and the v7 priority terms
         self.v7 = planner is not None
         self.moves = "v7" if self.v7 else "v6"
+        # gp-9: driveway turn routes (agent._build_routes_v7 passes it to route_candidates)
+        self.turns = bool(flags is not None and flags.turns)
         # a remove tree that is one constant <= 0 can never remove: skip the removal step (and its cost) then
         self.removes = self.trees >= 4 and not _never_positive(exprs[3])
         # gp-3: also offer clean routes; default on for a 4- or 5-tree text, off (plays exactly as before) for 3 trees.

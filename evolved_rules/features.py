@@ -501,6 +501,9 @@ def removal_features(state: CityState, rc: RemovalCandidate, memory: GameMemory 
         "rm_shop_heading": float(heading),
         "rm_shop_stuck": float(stuck),
         "rm_shop_unassigned": float(shop.demand - shop.reserved) if shop is not None else 0.0,
+        # gp-9: a dead-end stub tile, and the road stock its removal refunds (candidates.removal_candidates)
+        "rm_is_stub": 1.0 if rc.stub else 0.0,
+        "rm_refund": float(rc.refund),
     }
 
 

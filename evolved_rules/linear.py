@@ -53,13 +53,17 @@ LAYOUT: tuple[tuple[str, str], ...] = (
     + (("template", f"place.{PLACE_TEMPLATE[0]}*{PLACE_TEMPLATE[1]}"), ("template", "cost.w_qstop"),
        ("template", "target.w_ttmpl"))
     + tuple(("slot", f"slot{k}") for k in range(N_SLOTS))
+    # gp-9 (appended, so every gp-8 coordinate keeps its index): the remove head (bias + the gp-3 removal terms + the
+    # gp-9 stub terms; written only with Space.removes) and the driveway-turn priority weight (only with Space.turns)
+    + (("remove", "rm.bias"),) + tuple(("remove", f"rm.{t}") for t in gp.REMOVAL_TERMS + gp.REMOVAL_TERMS9)
+    + (("turn", "priority.driveway_turn"),)
 )
 DIM = len(LAYOUT)
 INDEX = {name: i for i, (_, name) in enumerate(LAYOUT)}
 GROUPS = tuple(g for g, _ in LAYOUT)
 # coordinates whose scale is always 1 (plan 3.3): biases, n_t, the cost-head weights and the slots
 UNIT_SCALE = frozenset(i for i, (g, n) in enumerate(LAYOUT)
-                       if g in ("cost", "slot") or n in ("hold.bias", "bias", "round.bias", "b_t", "n_t"))
+                       if g in ("cost", "slot") or n in ("hold.bias", "bias", "round.bias", "b_t", "n_t", "rm.bias"))
 
 SEPARATED_COST = {"w_paid": 1.0, "w_reuse": 0.15, "w_step": 0.05, "w_jn": 0.5, "w_jl": 0.0, "w_ns": 0.0,
                   "w_for": 3.0, "w_car": 0.0, "w_stop": 0.0}
@@ -82,6 +86,8 @@ class Space:
     # gp-7-lite (gp7-v2): slot trees (priority over PRIORITY7 terms, hold over HOLD terms, cost over
     # gp.COST_SLOT_TERMS, target over gp.TARGET_SLOT_TERMS); a slot acts only with its tree set and mask 1
     slot_trees: tuple = (None,) * N_SLOTS
+    removes: bool = False  # gp-9: the remove head (remove group); off = "remove: -1.0" as in gp-8
+    turns: bool = False  # gp-9: driveway turn routes and their priority weight; off = no turns flag
     l_weights: dict = field(default=None, compare=False)
 
     def __post_init__(self):
@@ -93,19 +99,33 @@ class Space:
 
     def to_json(self) -> dict:
         return {"l_text": self.l_text, "scales": list(self.scales), "theta": self.theta, "lights": self.lights,
-                "roundabouts": self.roundabouts, "masks": list(self.masks), "slot_trees": list(self.slot_trees), "layout": [list(x) for x in LAYOUT]}
+                "roundabouts": self.roundabouts, "masks": list(self.masks), "slot_trees": list(self.slot_trees),
+                "removes": self.removes, "turns": self.turns, "layout": [list(x) for x in LAYOUT]}
 
     @classmethod
     def from_json(cls, d: dict) -> "Space":
-        if [tuple(x) for x in d.get("layout", LAYOUT)] != list(LAYOUT):
-            raise ValueError("space.json layout differs from linear.LAYOUT")
-        return cls(l_text=d["l_text"], scales=tuple(d["scales"]), theta=float(d["theta"]), lights=bool(d["lights"]),
+        """gp-9: a layout that is a prefix of LAYOUT (a gp-8 space) loads with the missing coordinates at scale 1;
+        such a space has removes and turns off, so its texts are unchanged (pad its x with pad_x)."""
+        layout = [tuple(x) for x in d.get("layout", LAYOUT)]
+        if layout != list(LAYOUT[:len(layout)]) or len(d["scales"]) != len(layout):
+            raise ValueError("space.json layout is not a prefix of linear.LAYOUT")
+        scales = tuple(d["scales"]) + (1.0,) * (DIM - len(layout))
+        return cls(l_text=d["l_text"], scales=scales, theta=float(d["theta"]), lights=bool(d["lights"]),
                    roundabouts=bool(d.get("roundabouts", False)), masks=tuple(d.get("masks", [0.0] * N_SLOTS)),
-                   slot_trees=tuple(d.get("slot_trees", [None] * N_SLOTS)))
+                   slot_trees=tuple(d.get("slot_trees", [None] * N_SLOTS)), removes=bool(d.get("removes", False)),
+                   turns=bool(d.get("turns", False)))
 
     @classmethod
     def load(cls, path: Path) -> "Space":
         return cls.from_json(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def pad_x(x) -> list[float]:
+    """gp-9: an x of an older (prefix) layout, padded with 0.0 to DIM."""
+    x = [float(v) for v in x]
+    if len(x) > DIM:
+        raise ValueError(f"x has {len(x)} entries, more than DIM {DIM}")
+    return x + [0.0] * (DIM - len(x))
 
 
 def weights(x, space: Space) -> dict[str, float]:
@@ -131,6 +151,8 @@ def text_from_x(x, space: Space) -> str:
         pri.append(f"mul({v!r}, {t})")
     extras = [f"mul({w[t]!r}, {t})" for t in gp.V7_CANDIDATE_TERMS]
     extras += [f"mul({w[f'priority.{a}*{b}']!r}, mul({a}, {b}))" for a, b in PRIORITY_TEMPLATES]
+    if space.turns:  # gp-9
+        extras.append(f"mul({w['priority.driveway_turn']!r}, {gp.V9_CANDIDATE_TERMS[0]})")
     sw = [snap(float(x[INDEX[f"slot{k}"]]) * space.scales[INDEX[f"slot{k}"]] * space.masks[k]) for k in range(N_SLOTS)]
     live = [space.masks[k] != 0 and space.slot_trees[k] is not None for k in range(N_SLOTS)]
     if live[0]:
@@ -148,6 +170,10 @@ def text_from_x(x, space: Space) -> str:
     if live[1]:
         hold_text = f"add({hold_text}, mul({sw[1]!r}, {space.slot_trees[1]}))"
     lines = [f"priority: {priority}", f"hold: {hold_text}", f"upgrade: {_balanced(upg)}"]
+    remove = gp.NEVER_REMOVE
+    if space.removes:  # gp-9: the remove head
+        remove = _balanced([repr(w["rm.bias"])] + [f"mul({w[f'rm.{t}']!r}, {t})"
+                                                   for t in gp.REMOVAL_TERMS + gp.REMOVAL_TERMS9])
     if space.lights or space.roundabouts:
         a, b = PLACE_TEMPLATE
         items = [repr(w["bias"])] + [f"mul({w[t]!r}, {t})" for t in LIGHT_TERMS]
@@ -155,8 +181,10 @@ def text_from_x(x, space: Space) -> str:
         ritems = [repr(w["round.bias"])] + [f"mul({w[f'round.{t}']!r}, {t})" for t in LIGHT_TERMS]
         rnd = f"if_gt(pl_is_roundabout, 0.5, {_balanced(ritems)}, -1.0)" if space.roundabouts else "-1.0"
         place = f"if_gt(pl_is_light, 0.5, {_balanced(items)}, {rnd})" if space.lights else rnd
-        lines += [f"remove: {gp.NEVER_REMOVE}", f"place: {place}"]
-    lines.append(f"flags: clean=0 lights={int(space.lights)} roundabouts={int(space.roundabouts)}")
+        lines += [f"remove: {remove}", f"place: {place}"]
+    elif space.removes:
+        lines.append(f"remove: {remove}")
+    lines.append(gp.Flags(0, int(space.lights), int(space.roundabouts), int(space.turns)).text())
     cost = [w[f] for f in gp.COST_FIELDS if f != "w_qstop"] + [w["cost.w_qstop"]]
     target = [w[f] for f in ("b_t", "w_con", "w_det", "w_dem", "w_over")] + [w["target.w_ttmpl"], w["n_t"]]
     cslot = f"mul({sw[2]!r}, {space.slot_trees[2]})" if live[2] else None
