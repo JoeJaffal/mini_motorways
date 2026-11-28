@@ -115,6 +115,7 @@ class GameMemory:
         self.turns_built = 0  # turn routes executed (their first draw turns a linked house's driveway)
         self.removed: dict[str, int] = {}  # removal commands sent, "stub" or "junction"
         self.offers_by_type: dict[int, int] = {}  # offers taken, by item type (2 = motorway)
+        self.race_stops = 0  # routes stopped because a building spawned on the next stroke (executor)
         self._net_key: tuple | None = None
         self._net: _Network | None = None
         self._state: CityState | None = None

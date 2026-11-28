@@ -406,6 +406,7 @@ class GameResult:
     motorway_offers_taken: int = 0  # upgrade offers of type 2 taken
     motorway_stock_end: int = 0  # motorways in stock at the end (never used: the agent cannot build them yet)
     bridges_built: int = 0  # bridge tiles on the map at the end (information only)
+    race_stops: int = 0  # routes the parcel-race check stopped (they would have sent a rejected draw before gp-9)
 
     def summary(self) -> dict:
         """Every field except the recording (JSON-ready)."""
@@ -474,4 +475,5 @@ def play_game(host: Host, seed: int, policy: Policy, cap_s: float = 3600.0, reco
         motorway_offers_taken=session.memory.offers_by_type.get(2, 0),
         motorway_stock_end=int(state.inventory[2]) if len(state.inventory) > 2 else 0,
         bridges_built=int((state.infra == 2).sum()),
+        race_stops=session.memory.race_stops,
     )

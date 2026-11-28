@@ -55,7 +55,7 @@ def _job(args):
             # gp-9 integrity counts (agent.GameResult)
             "driveway_turns": r.driveway_turns, "removals_stub": r.removals_stub,
             "removals_junction": r.removals_junction, "motorway_offers_taken": r.motorway_offers_taken,
-            "motorway_stock_end": r.motorway_stock_end, "bridges_built": r.bridges_built,
+            "motorway_stock_end": r.motorway_stock_end, "bridges_built": r.bridges_built, "race_stops": r.race_stops,
             "action_counts": r.action_counts}
 
 

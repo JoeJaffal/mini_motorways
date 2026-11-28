@@ -280,3 +280,28 @@ def test_game_result_has_the_gp9_counts():
     fields = set(GameResult.__dataclass_fields__)
     assert {"driveway_turns", "removals_stub", "removals_junction", "motorway_offers_taken",
             "motorway_stock_end", "bridges_built"} <= fields
+
+
+# --- review fixes ---------------------------------------------------------------------------------------------
+
+def test_shut_priority_equals_cstar_bitwise():
+    import random
+    cstar = gp.TreePolicy(_cstar())
+    x, space = x0_gp9.build(shut=True)
+    shut = gp.TreePolicy(linear.text_from_x(x, space))
+    rng = random.Random(9)
+    for _ in range(20000):
+        f = {t: rng.uniform(-2, 2) * gp.SCALE[t] for t in gp.PRIORITY7_TERMS}
+        f["driveway_turn"] = 0.0
+        assert shut.priority(f) == cstar.priority(f)
+
+
+def test_turn_routes_only_for_unconnected_houses():
+    # house 1 faces west onto (18, 11), which is now linked on to the shop's road: it is served, so no turn route
+    s = parse_observation(make_obs(buildings=[_shop(5, 0, 30, 10), house(1, 0, 19, 11, W_)],
+                                   roads=_merge(_links((19, 11), (18, 11), (18, 12), (19, 12), (20, 12), (21, 11)),
+                                                _links(*_row(21, 30, 11)))))
+    h = _house(s)
+    assert s.house_connected(h)
+    shop5 = next(b for b in s.buildings if b.id == 5)
+    assert not [c for c in route_candidates(s, h, (shop5,), turns=True) if c.kind == "turn"]

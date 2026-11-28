@@ -596,7 +596,9 @@ def route_candidates(
             if cand is not None:
                 out.append(cand)
     linked = int(state.conn[house.cell[1], house.cell[0]]) != 0
-    if turns and linked:  # gp-9: needs no `reachable` (a house stuck behind its driveway is the case it is for)
+    # gp-9: only a linked house that reaches no shop of its colour (review: a served house could flip-flop between
+    # shops, or be cut off if a later stroke stops after the turn); needs no `reachable` (the stuck house is the case)
+    if turns and linked and not state.house_connected(house):
         found = _astar(state, house, attach_targets, planned, planned_links, served, separated=False,
                        near_shop=near_shop, evo=evo, turn=True)
         if found is not None and found[0] not in seen and any(
@@ -859,11 +861,9 @@ def removal_candidates(state: CityState, stubs: bool = False) -> list[RemovalCan
         for y in range(H):
             for x in range(W):
                 c = (x, y)
+                # a dead end (one link, not to a building, not a doorstep) is on no house-to-shop path, so removing
+                # it always keeps every connection (review: the per-stub keeps_connections search was always True)
                 if c in have or not _is_stub(state, c, step_cells):
-                    continue
-                if need is None:
-                    need = _pairs_to_keep(state)
-                if not keeps_connections(state, c, need):
                     continue
                 o, s = min(steps, key=lambda p: (max(abs(p[0][0] - x), abs(p[0][1] - y)), p[1].id))
                 out.append(RemovalCandidate(cell=c, shop_id=s.id, dist=max(abs(o[0] - x), abs(o[1] - y)),

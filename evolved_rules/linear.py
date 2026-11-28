@@ -151,13 +151,13 @@ def text_from_x(x, space: Space) -> str:
         pri.append(f"mul({v!r}, {t})")
     extras = [f"mul({w[t]!r}, {t})" for t in gp.V7_CANDIDATE_TERMS]
     extras += [f"mul({w[f'priority.{a}*{b}']!r}, mul({a}, {b}))" for a, b in PRIORITY_TEMPLATES]
-    if space.turns:  # gp-9
-        extras.append(f"mul({w['priority.driveway_turn']!r}, {gp.V9_CANDIDATE_TERMS[0]})")
     sw = [snap(float(x[INDEX[f"slot{k}"]]) * space.scales[INDEX[f"slot{k}"]] * space.masks[k]) for k in range(N_SLOTS)]
     live = [space.masks[k] != 0 and space.slot_trees[k] is not None for k in range(N_SLOTS)]
     if live[0]:
         extras.append(f"mul({sw[0]!r}, {space.slot_trees[0]})")
     priority = f"add({_balanced(pri)}, {_balanced(extras)})"
+    if space.turns:  # gp-9: outside the gp-8 sum, so with driveway_turn 0 the priority is C*'s bit for bit (x + 0.0)
+        priority = f"add({priority}, mul({w['priority.driveway_turn']!r}, {gp.V9_CANDIDATE_TERMS[0]}))"
     hold = [repr(w["hold.bias"])]
     for t in gp.HOLD_TERMS:
         v = w[f"hold.{t}"] if f"hold.{t}" in w else snap(L["hold"][t])

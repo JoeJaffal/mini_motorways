@@ -52,6 +52,8 @@ def execute_route(session: GameSession, cand: RouteCandidate) -> bool:
         if _new_tiles(state, cells) > state.inventory[0] or _new_spans(state, cells) > bridge_stock:
             break
         if any(_building(state, c) for c in cells[1:]):
+            if getattr(session, "memory", None) is not None:
+                session.memory.race_stops += 1  # gp-9 game record
             break  # gp-9: the parcel race
         _, state = session.command(stroke.request())
         if not all(_linked(state, a, b) for a, b in zip(cells, cells[1:])):
