@@ -66,6 +66,7 @@ CODE_VERSION = "gp9-v2"  # gp9-v2: motorways read, crossed and built (place-tree
 DEFAULT_TIMEOUT_S = 3600.0  # seconds of awake wall clock per game (a suspend does not count); gp-6: was 900, a game on battery can take over 15 min
 KILL_TIMEOUT_S = 30.0
 POLL_S = 5.0  # the parent's longest single wait, so a suspend is seen within one poll of waking
+REMOTE_BASE = 1000  # gp-9: slot indices from here on are remote slots (evolved_rules.remote)
 MP_CONTEXT = ev.MP_CONTEXT  # spawn, as evaluate.py
 
 
@@ -251,7 +252,8 @@ class Engine:
     """
 
     def __init__(self, workers: int = 10, cap_s: float = ev.DEFAULT_CAP_S, cache_path: str | Path | None = None,
-                 *, timeout_s: float = DEFAULT_TIMEOUT_S, clock=None, randomness: str | None = None) -> None:
+                 *, timeout_s: float = DEFAULT_TIMEOUT_S, clock=None, randomness: str | None = None,
+                 listen: int | None = None) -> None:
         ev._check_cap(cap_s)
         if randomness is not None:  # gp-8: inherited by the spawned workers' hosts; part of every cache key
             os.environ[RANDOMNESS_ENV] = check_randomness(randomness)
@@ -264,6 +266,14 @@ class Engine:
         self.cache_path = Path(cache_path) if cache_path is not None else None
         self.games_played = self.cache_hits = self.retries = 0
         self._slots: list = []
+        # gp-9: remote slots (evolved_rules.remote): other machines dial in on `listen`; slot index -> RemoteSlot
+        self._remote: dict = {}
+        self._next_remote = REMOTE_BASE
+        self._listener = None
+        if listen is not None:
+            from . import remote
+            self._listener = remote.Listener(int(listen), os.environ.get(remote.TOKEN_ENV, ""), cache_version(),
+                                             remote._commit())
         self._cache: dict[tuple, dict] = {}
         self._torn_tail = False
         os.environ["PYTHONHASHSEED"] = "0"  # inherited by the spawned workers
@@ -406,7 +416,20 @@ class Engine:
             self._store(key, game)
         return summary
 
+    def _absorb_remote(self) -> list[int]:
+        """gp-9: register the remote slots that connected since the last call; returns their indices."""
+        if self._listener is None:
+            return []
+        out = []
+        for slot in self._listener.take_new():
+            self._remote[self._next_remote] = slot
+            out.append(self._next_remote)
+            self._next_remote += 1
+        return out
+
     def _slot(self, i: int):
+        if i >= REMOTE_BASE:
+            return self._remote[i]
         while len(self._slots) <= i:
             self._slots.append(None)
         if self._slots[i] is None:
@@ -414,6 +437,11 @@ class Engine:
         return self._slots[i]
 
     def _drop(self, i: int) -> None:
+        if i >= REMOTE_BASE:  # gp-9: a remote slot is closed for good (its worker reconnects as a new slot)
+            slot = self._remote.pop(i, None)
+            if slot is not None:
+                slot.shutdown()
+            return
         executor, self._slots[i] = self._slots[i], None
         if executor is not None:
             _kill_worker(executor)
@@ -432,11 +460,16 @@ class Engine:
         failures: dict[int, list[str]] = {}
         running: dict = {}  # future -> (slot, task index, deadline)
         free = deque(range(min(self.workers, len(tasks))))
+        # gp-9: remote slots play plain games only; a batch with any other kind of task stays local
+        use_remote = all(t[1] is _play_job for t in tasks)
+        if use_remote:
+            free.extend(i for i, s in sorted(self._remote.items()) if not s.dead)
 
         def fail(slot: int, i: int, why: str, replace: bool) -> None:
             if replace:
                 self._drop(slot)
-            free.append(slot)
+            if slot < REMOTE_BASE or slot in self._remote:
+                free.append(slot)
             failures.setdefault(i, []).append(why)
             label = tasks[i][0]
             if len(failures[i]) >= 2:
@@ -448,6 +481,8 @@ class Engine:
         last, waited = clock(), 0.0  # the previous pass's end and the wait it asked for
         try:
             while pending or running:
+                if use_remote:
+                    free.extend(self._absorb_remote())
                 while pending and free:
                     slot, i = free.popleft(), pending.popleft()
                     _, fn, args, timeout = tasks[i]
@@ -455,6 +490,9 @@ class Engine:
                         future = self._slot(slot).submit(fn, *args)
                     except BrokenExecutor:  # the idle worker died: replace it (no game was lost)
                         self._drop(slot)
+                        if slot >= REMOTE_BASE:  # gp-9: a closed remote slot is not replaced; requeue the game
+                            pending.appendleft(i)
+                            continue
                         future = self._slot(slot).submit(fn, *args)
                     running[future] = (slot, i, clock() + timeout)
                 nearest = min(deadline for _, _, deadline in running.values())
@@ -462,6 +500,15 @@ class Engine:
                 done, _ = wait(list(running), timeout=waited, return_when=FIRST_COMPLETED)
                 for future in sorted(done, key=lambda f: running[f][1]):  # task order: deterministic retries
                     slot, i, _ = running.pop(future)
+                    if slot >= REMOTE_BASE and future.exception() is not None:
+                        # gp-9: a remote fault never counts toward the twice-failed limit (a bad machine must not end
+                        # the run): the remote slot is closed and the game goes back to the front of the queue
+                        print(f"remote slot dropped ({future.exception()}); game requeued", file=sys.stderr,
+                              flush=True)
+                        self._drop(slot)
+                        self.retries += 1
+                        pending.appendleft(i)
+                        continue
                     try:
                         value = future.result()
                     except BrokenExecutor as e:
@@ -481,6 +528,11 @@ class Engine:
                 for future, (slot, i, deadline) in sorted(running.items(), key=lambda kv: kv[1][1]):
                     if deadline <= now and not future.done():
                         del running[future]
+                        if slot >= REMOTE_BASE:  # gp-9: as a remote fault above
+                            self._drop(slot)
+                            self.retries += 1
+                            pending.appendleft(i)
+                            continue
                         fail(slot, i, f"timed out after {tasks[i][3]:g} s wall clock", replace=True)
         except BaseException:
             try:
@@ -497,6 +549,11 @@ class Engine:
 
     def close(self) -> None:
         """Shut the workers down (each closes its host at exit). The engine can be used again afterwards."""
+        for i in list(self._remote):  # gp-9: remote slots and the listener
+            self._drop(i)
+        if self._listener is not None:
+            self._listener.close()
+            self._listener = None
         slots, self._slots = self._slots, []
         for executor in slots:
             if executor is not None:

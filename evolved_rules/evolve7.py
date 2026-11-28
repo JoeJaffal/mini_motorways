@@ -68,7 +68,7 @@ CUT_FRACTION = 0.6
 RULE_STD_FACTOR = 0.25
 CONFIG, CHECKPOINT, GENERATIONS, STATUS = "config.json", "checkpoint.pkl", "generations.jsonl", "status.json"
 CACHE, STOP_FILE = "cache.jsonl", "stop_at.txt"
-RESUMABLE = ("workers", "stop_at")
+RESUMABLE = ("workers", "stop_at", "listen")  # gp-9: listen (remote game slots) may change on resume
 
 
 def _git_head() -> str | None:
@@ -413,7 +413,7 @@ def run(cfg: dict, state: dict, run_dir: Path, space: linear.Space, engine=None,
     own = engine is None
     if own:
         engine = Engine(workers=cfg["workers"], cap_s=cfg.get("cap_s", ev.DEFAULT_CAP_S), cache_path=run_dir / CACHE,
-                        randomness=cfg.get("randomness", "stream"))
+                        randomness=cfg.get("randomness", "stream"), listen=cfg.get("listen"))
     try:
         while True:
             if cfg.get("max_gens") and state["generation"] >= cfg["max_gens"]:
@@ -456,6 +456,8 @@ def main(argv=None) -> int:
                    help="gp-8: comma-separated training cities (CITY_SCENARIOS spelling); maps must be a multiple")
     p.add_argument("--tool-offer-std", dest="tool_offer_std", action="store_true",
                    help="gp-8: the light and roundabout offer weights start at the full std")
+    p.add_argument("--listen", type=int, help="gp-9: accept remote game slots on this TCP port "
+                                               "(evolved_rules.remote; secret in GP9_REMOTE_TOKEN)")
     p.add_argument("--motorway-offer-std", dest="motorway_offer_std", action="store_true",
                    help="gp-9 stage 2: the motorway offer weight (upgrade.type_2) starts at the full std too")
     p.add_argument("--randomness", default="stream", choices=("stream", "keyed"), help="gp-8: simulator randomness")
@@ -469,7 +471,8 @@ def main(argv=None) -> int:
                 p.error("--fork-from needs --workers")
             cfg, state, space = fork(Path(a.fork_from), run_dir, a.workers, a.stop_at)
         elif a.resume:
-            overrides = {k: v for k, v in (("workers", a.workers), ("stop_at", a.stop_at)) if v is not None}
+            overrides = {k: v for k, v in (("workers", a.workers), ("stop_at", a.stop_at), ("listen", a.listen))
+                         if v is not None}
             if "stop_at" in overrides:
                 parse_time(overrides["stop_at"])
             cfg, state, space = load(run_dir, overrides)
@@ -483,7 +486,8 @@ def main(argv=None) -> int:
                    "stop_at": a.stop_at, "log_gen0": a.log_gen0, "force_cut": a.force_cut,
                    "cap_s": float(a.cap), "x0_file": str(a.x0), "max_gens": a.max_gens,
                    "cities": [check_scenario(c) for c in a.cities.split(",")], "randomness": a.randomness,
-                   "tool_offer_std": a.tool_offer_std, "motorway_offer_std": a.motorway_offer_std}
+                   "tool_offer_std": a.tool_offer_std, "motorway_offer_std": a.motorway_offer_std,
+                   "listen": a.listen}
             if a.maps % len(cfg["cities"]):
                 p.error("--maps must be a multiple of the number of cities")
             state = start(cfg, run_dir, x0doc["x"], space)
