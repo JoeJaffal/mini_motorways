@@ -249,3 +249,34 @@ def test_a_route_stops_when_a_building_spawned_on_its_next_stroke():
     sess = _RaceSession()
     assert execute_route(sess, cand) is False
     assert len(sess.sent) == 1
+
+
+# --- Task 5: x0 and game records -------------------------------------------------------------------------------
+
+from evolved_rules.ops import x0_gp9  # noqa: E402
+
+
+def test_x0_off_is_cstar_and_shut_starts_shut():
+    x, space = x0_gp9.build(off=True)
+    assert text_hash(linear.text_from_x(x, space)) == CSTAR_HASH
+    x, space = x0_gp9.build(shut=True)
+    text = linear.text_from_x(x, space)
+    assert "turns=1" in text and "rm_is_stub" in text
+    p = gp.TreePolicy(text)
+    assert p.turns and p.removes and p.stub_removal
+    assert p.remove({k: 1.0 for k in gp.REMOVE_TERMS}) == -5.0  # remove terms 0: never above 0
+    assert all(abs(v) <= linear.BOUND for v in x)
+
+
+def test_x0_launch_point_opens_the_heads_a_little():
+    x, space = x0_gp9.build(rm_bias=-4.0, rm_stub=2.0, turn_x=-1.0)
+    assert x[linear.INDEX["rm.bias"]] == -4.0 and x[linear.INDEX["rm.rm_is_stub"]] == 2.0
+    w = linear.weights(x, space)
+    assert w["priority.driveway_turn"] == -4.0  # x -1 at scale 4
+
+
+def test_game_result_has_the_gp9_counts():
+    from evolved_rules.agent import GameResult
+    fields = set(GameResult.__dataclass_fields__)
+    assert {"driveway_turns", "removals_stub", "removals_junction", "motorway_offers_taken",
+            "motorway_stock_end", "bridges_built"} <= fields

@@ -245,6 +245,10 @@ def run_reference(host: Host, seed: int, cap_s: float = DEFAULT_CAP_S, city: str
         "tiles_built": tiles_built,
         "trips_per_tile": trips_per_tile(state.trips, tiles_built),
         "simulator_version": getattr(host, "simulator_version", None),
+        # gp-9 integrity counts (agent.GameResult; the reference builder neither turns, removes nor takes offers)
+        "driveway_turns": 0, "removals_stub": 0, "removals_junction": 0, "motorway_offers_taken": 0,
+        "motorway_stock_end": int(state.inventory[2]) if len(state.inventory) > 2 else 0,
+        "bridges_built": int((state.infra == 2).sum()),
         "privileged": True,
         "verified": None,
     }

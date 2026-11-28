@@ -131,6 +131,8 @@ def decide(session: GameSession, policy: Policy) -> None:
         best = max(offers, key=lambda o: (_finite_or(policy.upgrade({**offer_features(o, state), **g}),
                                                      -math.inf), -o.index))
         take_offer(session, best.index)
+        if memory is not None:  # gp-9: offers taken by type (game record)
+            memory.offers_by_type[best.type] = memory.offers_by_type.get(best.type, 0) + 1
 
     _build_routes(session, policy, memory, merge)
     if any(places(policy)):
@@ -194,6 +196,9 @@ def _remove_one(session: GameSession, policy: Policy, memory, merge: bool) -> No
         if best is None:
             return
         remove_tile(session, best[1].cell)
+        if memory is not None:  # gp-9: removals by kind (game record)
+            kind = "stub" if best[1].stub else "junction"
+            memory.removed[kind] = memory.removed.get(kind, 0) + 1
 
 
 _LOG_CAND_TERMS = CANDIDATE_TERMS + V7_CANDIDATE_TERMS  # raw values logged per candidate (decision records)
@@ -307,6 +312,8 @@ def _build_routes_v7(session: GameSession, policy, memory, merge: bool) -> None:
             break
         _, cand, shops, _, src = best
         ok = execute_route(session, cand)
+        if cand.kind == "turn" and memory is not None:
+            memory.turns_built += 1  # gp-9 (game record)
         built.append("pair" if src == "pair" else cand.kind)
         if coverage:
             if not house_reaches(session.state, cand.house_id, shops):
@@ -392,6 +399,13 @@ class GameResult:
     tiles_built: int = 0  # road tiles spent by draws (GameSession.tiles_built)
     trips_per_tile: float = 0.0  # trips / tiles_built; 0.0 when no tile was built
     simulator_version: str | None = None  # gp-5: the host's simulatorVersion (host.PRE_VERSIONING for old hosts)
+    # gp-9 integrity counts
+    driveway_turns: int = 0  # turn routes executed
+    removals_stub: int = 0  # removal commands sent for dead-end stubs
+    removals_junction: int = 0  # removal commands sent for gp-3 near-shop junction tiles
+    motorway_offers_taken: int = 0  # upgrade offers of type 2 taken
+    motorway_stock_end: int = 0  # motorways in stock at the end (never used: the agent cannot build them yet)
+    bridges_built: int = 0  # bridge tiles on the map at the end (information only)
 
     def summary(self) -> dict:
         """Every field except the recording (JSON-ready)."""
@@ -454,4 +468,10 @@ def play_game(host: Host, seed: int, policy: Policy, cap_s: float = 3600.0, reco
         tiles_built=session.tiles_built,
         trips_per_tile=trips_per_tile(state.trips, session.tiles_built),
         simulator_version=getattr(host, "simulator_version", None),
+        driveway_turns=session.memory.turns_built,
+        removals_stub=session.memory.removed.get("stub", 0),
+        removals_junction=session.memory.removed.get("junction", 0),
+        motorway_offers_taken=session.memory.offers_by_type.get(2, 0),
+        motorway_stock_end=int(state.inventory[2]) if len(state.inventory) > 2 else 0,
+        bridges_built=int((state.infra == 2).sum()),
     )

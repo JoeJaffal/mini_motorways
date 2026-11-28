@@ -51,7 +51,12 @@ def _job(args):
         trace.update(json.dumps(a, sort_keys=True).encode())
     return {"policy": name, "city": city, "seed": seed, "trips": r.trips, "seconds": r.seconds,
             "commands": r.commands, "rejected": r.rejected_actions, "offers_taken": taken, "offered": offered, "placed": placed,
-            "trace": trace.hexdigest()[:16], "simulator_version": r.simulator_version}
+            "trace": trace.hexdigest()[:16], "simulator_version": r.simulator_version,
+            # gp-9 integrity counts (agent.GameResult)
+            "driveway_turns": r.driveway_turns, "removals_stub": r.removals_stub,
+            "removals_junction": r.removals_junction, "motorway_offers_taken": r.motorway_offers_taken,
+            "motorway_stock_end": r.motorway_stock_end, "bridges_built": r.bridges_built,
+            "action_counts": r.action_counts}
 
 
 def main(argv=None) -> int:

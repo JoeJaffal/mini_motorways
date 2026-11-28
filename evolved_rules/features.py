@@ -111,6 +111,10 @@ class GameMemory:
         self.demand = DemandTracker()
         self.offers_taken = 0
         self.placed: dict[int, int] = {}  # gp-8: placement commands sent, by tool
+        # gp-9 integrity counts (game records only; no feature reads them)
+        self.turns_built = 0  # turn routes executed (their first draw turns a linked house's driveway)
+        self.removed: dict[str, int] = {}  # removal commands sent, "stub" or "junction"
+        self.offers_by_type: dict[int, int] = {}  # offers taken, by item type (2 = motorway)
         self._net_key: tuple | None = None
         self._net: _Network | None = None
         self._state: CityState | None = None
