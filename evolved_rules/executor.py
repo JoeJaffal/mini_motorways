@@ -40,9 +40,11 @@ def execute_route(session: GameSession, cand: RouteCandidate) -> bool:
 
     Stops early (never retries; the next decision re-plans) when the game is over, when the road or bridge
     stock cannot pay for the next stroke, when a stroke leaves any of its steps unlinked, or (gp-9) when a
-    building has spawned on the next stroke's cells since the route was planned (the host would reject the draw:
-    "Building parcel; use its driveway"). A stroke's first cell may be a building: the route's own house.
+    building has spawned on the next stroke's cells since the route started (the host would reject the draw:
+    "Building parcel; use its driveway"). Buildings already there at the start are not checked (planner paths never
+    cross one; a stroke's first cell may be the route's own house).
     """
+    start = session.state
     for stroke in cand.strokes:
         if session.done:
             break
@@ -51,7 +53,7 @@ def execute_route(session: GameSession, cand: RouteCandidate) -> bool:
         bridge_stock = state.inventory[1] if len(state.inventory) > 1 else 0
         if _new_tiles(state, cells) > state.inventory[0] or _new_spans(state, cells) > bridge_stock:
             break
-        if any(_building(state, c) for c in cells[1:]):
+        if any(_building(state, c) and not _building(start, c) for c in cells[1:]):
             if getattr(session, "memory", None) is not None:
                 session.memory.race_stops += 1  # gp-9 game record
             break  # gp-9: the parcel race

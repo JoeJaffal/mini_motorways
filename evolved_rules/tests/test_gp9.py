@@ -305,3 +305,15 @@ def test_turn_routes_only_for_unconnected_houses():
     assert s.house_connected(h)
     shop5 = next(b for b in s.buildings if b.id == 5)
     assert not [c for c in route_candidates(s, h, (shop5,), turns=True) if c.kind == "turn"]
+
+
+def test_the_race_check_ignores_buildings_that_were_there_when_the_route_started():
+    # the M1's host test (test_session gapped stroke): a stroke across an existing building is still sent
+    from evolved_rules.tests.test_gp3 import _Session
+    s = parse_observation(make_obs(buildings=[_shop(5, 0, 30, 10), house(1, 0, 19, 11, E), house(3, 2, 22, 11, E)]))
+    path = tuple((x, 11) for x in range(19, 26))
+    cand = RouteCandidate(kind="direct", house_id=1, shop_ids=(5,), path=path, tiles_needed=6, bridges_needed=0,
+                          turns=0, new_junctions=0, shared_cells=0, strokes=split_strokes(path))
+    sess = _Session(s)
+    execute_route(sess, cand)
+    assert len(sess.sent) == 1
