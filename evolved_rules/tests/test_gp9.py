@@ -151,3 +151,67 @@ def test_only_remove_trees_reading_stub_terms_get_stubs():
     assert gp.TreePolicy(linear.text_from_x(x, _space_with(space, removes=True))).stub_removal
     gp3 = gp.with_remove(gp.HAND_TEXT, "sub(rm_degree, 0.25)")
     assert gp.TreePolicy(gp3).removes and not gp.TreePolicy(gp3).stub_removal
+
+
+# --- Task 3: driveway turn routes -----------------------------------------------------------------------------
+
+from evolved_rules.candidates import route_candidates  # noqa: E402
+from evolved_rules.planner7 import v7_features  # noqa: E402
+
+W_ = 4  # west (DIRS order E, SE, S, SW, W, NW, N, NE)
+# Red house 1 at (19, 11) faces west onto a dead road (18, 11)-(16, 11). Red shop 5 at (30, 10), doorstep (29, 11),
+# with a road (22, 11)-(29, 11) that leads to it. The house's own east side (20, 11) is free.
+TURN_ROADS = _merge(_links((19, 11), (18, 11), (17, 11), (16, 11)), _links(*_row(22, 30, 11)))
+
+
+def _turn_state(terrain=None, extra=()):
+    return parse_observation(make_obs(buildings=[_shop(5, 0, 30, 10), house(1, 0, 19, 11, W_), *extra],
+                                      roads=TURN_ROADS, terrain=terrain))
+
+
+def _house(s, hid=1):
+    return next(b for b in s.buildings if b.id == hid)
+
+
+def test_turn_route_leaves_by_a_new_side():
+    s = _turn_state()
+    h = _house(s)
+    assert h.outside[0] == (18, 11)
+    shop5 = next(b for b in s.buildings if b.id == 5)
+    turn = [c for c in route_candidates(s, h, (shop5,), turns=True) if c.kind == "turn"]
+    assert len(turn) == 1
+    c = turn[0]
+    assert c.path[0] == (19, 11) and c.path[1] != (18, 11) and c.driveway_turn == 1
+    assert c.strokes[0].x == 19 and c.strokes[0].y == 11  # the first draw starts on the house: the host turns it
+    assert 5 in c.shop_ids
+    assert v7_features(c)["driveway_turn"] == 1.0
+    assert all(v7_features(o)["driveway_turn"] == 0.0 for o in route_candidates(s, h, (shop5,)))
+
+
+def test_turn_never_points_onto_water():
+    around = [(18 + dx, 11 + dy) for dx in (0, 1, 2) for dy in (-1, 0, 1) if (dx, dy) not in ((1, 0), (0, 0))]
+    water = {c: 1 for c in around}
+    s = _turn_state(terrain=water)
+    shop5 = next(b for b in s.buildings if b.id == 5)
+    assert not [c for c in route_candidates(s, _house(s), (shop5,), turns=True) if c.kind == "turn"]
+
+
+def test_turn_never_points_onto_a_building():
+    # the free east side (20, 11) holds a blue house; the other sides are water
+    around = [(18 + dx, 11 + dy) for dx in (0, 1, 2) for dy in (-1, 0, 1) if (dx, dy) not in ((1, 0), (0, 0), (2, 0))]
+    s = _turn_state(terrain={c: 1 for c in around}, extra=(house(2, 1, 20, 11, 0),))
+    shop5 = next(b for b in s.buildings if b.id == 5)
+    assert not [c for c in route_candidates(s, _house(s), (shop5,), turns=True) if c.kind == "turn"]
+
+
+def test_turns_off_is_unchanged():
+    s = _turn_state()
+    shop5 = next(b for b in s.buildings if b.id == 5)
+    assert route_candidates(s, _house(s), (shop5,)) == route_candidates(s, _house(s), (shop5,), turns=False)
+
+
+def test_an_unlinked_house_gets_no_turn_route():
+    s = parse_observation(make_obs(buildings=[_shop(5, 0, 30, 10), house(1, 0, 19, 11, W_)],
+                                   roads=_links(*_row(22, 30, 11))))
+    shop5 = next(b for b in s.buildings if b.id == 5)
+    assert not [c for c in route_candidates(s, _house(s), (shop5,), turns=True) if c.kind == "turn"]

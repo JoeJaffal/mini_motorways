@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from .state import DIRS, Building, Cell, CityState, _in_grid
 
-KIND_ORDER = {"attach": 0, "direct": 1, "separated": 2, "clean": 3, "evo": 4}
+KIND_ORDER = {"attach": 0, "direct": 1, "separated": 2, "clean": 3, "evo": 4, "turn": 5}  # gp-9: turn
 MAX_CANDIDATES = 3  # of the Phase 1 kinds; a clean route (gp-3, opt-in) is offered on top of these
 
 # gp-3 "clean" routes (EXPERIMENTS.md): the separated cost model plus heavy charges for junction links, above all
@@ -62,6 +62,7 @@ class RouteCandidate:
     ends_near_shop: bool = False  # the route ends within DOORSTEP_RADIUS of a shop's doorstep (gp-3 input)
     pair_connected: bool = False  # gp-7: a target-head route for a (house, shop) pair that is already connected
     tiles_saved: int = 0  # gp-7: for such a route, network path length minus the new path length, in cells
+    driveway_turn: int = 0  # gp-9: 1 for a turn route (a linked house leaving by a new side; the draw turns it)
 
 
 @dataclass(frozen=True)
@@ -352,12 +353,16 @@ def _astar(
     clean: bool = False,
     near_shop: frozenset[Cell] = frozenset(),
     evo: EvoCost | None = None,
+    turn: bool = False,
 ) -> tuple[tuple[Cell, ...], int] | None:
     """Cheapest path from the house cell to any target. Returns (path, spans_used) or None.
 
     clean (gp-3): junction links (_junction_link) cost CLEAN_JUNCTION_PENALTY, plus CLEAN_NEAR_SHOP_PENALTY in
     `near_shop`, instead of the plain new-junction term. With clean False the costs are exactly Phase 1's.
     evo (gp-7): the step cost is EvoCost's (separated and clean are then ignored); the heuristic is unchanged.
+    turn (gp-9): a linked house leaves by any side except its driveway (the first draw turns the driveway; the
+    sides SetHouseDriveway rejects are never entered: off the map, blocked, water, a building, pending, a
+    roundabout centre). Without turn a linked house keeps its driveway, as before.
     """
     if not targets:
         return None
@@ -407,8 +412,8 @@ def _astar(
         prev = (pk[0], pk[1]) if pk is not None else None
         for dx, dy in DIRS:
             n = (x + dx, y + dy)
-            if u == start and linked and n != house.outside[0]:
-                continue  # a linked house keeps its driveway
+            if u == start and linked and (n == house.outside[0]) == turn:
+                continue  # a linked house keeps its driveway (gp-9, turn: leaves by any other side)
             if not _enterable(state, n):
                 continue
             if u in ring_next and n in ring_next and ring_next[u] != n:
@@ -491,9 +496,12 @@ def route_candidates(
     planned_links: frozenset[Link] = frozenset(),
     clean: bool = False,
     evo: EvoCost | None = None,
+    turns: bool = False,
 ) -> list[RouteCandidate]:
     """Up to 3 routes from `house` to `shops`, plus with `clean` (gp-3) one clean route if it is new, plus with
-    `evo` (gp-7) one evo route (EvoCost search to the attach targets) if it is new and adds at least one link.
+    `evo` (gp-7) one evo route (EvoCost search to the attach targets) if it is new and adds at least one link,
+    plus with `turns` (gp-9), for a linked house, one turn route (_astar turn=True to the attach targets, EvoCost
+    when `evo` is given) if it is new; its end reaches a same-colour shop, so a served house stays served.
 
     `planned` holds cells of routes already chosen in this decision (treated as road); `planned_links`
     holds their steps (see path_links), so that no diagonal crosses a planned diagonal.
@@ -523,7 +531,7 @@ def route_candidates(
     steps = doorsteps(state)
     near_shop = near_cells(steps, NEAR_SHOP_RADIUS)
 
-    def make(kind: str, found) -> RouteCandidate | None:
+    def make(kind: str, found, driveway_turn: int = 0) -> RouteCandidate | None:
         path, spans = found
         # gp-6, f34: "tiles needed" is the road stock the route spends, i.e. its paid links (road_cost).
         tiles = road_cost(state, path, planned_links)
@@ -544,6 +552,7 @@ def route_candidates(
             near_shop_junctions=_near_shop_junctions(state, path, near_shop),
             ends_near_shop=any(max(abs(path[-1][0] - d[0]), abs(path[-1][1] - d[1])) <= DOORSTEP_RADIUS
                                for d in steps),
+            driveway_turn=driveway_turn,
         )
 
     out: list[RouteCandidate] = []
@@ -584,6 +593,16 @@ def route_candidates(
                        near_shop=near_shop, evo=evo)
         if found is not None and found[0] not in seen and new_links(state, found[0], planned_links) >= 1:
             cand = make("evo", found)
+            if cand is not None:
+                out.append(cand)
+    linked = int(state.conn[house.cell[1], house.cell[0]]) != 0
+    if turns and linked:  # gp-9: needs no `reachable` (a house stuck behind its driveway is the case it is for)
+        found = _astar(state, house, attach_targets, planned, planned_links, served, separated=False,
+                       near_shop=near_shop, evo=evo, turn=True)
+        if found is not None and found[0] not in seen and any(
+                s.color == house.color for s in shops if s.id in reaches.get(found[0][-1], ())):
+            seen.add(found[0])
+            cand = make("turn", found, driveway_turn=1)
             if cand is not None:
                 out.append(cand)
     return out

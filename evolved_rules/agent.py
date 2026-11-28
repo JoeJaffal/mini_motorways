@@ -240,6 +240,7 @@ def _build_routes_v7(session: GameSession, policy, memory, merge: bool) -> None:
     coverage = bool(getattr(policy, "coverage", False))
     clean = bool(getattr(policy, "clean_routes", False))
     pl = policy.planner
+    turns = bool(getattr(policy, "turns", False))  # gp-9: driveway turn routes (flags turns=1)
     log = getattr(policy, "decision_log", None)
     rec = None
     excluded: set[int] = set()
@@ -277,7 +278,8 @@ def _build_routes_v7(session: GameSession, policy, memory, merge: bool) -> None:
                 continue
             use_evo = n_evo < EVO_TARGETS
             n_evo += 1
-            for cand in route_candidates(state, house, shops, clean=clean, evo=evo if use_evo else None):
+            for cand in route_candidates(state, house, shops, clean=clean, evo=evo if use_evo else None,
+                                         turns=turns):
                 consider(cand, shops, "target")
         pair_rows = planner7.pair_rows(state, memory, pl) if (pl.m_eff > 0 or first) else []
         for _, h, s, connected, _ in planner7.picked_pairs(pair_rows, pl, tried_pairs):

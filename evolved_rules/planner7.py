@@ -181,7 +181,8 @@ def picked_pairs(rows: list[tuple], planner: Planner, tried: set) -> list[tuple]
 
 
 def v7_features(cand) -> dict[str, float]:
-    """The three v7 priority terms of a candidate (0 for legacy kinds)."""
+    """The v7 priority terms of a candidate (0 for legacy kinds), plus gp-9's driveway_turn."""
     return {"is_evo": 1.0 if cand.kind == "evo" else 0.0,
             "pair_connected": 1.0 if cand.pair_connected else 0.0,
-            "tiles_saved": float(cand.tiles_saved)}
+            "tiles_saved": float(cand.tiles_saved),
+            "driveway_turn": float(getattr(cand, "driveway_turn", 0))}  # gp-9
