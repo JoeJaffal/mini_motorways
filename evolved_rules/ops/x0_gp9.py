@@ -51,6 +51,23 @@ def build(off: bool = False, shut: bool = False, rm_bias: float = -4.0, rm_stub:
     return x, space
 
 
+def build_stage2(mean_path, mw_bias: float = -4.0, config_path=None) -> tuple[list[float], linear.Space]:
+    """gp-9 stage 2 (cma-9b): a stage-1 mean (final_mean.json `x`; its space from config_path's "space", else from
+    the mean file's own "space") in the stage-2 layout, with the motorway branch on: mw.bias at mw_bias (scale 1),
+    the motorway terms 0 (scale 1). With motorways off it decodes to the stage-1 mean's text exactly (gate G1)."""
+    mean = json.loads(Path(mean_path).read_text(encoding="utf-8"))
+    sp = json.loads(Path(config_path).read_text(encoding="utf-8"))["space"] if config_path else mean["space"]
+    base = linear.Space.from_json(sp)
+    x = linear.pad_x(mean["x"])
+    x[linear.INDEX["mw.bias"]] = mw_bias
+    space = linear.Space(l_text=base.l_text, scales=base.scales, theta=base.theta, lights=base.lights,
+                         roundabouts=base.roundabouts, masks=base.masks, slot_trees=base.slot_trees,
+                         removes=base.removes, turns=base.turns, motorways=True)
+    if any(abs(v) > linear.BOUND for v in x):
+        raise ValueError("x0 outside the bounds")
+    return x, space
+
+
 def cstar_text() -> str:
     return canonical_text((GP8 / "challengers" / "cstar.txt").read_text(encoding="utf-8"))
 
@@ -64,7 +81,19 @@ def main(argv=None) -> int:
     p.add_argument("--rm-bias", type=float, default=-4.0)
     p.add_argument("--rm-stub", type=float, default=0.0)
     p.add_argument("--turn-x", type=float, default=-1.0)
+    p.add_argument("--from-mean", help="gp-9 stage 2: a cma-9a final_mean.json (with --config: its config.json)")
+    p.add_argument("--config")
+    p.add_argument("--mw-bias", type=float, default=-4.0)
     a = p.parse_args(argv)
+    if a.from_mean:
+        x, space = build_stage2(a.from_mean, a.mw_bias, a.config)
+        text = linear.text_from_x(x, space)
+        doc = {"x": x, "space": space.to_json(), "scale_norm": 1.0,
+               "note": {"from_mean": a.from_mean, "mw_bias": a.mw_bias}}
+        Path(a.out).write_text(json.dumps(doc, indent=1), encoding="utf-8")
+        Path(a.out).with_suffix(".txt").write_text(text + "\n", encoding="utf-8")
+        print(f"{a.out}: dim {len(x)}, text hash {text_hash(text)}")
+        return 0
     x, space = build(a.off, a.shut, a.rm_bias, a.rm_stub, a.turn_x)
     text = linear.text_from_x(x, space)
     off_x, off_space = build(off=True)

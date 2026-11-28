@@ -39,7 +39,8 @@ def test_gp8_space_still_decodes_to_cstar():
 
 def test_layout_grows_only_at_the_end():
     names = [n for _, n in linear.LAYOUT]
-    tail = ["rm.bias"] + [f"rm.{t}" for t in gp.REMOVAL_TERMS + gp.REMOVAL_TERMS9] + ["priority.driveway_turn"]
+    tail = (["rm.bias"] + [f"rm.{t}" for t in gp.REMOVAL_TERMS + gp.REMOVAL_TERMS9] + ["priority.driveway_turn"]
+            + ["mw.bias"] + [f"mw.{t}" for t in gp.MOTORWAY_TERMS[1:]])
     assert names[-len(tail):] == tail
     assert linear.INDEX["rm.bias"] in linear.UNIT_SCALE
 
@@ -365,3 +366,88 @@ def test_a_motorway_end_is_never_a_removal_candidate():
 def test_an_unrelated_stub_stays_removable_next_to_a_motorway():
     s = _mw_state(extra_roads=_links((26, 11), (26, 12), (26, 13)))
     assert (26, 13) in {rc.cell for rc in removal_candidates(s, stubs=True)}
+
+
+# --- Task 8 (stage 2): motorway candidate, head, flag, command ---------------------------------------------------
+
+from evolved_rules.motorway import motorway_candidates, motorway_features, motorway_requests  # noqa: E402
+from evolved_rules.session import _replayable  # noqa: E402
+
+
+def _mw_target_state(stock=1):
+    # red house 1 at (10, 20) facing east, no road; red shop 5 at (30, 10) with a road (22, 11)-(29, 11)
+    return parse_observation(make_obs(buildings=[_shop(5, 0, 30, 10), house(1, 0, 10, 20, E)],
+                                      roads=_links(*_row(22, 30, 11)), inventory=(25, 1, stock, 0, 0, 0)))
+
+
+def test_a_motorway_candidate_joins_an_unserved_house_to_its_shop_network():
+    s = _mw_target_state()
+    (mc,) = motorway_candidates(s)
+    assert (mc.house_id, mc.a, mc.b, mc.draw) == (1, (11, 20), (22, 11), True)
+    assert mc.dist == 11 and mc.tiles_saved > 0
+    f = motorway_features(s, mc)
+    assert f["pl_is_motorway"] == 1.0 and f["mw_stock"] == 1.0
+    assert motorway_requests(s, mc) == [
+        {"command": "draw", "x": 10, "y": 20, "toX": 11, "toY": 20},
+        {"command": "motorway", "x": 11, "y": 20, "toX": 22, "toY": 11}]
+    assert all(_replayable(r) for r in motorway_requests(s, mc))
+
+
+def test_no_motorway_candidates_without_stock():
+    assert motorway_candidates(_mw_target_state(stock=0)) == []
+
+
+def test_flags_write_motorways_only_when_on():
+    assert gp.Flags(0, 1, 1, 0, 1).text() == "flags: clean=0 lights=1 roundabouts=1 motorways=1"
+    assert gp.Flags(0, 1, 1, 1, 1).text() == "flags: clean=0 lights=1 roundabouts=1 turns=1 motorways=1"
+    t = _cstar().replace("roundabouts=1\n", "roundabouts=1 motorways=1\n")
+    assert gp.individual_text(gp.individual_from_text(t)) == t
+
+
+def test_motorways_flag_adds_a_shut_place_branch():
+    space, x = _cma8()
+    x = list(x)
+    x[linear.INDEX["mw.bias"]] = -5.0
+    text = linear.text_from_x(x, _space_with(space, motorways=True))
+    assert next(ln for ln in text.splitlines() if ln.startswith("place:")).startswith(
+        "place: if_gt(pl_is_motorway, 0.5,")
+    p = gp.TreePolicy(text)
+    assert p.places_motorways and not gp.TreePolicy(_cstar()).places_motorways
+    f = dict.fromkeys(gp.PLACE_TERMS, 1.0)
+    assert p.place({**f, "pl_is_motorway": 1.0}) == -5.0 + 0.0
+    assert linear.text_from_x(x, space) == _cstar()
+
+
+def test_motorway_offer_std_opens_only_type_2():
+    from evolved_rules import evolve7
+    a = evolve7.cma_opts({"popsize": 24, "seed": 1, "tool_offer_std": True})
+    b = evolve7.cma_opts({"popsize": 24, "seed": 1, "tool_offer_std": True, "motorway_offer_std": True})
+    diff = [linear.LAYOUT[i][1] for i, (u, v) in enumerate(zip(a["CMA_stds"], b["CMA_stds"])) if u != v]
+    assert diff == ["upgrade.type_2"]
+
+
+def test_x0_from_a_mean_adds_a_shut_motorway_head():
+    x, space = x0_gp9.build(shut=True)
+    import tempfile, os
+    d = tempfile.mkdtemp()
+    p = os.path.join(d, "final_mean.json")
+    with open(p, "w", encoding="utf-8") as fh:
+        json.dump({"x": x[:linear.INDEX["mw.bias"]], "space": space.to_json()}, fh)
+    x2, s2 = x0_gp9.build_stage2(p, mw_bias=-5.0)
+    assert s2.motorways and s2.removes and s2.turns
+    t_off = linear.text_from_x(x2, _space_with(s2, removes=True, turns=True))
+    assert t_off == linear.text_from_x(x, space)  # motorways off: the stage-1 mean's text exactly
+    assert x2[linear.INDEX["mw.bias"]] == -5.0
+
+
+def test_the_agent_sends_the_draw_then_the_motorway():
+    from evolved_rules import agent
+    from evolved_rules.tests.test_gp3 import _Session
+    x, space = x0_gp9.build(shut=True)
+    x = list(x)
+    x[linear.INDEX["mw.bias"]] = 5.0  # forced on
+    p = gp.TreePolicy(linear.text_from_x(x, _space_with(space, removes=True, turns=True, motorways=True)))
+    sess = _Session(_mw_target_state(stock=1))
+    assert agent._place_one(sess, p, sess.memory, True)
+    assert [r["command"] for r in sess.sent] == ["draw", "motorway"]
+    assert sess.memory.motorways_sent == 1

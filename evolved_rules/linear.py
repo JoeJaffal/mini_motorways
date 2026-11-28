@@ -57,13 +57,15 @@ LAYOUT: tuple[tuple[str, str], ...] = (
     # gp-9 stub terms; written only with Space.removes) and the driveway-turn priority weight (only with Space.turns)
     + (("remove", "rm.bias"),) + tuple(("remove", f"rm.{t}") for t in gp.REMOVAL_TERMS + gp.REMOVAL_TERMS9)
     + (("turn", "priority.driveway_turn"),)
+    # gp-9 stage 2: the place tree's motorway branch (only with Space.motorways)
+    + (("motorway", "mw.bias"),) + tuple(("motorway", f"mw.{t}") for t in gp.MOTORWAY_TERMS[1:])
 )
 DIM = len(LAYOUT)
 INDEX = {name: i for i, (_, name) in enumerate(LAYOUT)}
 GROUPS = tuple(g for g, _ in LAYOUT)
 # coordinates whose scale is always 1 (plan 3.3): biases, n_t, the cost-head weights and the slots
 UNIT_SCALE = frozenset(i for i, (g, n) in enumerate(LAYOUT)
-                       if g in ("cost", "slot") or n in ("hold.bias", "bias", "round.bias", "b_t", "n_t", "rm.bias"))
+                       if g in ("cost", "slot") or n in ("hold.bias", "bias", "round.bias", "b_t", "n_t", "rm.bias", "mw.bias"))
 
 SEPARATED_COST = {"w_paid": 1.0, "w_reuse": 0.15, "w_step": 0.05, "w_jn": 0.5, "w_jl": 0.0, "w_ns": 0.0,
                   "w_for": 3.0, "w_car": 0.0, "w_stop": 0.0}
@@ -88,6 +90,7 @@ class Space:
     slot_trees: tuple = (None,) * N_SLOTS
     removes: bool = False  # gp-9: the remove head (remove group); off = "remove: -1.0" as in gp-8
     turns: bool = False  # gp-9: driveway turn routes and their priority weight; off = no turns flag
+    motorways: bool = False  # gp-9 stage 2: the place tree's motorway branch; off = no motorways flag
     l_weights: dict = field(default=None, compare=False)
 
     def __post_init__(self):
@@ -100,7 +103,8 @@ class Space:
     def to_json(self) -> dict:
         return {"l_text": self.l_text, "scales": list(self.scales), "theta": self.theta, "lights": self.lights,
                 "roundabouts": self.roundabouts, "masks": list(self.masks), "slot_trees": list(self.slot_trees),
-                "removes": self.removes, "turns": self.turns, "layout": [list(x) for x in LAYOUT]}
+                "removes": self.removes, "turns": self.turns, "motorways": self.motorways,
+                "layout": [list(x) for x in LAYOUT]}
 
     @classmethod
     def from_json(cls, d: dict) -> "Space":
@@ -113,7 +117,7 @@ class Space:
         return cls(l_text=d["l_text"], scales=scales, theta=float(d["theta"]), lights=bool(d["lights"]),
                    roundabouts=bool(d.get("roundabouts", False)), masks=tuple(d.get("masks", [0.0] * N_SLOTS)),
                    slot_trees=tuple(d.get("slot_trees", [None] * N_SLOTS)), removes=bool(d.get("removes", False)),
-                   turns=bool(d.get("turns", False)))
+                   turns=bool(d.get("turns", False)), motorways=bool(d.get("motorways", False)))
 
     @classmethod
     def load(cls, path: Path) -> "Space":
@@ -181,10 +185,13 @@ def text_from_x(x, space: Space) -> str:
         ritems = [repr(w["round.bias"])] + [f"mul({w[f'round.{t}']!r}, {t})" for t in LIGHT_TERMS]
         rnd = f"if_gt(pl_is_roundabout, 0.5, {_balanced(ritems)}, -1.0)" if space.roundabouts else "-1.0"
         place = f"if_gt(pl_is_light, 0.5, {_balanced(items)}, {rnd})" if space.lights else rnd
+        if space.motorways:  # gp-9 stage 2
+            mitems = [repr(w["mw.bias"])] + [f"mul({w[f'mw.{t}']!r}, {t})" for t in gp.MOTORWAY_TERMS[1:]]
+            place = f"if_gt(pl_is_motorway, 0.5, {_balanced(mitems)}, {place})"
         lines += [f"remove: {remove}", f"place: {place}"]
     elif space.removes:
         lines.append(f"remove: {remove}")
-    lines.append(gp.Flags(0, int(space.lights), int(space.roundabouts), int(space.turns)).text())
+    lines.append(gp.Flags(0, int(space.lights), int(space.roundabouts), int(space.turns), int(space.motorways)).text())
     cost = [w[f] for f in gp.COST_FIELDS if f != "w_qstop"] + [w["cost.w_qstop"]]
     target = [w[f] for f in ("b_t", "w_con", "w_det", "w_dem", "w_over")] + [w["target.w_ttmpl"], w["n_t"]]
     cslot = f"mul({sw[2]!r}, {space.slot_trees[2]})" if live[2] else None

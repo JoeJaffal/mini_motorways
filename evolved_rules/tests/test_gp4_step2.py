@@ -107,7 +107,7 @@ def test_place_terminals_and_scales():
         "pl_is_light", "pl_is_roundabout", "pl_degree", "pl_doorstep", "pl_cars_near", "pl_stopped_near",
         "pl_max_wait_near", "pl_mean_wait_near", "pl_dist_worst_shop", "pl_worst_colour_stuck", "pl_new_links",
         "pl_joins_separated", "pl_tiles_lost", "pl_light_stock", "pl_round_stock", "pl_placed")
-    assert gp.PLACE_TERMS == gp.PLACEMENT_TERMS + gp.GLOBAL_TERMS
+    assert gp.PLACE_TERMS == gp.PLACEMENT_TERMS + gp.MOTORWAY_TERMS + gp.GLOBAL_TERMS  # gp-9 stage 2
     assert gp.ALL_TREE_NAMES == ("priority", "hold", "upgrade", "remove", "place")
     assert gp.ALL_TREE_TERMS[4] == gp.PLACE_TERMS and gp.ALL_PSETS[4] is gp.PLACE_SET
     assert gp.TREE_COUNTS == (3, 4, 5)

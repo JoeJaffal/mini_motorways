@@ -14,8 +14,9 @@ from .candidates import (coverage_targets, house_reaches, pair_candidate, remova
 from .executor import execute_route, place_item, remove_tile, take_offer
 from .features import (candidate_features, global_features, is_driving, offer_features, placement_features,
                        removal_features)
-from .gp import CANDIDATE_TERMS, GLOBAL_TERMS, V7_CANDIDATE_TERMS
+from .gp import CANDIDATE_TERMS, GLOBAL_TERMS, PLACEMENT_TERMS, V7_CANDIDATE_TERMS
 from .host import Host
+from .motorway import MotorwayCandidate, motorway_candidates, motorway_features, motorway_requests
 from .placement import placement_candidates
 from .rules import Policy
 from .session import DEFAULT_SCENARIO, GameSession
@@ -151,6 +152,7 @@ def _place_one(session: GameSession, policy: Policy, memory, merge: bool) -> boo
     order; a non-finite score never places anything.
     """
     want_lights, want_roundabouts = places(policy)
+    want_motorways = bool(getattr(policy, "places_motorways", False))  # gp-9 stage 2
     placed = False
     for _ in range(MAX_PLACEMENTS_PER_DECISION):
         if session.done:
@@ -158,16 +160,32 @@ def _place_one(session: GameSession, policy: Policy, memory, merge: bool) -> boo
         state = session.state
         lights = want_lights and _stock(state, 3) > 0
         roundabouts = want_roundabouts and _stock(state, 4) > 0
-        if not (lights or roundabouts):
+        motorways = want_motorways and _stock(state, 2) > 0
+        if not (lights or roundabouts or motorways):
             return placed
         g = global_features(state, memory) if merge else {}
         best = None
-        for pc in placement_candidates(state, lights, roundabouts):
-            score = float(policy.place({**placement_features(state, pc, memory), **g}))
-            if math.isfinite(score) and score > 0 and (best is None or score > best[0]):
-                best = (score, pc)
+        if lights or roundabouts:
+            for pc in placement_candidates(state, lights, roundabouts):
+                score = float(policy.place({**placement_features(state, pc, memory), **g}))
+                if math.isfinite(score) and score > 0 and (best is None or score > best[0]):
+                    best = (score, pc)
+        if motorways:  # gp-9 stage 2: after the gp-8 candidates, so ties keep a light or a roundabout
+            zero = dict.fromkeys(PLACEMENT_TERMS, 0.0)
+            for mc in motorway_candidates(state):
+                score = float(policy.place({**zero, **motorway_features(state, mc), **g}))
+                if math.isfinite(score) and score > 0 and (best is None or score > best[0]):
+                    best = (score, mc)
         if best is None:
             return placed
+        if isinstance(best[1], MotorwayCandidate):
+            for req in motorway_requests(state, best[1]):
+                accepted, _ = session.command(req)
+                if not accepted or session.done:
+                    break
+            if memory is not None:
+                memory.motorways_sent += 1
+            return True  # at most one motorway per check: the network changed
         place_item(session, best[1])
         placed = True  # a sent command (accepted or not) changes the state
         if memory is not None:  # gp-8: pl_placed counts commands sent per tool
@@ -407,6 +425,7 @@ class GameResult:
     motorway_stock_end: int = 0  # motorways in stock at the end (never used: the agent cannot build them yet)
     bridges_built: int = 0  # bridge tiles on the map at the end (information only)
     race_stops: int = 0  # routes the parcel-race check stopped (they would have sent a rejected draw before gp-9)
+    motorways_built: int = 0  # gp-9 stage 2: motorway candidates executed
 
     def summary(self) -> dict:
         """Every field except the recording (JSON-ready)."""
@@ -476,4 +495,5 @@ def play_game(host: Host, seed: int, policy: Policy, cap_s: float = 3600.0, reco
         motorway_stock_end=int(state.inventory[2]) if len(state.inventory) > 2 else 0,
         bridges_built=int((state.infra == 2).sum()),
         race_stops=session.memory.race_stops,
+        motorways_built=session.memory.motorways_sent,
     )

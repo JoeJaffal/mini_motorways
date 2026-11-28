@@ -116,6 +116,7 @@ class GameMemory:
         self.removed: dict[str, int] = {}  # removal commands sent, "stub" or "junction"
         self.offers_by_type: dict[int, int] = {}  # offers taken, by item type (2 = motorway)
         self.race_stops = 0  # routes stopped because a building spawned on the next stroke (executor)
+        self.motorways_sent = 0  # gp-9 stage 2: motorway commands sent
         self._net_key: tuple | None = None
         self._net: _Network | None = None
         self._state: CityState | None = None
@@ -553,6 +554,8 @@ def placement_features(state: CityState, pc: PlacementCandidate, memory: GameMem
         "pl_light_stock": float(inv[3] if len(inv) > 3 else 0),
         "pl_round_stock": float(inv[4] if len(inv) > 4 else 0),
         "pl_placed": float(memory.placed.get(pc.tool, 0)) if memory is not None else 0.0,
+        # gp-9 stage 2: the motorway branch's inputs are 0 for a light or a roundabout
+        "pl_is_motorway": 0.0, "mw_tiles_saved": 0.0, "mw_bridges_saved": 0.0, "mw_dist": 0.0, "mw_stock": 0.0,
     }
 
 

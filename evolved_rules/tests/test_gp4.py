@@ -39,7 +39,7 @@ E, S, N = 0, 2, 6
 def test_only_the_new_build_tools_are_allowed():
     ok = [{"command": "build", "tool": t, "x": 1, "y": 1} for t in ("Remove", "TrafficLight", "Roundabout")]
     bad = [{"command": "build", "tool": t, "x": 1, "y": 1} for t in ("trafficlight", "Road", "Bridge", None)]
-    bad += [{"command": "connect"}, {"command": "motorway"}]
+    bad += [{"command": "connect"}, {"command": "editMotorway"}, {"command": "removeMotorway"}]  # gp-9: motorway ok
     assert all(_replayable(r) for r in ok) and not any(_replayable(r) for r in bad)
 
 
@@ -326,6 +326,7 @@ PLACEMENT_KEYS = {
     "pl_is_light", "pl_is_roundabout", "pl_degree", "pl_doorstep", "pl_cars_near", "pl_stopped_near",
     "pl_max_wait_near", "pl_mean_wait_near", "pl_dist_worst_shop", "pl_worst_colour_stuck", "pl_new_links",
     "pl_joins_separated", "pl_tiles_lost", "pl_light_stock", "pl_round_stock", "pl_placed",
+    "pl_is_motorway", "mw_tiles_saved", "mw_bridges_saved", "mw_dist", "mw_stock",  # gp-9 stage 2 (0 here)
 }
 STOCK = (25, 1, 0, 2, 1, 0)  # roads, bridges, motorways, lights, roundabouts, unused
 

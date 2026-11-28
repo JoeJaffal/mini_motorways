@@ -248,7 +248,7 @@ def run_reference(host: Host, seed: int, cap_s: float = DEFAULT_CAP_S, city: str
         # gp-9 integrity counts (agent.GameResult; the reference builder neither turns, removes nor takes offers)
         "driveway_turns": 0, "removals_stub": 0, "removals_junction": 0, "motorway_offers_taken": 0,
         "motorway_stock_end": int(state.inventory[2]) if len(state.inventory) > 2 else 0,
-        "bridges_built": int((state.infra == 2).sum()), "race_stops": 0,
+        "bridges_built": int((state.infra == 2).sum()), "race_stops": 0, "motorways_built": 0,
         "privileged": True,
         "verified": None,
     }
