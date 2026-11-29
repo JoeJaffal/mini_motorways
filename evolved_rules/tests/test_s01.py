@@ -63,7 +63,7 @@ def test_aa_replay_and_twins_pass_and_planted_differences_fail(tmp_path):
     assert s01.main(["compare", str(a), str(b)]) == 0
 
     # policy-free replay passes; a tampered digest is caught at its step
-    assert s01.main(["replay", "--base", str(a), "--cap", CAP, "--workers", "2", "--out", str(tmp_path / "r")]) == 0
+    assert s01.main(["replay", "--base", str(a), "--workers", "2", "--out", str(tmp_path / "r")]) == 0
     assert s01.main(["compare", "--kind", "replay", str(a), str(tmp_path / "r")]) == 0
     t = tmp_path / "t"
     t.mkdir()
@@ -75,7 +75,7 @@ def test_aa_replay_and_twins_pass_and_planted_differences_fail(tmp_path):
         steps["digests"][100] = "0" * 16
         with gzip.open(t / "steps" / f.name, "wt") as fh:
             json.dump(steps, fh)
-    assert s01.main(["replay", "--base", str(t), "--cap", CAP, "--workers", "2", "--out", str(tmp_path / "rt")]) == 0
+    assert s01.main(["replay", "--base", str(t), "--workers", "2", "--out", str(tmp_path / "rt")]) == 0
     rep = s01.compare_replay(t, tmp_path / "rt")
     assert rep["different"] == 4 and all(r["mismatch"]["step"] == 100 for r in rep["rows"])
 
@@ -83,7 +83,7 @@ def test_aa_replay_and_twins_pass_and_planted_differences_fail(tmp_path):
     for mode in ("refeed", "playto"):
         out = tmp_path / mode
         assert s01.main(["twin", "--base", str(a), "--mode", mode, "--minutes", "1,2", "--policy", f"cstar={CSTAR}",
-                         "--cap", CAP, "--workers", "2", "--out", str(out)]) == 0
+                         "--workers", "2", "--out", str(out)]) == 0
         rep = s01.compare_twins(a, out)
         assert rep["games"] == 8 and rep["different"] == 0, rep
         assert all(r["branch"]["time"] >= 60.0 for r in rep["rows"])
@@ -96,7 +96,9 @@ def test_aa_replay_and_twins_pass_and_planted_differences_fail(tmp_path):
     _play(tmp_path / "x", policy=planted)
     rep = s01.compare_dirs(a, tmp_path / "x")
     assert rep["different"] >= 1
-    assert all(r["first_diff"]["step"] >= 1 for r in rep["rows"] if not r["ok"])
+    assert any(r["key"] == "<conditions>" and "policies" in r["detail"] for r in rep["rows"])  # caught by meta too
+    game_rows = [r for r in rep["rows"] if r["key"] != "<conditions>" and not r["ok"]]
+    assert game_rows and all(r["first_diff"]["step"] >= 1 for r in game_rows)
 
 
 @pytest.mark.host
