@@ -427,9 +427,13 @@ def _expected_missing(meta: dict, have: dict) -> list[str]:
     return [k for k in exp if k not in have]
 
 
-def compare_dirs(a_dir: Path, b_dir: Path) -> dict:
-    """Two play outputs, for A/A or cross-machine use."""
+def compare_dirs(a_dir: Path, b_dir: Path, subset: bool = False) -> dict:
+    """Two play outputs, for A/A or cross-machine use. With subset, B may hold a subset of A's games, as a
+    cross-platform set against the main run does. Only B's expected keys are then compared, and each must be in A."""
     a, b = load_games(a_dir), load_games(b_dir)
+    if subset:
+        keep = set(load_meta(b_dir).get("expected") or b)
+        a = {k: v for k, v in a.items() if k in keep}
     ma, mb = load_meta(a_dir), load_meta(b_dir)
     rows, bad = [], 0
     cond = conditions_diff(ma, mb)
@@ -437,6 +441,8 @@ def compare_dirs(a_dir: Path, b_dir: Path) -> dict:
         rows.append({"key": "<conditions>", "ok": False, "why": "run conditions differ", "detail": cond})
         bad += 1
     for side, meta, have in (("A", ma, a), ("B", mb, b)):
+        if subset and side == "A":
+            meta = {"expected": sorted(set(mb.get("expected") or b))}
         for k in _expected_missing(meta, have):
             rows.append({"key": k, "ok": False, "why": f"expected but missing in {side}"})
             bad += 1
@@ -678,11 +684,14 @@ def main(argv=None) -> int:
     cp.add_argument("b")
     cp.add_argument("--kind", default="games", choices=("games", "replay", "twins"))
     cp.add_argument("--out", default="")
+    cp.add_argument("--subset", action="store_true", help="games only: B is a subset of A (a cross-platform set)")
     a = p.parse_args(argv)
 
     if a.cmd == "compare":
         fn = {"games": compare_dirs, "replay": compare_replay, "twins": compare_twins}[a.kind]
-        rep = fn(Path(a.a), Path(a.b))
+        if a.subset and a.kind != "games":
+            raise SystemExit("--subset applies to --kind games only")
+        rep = fn(Path(a.a), Path(a.b), subset=True) if a.subset else fn(Path(a.a), Path(a.b))
         if a.out:
             Path(a.out).write_text(json.dumps(rep, indent=1), encoding="utf-8")
         for r in rep["rows"]:

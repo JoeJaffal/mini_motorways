@@ -119,6 +119,19 @@ def test_compare_dirs_fails_on_skips_missing_steps_and_conditions(tmp_path):
                                           {"p_Tokyo_1": _steps(10), "p_Tokyo_2": _steps(10)}))["different"] == 1
 
 
+def test_compare_dirs_subset_checks_only_bs_games_and_each_must_be_in_a(tmp_path):
+    a = _base(tmp_path)  # games 1 and 2
+    one = {**BMETA, "expected": ["p_Tokyo_1"]}
+    b = _write_dir(tmp_path / "b", [_game(1)], one, {"p_Tokyo_1": _steps(10)})
+    assert s01.compare_dirs(a, b, subset=True)["different"] == 0
+    assert s01.compare_dirs(a, b)["different"] >= 1  # without subset, game 2 is missing in B
+    c = _write_dir(tmp_path / "c", [_game(3)], {**BMETA, "expected": ["p_Tokyo_3"]}, {"p_Tokyo_3": _steps(10)})
+    why = {r["key"]: r.get("why") for r in s01.compare_dirs(a, c, subset=True)["rows"] if not r["ok"]}
+    assert list(why) == ["p_Tokyo_3"] and why["p_Tokyo_3"].endswith("missing in A")
+    with pytest.raises(SystemExit):
+        s01.main(["compare", "--kind", "replay", "--subset", str(a), str(b)])
+
+
 def test_load_games_rejects_duplicates_and_ignores_a_torn_last_line(tmp_path):
     d = tmp_path / "d"
     d.mkdir()
