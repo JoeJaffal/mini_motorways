@@ -144,7 +144,7 @@ def test_gp9_forced_policy_exercises_remove_and_turn_code_and_passes(tmp_path):
     assert s01.main(["play", "--policy", f"f={forced}", "--cities", "LosAngeles", "--seeds", "4", "--cap", "480",
                      "--workers", "1", "--snap-minutes", "3,6", "--out", str(a)]) == 0
     from evolved_rules.ops import probe_gp8
-    assert probe_gp8.main(["--policy", f"f={forced}", "--cities", "LosAngeles", "--seeds", "4", "--cap", "480",
+    assert probe_gp8.main(["--policy", f"f={forced}", "--cities", "LosAngeles", "--seeds", "4-4", "--cap", "480",
                            "--workers", "1", "--out", str(tmp_path / "p.jsonl")]) == 0
     p = json.loads((tmp_path / "p.jsonl").read_text().splitlines()[0])
     g = s01.load_games(a)["f_LosAngeles_4"]

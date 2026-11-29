@@ -471,6 +471,10 @@ def compare_replay(base_dir: Path, rep_dir: Path) -> dict:
         bad += 1
     for k in sorted(set(base) | set(rep)):
         b, g = base.get(k), rep.get(k)
+        if b is not None and b.get("error"):
+            rows.append({"key": k, "ok": False, "why": "base error", "detail": b["error"]})
+            bad += 1
+            continue
         if b is None or g is None:
             rows.append({"key": k, "ok": False, "why": "no base game" if b is None else "not replayed"})
             bad += 1
