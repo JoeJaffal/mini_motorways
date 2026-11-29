@@ -1,6 +1,6 @@
 """gp-10 S0.1 tooling (ops/s01.py): each comparison fails closed. Errored, missing and unjustifiably skipped games
 fail, and so do differing run conditions. Pure-file tests (no host), plus one real-host test on a gp-9 policy that
-exercises the remove and turn code."""
+exercises the remove and turn code (Tokyo seed 4 to its natural end, about 14 game-minutes)."""
 from __future__ import annotations
 
 import gzip
@@ -141,17 +141,19 @@ def test_gp9_forced_policy_exercises_remove_and_turn_code_and_passes(tmp_path):
     """x0_forced (gp-9 seeds): removals always fire and driveway turns are on, so cma-9's new code paths run."""
     forced = ROOT / "evolved_rules" / "seeds" / "gp9" / "x0_forced.txt"
     a = tmp_path / "a"
-    assert s01.main(["play", "--policy", f"f={forced}", "--cities", "LosAngeles", "--seeds", "4", "--cap", "480",
-                     "--workers", "1", "--snap-minutes", "3,6", "--out", str(a)]) == 0
+    assert s01.main(["play", "--policy", f"f={forced}", "--cities", "Tokyo", "--seeds", "4", "--cap", "3600",
+                     "--workers", "1", "--snap-minutes", "6,12", "--out", str(a)]) == 0
     from evolved_rules.ops import probe_gp8
-    assert probe_gp8.main(["--policy", f"f={forced}", "--cities", "LosAngeles", "--seeds", "4-4", "--cap", "480",
+    assert probe_gp8.main(["--policy", f"f={forced}", "--cities", "Tokyo", "--seeds", "4-4", "--cap", "3600",
                            "--workers", "1", "--out", str(tmp_path / "p.jsonl")]) == 0
     p = json.loads((tmp_path / "p.jsonl").read_text().splitlines()[0])
-    g = s01.load_games(a)["f_LosAngeles_4"]
+    g = s01.load_games(a)["f_Tokyo_4"]
     assert g["trace"] == p["trace"] and g["trips"] == p["trips"]
     assert p["removals_stub"] + p["removals_junction"] > 0, "forced removal never fired: not exercising gp-9 code"
+    assert p["driveway_turns"] > 0, "no driveway turn: not exercising gp-9 code"
+    assert g["seconds"] > 720.0 and g["snaps"].keys() == {"6", "12"}
     for mode in ("refeed", "playto"):
         out = tmp_path / mode
-        assert s01.main(["twin", "--base", str(a), "--mode", mode, "--minutes", "3,6", "--policy", f"f={forced}",
+        assert s01.main(["twin", "--base", str(a), "--mode", mode, "--minutes", "6,12", "--policy", f"f={forced}",
                          "--workers", "2", "--out", str(out)]) == 0
         assert s01.main(["compare", "--kind", "twins", str(a), str(out)]) == 0
