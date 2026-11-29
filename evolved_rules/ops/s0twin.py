@@ -26,7 +26,9 @@ recorded as skipped. A nudge is found by a probe pass (the unchanged game played
 applied in a second pass by lifting the runner-up's priority just above p1, so the decision builds it instead.
 
 Every twin row records `series`: cumulative trips at the first loop iteration at or after each whole game-minute
-from the branch on. `series` rows from the `series` command give the same for the whole base game, from a
+from the branch on; `state`: the policy's global game-state inputs at those moments (features.global_features
+read without the per-game memory); and `spawns`: the buildings that appeared since the previous record (the first
+record lists every building present). Both are read-only: the game plays exactly as without them. `series` rows from the `series` command give the same for the whole base game, from a
 policy-free replay of its recorded commands.
 """
 from __future__ import annotations
@@ -177,7 +179,18 @@ def _restored(job: dict, host):
     return session, tracker, snap, None
 
 
-def _series_hook(series: dict, proxy=None, stop_at_s: float | None = None, stop_on_found: bool = False):
+def minute_record(state, seen: set, rec: dict, m: int) -> None:
+    """At a minute boundary: the policy's global game-state inputs (features.global_features without the per-game
+    memory, so it reads the state only) and the buildings that appeared since the last record (S0.2)."""
+    from evolved_rules.features import global_features
+    rec.setdefault("state", {})[str(m)] = {k: round(float(v), 4) for k, v in global_features(state, None).items()}
+    new = [[int(b.is_house), b.cell[0], b.cell[1], b.color] for b in state.buildings if b.id not in seen]
+    seen.update(b.id for b in state.buildings)
+    rec.setdefault("spawns", {})[str(m)] = new
+
+
+def _series_hook(series: dict, proxy=None, stop_at_s: float | None = None, stop_on_found: bool = False,
+                 rec: dict | None = None, seen: set | None = None):
     def hook(session, tracker):
         if proxy is not None:
             if stop_on_found and proxy.found is not None:
@@ -187,6 +200,8 @@ def _series_hook(series: dict, proxy=None, stop_at_s: float | None = None, stop_
         m = int(t // 60)
         if str(m) not in series:
             series[str(m)] = int(session.state.trips)
+            if rec is not None:
+                minute_record(session.state, seen, rec, m)
         if stop_at_s is not None and t >= stop_at_s:
             return s01.STOP
         return None
@@ -205,6 +220,8 @@ def _twin(job: dict) -> dict:
     base_text, edit = job["text"], job.get("edit_text")
     extra = {"branch": {"step": snap["step"], "time": snap["time"]}}
     series: dict[str, int] = {}
+    rec: dict = {}
+    seen: set = set()
 
     if kind in ("null", "editnull"):
         # probe: the same game from the same snapshot, unchanged except for the edit (editnull), to find the tie
@@ -218,28 +235,28 @@ def _twin(job: dict) -> dict:
         if mismatch is not None:
             return {**head, "prefix_mismatch": mismatch, "pass": "nudge", **s01._worker_info()}
         pol = Proxy(TreePolicy(edit if kind == "editnull" else base_text), mode="nudge", target=probe.found)
-        s01._loop(session, tracker, pol, _series_hook(series, pol))
+        s01._loop(session, tracker, pol, _series_hook(series, pol, rec=rec, seen=seen))
         if not pol.fired:
             raise RuntimeError("the nudge target was not reached on the second pass (non-determinism?)")
     elif kind == "inert":
         pol = Proxy(TreePolicy(base_text))
-        s01._loop(session, tracker, pol, _series_hook(series, pol))
+        s01._loop(session, tracker, pol, _series_hook(series, pol, rec=rec, seen=seen))
     elif kind == "edit":
         pol = Proxy(TreePolicy(edit))
-        s01._loop(session, tracker, pol, _series_hook(series, pol))
+        s01._loop(session, tracker, pol, _series_hook(series, pol, rec=rec, seen=seen))
     elif kind == "undo":
         pol = Proxy(TreePolicy(edit))
         stop = snap["time"] + 60.0 * n
-        if s01._loop(session, tracker, pol, _series_hook(series, pol, stop_at_s=stop)):
+        if s01._loop(session, tracker, pol, _series_hook(series, pol, stop_at_s=stop, rec=rec, seen=seen)):
             extra["undone_at"] = float(session.state.time)
             pol = Proxy(TreePolicy(base_text))
-            s01._loop(session, tracker, pol, _series_hook(series, pol))
+            s01._loop(session, tracker, pol, _series_hook(series, pol, rec=rec, seen=seen))
     else:
         raise ValueError(kind)
     if job.get("write_steps"):
         s01._write_steps(Path(job["out"]) / "steps" / f"{row_key(head)}.json.gz", session.recorder)
     out = s01._summary(session, job, {"total": time.perf_counter() - t0}, extra)
-    out.update(variant=job["variant"], series=series)
+    out.update(variant=job["variant"], series=series, **rec)
     return out
 
 
@@ -249,8 +266,11 @@ def _series(job: dict) -> dict:
     t0 = time.perf_counter()
     host = s01._host()
     steps = s01.read_steps(Path(job["base"]) / "steps" / f"{s01.key_of(job['policy'], job['city'], job['seed'])}.json.gz")
+    from evolved_rules.state import parse_observation
     obs = host.reset(job["seed"], job["city"])["observation"]
     series: dict[str, int] = {}
+    rec: dict = {}
+    seen: set = set()
     mismatch = None
     if s01.obs_digest(obs) != steps["digests"][0]:
         mismatch = {"step": 0}
@@ -260,6 +280,7 @@ def _series(job: dict) -> dict:
         m = str(int(float(obs["time"]) // 60))
         if m not in series:
             series[m] = int(obs["tripsCompleted"])
+            minute_record(parse_observation(obs), seen, rec, int(m))
         if req is not None:
             r = host.call(**req)
             raise_if_rejected(r, req.get("command"), job["seed"], job["city"])
@@ -269,7 +290,7 @@ def _series(job: dict) -> dict:
         if s01.obs_digest(obs) != steps["digests"][i + 1]:
             mismatch = {"step": i + 1}
     return {"policy": job["policy"], "city": job["city"], "seed": job["seed"], "minute": None, "variant": "series",
-            "series": series, "final_trips": int(obs["tripsCompleted"]), "mismatch": mismatch,
+            "series": series, **rec, "final_trips": int(obs["tripsCompleted"]), "mismatch": mismatch,
             "wall": {"total": time.perf_counter() - t0}, **s01._worker_info()}
 
 

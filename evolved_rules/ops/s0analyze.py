@@ -8,8 +8,11 @@ POOL is a machine's S0.1 base-game folder (e.g. ../s0-out/s01-main/a); REST is t
 with its own machine's base game (plan rule 1). Every estimate carries a bootstrap interval over maps (2,000
 resamples, fixed seed). Differences are twin minus base; trips are final trips; window rates are trips per minute.
 
-Not computed here (they need data the lean runs do not record): S0.2 (exogenous draw alignment), RQ0(ii-b) (the
-reference model needs game-state features at each window start), S0.7 (planted edits come after S0.4).
+Also S0.2 (share of buildings that spawn identically after a branch), RQ0(ii-b) and G6 (D4's reference model:
+ridge regression on the game state at each window start, fitted on base games; R2 on held-out base games and on
+games after the edit) and S0.7 (oracle detectability of the two planted edits, thresholds set on null twins). The
+pre-registered second model class (boosted trees) is not fitted: it needs scikit-learn, which the project
+environment does not include.
 """
 from __future__ import annotations
 
@@ -74,9 +77,12 @@ def load(pools, rests):
         for r in s0twin.load_rows(rest / "series").values():
             if not r.get("error") and not r.get("mismatch"):
                 data["series"][(tag, r["city"], r["seed"])] = r["series"]
-        for step in ("s04", "s05", "s06"):
-            for r in s0twin.load_rows(rest / step).values():
-                r["machine"] = tag
+                data.setdefault("series_rows", {})[(tag, r["city"], r["seed"])] = r
+        for step_dir in sorted(rest.iterdir()):
+            if not step_dir.is_dir() or not step_dir.name.startswith("s0") or step_dir.name == "series":
+                continue
+            for r in s0twin.load_rows(step_dir).values():
+                r["machine"], r["step"] = tag, step_dir.name
                 data["twins"].append(r)
         tr = pool.parent / "tr"
         if (tr / "games.jsonl").exists():
@@ -84,10 +90,12 @@ def load(pools, rests):
     return data
 
 
-def twins_of(data, variant, minute):
+def twins_of(data, variant, minute, step_prefix="s04"):
     out = []
     for r in data["twins"]:
         if r.get("variant") != variant or r.get("minute") != minute or r.get("error") or r.get("prefix_mismatch"):
+            continue
+        if step_prefix and not r.get("step", "").startswith(step_prefix):
             continue
         b = data["base"].get((r["machine"], r["city"], r["seed"]))
         if b is None:
@@ -150,7 +158,7 @@ def s05b(rep04, d_c=0.2, t1=1000):
 
 
 def s05(data, minute=10, delta_final=15.0):
-    und = [r for r in twins_of(data, "undo5", minute)]
+    und = [r for r in twins_of(data, "undo5", minute, "s05")]
     edi = {(r["machine"], r["city"], r["seed"]): r for r in twins_of(data, "edit", minute)}
     if not und:
         return {"n": 0}
@@ -181,7 +189,8 @@ def s05(data, minute=10, delta_final=15.0):
 def s06(data, minute=10):
     b2 = {(r["machine"], r["city"], r["seed"]): r for r in twins_of(data, "null1", minute) if not r.get("skipped")}
     e1 = {(r["machine"], r["city"], r["seed"]): r for r in twins_of(data, "edit", minute)}
-    e2 = {(r["machine"], r["city"], r["seed"]): r for r in twins_of(data, "editnull1", minute) if not r.get("skipped")}
+    e2 = {(r["machine"], r["city"], r["seed"]): r for r in twins_of(data, "editnull1", minute, "s06")
+          if not r.get("skipped")}
     rows = []
     for key in sorted(set(b2) & set(e1) & set(e2)):
         rows.append({"city": key[1], "e1": e1[key]["trips"] - e1[key]["base_trips"],
@@ -248,6 +257,177 @@ def s03(data):
     return {"n": len(per), "replay_vs_live_cost_per_game_second": st.median(per) if per else None}
 
 
+def _built_after(spawns: dict, m: int, last: int) -> set:
+    out = set()
+    for k, v in spawns.items():
+        if m < int(k) <= last:
+            out.update(tuple(b) for b in v)
+    return out
+
+
+def s02(data):
+    """Share of the base game's buildings that spawn after the branch and also spawn in the twin (same kind, cell,
+    colour), compared up to the last minute both games reach. Null twins and edit twins separately."""
+    out = {}
+    for variant in ("null1", "edit"):
+        shares = []
+        for m in sorted({r["minute"] for r in data["twins"] if r.get("variant") == variant}):
+            for r in twins_of(data, variant, m):
+                br = data.get("series_rows", {}).get((r["machine"], r["city"], r["seed"]))
+                if not br or "spawns" not in r or "spawns" not in br:
+                    continue
+                last = min(max(int(k) for k in r["spawns"]), max(int(k) for k in br["spawns"]))
+                b, t = _built_after(br["spawns"], m, last), _built_after(r["spawns"], m, last)
+                if b:
+                    shares.append(len(b & t) / len(b))
+        if shares:
+            out[variant] = {"n": len(shares), "mean_aligned_share": st.mean(shares),
+                            "share_fully_aligned": sum(1 for x in shares if x == 1.0) / len(shares)}
+    return out
+
+
+def _windows(series: dict, state: dict, city: str, starts, ws=(2, 3, 4, 5)):
+    rows = []
+    for s0 in starts:
+        g = state.get(str(s0))
+        prev = _rate(series, s0 - 1, 1)
+        if g is None or prev is None:
+            continue
+        for w in ws:
+            y = _rate(series, s0, w)
+            if y is None:
+                continue
+            rows.append({"city": city, "m": s0, "w": w, "prev": prev, "cum": series[str(s0)], "g": g, "y": y})
+    return rows
+
+
+def _design(rows, keys, cities):
+    import numpy as np
+    X = []
+    for r in rows:
+        x = [r["m"], r["w"], r["prev"], r["cum"], *[r["g"].get(k, 0.0) for k in keys]]
+        x += [1.0 if r["city"] == c else 0.0 for c in cities]
+        x += [r["m"] * (1.0 if r["city"] == c else 0.0) for c in cities]
+        X.append(x)
+    return np.array(X, dtype=float), np.array([r["y"] for r in rows], dtype=float)
+
+
+def _ridge_fit(X, y, lam):
+    import numpy as np
+    mu, sd = X.mean(0), X.std(0)
+    sd[sd == 0] = 1.0
+    Z = (X - mu) / sd
+    ym = y.mean()
+    beta = np.linalg.solve(Z.T @ Z + lam * np.eye(Z.shape[1]), Z.T @ (y - ym))
+    return lambda X2: ((X2 - mu) / sd) @ beta + ym
+
+
+def _r2(y, p):
+    ss = float(((y - y.mean()) ** 2).sum())
+    return float("nan") if ss == 0 else 1.0 - float(((y - p) ** 2).sum()) / ss
+
+
+def _fold(tag, city, seed) -> int:
+    import hashlib
+    return int(hashlib.md5(f"{tag}|{city}|{seed}".encode()).hexdigest()[:8], 16) % 5
+
+
+def reference_model(data):
+    """D4's reference model (plan 5(a), "Reference model"), ridge class only. Fit on never-switched windows of base
+    games (seeds in folds 0-2, 60%), penalty by 5-fold CV on the fit windows, R2 on the held-out seeds (fold 4, 20%;
+    G6's f0 test) and on windows from edit twins starting 5 minutes after the edit (G6's off-f0 test). Also
+    RQ0(ii-b): the correlation of prediction and realised window rate after removing (city, minute, w) means."""
+    base_rows = []
+    for (tag, city, seed), br in data.get("series_rows", {}).items():
+        if "state" not in br:
+            continue
+        fold = _fold(tag, city, seed)
+        for r in _windows(br["series"], br["state"], city, range(2, 40)):
+            r["fold"] = fold
+            base_rows.append(r)
+    if len(base_rows) < 50:
+        return {"n_windows": len(base_rows)}
+    keys = sorted(base_rows[0]["g"])
+    cities = sorted({r["city"] for r in base_rows})
+    fit = [r for r in base_rows if r["fold"] in (0, 1, 2)]
+    held = [r for r in base_rows if r["fold"] == 4]
+    if len(fit) < 20 or len(held) < 10:
+        return {"n_windows": len(base_rows), "note": "too few seeds for the 60/20/20 split"}
+    Xf, yf = _design(fit, keys, cities)
+    best = None
+    for lam in (0.1, 1.0, 10.0, 100.0, 1000.0):
+        errs = []
+        for k in range(5):
+            tr = [i for i in range(len(fit)) if i % 5 != k]
+            te = [i for i in range(len(fit)) if i % 5 == k]
+            pred = _ridge_fit(Xf[tr], yf[tr], lam)(Xf[te])
+            errs.append(float(((yf[te] - pred) ** 2).mean()))
+        e = st.mean(errs)
+        if best is None or e < best[0]:
+            best = (e, lam)
+    model = _ridge_fit(Xf, yf, best[1])
+    Xh, yh = _design(held, keys, cities)
+    ph = model(Xh)
+    r2_f0 = _r2(yh, ph)
+    off = []
+    for m in (5, 10, 15):
+        for r in twins_of(data, "edit", m):
+            if "state" in r:
+                off += _windows(r["series"], r["state"], r["city"], range(r["minute"] + 5, 40))
+    r2_off = None
+    if len(off) >= 20:
+        Xo, yo = _design(off, keys, cities)
+        r2_off = _r2(yo, model(Xo))
+    groups = {}
+    for i, r in enumerate(held):
+        groups.setdefault((r["city"], r["m"], r["w"]), []).append(i)
+    rp, ry = [], []
+    for idx in groups.values():
+        if len(idx) < 2:
+            continue
+        mp, my = st.mean(float(ph[i]) for i in idx), st.mean(float(yh[i]) for i in idx)
+        rp += [float(ph[i]) - mp for i in idx]
+        ry += [float(yh[i]) - my for i in idx]
+    rho = st.correlation(rp, ry) if len(rp) > 2 and _sd(rp) > 0 and _sd(ry) > 0 else float("nan")
+    return {"class": "ridge (boosted trees not fitted: no scikit-learn in the environment)", "penalty": best[1],
+            "n_fit_windows": len(fit), "n_heldout_windows": len(held), "n_off_f0_windows": len(off),
+            "r2_heldout_f0": r2_f0, "r2_off_f0": r2_off,
+            "g6_passes": bool(r2_f0 >= 0.5 and r2_off is not None and r2_off >= 0.5),
+            "rq0_ii_b_partial_rho": rho, "rq0_ii_b_passes_0.7": bool(rho >= 0.7)}
+
+
+def s07(data, minute=10, J=3, ws=(2, 5)):
+    """Oracle detectability: the base game is the perfect expected curve. Threshold c(w) per window from null
+    twins, so that a null window falls below -c(w) with probability <= 0.3/J; a planted edit is detected in a game
+    if its window rate falls below -c(w) at w = 2 or 5 minutes; an edit type is judgeable if its mean window effect
+    is at least c(w) below zero at some w <= 5 (plan S0.7; lean J = 3)."""
+    def d(r, w):
+        a, b = _rate(r.get("series", {}), minute, w), _rate(r["base_series"] or {}, minute, w)
+        return None if a is None or b is None else a - b
+
+    nul = [r for r in twins_of(data, "null1", minute) if not r.get("skipped")]
+    c = {}
+    for w in ws:
+        vals = sorted(v for v in (d(r, w) for r in nul) if v is not None)
+        if len(vals) >= 10:
+            c[w] = -vals[int((0.3 / J) * (len(vals) - 1))]
+    out = {"thresholds_trips_per_min": c, "n_null": len(nul)}
+    for name, prefix in (("fixed_edit_gp3_priority", "s04"), ("upgrade_edit_gp7", "s07")):
+        tw = twins_of(data, "edit", minute, prefix)
+        if not tw or not c:
+            continue
+        means = {}
+        for w in c:
+            vals = [v for v in (d(r, w) for r in tw) if v is not None]
+            means[w] = st.mean(vals) if vals else None
+        det = sum(1 for r in tw if any(d(r, w) is not None and d(r, w) <= -c[w] for w in c))
+        final = [r["trips"] - r["base_trips"] for r in tw]
+        out[name] = {"n": len(tw), "mean_final_effect": st.mean(final), "detected_share": det / len(tw),
+                     "mean_window_effect": means,
+                     "judgeable": any(means[w] is not None and -means[w] >= c[w] for w in c)}
+    return out
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--pool", action="append", required=True)
@@ -265,6 +445,9 @@ def main(argv=None) -> int:
     rep["s05_carryover"] = s05(data, minute=a.minute)
     rep["s06_i_heterogeneity"] = s06(data, minute=a.minute)
     rep["s06_ii_a_window_signal"] = rq0_ii_a(data)
+    rep["s06_ii_b_reference_model"] = reference_model(data)
+    rep["s02_spawn_alignment"] = s02(data)
+    rep["s07_detectability"] = s07(data, minute=a.minute)
     text = json.dumps(rep, indent=1, default=lambda o: None)
     if a.out:
         Path(a.out).write_text(text, encoding="utf-8")
