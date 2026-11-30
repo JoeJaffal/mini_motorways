@@ -1,0 +1,82 @@
+[
+ {
+  "mutant": 0,
+  "tree": "hold",
+  "kind": "ephemeral",
+  "nodes_before": 33,
+  "nodes_after": 33,
+  "md5": "a23310a64f5440e3089821ea88daa8b8"
+ },
+ {
+  "mutant": 1,
+  "tree": "priority",
+  "kind": "uniform",
+  "nodes_before": 95,
+  "nodes_after": 88,
+  "md5": "2072fae61ce1fa460f0cccf92563fd71"
+ },
+ {
+  "mutant": 2,
+  "tree": "upgrade",
+  "kind": "ephemeral",
+  "nodes_before": 48,
+  "nodes_after": 48,
+  "md5": "3497c8501b1a61d727da674596b7841f"
+ },
+ {
+  "mutant": 3,
+  "tree": "hold",
+  "kind": "ephemeral",
+  "nodes_before": 33,
+  "nodes_after": 33,
+  "md5": "fcfc6bf98af088caec692ecbcc422199"
+ },
+ {
+  "mutant": 4,
+  "tree": "hold",
+  "kind": "uniform",
+  "nodes_before": 33,
+  "nodes_after": 32,
+  "md5": "004d13b016359215a204af86bc79a285"
+ },
+ {
+  "mutant": 5,
+  "tree": "hold",
+  "kind": "node",
+  "nodes_before": 33,
+  "nodes_after": 33,
+  "md5": "72901f9f970c9b9ec77063ab7854ec74"
+ },
+ {
+  "mutant": 6,
+  "tree": "hold",
+  "kind": "uniform",
+  "nodes_before": 33,
+  "nodes_after": 34,
+  "md5": "c470b8419b479f8b7e4ba0af7451a2f6"
+ },
+ {
+  "mutant": 7,
+  "tree": "priority",
+  "kind": "ephemeral",
+  "nodes_before": 95,
+  "nodes_after": 95,
+  "md5": "932a9a96b8bbe34c2fe4114f4e9b8a00"
+ },
+ {
+  "mutant": 8,
+  "tree": "upgrade",
+  "kind": "node",
+  "nodes_before": 48,
+  "nodes_after": 48,
+  "md5": "3f10d46a1d87724c2bda5139e0c49b9f"
+ },
+ {
+  "mutant": 9,
+  "tree": "priority",
+  "kind": "uniform",
+  "nodes_before": 95,
+  "nodes_after": 92,
+  "md5": "9ae4e10e983e91756b697d0ddcdfb5a0"
+ }
+]
