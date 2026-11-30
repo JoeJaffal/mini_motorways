@@ -110,7 +110,8 @@ def s04(data):
     rep = {}
     minutes = sorted({r["minute"] for r in data["twins"] if r.get("variant") in ("null1", "edit")})
     for m in minutes:
-        nul = [r for r in twins_of(data, "null1", m) if not r.get("skipped")]
+        nul_all = [r for r in twins_of(data, "null1", m) if not r.get("skipped")]
+        nul = [r for r in nul_all if not r["same"]]  # a nudge that left the game unchanged measures nothing
         edi = twins_of(data, "edit", m)
         skipped = sum(1 for r in data["twins"] if r.get("variant") == "null1" and r.get("minute") == m and r.get("skipped"))
         dn = [r["trips"] - r["base_trips"] for r in nul]
@@ -119,7 +120,8 @@ def s04(data):
             r["d"] = r["trips"] - r["base_trips"]
         dec = _center_by_city(edi, "d") if len(edi) > 1 else []
         sd_null, sd_edit = _sd(dn), _sd(dec)
-        x = {"n_null": len(dn), "null_skipped_no_tie": skipped, "null_identical_to_base": sum(r["same"] for r in nul),
+        x = {"n_null": len(dn), "null_skipped_no_tie": skipped,
+             "null_identical_to_base_excluded": sum(r["same"] for r in nul_all),
              "sd_null_final": sd_null, "sd_null_ci90": _boot(dn, _sd),
              "n_edit": len(de), "edit_identical_to_base": sum(r["same"] for r in edi),
              "edit_mean": st.mean(de) if de else None, "edit_mean_ci95": _boot(de, st.mean, lo=0.025, hi=0.975),
@@ -187,12 +189,15 @@ def s05(data, minute=10, delta_final=15.0):
 
 
 def s06(data, minute=10):
-    b2 = {(r["machine"], r["city"], r["seed"]): r for r in twins_of(data, "null1", minute) if not r.get("skipped")}
+    b2 = {(r["machine"], r["city"], r["seed"]): r for r in twins_of(data, "null1", minute)
+          if not r.get("skipped") and not r["same"]}
     e1 = {(r["machine"], r["city"], r["seed"]): r for r in twins_of(data, "edit", minute)}
     e2 = {(r["machine"], r["city"], r["seed"]): r for r in twins_of(data, "editnull1", minute, "s06")
           if not r.get("skipped")}
     rows = []
     for key in sorted(set(b2) & set(e1) & set(e2)):
+        if e2[key].get("chain") == e1[key].get("chain"):
+            continue  # the nudge after the edit changed nothing
         rows.append({"city": key[1], "e1": e1[key]["trips"] - e1[key]["base_trips"],
                      "e2": e2[key]["trips"] - b2[key]["trips"]})
     if len(rows) < 5:
@@ -405,7 +410,7 @@ def s07(data, minute=10, J=3, ws=(2, 5)):
         a, b = _rate(r.get("series", {}), minute, w), _rate(r["base_series"] or {}, minute, w)
         return None if a is None or b is None else a - b
 
-    nul = [r for r in twins_of(data, "null1", minute) if not r.get("skipped")]
+    nul = [r for r in twins_of(data, "null1", minute) if not r.get("skipped") and not r["same"]]
     c = {}
     for w in ws:
         vals = sorted(v for v in (d(r, w) for r in nul) if v is not None)
@@ -422,7 +427,10 @@ def s07(data, minute=10, J=3, ws=(2, 5)):
             means[w] = st.mean(vals) if vals else None
         det = sum(1 for r in tw if any(d(r, w) is not None and d(r, w) <= -c[w] for w in c))
         final = [r["trips"] - r["base_trips"] for r in tw]
+        harm = [r for r in tw if r["trips"] - r["base_trips"] <= -50]
+        det_h = sum(1 for r in harm if any(d(r, w) is not None and d(r, w) <= -c[w] for w in c))
         out[name] = {"n": len(tw), "mean_final_effect": st.mean(final), "detected_share": det / len(tw),
+                     "n_harmful_50": len(harm), "detected_share_of_harmful": det_h / len(harm) if harm else None,
                      "mean_window_effect": means,
                      "judgeable": any(means[w] is not None and -means[w] >= c[w] for w in c)}
     return out
