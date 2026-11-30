@@ -157,6 +157,7 @@ def row_key(r: dict) -> str:
 
 
 def _parse_variant(v: str) -> tuple[str, int]:
+    v = v.split("@", 1)[0]  # gp-10 judge redo: "edit@m2041" tags a variant with its mutant (keys stay unique)
     for kind in ("editnull", "null", "undo"):
         if v.startswith(kind) and v[len(kind):].isdigit() and int(v[len(kind):]) > 0:
             return kind, int(v[len(kind):])

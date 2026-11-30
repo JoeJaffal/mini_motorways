@@ -155,6 +155,55 @@ def _probe_job(job: dict) -> dict:
     return s0twin._guard(_probe)(job)
 
 
+def _mtwin_job(job: dict) -> dict:
+    """An s0twin edit (or editnull1 replicate) twin of one screened (mutant, map) pair, stamped with the mutant and
+    its screened divergence second."""
+    row = s0twin._twin_job(job)
+    row.update(mutant=job["mutant"], t_div=job["t_div"], div_kind=job["div_kind"])
+    return row
+
+
+def load_screens(dirs: list[Path]) -> dict[tuple[str, int], dict]:
+    """(city, seed) -> {mutant: {t, kind}} from one or more probe output directories (errors refused)."""
+    out = {}
+    for d in dirs:
+        for r in s0twin.load_rows(d).values():
+            if r.get("error") or r.get("prefix_mismatch"):
+                raise SystemExit(f"{d}: probe row {r.get('city')} {r.get('seed')} has an error; rerun it first")
+            out[(r["city"], r["seed"])] = r["diverged"]
+    return out
+
+
+def replicate_pick(mutant: str, city: str, seed: int, frac: float, salt: str = "judge-redo") -> bool:
+    """Seeded, machine-independent choice of the pairs that also get an editnull1 replicate."""
+    h = int(hashlib.sha256(f"{salt}|{mutant}|{city}|{seed}".encode()).hexdigest()[:8], 16)
+    return h < frac * 0x100000000
+
+
+def twin_jobs(text: str, name: str, games: list[dict], screens: dict, mutants: dict[str, tuple[str, str]],
+              selected: list[str], base: Path, out: Path, cap: float, minute: int, fine_step: float,
+              rep_frac: float) -> list[dict]:
+    """Ordered by mutant (selection order), then map: whole mutants finish first, so remaining mutants can be
+    handed to another machine. Only pairs the probe says act; a map without a screen row is refused."""
+    jobs = []
+    for m in selected:
+        tree, edit = mutants[m]
+        for g in games:
+            key = (g["city"], g["seed"])
+            if key not in screens:
+                raise SystemExit(f"map {key} has no screening row")
+            d = screens[key].get(m)
+            if d is None:
+                continue
+            common = {"policy": name, "text": text, "edit_text": edit, "city": g["city"], "seed": g["seed"],
+                      "cap": cap, "minute": minute, "base": str(base), "out": str(out), "write_steps": False,
+                      "fine_step": fine_step, "mutant": m, "t_div": d["t"], "div_kind": d["kind"]}
+            jobs.append({**common, "variant": f"edit@{m}"})
+            if replicate_pick(m, g["city"], g["seed"], rep_frac):
+                jobs.append({**common, "variant": f"editnull1@{m}"})
+    return jobs
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="mutprobe")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -164,6 +213,14 @@ def main(argv=None) -> int:
                   ("--seeds", {"default": ""}), ("--cities", {"default": ""}), ("--resume", {"action": "store_true"})):
         p.add_argument(a, **kw)
     argv = sys.argv[1:] if argv is None else argv
+    t = sub.add_parser("twins")
+    for x, kw in (("--base", {"required": True}), ("--policy", {"required": True}), ("--minute", {"type": int, "default": 5}),
+                  ("--mutants", {"required": True}), ("--screen", {"required": True, "action": "append"}),
+                  ("--selection", {"required": True}), ("--fine-step", {"type": float, "default": 15.0}),
+                  ("--replicates", {"type": float, "default": 0.25}), ("--workers", {"type": int, "default": 3}),
+                  ("--out", {"required": True}), ("--seeds", {"default": ""}), ("--cities", {"default": ""}),
+                  ("--only-mutants", {"default": ""}), ("--resume", {"action": "store_true"})):
+        t.add_argument(x, **kw)
     a = ap.parse_args(argv)
     os.environ.setdefault("PYTHONHASHSEED", s01.HASH_SEED)
     base, out = Path(a.base), Path(a.out)
@@ -188,6 +245,22 @@ def main(argv=None) -> int:
           and (seeds is None or g["seed"] in seeds) and (cities is None or g["city"] in cities)
           and str(a.minute) in (g.get("snaps") or {})]
     cap = float(bmeta["cap"])
+    if a.cmd == "twins":
+        import json as _json
+        sel = _json.loads(Path(a.selection).read_text(encoding="utf-8"))
+        selected = [m["mutant"] for m in sel["mutants"]]
+        if a.only_mutants:
+            keep = set(a.only_mutants.split(","))
+            selected = [m for m in selected if m in keep]
+        missing = [m for m in selected if m not in mutants]
+        if missing:
+            raise SystemExit(f"selected mutants not in --mutants: {missing}")
+        jobs = twin_jobs(text, name, sorted(ok, key=lambda g: (g["city"], g["seed"])), load_screens([Path(d) for d in a.screen]),
+                         mutants, selected, base, out, cap, a.minute, a.fine_step, a.replicates)
+        meta = s01._meta(a, argv, {"base": str(base), "cap": cap, "policies": bmeta.get("policies"), "tool": "mutprobe twins",
+                                   "minute": a.minute, "selection_sha": hashlib.sha256(Path(a.selection).read_bytes()).hexdigest()[:16],
+                                   "fine_step": a.fine_step, "replicates": a.replicates, "selected": selected})
+        return 1 if s0twin._run(_mtwin_job, jobs, a.workers, out, meta, a.resume) else 0
     jobs = [{"policy": name, "text": text, "mutants": mutants, "city": g["city"], "seed": g["seed"], "cap": cap,
              "minute": a.minute, "variant": "probe", "base": str(base)} for g in ok]
     meta = s01._meta(a, argv, {"base": str(base), "cap": cap, "policies": bmeta.get("policies"), "tool": "mutprobe",
