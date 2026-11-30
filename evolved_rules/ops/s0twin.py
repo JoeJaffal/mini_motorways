@@ -189,8 +189,40 @@ def minute_record(state, seen: set, rec: dict, m: int) -> None:
     rec.setdefault("spawns", {})[str(m)] = new
 
 
+def fine_record(state, rec: dict, key_s: int) -> None:
+    """gp-10 judge redo: a reading every --fine-step seconds: the 16 global signals, cumulative trips and, per shop,
+    [id, colour, waiting pins, dispatched cars, capacity, overload seconds] (read-only; as gp10-pins cc6b507)."""
+    from evolved_rules.features import global_features
+    rec.setdefault("fine", {})[str(key_s)] = {
+        "g": {k: round(float(v), 4) for k, v in global_features(state, None).items()},
+        "trips": int(state.trips),
+        "shops": [[int(x.id), int(x.color), int(x.demand), int(x.reserved), int(x.capacity),
+                   round(float(x.overcrowded_for), 2)] for x in state.shops()]}
+
+
+def _fine_marks(step: float | None):
+    """Closure state for fine readings at multiples of step seconds (None/0 = off)."""
+    return {"step": float(step or 0.0), "next": None}
+
+
+def _fine_due(fm: dict, t: float):
+    """The mark to record at time t (a multiple of the step), or None; advances past t."""
+    if not fm["step"]:
+        return None
+    if fm["next"] is None:
+        fm["next"] = math.ceil(t / fm["step"]) * fm["step"]
+    if t < fm["next"]:
+        return None
+    mark = fm["next"]
+    while fm["next"] <= t:
+        fm["next"] += fm["step"]
+    return int(round(mark))
+
+
 def _series_hook(series: dict, proxy=None, stop_at_s: float | None = None, stop_on_found: bool = False,
-                 rec: dict | None = None, seen: set | None = None):
+                 rec: dict | None = None, seen: set | None = None, fine_step: float | None = None):
+    fm = _fine_marks(fine_step)
+
     def hook(session, tracker):
         if proxy is not None:
             if stop_on_found and proxy.found is not None:
@@ -202,6 +234,9 @@ def _series_hook(series: dict, proxy=None, stop_at_s: float | None = None, stop_
             series[str(m)] = int(session.state.trips)
             if rec is not None:
                 minute_record(session.state, seen, rec, m)
+        mark = _fine_due(fm, t)
+        if mark is not None and rec is not None:
+            fine_record(session.state, rec, mark)
         if stop_at_s is not None and t >= stop_at_s:
             return s01.STOP
         return None
@@ -235,22 +270,22 @@ def _twin(job: dict) -> dict:
         if mismatch is not None:
             return {**head, "prefix_mismatch": mismatch, "pass": "nudge", **s01._worker_info()}
         pol = Proxy(TreePolicy(edit if kind == "editnull" else base_text), mode="nudge", target=probe.found)
-        s01._loop(session, tracker, pol, _series_hook(series, pol, rec=rec, seen=seen))
+        s01._loop(session, tracker, pol, _series_hook(series, pol, rec=rec, seen=seen, fine_step=job.get("fine_step")))
         if not pol.fired:
             raise RuntimeError("the nudge target was not reached on the second pass (non-determinism?)")
     elif kind == "inert":
         pol = Proxy(TreePolicy(base_text))
-        s01._loop(session, tracker, pol, _series_hook(series, pol, rec=rec, seen=seen))
+        s01._loop(session, tracker, pol, _series_hook(series, pol, rec=rec, seen=seen, fine_step=job.get("fine_step")))
     elif kind == "edit":
         pol = Proxy(TreePolicy(edit))
-        s01._loop(session, tracker, pol, _series_hook(series, pol, rec=rec, seen=seen))
+        s01._loop(session, tracker, pol, _series_hook(series, pol, rec=rec, seen=seen, fine_step=job.get("fine_step")))
     elif kind == "undo":
         pol = Proxy(TreePolicy(edit))
         stop = snap["time"] + 60.0 * n
-        if s01._loop(session, tracker, pol, _series_hook(series, pol, stop_at_s=stop, rec=rec, seen=seen)):
+        if s01._loop(session, tracker, pol, _series_hook(series, pol, stop_at_s=stop, rec=rec, seen=seen, fine_step=job.get("fine_step"))):
             extra["undone_at"] = float(session.state.time)
             pol = Proxy(TreePolicy(base_text))
-            s01._loop(session, tracker, pol, _series_hook(series, pol, rec=rec, seen=seen))
+            s01._loop(session, tracker, pol, _series_hook(series, pol, rec=rec, seen=seen, fine_step=job.get("fine_step")))
     else:
         raise ValueError(kind)
     if job.get("write_steps"):
@@ -274,6 +309,7 @@ def _series(job: dict) -> dict:
     mismatch = None
     if s01.obs_digest(obs) != steps["digests"][0]:
         mismatch = {"step": 0}
+    fm = _fine_marks(job.get("fine_step"))
     for i, req in enumerate(steps["requests"]):
         if mismatch is not None:
             break
@@ -281,6 +317,9 @@ def _series(job: dict) -> dict:
         if m not in series:
             series[m] = int(obs["tripsCompleted"])
             minute_record(parse_observation(obs), seen, rec, int(m))
+        mark = _fine_due(fm, float(obs["time"]))
+        if mark is not None:
+            fine_record(parse_observation(obs), rec, mark)
         if req is not None:
             r = host.call(**req)
             raise_if_rejected(r, req.get("command"), job["seed"], job["city"])
@@ -408,6 +447,7 @@ def main(argv=None) -> int:
         q.add_argument("--resume", action="store_true")
         q.add_argument("--seeds", default="")
         q.add_argument("--cities", default="")
+        q.add_argument("--fine-step", type=float, default=0.0, help="gp-10: also log state every N seconds (0 = off)")
     tp.add_argument("--policy", required=True, help="NAME=FILE, as in the base run")
     tp.add_argument("--minutes", required=True)
     tp.add_argument("--variants", required=True)
@@ -435,7 +475,7 @@ def main(argv=None) -> int:
               "tie_rel": TIE_REL, "nudge_horizon_s": NUDGE_HORIZON_S}
     if a.cmd == "series":
         jobs = [{"policy": g["policy"], "city": g["city"], "seed": g["seed"], "minute": None, "variant": "series",
-                 "base": str(base)} for g in ok]
+                 "base": str(base), "fine_step": a.fine_step} for g in ok]
         return 1 if _run(_series_job, jobs, a.workers, out, s01._meta(a, argv, common), a.resume) else 0
 
     name, _, f = a.policy.partition("=")
@@ -458,7 +498,7 @@ def main(argv=None) -> int:
     if not set(minutes) <= set(bmeta.get("snap_minutes", [])):
         raise SystemExit(f"minutes {minutes} must be among the base run's snap minutes {bmeta.get('snap_minutes')}")
     jobs = [{"policy": name, "text": text, "edit_text": edit, "city": g["city"], "seed": g["seed"], "cap": cap,
-             "minute": m, "variant": v, "base": str(base), "out": str(out), "write_steps": a.write_steps}
+             "minute": m, "variant": v, "base": str(base), "out": str(out), "write_steps": a.write_steps, "fine_step": a.fine_step}
             for m in minutes for g in ok if g["policy"] == name and str(m) in (g.get("snaps") or {})
             for v in variants]
     meta = s01._meta(a, argv, {**common, "minutes": minutes, "variants": variants})
