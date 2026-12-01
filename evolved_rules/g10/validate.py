@@ -42,7 +42,8 @@ validation maps (`claim.fire_minutes`: grid minute -> maps, "none" for no swap),
 nearly every map (a time-only switch in effect) is visible next to the verdict.
 
 Run from the repo root (BASE and the donor paths are repo-root-relative), PYTHONHASHSEED=0, on each machine for its
-own share of the seeds:
+own share of the seeds (evolved_rules/g10/run_valpool.sh runs the first two commands, with its guards and an inert
+reproduction check):
 
     PY -m evolved_rules.ops.s01 play --policy f0=evolved_rules/final/gp8/challengers/cstar.txt \\
         --cities LosAngeles,Tokyo,DarEsSalaam,Beijing --seeds 450-474 --snap-minutes 0,3,5,7,9,11,13,15,17,19,21 \\
