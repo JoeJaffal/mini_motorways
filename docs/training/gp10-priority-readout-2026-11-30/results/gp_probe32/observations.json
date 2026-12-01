@@ -1,0 +1,166 @@
+{
+ "rule": [
+  {
+   "cond": [
+    "Leaf",
+    "houses",
+    "<",
+    9.0
+   ],
+   "min_minute": 5,
+   "entry": "prio_cma7"
+  }
+ ],
+ "fit_mean": 56.125,
+ "fit_fire_rate": 0.375,
+ "timed": [
+  "prio_cma7",
+  0
+ ],
+ "static": [
+  "prio_cma7",
+  0
+ ],
+ "fires": 10,
+ "vs_base": {
+  "n": 16,
+  "mean": -84.625,
+  "se": 52.76890459036142,
+  "ci95": [
+   -197.099257708813,
+   27.849257708813028
+  ]
+ },
+ "vs_timed": {
+  "n": 16,
+  "mean": -43.8125,
+  "se": 75.16388864508009,
+  "ci95": [
+   -204.02053629506156,
+   116.39553629506156
+  ]
+ },
+ "vs_static": {
+  "n": 16,
+  "mean": -43.8125,
+  "se": 75.16388864508009,
+  "ci95": [
+   -204.02053629506156,
+   116.39553629506156
+  ]
+ },
+ "maps": [
+  {
+   "map": "rig400-437|LosAngeles|404",
+   "fire": null,
+   "delta": 0,
+   "timed": -281,
+   "static": -281
+  },
+  {
+   "map": "rig400-437|Beijing|404",
+   "fire": 5,
+   "delta": -229,
+   "timed": -229,
+   "static": -229
+  },
+  {
+   "map": "rig400-437|Tokyo|404",
+   "fire": 5,
+   "delta": 28,
+   "timed": 28,
+   "static": 28
+  },
+  {
+   "map": "rig400-437|DarEsSalaam|404",
+   "fire": null,
+   "delta": 0,
+   "timed": -41,
+   "static": -41
+  },
+  {
+   "map": "rig400-437|LosAngeles|405",
+   "fire": 5,
+   "delta": -141,
+   "timed": -141,
+   "static": -141
+  },
+  {
+   "map": "rig400-437|Beijing|405",
+   "fire": null,
+   "delta": 0,
+   "timed": -158,
+   "static": -158
+  },
+  {
+   "map": "rig400-437|Tokyo|405",
+   "fire": 5,
+   "delta": 6,
+   "timed": 6,
+   "static": 6
+  },
+  {
+   "map": "rig400-437|DarEsSalaam|405",
+   "fire": 5,
+   "delta": -90,
+   "timed": -90,
+   "static": -90
+  },
+  {
+   "map": "rig400-437|LosAngeles|406",
+   "fire": 5,
+   "delta": 0,
+   "timed": 0,
+   "static": 0
+  },
+  {
+   "map": "rig400-437|Beijing|406",
+   "fire": null,
+   "delta": 0,
+   "timed": -12,
+   "static": -12
+  },
+  {
+   "map": "rig400-437|Tokyo|406",
+   "fire": 5,
+   "delta": 1,
+   "timed": 1,
+   "static": 1
+  },
+  {
+   "map": "rig400-437|DarEsSalaam|406",
+   "fire": 5,
+   "delta": -97,
+   "timed": -97,
+   "static": -97
+  },
+  {
+   "map": "rig400-437|LosAngeles|407",
+   "fire": 5,
+   "delta": -832,
+   "timed": 298,
+   "static": 298
+  },
+  {
+   "map": "rig400-437|Beijing|407",
+   "fire": null,
+   "delta": 0,
+   "timed": 0,
+   "static": 0
+  },
+  {
+   "map": "rig400-437|Tokyo|407",
+   "fire": 5,
+   "delta": 0,
+   "timed": 0,
+   "static": 0
+  },
+  {
+   "map": "rig400-437|DarEsSalaam|407",
+   "fire": null,
+   "delta": 0,
+   "timed": 63,
+   "static": 63
+  }
+ ]
+}

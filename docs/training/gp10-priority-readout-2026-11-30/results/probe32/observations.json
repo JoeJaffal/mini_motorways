@@ -1,0 +1,328 @@
+{
+ "rule": {
+  "entry": "prio_cma7",
+  "feature": "worst_doorstep_degree",
+  "op": ">",
+  "threshold": 2.0,
+  "minute": 5,
+  "control": "prio_cma7"
+ },
+ "fires": 19,
+ "vs_base": {
+  "n": 32,
+  "mean": -63.40625,
+  "se": 58.718760729796955,
+  "ci95": [
+   -183.16395206415427,
+   56.35145206415426
+  ]
+ },
+ "vs_timed": {
+  "n": 32,
+  "mean": 28.28125,
+  "se": 29.103133989557083,
+  "ci95": [
+   -31.074983103978013,
+   87.63748310397801
+  ]
+ },
+ "vs_static": {
+  "n": 32,
+  "mean": -7.03125,
+  "se": 16.21456958679695,
+  "ci95": [
+   -40.10108269980263,
+   26.03858269980263
+  ]
+ },
+ "maps": [
+  {
+   "city": "LosAngeles",
+   "seed": 400,
+   "base": 1613,
+   "fired": true,
+   "rule": 3,
+   "timed": 3,
+   "static": 3
+  },
+  {
+   "city": "Beijing",
+   "seed": 400,
+   "base": 415,
+   "fired": true,
+   "rule": 191,
+   "timed": 191,
+   "static": 191
+  },
+  {
+   "city": "Tokyo",
+   "seed": 400,
+   "base": 780,
+   "fired": true,
+   "rule": 1,
+   "timed": 1,
+   "static": 1
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 400,
+   "base": 2077,
+   "fired": false,
+   "rule": 0,
+   "timed": 114,
+   "static": 114
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 401,
+   "base": 1171,
+   "fired": true,
+   "rule": 635,
+   "timed": 635,
+   "static": 635
+  },
+  {
+   "city": "Beijing",
+   "seed": 401,
+   "base": 1721,
+   "fired": true,
+   "rule": -1353,
+   "timed": -1353,
+   "static": -1353
+  },
+  {
+   "city": "Tokyo",
+   "seed": 401,
+   "base": 1105,
+   "fired": false,
+   "rule": 0,
+   "timed": 321,
+   "static": 321
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 401,
+   "base": 1575,
+   "fired": true,
+   "rule": -224,
+   "timed": -224,
+   "static": -224
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 402,
+   "base": 1424,
+   "fired": false,
+   "rule": 0,
+   "timed": -110,
+   "static": -110
+  },
+  {
+   "city": "Beijing",
+   "seed": 402,
+   "base": 1087,
+   "fired": true,
+   "rule": 58,
+   "timed": 58,
+   "static": 58
+  },
+  {
+   "city": "Tokyo",
+   "seed": 402,
+   "base": 1106,
+   "fired": false,
+   "rule": 0,
+   "timed": -96,
+   "static": -96
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 402,
+   "base": 1831,
+   "fired": true,
+   "rule": -910,
+   "timed": -910,
+   "static": -910
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 403,
+   "base": 763,
+   "fired": true,
+   "rule": 359,
+   "timed": 359,
+   "static": 359
+  },
+  {
+   "city": "Beijing",
+   "seed": 403,
+   "base": 202,
+   "fired": false,
+   "rule": 0,
+   "timed": 0,
+   "static": 0
+  },
+  {
+   "city": "Tokyo",
+   "seed": 403,
+   "base": 1253,
+   "fired": true,
+   "rule": 147,
+   "timed": 147,
+   "static": 147
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 403,
+   "base": 1651,
+   "fired": true,
+   "rule": -287,
+   "timed": -287,
+   "static": -287
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 404,
+   "base": 1270,
+   "fired": true,
+   "rule": -281,
+   "timed": -281,
+   "static": -281
+  },
+  {
+   "city": "Beijing",
+   "seed": 404,
+   "base": 1254,
+   "fired": true,
+   "rule": -229,
+   "timed": -229,
+   "static": -229
+  },
+  {
+   "city": "Tokyo",
+   "seed": 404,
+   "base": 871,
+   "fired": true,
+   "rule": 28,
+   "timed": 28,
+   "static": 28
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 404,
+   "base": 1067,
+   "fired": false,
+   "rule": 0,
+   "timed": -41,
+   "static": -41
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 405,
+   "base": 795,
+   "fired": true,
+   "rule": -141,
+   "timed": -141,
+   "static": -141
+  },
+  {
+   "city": "Beijing",
+   "seed": 405,
+   "base": 1289,
+   "fired": false,
+   "rule": 0,
+   "timed": -158,
+   "static": -158
+  },
+  {
+   "city": "Tokyo",
+   "seed": 405,
+   "base": 689,
+   "fired": false,
+   "rule": 0,
+   "timed": 6,
+   "static": 6
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 405,
+   "base": 1444,
+   "fired": true,
+   "rule": -90,
+   "timed": -90,
+   "static": -90
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 406,
+   "base": 1326,
+   "fired": false,
+   "rule": 0,
+   "timed": 0,
+   "static": 0
+  },
+  {
+   "city": "Beijing",
+   "seed": 406,
+   "base": 1042,
+   "fired": false,
+   "rule": 0,
+   "timed": -12,
+   "static": -12
+  },
+  {
+   "city": "Tokyo",
+   "seed": 406,
+   "base": 882,
+   "fired": true,
+   "rule": 1,
+   "timed": 1,
+   "static": 1
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 406,
+   "base": 2277,
+   "fired": false,
+   "rule": 0,
+   "timed": -97,
+   "static": -97
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 407,
+   "base": 1490,
+   "fired": false,
+   "rule": 0,
+   "timed": -832,
+   "static": 298
+  },
+  {
+   "city": "Beijing",
+   "seed": 407,
+   "base": 1677,
+   "fired": true,
+   "rule": 0,
+   "timed": 0,
+   "static": 0
+  },
+  {
+   "city": "Tokyo",
+   "seed": 407,
+   "base": 1034,
+   "fired": false,
+   "rule": 0,
+   "timed": 0,
+   "static": 0
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 407,
+   "base": 1309,
+   "fired": true,
+   "rule": 63,
+   "timed": 63,
+   "static": 63
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "rule": {
+  "cond": [
+   "Leaf",
+   "road_stock",
+   "<",
+   30.0
+  ],
+  "min_minute": 5,
+  "entry": "prio_cma7"
+ },
+ "timed": [
+  "prio_cma7",
+  17
+ ],
+ "static": [
+  "upg_cma7",
+  0
+ ],
+ "grid": [
+  0,
+  5,
+  9,
+  13,
+  17
+ ],
+ "fit_maps": [
+  [
+   "LosAngeles",
+   400
+  ],
+  [
+   "Beijing",
+   400
+  ],
+  [
+   "Tokyo",
+   400
+  ],
+  [
+   "DarEsSalaam",
+   400
+  ],
+  [
+   "LosAngeles",
+   401
+  ],
+  [
+   "Beijing",
+   401
+  ],
+  [
+   "Tokyo",
+   401
+  ],
+  [
+   "DarEsSalaam",
+   401
+  ],
+  [
+   "LosAngeles",
+   402
+  ],
+  [
+   "Beijing",
+   402
+  ],
+  [
+   "Tokyo",
+   402
+  ],
+  [
+   "DarEsSalaam",
+   402
+  ],
+  [
+   "LosAngeles",
+   403
+  ],
+  [
+   "Beijing",
+   403
+  ],
+  [
+   "Tokyo",
+   403
+  ],
+  [
+   "DarEsSalaam",
+   403
+  ]
+ ]
+}

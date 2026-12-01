@@ -1,0 +1,40 @@
+{
+  "rule": {
+    "entry": "prio_cma7",
+    "feature": "worst_doorstep_degree",
+    "op": ">",
+    "threshold": 2.0,
+    "minute": 5,
+    "control": "prio_cma7"
+  },
+  "fit": {
+    "fires": 34,
+    "vs_base": {
+      "n": 64,
+      "mean": 34.375,
+      "se": 22.351433008639123,
+      "p": 0.06453640515700522
+    },
+    "vs_unconditional": {
+      "n": 64,
+      "mean": 12.921875,
+      "se": 15.745815529537623,
+      "p": 0.2074687647031836
+    }
+  },
+  "historical_check": {
+    "fires": 32,
+    "vs_base": {
+      "n": 64,
+      "mean": 7.0,
+      "se": 19.55534981403315,
+      "p": 0.36078554032052773
+    },
+    "vs_unconditional": {
+      "n": 64,
+      "mean": -36.90625,
+      "se": 20.19442597970543,
+      "p": 0.9638229063409804
+    }
+  }
+}

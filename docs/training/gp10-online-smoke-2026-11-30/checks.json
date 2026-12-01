@@ -1,0 +1,42 @@
+{
+  "map": "smoke|Tokyo|400",
+  "base_trips": 780,
+  "base_chain": "f9ca3393613f05d5",
+  "cells": 88,
+  "excluded": 0,
+  "priority_rule": {
+    "cond": [
+      "Leaf",
+      "worst_margin",
+      "<",
+      2.8853
+    ],
+    "min_minute": 7,
+    "entry": "prio_gp3"
+  },
+  "priority_live": {
+    "fired_at": 7,
+    "trips": 986,
+    "chain": "3923361c6a432ec8",
+    "steps": 1400,
+    "simulator_version": "2026-11-21.f35-keyed"
+  },
+  "upgrade_rules": [
+    {
+      "cond": [
+        "Leaf",
+        "time",
+        ">",
+        360
+      ],
+      "min_minute": 3,
+      "entry": "upg_cma7"
+    }
+  ],
+  "upgrade_live": "smoke|Tokyo|400 upg_cma7 7 374 642507a423844f76",
+  "inert_check": [
+    "1 inert twins checked, 0 failures"
+  ],
+  "focused_tests": "9 passed in 22.74s",
+  "nonhost_suite": "862 passed, 17 skipped, 86 deselected in 36.71s"
+}

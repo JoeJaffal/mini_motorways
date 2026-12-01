@@ -1,0 +1,130 @@
+{
+ "rule": [
+  "prio_cma7",
+  5,
+  [
+   "road_stock",
+   "<",
+   30.0
+  ]
+ ],
+ "fit_mean": 89.3125,
+ "timed": [
+  "prio_cma7",
+  17
+ ],
+ "static": [
+  "upg_cma7",
+  0
+ ],
+ "fires": 13,
+ "vs_base": {
+  "n": 16,
+  "mean": -83.3125,
+  "se": 51.850322945795945,
+  "ci95": [
+   -193.8288472799444,
+   27.203847279944384
+  ]
+ },
+ "vs_timed": {
+  "n": 16,
+  "mean": -53.625,
+  "se": 45.67401476769915,
+  "ci95": [
+   -150.97685802050285,
+   43.726858020502846
+  ]
+ },
+ "vs_static": {
+  "n": 16,
+  "mean": -29.75,
+  "se": 65.12120110481173,
+  "ci95": [
+   -168.55255450115774,
+   109.05255450115774
+  ]
+ },
+ "maps": [
+  {
+   "city": "LosAngeles",
+   "seed": 404,
+   "delta": 0
+  },
+  {
+   "city": "Beijing",
+   "seed": 404,
+   "delta": 0
+  },
+  {
+   "city": "Tokyo",
+   "seed": 404,
+   "delta": 28
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 404,
+   "delta": -41
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 405,
+   "delta": -141
+  },
+  {
+   "city": "Beijing",
+   "seed": 405,
+   "delta": -155
+  },
+  {
+   "city": "Tokyo",
+   "seed": 405,
+   "delta": 6
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 405,
+   "delta": -90
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 406,
+   "delta": 0
+  },
+  {
+   "city": "Beijing",
+   "seed": 406,
+   "delta": -12
+  },
+  {
+   "city": "Tokyo",
+   "seed": 406,
+   "delta": 1
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 406,
+   "delta": -97
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 407,
+   "delta": -832
+  },
+  {
+   "city": "Beijing",
+   "seed": 407,
+   "delta": 0
+  },
+  {
+   "city": "Tokyo",
+   "seed": 407,
+   "delta": 0
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 407,
+   "delta": 0
+  }
+ ]
+}

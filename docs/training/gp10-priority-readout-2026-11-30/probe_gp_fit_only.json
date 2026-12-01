@@ -1,0 +1,14 @@
+{
+ "rule": {
+  "cond": [
+   "Leaf",
+   "houses",
+   "<",
+   9.0
+  ],
+  "min_minute": 5,
+  "entry": "prio_cma7"
+ },
+ "fit_mean": 56.125,
+ "fit_rate": 0.375
+}

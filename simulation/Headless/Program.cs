@@ -117,6 +117,7 @@ static class Program
                 ticksPerSecond=ticks/timer.Elapsed.TotalSeconds},Json));return;
         }
         var world=new TrafficWorld(42,false);
+        TrafficWorld checkpoint = null;
         bool includeConnectivity=false;
         string line;
         while((line=Console.ReadLine())!=null)
@@ -133,7 +134,16 @@ static class Program
                 }
                 switch(request.Command)
                 {
+                    case "checkpoint":
+                        checkpoint = WorldCheckpoint.Capture(world);
+                        break;
+                    case "restoreCheckpoint":
+                        world = WorldCheckpoint.Capture(checkpoint ?? throw new InvalidOperationException("No checkpoint in this game"));
+                        trips = world.TripsCompleted;
+                        spending = world.ConstructionSpent;
+                        break;
                     case "reset":
+                        checkpoint = null;
                         var version=request.Version==null?world.Rules.Version:Enum.Parse<GameVersion>(request.Version,true);
                         var scenario=request.Scenario==null?(request.Connected?ScenarioKind.ReferenceLab:ScenarioKind.LosAngeles):Enum.Parse<ScenarioKind>(request.Scenario,true);
                         if(!Enum.IsDefined(typeof(GameVersion),version)||!Enum.IsDefined(typeof(ScenarioKind),scenario))throw new Exception("Unknown version or scenario");

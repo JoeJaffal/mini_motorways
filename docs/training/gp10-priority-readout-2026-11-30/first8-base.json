@@ -1,0 +1,69 @@
+{
+ "summary": {
+  "n": 8,
+  "mean": -93.375,
+  "se": 200.4793307390351,
+  "ci95": [
+   -567.4332874086131,
+   380.6832874086131
+  ]
+ },
+ "rows": [
+  {
+   "city": "LosAngeles",
+   "seed": 400,
+   "fire": true,
+   "base": 1613,
+   "delta": 3
+  },
+  {
+   "city": "Beijing",
+   "seed": 400,
+   "fire": true,
+   "base": 415,
+   "delta": 191
+  },
+  {
+   "city": "Tokyo",
+   "seed": 400,
+   "fire": true,
+   "base": 780,
+   "delta": 1
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 400,
+   "fire": false,
+   "base": 2077,
+   "delta": 0
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 401,
+   "fire": true,
+   "base": 1171,
+   "delta": 635
+  },
+  {
+   "city": "Beijing",
+   "seed": 401,
+   "fire": true,
+   "base": 1721,
+   "delta": -1353
+  },
+  {
+   "city": "Tokyo",
+   "seed": 401,
+   "fire": false,
+   "base": 1105,
+   "delta": 0
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 401,
+   "fire": true,
+   "base": 1575,
+   "delta": -224
+  }
+ ]
+}

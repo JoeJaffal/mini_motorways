@@ -1,0 +1,110 @@
+{
+ "fires": 10,
+ "vs_base": {
+  "n": 16,
+  "mean": -84.625,
+  "se": 52.76890459036142,
+  "ci95": [
+   -197.099257708813,
+   27.849257708813028
+  ]
+ },
+ "maps": [
+  {
+   "city": "LosAngeles",
+   "seed": 404,
+   "fire": false,
+   "delta": 0
+  },
+  {
+   "city": "Beijing",
+   "seed": 404,
+   "fire": true,
+   "delta": -229
+  },
+  {
+   "city": "Tokyo",
+   "seed": 404,
+   "fire": true,
+   "delta": 28
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 404,
+   "fire": false,
+   "delta": 0
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 405,
+   "fire": true,
+   "delta": -141
+  },
+  {
+   "city": "Beijing",
+   "seed": 405,
+   "fire": false,
+   "delta": 0
+  },
+  {
+   "city": "Tokyo",
+   "seed": 405,
+   "fire": true,
+   "delta": 6
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 405,
+   "fire": true,
+   "delta": -90
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 406,
+   "fire": true,
+   "delta": 0
+  },
+  {
+   "city": "Beijing",
+   "seed": 406,
+   "fire": false,
+   "delta": 0
+  },
+  {
+   "city": "Tokyo",
+   "seed": 406,
+   "fire": true,
+   "delta": 1
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 406,
+   "fire": true,
+   "delta": -97
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 407,
+   "fire": true,
+   "delta": -832
+  },
+  {
+   "city": "Beijing",
+   "seed": 407,
+   "fire": false,
+   "delta": 0
+  },
+  {
+   "city": "Tokyo",
+   "seed": 407,
+   "fire": true,
+   "delta": 0
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 407,
+   "fire": false,
+   "delta": 0
+  }
+ ]
+}

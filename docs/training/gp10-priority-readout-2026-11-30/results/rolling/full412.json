@@ -1,0 +1,137 @@
+{
+ "maps": [
+  {
+   "city": "LosAngeles",
+   "seed": 412,
+   "fire": 17,
+   "vs_base": -48,
+   "vs_timed": 0,
+   "vs_static": -48
+  },
+  {
+   "city": "Beijing",
+   "seed": 412,
+   "fire": null,
+   "vs_base": 0,
+   "vs_timed": -12,
+   "vs_static": 111
+  },
+  {
+   "city": "Tokyo",
+   "seed": 412,
+   "fire": 17,
+   "vs_base": 55,
+   "vs_timed": 0,
+   "vs_static": -79
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 412,
+   "fire": 17,
+   "vs_base": -43,
+   "vs_timed": 0,
+   "vs_static": -74
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 413,
+   "fire": 17,
+   "vs_base": -150,
+   "vs_timed": 0,
+   "vs_static": -150
+  },
+  {
+   "city": "Beijing",
+   "seed": 413,
+   "fire": null,
+   "vs_base": 0,
+   "vs_timed": -2,
+   "vs_static": 2
+  },
+  {
+   "city": "Tokyo",
+   "seed": 413,
+   "fire": null,
+   "vs_base": 0,
+   "vs_timed": 0,
+   "vs_static": 0
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 413,
+   "fire": 17,
+   "vs_base": 39,
+   "vs_timed": 0,
+   "vs_static": 39
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 414,
+   "fire": 17,
+   "vs_base": 72,
+   "vs_timed": 0,
+   "vs_static": 73
+  },
+  {
+   "city": "Beijing",
+   "seed": 414,
+   "fire": 17,
+   "vs_base": 0,
+   "vs_timed": 0,
+   "vs_static": -278
+  },
+  {
+   "city": "Tokyo",
+   "seed": 414,
+   "fire": null,
+   "vs_base": 0,
+   "vs_timed": 0,
+   "vs_static": 0
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 414,
+   "fire": 17,
+   "vs_base": 22,
+   "vs_timed": 0,
+   "vs_static": 26
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 415,
+   "fire": 17,
+   "vs_base": 2,
+   "vs_timed": 0,
+   "vs_static": 2
+  },
+  {
+   "city": "Beijing",
+   "seed": 415,
+   "fire": null,
+   "vs_base": 0,
+   "vs_timed": 139,
+   "vs_static": 0
+  },
+  {
+   "city": "Tokyo",
+   "seed": 415,
+   "fire": 17,
+   "vs_base": -69,
+   "vs_timed": 0,
+   "vs_static": 719
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 415,
+   "fire": 17,
+   "vs_base": -12,
+   "vs_timed": 0,
+   "vs_static": -12
+  }
+ ],
+ "means": {
+  "vs_base": -8.25,
+  "vs_timed": 7.8125,
+  "vs_static": 20.6875
+ }
+}

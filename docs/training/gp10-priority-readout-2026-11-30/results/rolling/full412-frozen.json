@@ -1,0 +1,99 @@
+{
+ "rule": {
+  "cond": [
+   "Leaf",
+   "worst_margin",
+   "<",
+   6.69655
+  ],
+  "min_minute": 17,
+  "entry": "prio_gp3"
+ },
+ "grid": [
+  0,
+  3,
+  5,
+  7,
+  9,
+  11,
+  13,
+  15,
+  17,
+  19,
+  21
+ ],
+ "timed": [
+  "prio_gp3",
+  17
+ ],
+ "static": [
+  "upg_cma7",
+  0
+ ],
+ "fit_maps": [
+  [
+   "LosAngeles",
+   400
+  ],
+  [
+   "Beijing",
+   400
+  ],
+  [
+   "Tokyo",
+   400
+  ],
+  [
+   "DarEsSalaam",
+   400
+  ],
+  [
+   "LosAngeles",
+   401
+  ],
+  [
+   "Beijing",
+   401
+  ],
+  [
+   "Tokyo",
+   401
+  ],
+  [
+   "DarEsSalaam",
+   401
+  ],
+  [
+   "LosAngeles",
+   402
+  ],
+  [
+   "Beijing",
+   402
+  ],
+  [
+   "Tokyo",
+   402
+  ],
+  [
+   "DarEsSalaam",
+   402
+  ],
+  [
+   "LosAngeles",
+   403
+  ],
+  [
+   "Beijing",
+   403
+  ],
+  [
+   "Tokyo",
+   403
+  ],
+  [
+   "DarEsSalaam",
+   403
+  ]
+ ]
+}

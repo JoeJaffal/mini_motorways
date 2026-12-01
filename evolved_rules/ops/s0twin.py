@@ -244,13 +244,13 @@ def _series_hook(series: dict, proxy=None, stop_at_s: float | None = None, stop_
     return hook
 
 
-def _twin(job: dict) -> dict:
+def _twin(job: dict, *, restored=None) -> dict:
     from evolved_rules.gp import TreePolicy
     head = {k: job[k] for k in ("policy", "city", "seed", "minute", "variant")}
     kind, n = _parse_variant(job["variant"])
     t0 = time.perf_counter()
     host = s01._host()
-    session, tracker, snap, mismatch = _restored(job, host)
+    session, tracker, snap, mismatch = restored if restored is not None else _restored(job, host)
     if mismatch is not None:
         return {**head, "prefix_mismatch": mismatch, **s01._worker_info()}
     base_text, edit = job["text"], job.get("edit_text")

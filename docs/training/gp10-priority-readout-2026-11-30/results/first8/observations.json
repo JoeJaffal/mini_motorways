@@ -1,0 +1,112 @@
+{
+ "rule": {
+  "entry": "prio_cma7",
+  "feature": "worst_doorstep_degree",
+  "op": ">",
+  "threshold": 2.0,
+  "minute": 5,
+  "control": "prio_cma7"
+ },
+ "fires": 6,
+ "vs_base": {
+  "n": 8,
+  "mean": -93.375,
+  "se": 200.4793307390351,
+  "ci95": [
+   -567.4332874086131,
+   380.6832874086131
+  ]
+ },
+ "vs_timed": {
+  "n": 8,
+  "mean": -54.375,
+  "se": 40.616647493009914,
+  "ci95": [
+   -150.4181096803665,
+   41.6681096803665
+  ]
+ },
+ "vs_static": {
+  "n": 8,
+  "mean": -54.375,
+  "se": 40.616647493009914,
+  "ci95": [
+   -150.4181096803665,
+   41.6681096803665
+  ]
+ },
+ "maps": [
+  {
+   "city": "LosAngeles",
+   "seed": 400,
+   "base": 1613,
+   "fired": true,
+   "rule": 3,
+   "timed": 3,
+   "static": 3
+  },
+  {
+   "city": "Beijing",
+   "seed": 400,
+   "base": 415,
+   "fired": true,
+   "rule": 191,
+   "timed": 191,
+   "static": 191
+  },
+  {
+   "city": "Tokyo",
+   "seed": 400,
+   "base": 780,
+   "fired": true,
+   "rule": 1,
+   "timed": 1,
+   "static": 1
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 400,
+   "base": 2077,
+   "fired": false,
+   "rule": 0,
+   "timed": 114,
+   "static": 114
+  },
+  {
+   "city": "LosAngeles",
+   "seed": 401,
+   "base": 1171,
+   "fired": true,
+   "rule": 635,
+   "timed": 635,
+   "static": 635
+  },
+  {
+   "city": "Beijing",
+   "seed": 401,
+   "base": 1721,
+   "fired": true,
+   "rule": -1353,
+   "timed": -1353,
+   "static": -1353
+  },
+  {
+   "city": "Tokyo",
+   "seed": 401,
+   "base": 1105,
+   "fired": false,
+   "rule": 0,
+   "timed": 321,
+   "static": 321
+  },
+  {
+   "city": "DarEsSalaam",
+   "seed": 401,
+   "base": 1575,
+   "fired": true,
+   "rule": -224,
+   "timed": -224,
+   "static": -224
+  }
+ ]
+}
