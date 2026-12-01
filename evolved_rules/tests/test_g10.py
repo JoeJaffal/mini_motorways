@@ -1,4 +1,5 @@
 """gp-10 g10: the library of alternative trees for the trigger growth rule."""
+import pytest
 
 
 def test_library_has_eight_distinct_entries():
@@ -257,3 +258,81 @@ def test_cli_build_then_merge(tmp_path, capsys):
     assert main(["merge", str(out1), str(out2), "--out", str(out3)]) == 0
     m = load(out3)
     assert m.maps == ["v|Tokyo|400", "v|Tokyo|401", "w|Tokyo|402"] and len(m.excluded) == 1
+
+
+# ---- Task 5: live trigger policy, equal to the table lookup ----------------------------------------------------
+
+def _wm_table(ended=21, diff=None):
+    """One map whose worst_margin falls by 0.3 a minute from 5.0 (so '< 2.0' first holds at minute 11)."""
+    from evolved_rules.g10.table import Table
+    key = "t|Tokyo|400"
+    states = {str(m): {**{k: 0.0 for k in _FEATS}, "worst_margin": round(5.0 - 0.3 * m, 4)} for m in range(0, 22)}
+    return key, Table([key], {key: 900}, {key: states}, diff or {}, {key: ended}, [])
+
+
+def test_predict_reads_fire_minute_and_diff_and_treats_fire_after_game_end_as_no_fire():
+    from evolved_rules.g10.live import predict
+    from evolved_rules.g10.trigger import Leaf, Rule
+    key, t = _wm_table(diff={("t|Tokyo|400", 11, "prio_gp3"): 37})
+    assert predict(t, key, Rule(Leaf("worst_margin", "<", 2.0), 3, "prio_gp3")) == (11, 37)
+    assert predict(t, key, Rule(Leaf("worst_margin", "<", -9.0), 0, "prio_gp3")) == (None, 0)   # never holds
+    key, t = _wm_table(ended=9)                 # the game was over before minute 11: no loop iteration to swap at
+    assert predict(t, key, Rule(Leaf("worst_margin", "<", 2.0), 3, "prio_gp3")) == (None, 0)
+
+
+def test_pick_maps_spreads_over_the_table_and_takes_all_when_n_is_large():
+    from evolved_rules.g10.live import pick_maps
+    maps = [f"t|C|{s}" for s in range(10)]
+    assert pick_maps(maps, 1) == ["t|C|0"]
+    assert pick_maps(maps, 5) == ["t|C|0", "t|C|2", "t|C|4", "t|C|6", "t|C|8"]
+    assert pick_maps(maps, 10) == maps and pick_maps(maps, 50) == maps
+
+
+@pytest.mark.host
+def test_live_rule_matches_table_prediction(tmp_path, monkeypatch):
+    """Pool + series + one prio_gp3 twin set at minute 7 on Tokyo 400 (built here), then the live rule that fires
+    at minute 7 must play the twin's game: same fire minute, same trips, same steps and same observation chain."""
+    import sys
+    from evolved_rules.g10.library import BASE, LIBRARY
+    from evolved_rules.g10.live import play_live
+    from evolved_rules.g10.table import build, outcome
+    from evolved_rules.g10.trigger import GRID, Leaf, Rule, fire_minute
+    from evolved_rules.host import RANDOMNESS_ENV, ROOT
+    from evolved_rules.ops import s01, s0twin
+    from evolved_rules.tests.conftest import skip_without_host_dll
+    skip_without_host_dll()
+    if sys.flags.hash_randomization:
+        pytest.fail("run pytest with PYTHONHASHSEED=0: the live game is played in this process")
+    monkeypatch.chdir(ROOT)                       # BASE and the donor paths are repo-root-relative
+    monkeypatch.setenv("PYTHONHASHSEED", "0")
+    monkeypatch.setenv(RANDOMNESS_ENV, "keyed")
+    pool, series, twins = tmp_path / "pool", tmp_path / "series", tmp_path / "twin-prio_gp3"
+    assert s01.main(["play", "--policy", f"f0={BASE}", "--cities", "Tokyo", "--seeds", "400", "--snap-minutes",
+                     ",".join(map(str, GRID)), "--randomness", "keyed", "--cap", "3600", "--workers", "1",
+                     "--out", str(pool)]) == 0
+    assert s0twin.main(["series", "--base", str(pool), "--workers", "1", "--out", str(series)]) == 0
+
+    # the threshold that makes '< threshold' first hold at minute 7 (min_minute 3) on the recorded states
+    st = next(iter(s0twin.load_rows(series).values()))["state"]
+    earlier = min(st[str(m)]["worst_margin"] for m in GRID if 3 <= m < 7)
+    assert st["7"]["worst_margin"] < earlier, "Tokyo 400's worst_margin does not drop at minute 7 any more"
+    rule = Rule(Leaf("worst_margin", "<", (st["7"]["worst_margin"] + earlier) / 2), 3, "prio_gp3")
+
+    entry = next(e for e in LIBRARY if e.name == "prio_gp3")
+    assert s0twin.main(["twin", "--base", str(pool), "--policy", f"f0={BASE}", "--minutes", "7", "--variants",
+                        "edit", "--edit-tree", entry.tree, "--edit-from", entry.donor, "--workers", "1",
+                        "--out", str(twins)]) == 0
+    table = build("t", pool, series, {"prio_gp3": twins})
+    m = fire_minute(rule, table.states["t|Tokyo|400"])
+    assert m == 7
+    cap = float(s01.load_meta(pool)["cap"])
+    try:
+        live = play_live(rule, BASE.read_text(encoding="utf-8"), "Tokyo", 400, cap)
+    finally:
+        s01._close()
+    assert live["fired_at"] == m
+    assert live["trips"] - table.base["t|Tokyo|400"] == outcome(table, "t|Tokyo|400", m, "prio_gp3")
+    twin = next(iter(s0twin.load_rows(twins).values()))
+    base_game = next(iter(s01.load_games(pool).values()))
+    assert (live["steps"], live["chain"]) == (twin["steps"], twin["chain"])
+    assert live["simulator_version"] == base_game["simulator_version"]
