@@ -16,7 +16,7 @@
   "seeds": "4-25",
   "cities": "",
   "only_mutants": "m2018,m2038,m2044,m2045,m2058,m2068,m2076,m2087,m2094,m2112,m2125,m2143,m2156,m2161,m2193",
-  "resume": false
+  "resume": true
  },
  "argv": [
   "twins",
@@ -43,7 +43,8 @@
   "--seeds",
   "4-25",
   "--out",
-  "../s0-out/tw-main-b"
+  "../s0-out/tw-main-b",
+  "--resume"
  ],
  "commit": "01af8de7",
  "dirty": false,
@@ -56,7 +57,7 @@
  "host_dll": "<home>/Desktop/mini_motorways/mm-gp10-s01/simulation/Headless/bin/Release/net8.0/TrafficHost.dll",
  "host_dll_sha": "8e52a2b1be5c98cc",
  "simulator_version": "2026-11-21.f35",
- "started": "2026-12-01T02:04:37+0200",
+ "started": "2026-12-01T03:02:34+0200",
  "base": "../s0-out/s01-main/a",
  "cap": 3600.0,
  "policies": {
@@ -1535,5 +1536,6 @@
   "f0_Tokyo_25_m5_edit@m2193",
   "f0_Tokyo_25_m5_editnull1@m2193"
  ],
- "n_jobs": 1449
+ "n_jobs": 1449,
+ "resumed_at": "2026-12-01T03:02:34+0200"
 }
