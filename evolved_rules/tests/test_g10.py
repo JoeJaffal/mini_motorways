@@ -18,3 +18,27 @@ def test_every_entry_parses_on_cstar_and_changes_its_tree():
         assert t != base
         changed = [a for a, b in zip(base.splitlines(), t.splitlines()) if a != b]
         assert len(changed) == 1 and changed[0].startswith(e.tree + ":")
+
+
+def test_fire_minute_is_first_grid_minute_at_or_after_min_minute():
+    from evolved_rules.g10.trigger import Rule, Leaf, fire_minute
+    states = {str(m): {"worst_margin": 5.0 - m * 0.3} for m in range(0, 25)}
+    r = Rule(Leaf("worst_margin", "<", 2.0), min_minute=5, entry="prio_gp3")
+    assert fire_minute(r, states) == 11          # 5 - 11*0.3 = 1.7 < 2; minute 9 gives 2.3
+
+
+def test_fire_minute_none_when_game_ends_before_condition():
+    from evolved_rules.g10.trigger import Rule, Leaf, fire_minute
+    states = {str(m): {"worst_margin": 5.0} for m in range(0, 14)}
+    assert fire_minute(Rule(Leaf("worst_margin", "<", 2.0), 0, "prio_gp3"), states) is None
+
+
+def test_always_at_min_minute_zero_is_static_swap():
+    from evolved_rules.g10.trigger import Rule, Always, fire_minute
+    assert fire_minute(Rule(Always(), 0, "upg_gp3"), {"0": {}, "3": {}}) == 0
+
+
+def test_rule_json_round_trip_and_size():
+    from evolved_rules.g10.trigger import Rule, And, Leaf, Or, to_json, from_json, size
+    r = Rule(And(Leaf("stuck_cars", ">", 3.0), Or(Leaf("road_stock", "<", 5.0), Leaf("time", ">", 600.0))), 3, "hold_gp3")
+    assert from_json(to_json(r)) == r and size(r.cond) == 5
