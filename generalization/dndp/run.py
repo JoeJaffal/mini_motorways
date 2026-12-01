@@ -7,6 +7,7 @@ import json
 import math
 import operator
 import os
+import sys
 from pathlib import Path
 from time import perf_counter
 
@@ -45,7 +46,53 @@ def total_time(instance, selected):
     return score
 
 
-def design(instance, policy):
+def candidate_inputs(net, link, remaining):
+    return {
+        "tiles_needed": link.cost / 1000,
+        "road_stock": remaining / 1000,
+        "path_cost_s": link.t_ff,
+        "is_direct": 1,
+        "shop_demand": sum(zone.getDemand(link.end) for zone in net.zones),
+    }
+
+
+def gp8_design(net):
+    repo = ROOT.parents[1]
+    if str(repo) not in sys.path:
+        sys.path.insert(0, str(repo))
+    from evolved_rules.agent import accepts_build
+    from evolved_rules.gp import GLOBAL_TERMS, PRIORITY7_TERMS, TreePolicy
+
+    model = repo / "evolved_rules/final/gp8/challengers/cstar.txt"
+    policy = TreePolicy(model.read_text(), name="gp8-cstar")
+    remaining = net.B
+    ids = []
+    trace = []
+    while True:
+        affordable = [a for a in net.links2 if a.id not in ids and a.cost <= remaining]
+        if not affordable:
+            break
+        globals_ = dict.fromkeys(GLOBAL_TERMS, 0.0)
+        globals_["road_stock"] = remaining / 1000
+        scores = []
+        for link in affordable:
+            inputs = dict.fromkeys(PRIORITY7_TERMS, 0.0)
+            inputs.update(globals_)
+            inputs.update(candidate_inputs(net, link, remaining))
+            scores.append(policy.priority(inputs))
+        best = scores.index(max(scores))
+        hold = policy.hold(globals_)
+        build = accepts_build(scores[best], hold)
+        link = affordable[best]
+        trace.append(dict(id=link.id, priority=scores[best], hold=hold, build=build))
+        if not build:
+            break
+        ids.append(link.id)
+        remaining -= link.cost
+    return sorted(ids), net.B - remaining, net.B, trace
+
+
+def design(instance, policy, score_design=total_time):
     net = network(instance)
     tree = priority_tree()
     remaining = net.B
@@ -55,16 +102,12 @@ def design(instance, policy):
         if not affordable:
             break
         if policy == "greedy":
-            current = total_time(instance, selected)
-            scores = [(current - total_time(instance, selected | {a.id})) / a.cost for a in affordable]
+            current = score_design(instance, selected)
+            scores = [(current - score_design(instance, selected | {a.id})) / a.cost for a in affordable]
             if max(scores) <= 0:
                 break
         else:
-            scores = [evaluate(tree, {
-                "tiles_needed": a.cost / 1000, "road_stock": remaining / 1000,
-                "path_cost_s": a.t_ff, "is_direct": 1,
-                "shop_demand": sum(z.getDemand(a.end) for z in net.zones),
-            }) for a in affordable]
+            scores = [evaluate(tree, candidate_inputs(net, a, remaining)) for a in affordable]
         best = affordable[scores.index(max(scores))]
         selected.add(best.id)
         remaining -= best.cost
@@ -72,19 +115,29 @@ def design(instance, policy):
 
 
 def run(instance, policy):
+    calls = 0
+
+    def score_design(instance, selected):
+        nonlocal calls
+        calls += 1
+        return total_time(instance, selected)
+
     start = perf_counter()
     with contextlib.redirect_stdout(io.StringIO()):
-        selected, cost, budget = design(instance, policy)
-        score = total_time(instance, selected)
-    return dict(instance=instance, policy=policy, links=selected, cost=cost, budget=budget,
-                travel_time=score, seconds=perf_counter()-start,
+        if policy == "gp8":
+            selected, cost, budget, trace = gp8_design(network(instance))
+        else:
+            selected, cost, budget = design(instance, policy, score_design)
+        score = score_design(instance, selected)
+    return dict(**({"decisions": trace} if policy == "gp8" else {}), instance=instance, policy=policy, links=selected, cost=cost, budget=budget,
+                travel_time=score, equilibrium_calls=calls, seconds=perf_counter()-start,
                 reference_gap_pct=100*(score/REFERENCE[instance]-1) if instance in REFERENCE else None)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--instances", nargs="+", type=int, choices=range(1, 11), default=[1, 2])
-    parser.add_argument("--policies", nargs="+", choices=["cstar", "greedy"], default=["cstar"])
+    parser.add_argument("--policies", nargs="+", choices=["cstar", "greedy", "gp8"], default=["cstar"])
     args = parser.parse_args()
     os.chdir(ROOT)
     for instance in args.instances:

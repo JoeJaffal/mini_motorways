@@ -4,3 +4,16 @@ Copied ten published 10-project Sioux Falls instances, trips, and the UE assignm
 The frozen formula comes from gp10-s01 at 052bdf5, evolved_rules/final/gp8/challengers/cstar.txt. Only the C* priority expression ranks affordable directed projects. The fixed translation treats 1000 project-cost units as one tile, remaining budget in the same units as road stock, free-flow time as path cost, and incoming scaled trips at the endpoint as demand. Each candidate is direct. Missing game-only features are zero. These are engineering proxies. Hold, placement, planner and upgrades are outside this experiment. Pick the highest score, breaking ties by file order, until nothing fits. The greedy comparator evaluates marginal equilibrium travel-time reduction per cost and stops when no improvement remains. Runtimes include assignment and setup. No matched-deadline BPC runtime comparison was performed.
 
 From this directory run python -m unittest -q followed by python run.py --instances 1 2 --policies cstar greedy. The command emits one JSON object per design. IDs 3 through 10 are also supported. baseline.jsonl preserves the initial two-instance check. See training/EXPERIMENT_HISTORY.md for the measured comparison.
+
+## GP-8 native construction decisions
+From the integration worktree root, run:
+```powershell
+.\.venv\Scripts\python.exe generalization/dndp/run.py --instances 1 2 --policies gp8
+```
+The environment needs deap==1.4.4. The gp8 option loads the merged GP-8 final C* file through TreePolicy and uses native priority scaling, the hold tree, and the native build threshold. Each decision records its score and threshold. The published instance supplies directed candidate projects. This bypasses the native grid route generator. DNDP has no upgrade offers, junction placement, or tile removals. The cstar option retains the earlier unscaled priority-only comparison. Project inputs are identical across adapters. The initial GP-8 run scored development instances 1 and 2. New measurements are archived in docs/training/dndp-2026-12-01/gp8-development.jsonl.
+
+## Held-out speed and quality
+The frozen GP-8 construction adapter and local greedy comparator have now been evaluated on all eight remaining instances. See the [protocol](../../docs/training/dndp-2026-12-01/heldout-protocol.md), [per-instance table](../../docs/training/dndp-2026-12-01/heldout-summary.csv) and [figure](../../docs/training/dndp-2026-12-01/heldout-speed-quality.png). To reproduce timings from the integration root, choose a fresh output path:
+```powershell
+.\.venv\Scripts\python.exe docs/training/dndp-2026-12-01/run_heldout.py --output heldout-repeat.jsonl
+```

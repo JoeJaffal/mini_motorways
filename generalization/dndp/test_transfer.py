@@ -28,3 +28,12 @@ class TransferTest(unittest.TestCase):
     def test_published_objectives_at_table_precision(self):
         for instance, ids, reference in [(1, {80, 81}, 6219.7), (2, {84, 85}, 6530.4)]:
             self.assertEqual(round(total_time(instance, ids), 1), reference)
+
+    def test_native_gp8_uses_scaled_priority_and_hold(self):
+        result = run(1, "gp8")
+        self.assertEqual(result["links"], [76, 78])
+        first = result["decisions"][0]
+        self.assertAlmostEqual(first["priority"], 0.59459265625)
+        self.assertAlmostEqual(first["hold"], -0.61552421875)
+        self.assertTrue(first["build"])
+        self.assertLessEqual(result["cost"], result["budget"])

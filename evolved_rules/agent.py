@@ -225,6 +225,10 @@ def _cell_summary(state) -> dict:
 EVO_TARGETS = 8  # gp-7: the evo route is searched for the first EVO_TARGETS (non-excluded) targets of a pass
 
 
+def accepts_build(priority: float, hold: float) -> bool:
+    return math.isfinite(priority) and math.isfinite(hold) and priority >= hold
+
+
 def _build_routes_v7(session: GameSession, policy, memory, merge: bool) -> None:
     """gp-7 (moves=v7, a text with a planner trailer): the v6 route loop plus the evolvable planner (plan 3.1).
 
@@ -300,7 +304,7 @@ def _build_routes_v7(session: GameSession, policy, memory, merge: bool) -> None:
                    "stopped": sum(1 for c in state.cars if is_driving(c) and c.speed < 0.05)}
         if best is None:
             break
-        if not math.isfinite(hold) or best[0] < hold:
+        if not accepts_build(best[0], hold):
             break
         _, cand, shops, _, src = best
         ok = execute_route(session, cand)
