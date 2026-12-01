@@ -1,7 +1,7 @@
 """gp-10 g10: validation of the trigger growth rule on fresh maps, and the pre-registered report.
 
 The rules of the search output (top N by selection fitness, baselines (b) `static` and (c) `time_only`) are played
-once, live-equivalently, on validation maps nobody has looked at: seeds 450-499 and 10000-10149 x 4 cities (800
+once, live-equivalently, on validation maps nobody has looked at: seeds 450-499 and 70000-70149 x 4 cities (800
 maps; amendment A1 of 2026-12-01). Nothing is re-selected
 here. A rule's outcome on a map is the twin that swaps the rule's library entry in at the rule's own fire minute
 (the first grid minute >= min_minute whose recorded state satisfies the condition) minus the base game's trips, or 0
@@ -33,7 +33,7 @@ uses the maps readable on both sides and reports its own n. A firing (rule, map)
 unfinished or the wrong directory was given, and report() raises. A map whose base game or series row is bad is
 dropped for every rule and listed under `maps.excluded`.
 
-Guards. Every pool and series row (error rows included) must have a seed in 450-499 or 10000-10149; seeds of the search (400-437) and
+Guards. Every pool and series row (error rows included) must have a seed in 450-499 or 70000-70149; seeds of the search (400-437) and
 selection (438-449) maps and of the test (9600-9799) maps get their own message. Each pool's meta.json must say
 simulator_version 2026-11-21.f35, randomness keyed, snap_minutes == GRID, cap 3600 (as the table pools) and the base
 formula's policy hash; report() also requires one cap across all pools.
@@ -79,10 +79,12 @@ from evolved_rules.ops import s01, s0twin
 SIM_VERSION = "2026-11-21.f35"
 RANDOMNESS = "keyed"
 CAP = 3600.0                            # the cap of the table pools (run_table.sh plays --cap 3600)
-# Amendment A1 (2026-12-01, before any R1 table was read): the registered 450-499 plus 10000-10149, 800 maps. cma-8
-# drew its training maps from seeds 1-999, so 450-499 lie inside C*'s training range and 10000-10149 outside it; the
-# claim uses all 800 maps and each range is also reported on its own (`claim.subsets`).
-VALIDATION_RANGES = (range(450, 500), range(10000, 10150))
+# Amendment A1 (2026-12-01, before any R1 table was read): the registered 450-499 plus a second range, 800 maps.
+# Correction (2026-12-01 ~19:40, before any validation game): the second range is 70000-70149, not 10000-10149,
+# which gp-7's selection races had played (f34). cma-8 drew its training maps from seeds 1-999, so 450-499 lie
+# inside C*'s training range and 70000-70149 outside it; the claim uses all 800 maps and each range is also
+# reported on its own (`claim.subsets`).
+VALIDATION_RANGES = (range(450, 500), range(70000, 70150))
 VALIDATION_SEEDS = tuple(s for r in VALIDATION_RANGES for s in r)
 VALIDATION_TEXT = " and ".join(f"{r.start}-{r[-1]}" for r in VALIDATION_RANGES)
 DEV_SEEDS = range(400, 450)             # search 400-437 and selection 438-449

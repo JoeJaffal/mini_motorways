@@ -867,7 +867,7 @@ def _bad_seed_pools(tmp_path, seed):
     return [(row_pool, row_series), (err_pool, err_series), (ser_pool, ser_series)]
 
 
-@pytest.mark.parametrize("seed", [399, 400, 420, 437, 438, 449, 500, 9600, 9650, 9799, 1, 9999, 10150])
+@pytest.mark.parametrize("seed", [399, 400, 420, 437, 438, 449, 500, 9600, 9650, 9799, 1, 10000, 10149, 69999, 70150])
 def test_validation_refuses_search_selection_test_and_other_seeds(tmp_path, seed):
     from evolved_rules.g10 import validate as v
     for pool, series in _bad_seed_pools(tmp_path, seed):
@@ -1253,26 +1253,26 @@ def test_jobs_equal_the_jobs_that_s0twin_twin_builds_for_the_same_cells(tmp_path
 
 # ---- amendments A1-A3 (2026-12-01) -----------------------------------------------------------------------------
 
-def test_a1_validation_seeds_are_450_499_and_10000_10149():
+def test_a1_validation_seeds_are_450_499_and_70000_70149():
     from evolved_rules.g10 import validate as v
     assert len(v.VALIDATION_SEEDS) == 200 and v.PLANNED_MAPS == 800
     assert 450 in v.VALIDATION_SEEDS and 499 in v.VALIDATION_SEEDS
-    assert 10000 in v.VALIDATION_SEEDS and 10149 in v.VALIDATION_SEEDS
-    assert 500 not in v.VALIDATION_SEEDS and 10150 not in v.VALIDATION_SEEDS and 9999 not in v.VALIDATION_SEEDS
+    assert 70000 in v.VALIDATION_SEEDS and 70149 in v.VALIDATION_SEEDS
+    assert 500 not in v.VALIDATION_SEEDS and 70150 not in v.VALIDATION_SEEDS and 10000 not in v.VALIDATION_SEEDS
 
 
 def test_a1_new_seeds_are_accepted_and_reported_per_range(tmp_path):
     from evolved_rules.g10 import validate as v
-    pool, series = _vpool(tmp_path, [_vm(450), _vm(451), _vm(10000), _vm(10149)])
+    pool, series = _vpool(tmp_path, [_vm(450), _vm(451), _vm(70000), _vm(70149)])
     jobs = v.jobs_for([_r()], pool, series, tmp_path / "out")
-    assert [j["seed"] for j in jobs] == [450, 451, 10000, 10149]
-    rows = _outcomes({("prio_gp3", 5): [10, 30, -20, -40]}, [450, 451, 10000, 10149])
+    assert [j["seed"] for j in jobs] == [450, 451, 70000, 70149]
+    rows = _outcomes({("prio_gp3", 5): [10, 30, -20, -40]}, [450, 451, 70000, 70149])
     rep = v.report(_vresults(tmp_path, rows), pool, series, _labels(_r()))
     sub = rep["claim"]["subsets"]
     assert sub["450-499"]["primary"]["n"] == 2 and sub["450-499"]["primary"]["mean"] == 20.0
-    assert sub["10000-10149"]["primary"]["n"] == 2 and sub["10000-10149"]["primary"]["mean"] == -30.0
+    assert sub["70000-70149"]["primary"]["n"] == 2 and sub["70000-70149"]["primary"]["mean"] == -30.0
     assert rep["rules"]["top1"]["mean"] == -5.0
-    assert "seeds 10000-10149: vs C* -30.0" in v.format_report(rep, _labels(_r()))
+    assert "seeds 70000-70149: vs C* -30.0" in v.format_report(rep, _labels(_r()))
 
 
 def test_a3_unfinished_maps_raise_by_default_and_are_dropped_for_every_rule_with_the_cutoff(tmp_path):
