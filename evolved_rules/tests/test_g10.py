@@ -1040,3 +1040,39 @@ def test_cli_run_hands_exactly_the_jobs_to_s0twin_run_and_refuses_bad_seeds(tmp_
     with pytest.raises(SystemExit) as e:
         v.main(["run", "--search", str(search), "--pool", str(bad_pool), "--series", str(bad_series), "--out", str(out)])
     assert e.value.code == 2 and calls == []
+
+
+def test_load_rules_reads_what_search_main_really_writes(tmp_path):
+    import json
+    from evolved_rules.g10 import table as tbl, validate as v
+    from evolved_rules.g10.search import main
+    from evolved_rules.g10.trigger import from_json
+    tbl.save(_planted_table(), tmp_path / "t.json")
+    out = tmp_path / "out.json"
+    assert main(["--table", str(tmp_path / "t.json"), "--search", "400-409", "--select", "410-413", "--top", "5",
+                 "--out", str(out), "--candidates", "20", "--gp-pop", "20", "--gp-gens", "2"]) == 0
+    res = json.loads(out.read_text(encoding="utf-8"))
+    rules = v.load_rules(out)
+    assert list(rules) == ["top1", "top2", "top3", "top4", "top5", "static", "time_only"]
+    assert [rules[f"top{i}"] for i in range(1, 6)] == [from_json(t["rule"]) for t in res["top"]]
+    assert rules["static"] == from_json(res["baselines"]["static"]["rule"])
+    assert rules["time_only"] == from_json(res["baselines"]["time_only"]["rule"])
+
+
+def test_jobs_equal_the_jobs_that_s0twin_twin_builds_for_the_same_cells(tmp_path, monkeypatch):
+    from evolved_rules.g10 import validate as v
+    from evolved_rules.g10.library import BASE, LIBRARY
+    from evolved_rules.host import RANDOMNESS_ENV
+    from evolved_rules.ops import s01, s0twin
+    monkeypatch.setenv("PYTHONHASHSEED", "0")                                  # restored by monkeypatch afterwards
+    monkeypatch.setenv(RANDOMNESS_ENV, "keyed")
+    calls = []
+    monkeypatch.setattr(s0twin, "_run", lambda *a: calls.append(a) or 0)       # nothing is played
+    monkeypatch.setattr(s01, "_meta", lambda a, argv, extra: dict(extra))      # no host DLL needed
+    pool, series = _vpool(tmp_path, [_vm(450), _vm(451)])
+    entry = next(e for e in LIBRARY if e.name == "prio_gp3")
+    out = tmp_path / "out"
+    assert s0twin.main(["twin", "--base", str(pool), "--policy", f"f0={BASE}", "--minutes", "5", "--variants",
+                        "edit@prio_gp3", "--edit-tree", entry.tree, "--edit-from", entry.donor, "--out", str(out)]) == 0
+    (_, theirs, *_), = calls
+    assert len(theirs) == 2 and v.jobs_for([_r()], pool, series, out) == theirs
