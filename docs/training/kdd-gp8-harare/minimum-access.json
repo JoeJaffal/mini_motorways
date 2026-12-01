@@ -1,0 +1,31 @@
+{
+  "actions": [
+    "e012",
+    "e014",
+    "e016",
+    "e022",
+    "e057",
+    "e070",
+    "e067",
+    "e044"
+  ],
+  "excluded_depths": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "metrics": {
+    "NR": 8,
+    "AD": 1.323309591683358,
+    "SC": 1.6694714586808248,
+    "unreachable_place_pairs": 0,
+    "unserved_places": 0,
+    "added_segments": 8,
+    "budget_complete": false
+  }
+}

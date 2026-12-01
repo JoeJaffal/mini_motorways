@@ -1,0 +1,60 @@
+{"projects": 10, "instance": 1, "ranking": "gp8", "links": [76, 78], "cost": 1575.0, "budget": 2250.0, "travel_time": 7321.331627561897, "equilibrium_calls": 1}
+{"projects": 10, "instance": 1, "ranking": "cheapest", "links": [76, 77], "cost": 1500.0, "budget": 2250.0, "travel_time": 7397.746620230191, "equilibrium_calls": 1}
+{"projects": 10, "instance": 1, "ranking": "demand_per_cost", "links": [76, 78], "cost": 1575.0, "budget": 2250.0, "travel_time": 7321.331627561897, "equilibrium_calls": 1}
+{"projects": 10, "instance": 2, "ranking": "gp8", "links": [84, 81], "cost": 1775.0, "budget": 2062.5, "travel_time": 6778.269457027004, "equilibrium_calls": 1}
+{"projects": 10, "instance": 2, "ranking": "cheapest", "links": [76, 77], "cost": 1500.0, "budget": 2062.5, "travel_time": 7397.746620230191, "equilibrium_calls": 1}
+{"projects": 10, "instance": 2, "ranking": "demand_per_cost", "links": [84, 81], "cost": 1775.0, "budget": 2062.5, "travel_time": 6778.269457027004, "equilibrium_calls": 1}
+{"projects": 10, "instance": 3, "ranking": "gp8", "links": [81, 82, 83], "cost": 2500.0, "budget": 2550.0, "travel_time": 6872.416092956523, "equilibrium_calls": 1}
+{"projects": 10, "instance": 3, "ranking": "cheapest", "links": [82, 83, 76], "cost": 2450.0, "budget": 2550.0, "travel_time": 6486.207456831248, "equilibrium_calls": 1}
+{"projects": 10, "instance": 3, "ranking": "demand_per_cost", "links": [81, 82, 83], "cost": 2500.0, "budget": 2550.0, "travel_time": 6872.416092956523, "equilibrium_calls": 1}
+{"projects": 10, "instance": 4, "ranking": "gp8", "links": [81, 77, 78], "cost": 2650.0, "budget": 2650.0, "travel_time": 6500.074806217283, "equilibrium_calls": 1}
+{"projects": 10, "instance": 4, "ranking": "cheapest", "links": [78, 79, 76], "cost": 2500.0, "budget": 2650.0, "travel_time": 6201.031700921585, "equilibrium_calls": 1}
+{"projects": 10, "instance": 4, "ranking": "demand_per_cost", "links": [81, 77, 78], "cost": 2650.0, "budget": 2650.0, "travel_time": 6500.074806217283, "equilibrium_calls": 1}
+{"projects": 10, "instance": 5, "ranking": "gp8", "links": [79, 80, 76], "cost": 2425.0, "budget": 2562.5, "travel_time": 6547.281867777739, "equilibrium_calls": 1}
+{"projects": 10, "instance": 5, "ranking": "cheapest", "links": [76, 77, 80], "cost": 2175.0, "budget": 2562.5, "travel_time": 6010.744304599838, "equilibrium_calls": 1}
+{"projects": 10, "instance": 5, "ranking": "demand_per_cost", "links": [79, 80, 76], "cost": 2425.0, "budget": 2562.5, "travel_time": 6547.281867777739, "equilibrium_calls": 1}
+{"projects": 10, "instance": 6, "ranking": "gp8", "links": [82, 76], "cost": 1800.0, "budget": 2250.0, "travel_time": 6855.7869940488745, "equilibrium_calls": 1}
+{"projects": 10, "instance": 6, "ranking": "cheapest", "links": [80, 81, 78], "cost": 2200.0, "budget": 2250.0, "travel_time": 5834.032366934858, "equilibrium_calls": 1}
+{"projects": 10, "instance": 6, "ranking": "demand_per_cost", "links": [82, 76], "cost": 1800.0, "budget": 2250.0, "travel_time": 6855.7869940488745, "equilibrium_calls": 1}
+{"projects": 10, "instance": 7, "ranking": "gp8", "links": [83, 78], "cost": 2700.0, "budget": 2825.0, "travel_time": 6756.8280011083, "equilibrium_calls": 1}
+{"projects": 10, "instance": 7, "ranking": "cheapest", "links": [76, 77, 80], "cost": 2500.0, "budget": 2825.0, "travel_time": 6000.8180395085365, "equilibrium_calls": 1}
+{"projects": 10, "instance": 7, "ranking": "demand_per_cost", "links": [76, 84, 77], "cost": 2550.0, "budget": 2825.0, "travel_time": 5964.345568014773, "equilibrium_calls": 1}
+{"projects": 10, "instance": 8, "ranking": "gp8", "links": [78, 76, 77], "cost": 2325.0, "budget": 2512.5, "travel_time": 6995.9109633694125, "equilibrium_calls": 1}
+{"projects": 10, "instance": 8, "ranking": "cheapest", "links": [76, 77, 78], "cost": 2325.0, "budget": 2512.5, "travel_time": 6995.9109633694125, "equilibrium_calls": 1}
+{"projects": 10, "instance": 8, "ranking": "demand_per_cost", "links": [78, 76, 77], "cost": 2325.0, "budget": 2512.5, "travel_time": 6995.9109633694125, "equilibrium_calls": 1}
+{"projects": 10, "instance": 9, "ranking": "gp8", "links": [82, 76], "cost": 1575.0, "budget": 2125.0, "travel_time": 7035.469180560621, "equilibrium_calls": 1}
+{"projects": 10, "instance": 9, "ranking": "cheapest", "links": [76, 77], "cost": 1500.0, "budget": 2125.0, "travel_time": 7397.746620230191, "equilibrium_calls": 1}
+{"projects": 10, "instance": 9, "ranking": "demand_per_cost", "links": [82, 76], "cost": 1575.0, "budget": 2125.0, "travel_time": 7035.469180560621, "equilibrium_calls": 1}
+{"projects": 10, "instance": 10, "ranking": "gp8", "links": [82, 80, 83], "cost": 2425.0, "budget": 2562.5, "travel_time": 6506.652608724719, "equilibrium_calls": 1}
+{"projects": 10, "instance": 10, "ranking": "cheapest", "links": [80, 81, 82], "cost": 2375.0, "budget": 2562.5, "travel_time": 6872.8895681066615, "equilibrium_calls": 1}
+{"projects": 10, "instance": 10, "ranking": "demand_per_cost", "links": [82, 80, 83], "cost": 2425.0, "budget": 2562.5, "travel_time": 6506.652608724719, "equilibrium_calls": 1}
+{"projects": 20, "instance": 1, "ranking": "gp8", "links": [86, 76, 84, 79, 80, 77], "cost": 5125.0, "budget": 5150.0, "travel_time": 6040.921350036317, "equilibrium_calls": 1}
+{"projects": 20, "instance": 1, "ranking": "cheapest", "links": [84, 85, 76, 77, 86, 87], "cost": 4850.0, "budget": 5150.0, "travel_time": 6278.578371863759, "equilibrium_calls": 1}
+{"projects": 20, "instance": 1, "ranking": "demand_per_cost", "links": [86, 76, 84, 79, 78, 77], "cost": 5050.0, "budget": 5150.0, "travel_time": 5490.733986480732, "equilibrium_calls": 1}
+{"projects": 20, "instance": 2, "ranking": "gp8", "links": [88, 85, 76, 78, 86], "cost": 4125.0, "budget": 4712.5, "travel_time": 6684.212211738071, "equilibrium_calls": 1}
+{"projects": 20, "instance": 2, "ranking": "cheapest", "links": [82, 83, 76, 77, 86, 87], "cost": 4450.0, "budget": 4712.5, "travel_time": 5684.235443452117, "equilibrium_calls": 1}
+{"projects": 20, "instance": 2, "ranking": "demand_per_cost", "links": [88, 85, 76, 78, 86], "cost": 4125.0, "budget": 4712.5, "travel_time": 6684.212211738071, "equilibrium_calls": 1}
+{"projects": 20, "instance": 3, "ranking": "gp8", "links": [88, 85, 76, 78, 86], "cost": 4125.0, "budget": 4812.5, "travel_time": 6684.212211738071, "equilibrium_calls": 1}
+{"projects": 20, "instance": 3, "ranking": "cheapest", "links": [82, 83, 76, 77, 86, 87], "cost": 4450.0, "budget": 4812.5, "travel_time": 5684.235443452117, "equilibrium_calls": 1}
+{"projects": 20, "instance": 3, "ranking": "demand_per_cost", "links": [88, 85, 76, 78, 86], "cost": 4125.0, "budget": 4812.5, "travel_time": 6684.212211738071, "equilibrium_calls": 1}
+{"projects": 20, "instance": 4, "ranking": "gp8", "links": [85, 76, 86, 78, 88], "cost": 5025.0, "budget": 5287.5, "travel_time": 6296.402783445703, "equilibrium_calls": 1}
+{"projects": 20, "instance": 4, "ranking": "cheapest", "links": [82, 83, 86, 87, 76, 77], "cost": 4600.0, "budget": 5287.5, "travel_time": 5534.477026421204, "equilibrium_calls": 1}
+{"projects": 20, "instance": 4, "ranking": "demand_per_cost", "links": [85, 76, 86, 78, 82, 79], "cost": 5200.0, "budget": 5287.5, "travel_time": 6006.351945452142, "equilibrium_calls": 1}
+{"projects": 20, "instance": 5, "ranking": "gp8", "links": [90, 87, 76, 88, 79], "cost": 4200.0, "budget": 4675.0, "travel_time": 6293.767592385688, "equilibrium_calls": 1}
+{"projects": 20, "instance": 5, "ranking": "cheapest", "links": [84, 85, 76, 77, 88, 89], "cost": 4450.0, "budget": 4675.0, "travel_time": 5684.235443452117, "equilibrium_calls": 1}
+{"projects": 20, "instance": 5, "ranking": "demand_per_cost", "links": [90, 87, 76, 88, 79], "cost": 4200.0, "budget": 4675.0, "travel_time": 6293.767592385688, "equilibrium_calls": 1}
+{"projects": 20, "instance": 6, "ranking": "gp8", "links": [86, 85, 76, 78, 88], "cost": 5075.0, "budget": 5287.5, "travel_time": 6134.229244670588, "equilibrium_calls": 1}
+{"projects": 20, "instance": 6, "ranking": "cheapest", "links": [82, 83, 76, 77, 86, 87], "cost": 4700.0, "budget": 5287.5, "travel_time": 5355.121998640912, "equilibrium_calls": 1}
+{"projects": 20, "instance": 6, "ranking": "demand_per_cost", "links": [86, 85, 76, 78, 82, 79], "cost": 5250.0, "budget": 5287.5, "travel_time": 5953.593279925291, "equilibrium_calls": 1}
+{"projects": 20, "instance": 7, "ranking": "gp8", "links": [85, 86, 77, 78, 76, 82], "cost": 5300.0, "budget": 5400.0, "travel_time": 5754.136041928052, "equilibrium_calls": 1}
+{"projects": 20, "instance": 7, "ranking": "cheapest", "links": [86, 87, 82, 83, 76, 77], "cost": 4950.0, "budget": 5400.0, "travel_time": 5521.601351661275, "equilibrium_calls": 1}
+{"projects": 20, "instance": 7, "ranking": "demand_per_cost", "links": [85, 86, 77, 76, 78, 82], "cost": 5300.0, "budget": 5400.0, "travel_time": 5754.136041928052, "equilibrium_calls": 1}
+{"projects": 20, "instance": 8, "ranking": "gp8", "links": [88, 87, 76, 78, 90], "cost": 5075.0, "budget": 5162.5, "travel_time": 6134.229244670588, "equilibrium_calls": 1}
+{"projects": 20, "instance": 8, "ranking": "cheapest", "links": [84, 85, 82, 83, 76, 77], "cost": 4650.0, "budget": 5162.5, "travel_time": 5166.193847409998, "equilibrium_calls": 1}
+{"projects": 20, "instance": 8, "ranking": "demand_per_cost", "links": [88, 87, 76, 78, 82, 84], "cost": 5075.0, "budget": 5162.5, "travel_time": 6007.243695313118, "equilibrium_calls": 1}
+{"projects": 20, "instance": 9, "ranking": "gp8", "links": [87, 76, 88, 79, 80], "cost": 4425.0, "budget": 5012.5, "travel_time": 6554.317769081815, "equilibrium_calls": 1}
+{"projects": 20, "instance": 9, "ranking": "cheapest", "links": [88, 89, 84, 85, 76, 77], "cost": 4800.0, "budget": 5012.5, "travel_time": 6128.639505170505, "equilibrium_calls": 1}
+{"projects": 20, "instance": 9, "ranking": "demand_per_cost", "links": [87, 76, 88, 79, 78], "cost": 4350.0, "budget": 5012.5, "travel_time": 5742.076896808445, "equilibrium_calls": 1}
+{"projects": 20, "instance": 10, "ranking": "gp8", "links": [88, 86, 77, 78, 76], "cost": 4375.0, "budget": 4912.5, "travel_time": 5770.741116672391, "equilibrium_calls": 1}
+{"projects": 20, "instance": 10, "ranking": "cheapest", "links": [84, 85, 86, 87, 82, 83], "cost": 4550.0, "budget": 4912.5, "travel_time": 5217.916895846727, "equilibrium_calls": 1}
+{"projects": 20, "instance": 10, "ranking": "demand_per_cost", "links": [88, 86, 77, 76, 78], "cost": 4375.0, "budget": 4912.5, "travel_time": 5770.741116672391, "equilibrium_calls": 1}

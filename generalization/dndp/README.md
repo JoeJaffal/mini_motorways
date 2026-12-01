@@ -17,3 +17,7 @@ The frozen GP-8 construction adapter and local greedy comparator have now been e
 ```powershell
 .\.venv\Scripts\python.exe docs/training/dndp-2026-12-01/run_heldout.py --output heldout-repeat.jsonl
 ```
+
+The top-level replication and the authors' LeBlanc comparison cover all eight remaining IDs. See the [three-method results](../../docs/training/dndp-2026-12-01/rest-results.csv) and [archived measurements](../../docs/training/dndp-2026-12-01/README.md).
+
+[Cost-matched ranking controls on 10- and 20-project instances](../../docs/training/dndp-2026-12-01/ranking-pairs.csv). Run .venv/Scripts/python.exe docs/training/dndp-2026-12-01/run_rankings.py --output ranking-repeat.jsonl from the root with the upstream clone available.
