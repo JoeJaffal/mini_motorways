@@ -614,3 +614,429 @@ def test_cli_refuses_overlapping_or_stray_ranges(tmp_path):
                   "--out", str(tmp_path / "o.json")])
         assert e.value.code == 2
     assert not (tmp_path / "o.json").exists()
+
+
+# ---- Task 7: validation on fresh maps and the report -----------------------------------------------------------
+#
+# Fake pool / series / twin-result rows in the real formats; no game is played. The pool's policy is "f0" (as
+# run_table.sh names it). The rules read worst_margin: the series fixture gives every feature the value of the
+# minute except worst_margin, which is constant per map (1.5 fires 'worst_margin < 2', 5.0 never does).
+
+def _vmeta(**over):
+    import hashlib
+    from evolved_rules.g10.library import BASE
+    h = hashlib.sha256(BASE.read_text(encoding="utf-8").encode()).hexdigest()[:16]
+    return {"simulator_version": "2026-11-21.f35", "randomness": "keyed", "cap": 3600.0, "policies": {"f0": h},
+            "snap_minutes": list(_GRID), **over}
+
+
+def _vm(seed, trips=900, margin=1.5, last=21, slast=None, city="Tokyo"):
+    return {"seed": seed, "trips": trips, "margin": margin, "last": last, "slast": slast or last, "city": city}
+
+
+def _vpool(tmp_path, maps, name="m", meta=None, edit=None):
+    """(pool, series) dirs of one machine; `edit(rows)` may change the base rows before they are written."""
+    import json
+    pool, series = tmp_path / f"{name}-pool", tmp_path / f"{name}-series"
+    base = [_base_row(m["seed"], m["trips"], m["last"], m["city"], policy="f0") for m in maps]
+    _games(pool, edit(base) if edit else base)
+    (pool / "meta.json").write_text(json.dumps(_vmeta() if meta is None else meta), encoding="utf-8")
+    _games(series, [_series_row(m["seed"], m["slast"], m["city"], m["margin"], policy="f0") for m in maps])
+    return pool, series
+
+
+def _vtwin(seed, minute, entry, trips, city="Tokyo", **extra):
+    return _twin_row(seed, minute, trips, city, variant=f"edit@{entry}", policy="f0", **extra)
+
+
+def _vresults(tmp_path, rows, name="twins"):
+    _games(tmp_path / name, rows)
+    return tmp_path / name
+
+
+def _outcomes(spec, seeds, base=900, city="Tokyo"):
+    """Twin rows from {(entry, minute): [trips difference per seed]}."""
+    return [_vtwin(s, minute, entry, base + d, city) for (entry, minute), ds in spec.items() for s, d in zip(seeds, ds)]
+
+
+def _r(entry="prio_gp3", minute=5, thr=2.0):
+    from evolved_rules.g10.trigger import Leaf, Rule
+    return Rule(Leaf("worst_margin", "<", thr), minute, entry)
+
+
+def _labels(rule):
+    return {"top1": rule, "static": rule, "time_only": rule}
+
+
+def test_jobs_only_where_rule_fires_and_no_fire_counts_zero(tmp_path):
+    from evolved_rules.g10 import validate as v
+    from evolved_rules.g10.library import BASE, LIBRARY, entry_text
+    from evolved_rules.stats7 import paired_t_one_sided
+    pool, series = _vpool(tmp_path, [_vm(450, 900), _vm(451, 800), _vm(452, 700, margin=5.0)])
+    out, rule = tmp_path / "out", _r()
+    jobs = v.jobs_for([rule], pool, series, out)
+    assert [(j["seed"], j["minute"], j["variant"]) for j in jobs] == [(450, 5, "edit@prio_gp3"), (451, 5, "edit@prio_gp3")]
+    # exactly the job dict that `s0twin twin` builds
+    base_text = BASE.read_text(encoding="utf-8")
+    assert jobs[0] == {
+        "policy": "f0", "text": base_text, "edit_text": entry_text(base_text, next(e for e in LIBRARY if e.name == "prio_gp3")),
+        "city": "Tokyo", "seed": 450, "cap": 3600.0, "minute": 5, "variant": "edit@prio_gp3", "base": str(pool),
+        "out": str(out), "write_steps": False, "fine_step": 0.0}
+    results = _vresults(tmp_path, [_vtwin(450, 5, "prio_gp3", 930), _vtwin(451, 5, "prio_gp3", 790)])
+    rep = v.report(results, pool, series, _labels(rule))
+    top = rep["rules"]["top1"]
+    assert (top["n"], top["fired"], top["fire_rate"]) == (3, 2, 2 / 3)      # the third map is in, with diff 0
+    exp = paired_t_one_sided([30, -10, 0])
+    assert top["mean"] == pytest.approx(exp["mean"]) and top["se"] == pytest.approx(exp["se"])
+    assert top["p"] == pytest.approx(exp["p"]) and top["excluded"] == []
+    assert rep["maps"] == {"usable": 3, "planned": 200, "excluded": []}
+    assert top["vs_static"]["mean"] == 0 and top["vs_static"]["n"] == 3      # (b) is the same rule here
+
+
+def _bad_seed_pools(tmp_path, seed):
+    """Three pools holding validation map 450 and a bad seed once: in a pool row, in a pool error row, in a series row."""
+    ok = _base_row(450, 900, 21, "Tokyo", policy="f0")
+    row_pool, row_series = _vpool(tmp_path, [_vm(450)], name="row")
+    _games(row_pool, [ok, _base_row(seed, 900, 21, "Tokyo", policy="f0")])
+    err_pool, err_series = _vpool(tmp_path, [_vm(450)], name="err")
+    _games(err_pool, [ok, {"policy": "f0", "city": "Tokyo", "seed": seed, "error": "RuntimeError: x"}])
+    ser_pool, ser_series = _vpool(tmp_path, [_vm(450)], name="ser")
+    _games(ser_series, [_series_row(450, 21, margin=1.5, policy="f0"), _series_row(seed, 21, policy="f0")])
+    return [(row_pool, row_series), (err_pool, err_series), (ser_pool, ser_series)]
+
+
+@pytest.mark.parametrize("seed", [399, 400, 420, 437, 438, 449, 500, 9600, 9650, 9799, 1])
+def test_validation_refuses_search_selection_test_and_other_seeds(tmp_path, seed):
+    from evolved_rules.g10 import validate as v
+    for pool, series in _bad_seed_pools(tmp_path, seed):
+        with pytest.raises(ValueError, match="seed"):
+            v.jobs_for([_r()], pool, series, tmp_path / "out")
+        with pytest.raises(ValueError, match="seed"):
+            v.report(tmp_path / "none", pool, series, _labels(_r()))
+
+
+def test_seed_messages_name_the_range_they_hit(tmp_path):
+    from evolved_rules.g10 import validate as v
+    for seed, word in ((420, "search"), (440, "selection"), (9700, "test"), (7, "outside")):
+        pool, series = _vpool(tmp_path, [_vm(450), _vm(seed)], name=f"s{seed}")
+        with pytest.raises(ValueError, match=word):
+            v.jobs_for([_r()], pool, series, tmp_path / "out")
+
+
+def test_identical_jobs_are_deduplicated_and_different_entries_get_their_own_row_key(tmp_path):
+    from evolved_rules.g10 import validate as v
+    from evolved_rules.g10.trigger import Always, Rule
+    from evolved_rules.ops import s0twin
+    pool, series = _vpool(tmp_path, [_vm(450), _vm(451), _vm(452, margin=5.0)])
+    same_cell = _r(thr=3.0)                                                  # another rule, same fires: minute 5
+    jobs = v.jobs_for([_r(), same_cell, _r("hold_gp3")], pool, series, tmp_path / "out")
+    assert [(j["seed"], j["variant"]) for j in jobs] == [
+        (450, "edit@prio_gp3"), (450, "edit@hold_gp3"), (451, "edit@prio_gp3"), (451, "edit@hold_gp3")]
+    assert len({s0twin.row_key(j) for j in jobs}) == 4                       # s0twin._run would exit on a duplicate
+    assert {s0twin.row_key(j) for j in jobs} == {f"f0_Tokyo_{s}_m5_edit@{e}" for s in (450, 451)
+                                                 for e in ("prio_gp3", "hold_gp3")}
+    static = Rule(Always(), 0, "upg_gp3")                                    # (b) == (c): equal rules, one job a map
+    assert len(v.jobs_for([static, static], pool, series, tmp_path / "out")) == 3
+    assert v.jobs_for([_r(thr=-9.0)], pool, series, tmp_path / "out") == []   # nothing fires: no jobs
+
+    rows = _outcomes({("prio_gp3", 5): [10, 30], ("hold_gp3", 5): [5, 7]}, [450, 451])
+    labels = {"top1": _r(), "top2": same_cell, "top3": _r("hold_gp3"), "static": _r("hold_gp3"), "time_only": _r("hold_gp3")}
+    rep = v.report(_vresults(tmp_path, rows), pool, series, labels)
+    r = rep["rules"]                                                         # one result answers every rule needing it
+    assert r["top1"]["mean"] == r["top2"]["mean"] == pytest.approx(40 / 3) and r["top1"]["fired"] == 2
+    assert r["top3"]["mean"] == pytest.approx(4.0) and r["top3"]["n"] == 3
+    same = ("n", "fired", "mean", "se", "p")
+    assert {k: r["static"][k] for k in same} == {k: r["time_only"][k] for k in same} == {k: r["top3"][k] for k in same}
+    assert r["static"]["vs_static"] == r["time_only"]["vs_static"] == r["static"]["vs_time_only"]    # (b) == (c): no error
+    text = v.format_report(rep, labels)
+    assert "top3: " in text and "(the same rule as top3)" in text and text.count("(the same rule as") == 2
+
+
+def test_unreadable_rows_are_listed_and_excluded_never_read_as_zero(tmp_path):
+    from evolved_rules.g10 import validate as v
+    seeds = [450, 451, 452, 453]
+    pool, series = _vpool(tmp_path, [_vm(s) for s in seeds])
+    rows = [_vtwin(450, 5, "prio_gp3", 910), _vtwin(451, 5, "prio_gp3", 0, error="boom"),
+            {**_vtwin(452, 5, "prio_gp3", 0), "trips": None, "prefix_mismatch": {"step": 7}},
+            _vtwin(453, 5, "prio_gp3", 930)]
+    rows += _outcomes({("hold_gp3", 5): [5, 5, 5, 5]}, seeds)
+    rep = v.report(_vresults(tmp_path, rows), pool, series,
+                   {"top1": _r(), "static": _r("hold_gp3"), "time_only": _r("hold_gp3")})
+    top = rep["rules"]["top1"]
+    assert (top["n"], top["fired"], top["mean"]) == (2, 2, 20.0)             # (10 + 30) / 2, not / 4
+    assert [(x["map"], x["reason"]) for x in top["excluded"]] == [("Tokyo|451", "error"), ("Tokyo|452", "prefix_mismatch")]
+    assert top["excluded"][0]["detail"] == "boom" and top["excluded"][1]["detail"] == {"step": 7}
+    vs = top["vs_static"]
+    assert (vs["n"], vs["mean"]) == (2, 15.0)                                # maps readable on both sides: 450, 453
+    assert rep["rules"]["static"]["n"] == 4 and rep["rules"]["static"]["excluded"] == []
+    assert rep["claim"]["complete"] is False and rep["claim"]["primary"]["n"] == 2
+
+
+def test_a_firing_job_without_any_row_raises(tmp_path):
+    from evolved_rules.g10 import validate as v
+    pool, series = _vpool(tmp_path, [_vm(450), _vm(451)])
+    results = _vresults(tmp_path, [_vtwin(450, 5, "prio_gp3", 910)])         # 451's twin was never run
+    with pytest.raises(ValueError, match="no result row"):
+        v.report(results, pool, series, _labels(_r()))
+    with pytest.raises(ValueError, match="no result row"):
+        v.report(tmp_path / "nothing-here", pool, series, _labels(_r()))
+
+
+def test_a_needed_snapshot_minute_that_is_missing_raises(tmp_path):
+    from evolved_rules.g10 import validate as v
+
+    def hole(rows):
+        del rows[0]["snaps"]["5"]                    # the game reached minute 21 but has no snapshot at minute 5
+        return rows
+    pool, series = _vpool(tmp_path, [_vm(450), _vm(451)], edit=hole)
+    with pytest.raises(ValueError, match="no snapshot"):
+        v.jobs_for([_r()], pool, series, tmp_path / "out")
+    with pytest.raises(ValueError, match="no snapshot"):
+        v.report(tmp_path / "t", pool, series, _labels(_r()))
+    assert len(v.jobs_for([_r(minute=7)], pool, series, tmp_path / "out")) == 2     # a rule that does not need it
+
+
+def test_a_fire_after_the_games_last_snapshot_is_no_fire(tmp_path):
+    from evolved_rules.g10 import validate as v
+    from evolved_rules.g10.trigger import Leaf, Rule
+    # map 450 is over after minute 9 but its series has states to minute 13; 'time > 10' first holds at minute 11
+    pool, series = _vpool(tmp_path, [_vm(450, last=9, slast=13), _vm(451)])
+    late = Rule(Leaf("time", ">", 10.0), 0, "prio_gp3")
+    jobs = v.jobs_for([late], pool, series, tmp_path / "out")
+    assert [(j["seed"], j["minute"]) for j in jobs] == [(451, 11)]
+    rep = v.report(_vresults(tmp_path, _outcomes({("prio_gp3", 11): [40]}, [451])), pool, series, _labels(late))
+    top = rep["rules"]["top1"]
+    assert (top["n"], top["fired"], top["mean"]) == (2, 1, 20.0)
+
+
+@pytest.mark.parametrize("meta", [
+    {"simulator_version": "2026-11-21.f34"}, {"simulator_version": None}, {"randomness": "seeded"},
+    {"snap_minutes": [0, 3, 5]}, {"snap_minutes": None}, {"policies": {"f0": "0123456789abcdef"}},
+    {"policies": {}}, {"cap": None}])
+def test_pool_meta_must_match_the_run_conditions(tmp_path, meta):
+    from evolved_rules.g10 import validate as v
+    pool, series = _vpool(tmp_path, [_vm(450)], meta=_vmeta(**meta))
+    with pytest.raises(ValueError, match="meta|did not play"):
+        v.jobs_for([_r()], pool, series, tmp_path / "out")
+    with pytest.raises(ValueError, match="meta|did not play"):
+        v.report(tmp_path / "t", pool, series, _labels(_r()))
+
+
+def test_a_pool_without_meta_json_is_refused(tmp_path):
+    from evolved_rules.g10 import validate as v
+    pool, series = _vpool(tmp_path, [_vm(450)])
+    (pool / "meta.json").unlink()
+    with pytest.raises(ValueError, match="meta.json"):
+        v.jobs_for([_r()], pool, series, tmp_path / "out")
+
+
+def test_bad_base_or_series_rows_drop_the_map_for_every_rule_and_are_listed(tmp_path):
+    from evolved_rules.g10 import validate as v
+
+    def bad_base(rows):
+        rows[1] = {"policy": "f0", "city": "Tokyo", "seed": 451, "error": "RuntimeError: x"}
+        return rows
+    pool, series = _vpool(tmp_path, [_vm(450), _vm(451), _vm(452), _vm(453)], edit=bad_base)
+    _games(series, [_series_row(450, 21, policy="f0", margin=1.5), _series_row(451, 21, policy="f0", margin=1.5),
+                    _series_row(452, 21, policy="f0", margin=1.5, mismatch={"step": 3})])      # 453 has no series row
+    assert [j["seed"] for j in v.jobs_for([_r()], pool, series, tmp_path / "out")] == [450]
+    rep = v.report(_vresults(tmp_path, _outcomes({("prio_gp3", 5): [10]}, [450])), pool, series, _labels(_r()))
+    assert rep["maps"]["usable"] == 1
+    assert sorted((x["map"], x["kind"], x["reason"]) for x in rep["maps"]["excluded"]) == [
+        ("Tokyo|451", "base", "error"), ("Tokyo|452", "series", "mismatch"), ("Tokyo|453", "series", "missing")]
+    assert rep["claim"]["complete"] is False
+
+
+def test_series_row_of_another_policy_or_map_is_rejected(tmp_path):
+    from evolved_rules.g10 import validate as v
+    pool, series = _vpool(tmp_path, [_vm(450)])
+    _games(series, [_series_row(450, 21, policy="other")])
+    with pytest.raises(ValueError, match="policy"):
+        v.jobs_for([_r()], pool, series, tmp_path / "out")
+    _games(series, [_series_row(451, 21, policy="f0")])                      # a valid seed, but not in the pool
+    with pytest.raises(ValueError, match="not in the pool"):
+        v.jobs_for([_r()], pool, series, tmp_path / "out")
+
+
+_NOISE = [0, 3, -2, 5, -4, 1, 2, -3, 4, -1, 6, -5]
+
+
+def _claim_setup(tmp_path, time_only_gain):
+    from evolved_rules.g10.trigger import Always, Rule
+    seeds = list(range(450, 462))
+    pool, series = _vpool(tmp_path, [_vm(s) for s in seeds])
+    spec = {("prio_gp3", 5): [40 + x for x in _NOISE],                       # top1
+            ("prio_cma7", 5): [100 + x for x in _NOISE],                     # top2: far better on these maps
+            ("hold_gp3", 0): [10 + x for x in reversed(_NOISE)],             # (b), static
+            ("upg_gp3", 3): [time_only_gain + x for x in _NOISE[3:] + _NOISE[:3]]}    # (c), time-only
+    rules = {"top1": _r(), "top2": _r("prio_cma7"), "static": Rule(Always(), 0, "hold_gp3"),
+             "time_only": Rule(Always(), 3, "upg_gp3")}
+    return pool, series, rules, spec, seeds
+
+
+def test_claim_needs_the_primary_and_both_secondaries(tmp_path):
+    import numpy as np
+    from scipy import stats
+    from evolved_rules.g10 import validate as v
+    pool, series, rules, spec, seeds = _claim_setup(tmp_path, 10)
+    rep = v.report(_vresults(tmp_path, _outcomes(spec, seeds)), pool, series, rules)
+    c = rep["claim"]
+    d_best = np.array(spec[("prio_gp3", 5)], float)
+    d_static = np.array(spec[("hold_gp3", 0)], float)
+    d_time = np.array(spec[("upg_gp3", 3)], float)
+    for key, d in (("primary", d_best), ("secondary_static", d_best - d_static), ("secondary_time_only", d_best - d_time)):
+        ref = stats.ttest_1samp(d, 0.0, alternative="greater")
+        assert c[key]["n"] == 12 and c[key]["mean"] == pytest.approx(d.mean())
+        assert c[key]["se"] == pytest.approx(d.std(ddof=1) / np.sqrt(12))
+        assert c[key]["p"] == pytest.approx(ref.pvalue) and c[key]["pass"] is True
+    assert c["state_triggering_helps"] is True and c["best"] == "top1" and c["alpha"] == 0.05
+    assert c["complete"] is False                                            # 12 maps, 200 planned
+    assert v.report(tmp_path / "twins", pool, series, rules, planned_maps=12)["claim"]["complete"] is True
+    # the other rules get the same statistics; top2 beating top1 on these maps does not change the claim's rule
+    assert rep["rules"]["top2"]["mean"] > rep["rules"]["top1"]["mean"] + 50
+    assert c["primary"]["mean"] == rep["rules"]["top1"]["mean"]
+    assert rep["rules"]["static"]["vs_static"]["mean"] == 0 and rep["rules"]["top2"]["vs_time_only"]["p"] < 1e-6
+
+
+def test_claim_fails_when_one_secondary_does_not_pass_although_the_primary_does(tmp_path):
+    from evolved_rules.g10 import validate as v
+    pool, series, rules, spec, seeds = _claim_setup(tmp_path, 60)            # (c) gains 60 > top1's 40
+    c = v.report(_vresults(tmp_path, _outcomes(spec, seeds)), pool, series, rules)["claim"]
+    assert c["primary"]["pass"] is True and c["secondary_static"]["pass"] is True
+    assert c["secondary_time_only"]["pass"] is False and c["secondary_time_only"]["mean"] < 0
+    assert c["state_triggering_helps"] is False
+
+
+def test_claim_fails_when_the_primary_does_not_pass(tmp_path):
+    from evolved_rules.g10 import validate as v
+    pool, series, rules, spec, seeds = _claim_setup(tmp_path, 10)
+    spec[("prio_gp3", 5)] = list(_NOISE)                                     # top1 gains nothing over C*
+    c = v.report(_vresults(tmp_path, _outcomes(spec, seeds)), pool, series, rules)["claim"]
+    assert c["primary"]["pass"] is False and c["state_triggering_helps"] is False
+
+
+def test_a_single_map_never_passes_and_the_statistics_edge_cases(tmp_path):
+    import json
+    import math
+    from evolved_rules.g10 import validate as v
+    # closed form: df = 1, t = 2 -> one-sided p = 1/2 - atan(t)/pi
+    t = v._test([1, 3])
+    assert (t["n"], t["mean"], t["se"], t["t"]) == (2, 2.0, pytest.approx(1.0), pytest.approx(2.0))
+    assert t["p"] == pytest.approx(0.5 - math.atan(2.0) / math.pi)
+    assert v._test([]) == {"n": 0, "mean": None, "se": None, "t": None, "p": None}
+    one = v._test([50])
+    assert one == {"n": 1, "mean": 50.0, "se": None, "t": None, "p": None} and not v._passes(one, 0.05)
+    flat = v._test([2, 2, 2])
+    assert flat["t"] is None and flat["p"] == 0.0 and flat["se"] == 0.0 and v._passes(flat, 0.05)
+    assert v._test([0, 0, 0])["p"] == 1.0 and not v._passes(v._test([0, 0, 0]), 0.05)
+    assert v._test([-3, -1, -2, -4])["p"] > 0.95                              # a loss is never evidence of a gain
+    json.dumps([one, flat, v._test([])], allow_nan=False)                     # no nan / inf reaches the JSON
+    pool, series = _vpool(tmp_path, [_vm(450)])
+    rep = v.report(_vresults(tmp_path, [_vtwin(450, 5, "prio_gp3", 990)]), pool, series, _labels(_r()))
+    assert rep["claim"]["primary"]["pass"] is False and rep["claim"]["state_triggering_helps"] is False
+    json.dumps(rep, allow_nan=False)
+
+
+def test_report_over_two_machines_and_the_same_map_in_two_pools(tmp_path):
+    from evolved_rules.g10 import validate as v
+    rules = _labels(_r())
+    pa, sa = _vpool(tmp_path, [_vm(450), _vm(451)], name="a")
+    pb, sb = _vpool(tmp_path, [_vm(452), _vm(453, margin=5.0)], name="b")
+    ra = _vresults(tmp_path, _outcomes({("prio_gp3", 5): [10, 20]}, [450, 451]), name="ta")
+    rb = _vresults(tmp_path, _outcomes({("prio_gp3", 5): [30]}, [452]), name="tb")
+    rep = v.report([ra, rb], [pa, pb], [sa, sb], rules)
+    assert rep["maps"]["usable"] == 4 and rep["rules"]["top1"]["n"] == 4 and rep["rules"]["top1"]["fired"] == 3
+    assert rep["rules"]["top1"]["mean"] == 15.0
+    with pytest.raises(ValueError, match="two pools"):
+        v.report([ra, rb], [pa, pa], [sa, sa], rules)
+    with pytest.raises(ValueError, match="one series dir per pool"):
+        v.report([ra, rb], [pa, pb], [sa], rules)
+    with pytest.raises(ValueError, match="two results dirs"):
+        v.report([ra, ra], [pa], [sa], rules)
+
+
+def test_report_needs_the_three_labels(tmp_path):
+    from evolved_rules.g10 import validate as v
+    pool, series = _vpool(tmp_path, [_vm(450)])
+    with pytest.raises(ValueError, match="time_only"):
+        v.report(tmp_path / "t", pool, series, {"top1": _r(), "static": _r()})
+
+
+def _search_json(path, tops, static, time_only, search=(400, 437), select=(438, 449)):
+    import json
+    from evolved_rules.g10.trigger import to_json
+    path.write_text(json.dumps({
+        "seeds": {"search": list(search), "select": list(select)},
+        "top": [{"rule": to_json(r)} for r in tops],
+        "baselines": {"static": {"rule": to_json(static)}, "time_only": {"rule": to_json(time_only)}}}), encoding="utf-8")
+    return path
+
+
+def test_load_rules_labels_follow_the_search_order_and_refuse_validation_seeds(tmp_path):
+    from evolved_rules.g10 import validate as v
+    from evolved_rules.g10.trigger import Always, Rule
+    a, b = _r(), _r("hold_gp3")
+    b0 = Rule(Always(), 0, "upg_gp3")
+    rules = v.load_rules(_search_json(tmp_path / "s.json", [a, b], b0, b0))
+    assert list(rules) == ["top1", "top2", "static", "time_only"]
+    assert rules["top1"] == a and rules["top2"] == b and rules["static"] == rules["time_only"] == b0
+    for bad in (dict(select=(438, 450)), dict(search=(400, 460)), dict(select=(450, 460)), dict(search=(399, 437))):
+        with pytest.raises(ValueError, match="unseen"):
+            v.load_rules(_search_json(tmp_path / "bad.json", [a], b0, b0, **bad))
+    (tmp_path / "junk.json").write_text('{"top": []}', encoding="utf-8")
+    with pytest.raises(ValueError, match="not a g10.search output"):
+        v.load_rules(tmp_path / "junk.json")
+    with pytest.raises(ValueError, match="no top rules"):
+        v.load_rules(_search_json(tmp_path / "empty.json", [], b0, b0))
+
+
+def test_cli_report_prints_the_verdict_and_writes_strict_json(tmp_path, capsys):
+    import json
+    from evolved_rules.g10 import validate as v
+    pool, series, rules, spec, seeds = _claim_setup(tmp_path, 10)
+    results = _vresults(tmp_path, _outcomes(spec, seeds))
+    search = _search_json(tmp_path / "s.json", [rules["top1"], rules["top2"]], rules["static"], rules["time_only"])
+    out = tmp_path / "rep.json"
+    assert v.main(["report", "--search", str(search), "--pool", str(pool), "--series", str(series),
+                   "--results", str(results), "--out", str(out)]) == 0
+    text = capsys.readouterr().out
+    assert "state triggering helps: YES" in text and "INCOMPLETE" in text and "12 usable of 200 planned" in text
+    rep = json.loads(out.read_text(encoding="utf-8"), parse_constant=lambda c: pytest.fail(f"{c} in the JSON"))
+    assert rep["claim"]["state_triggering_helps"] is True and set(rep["rules"]) == {"top1", "top2", "static", "time_only"}
+    with pytest.raises(SystemExit) as e:                                      # a missing twin row: refuse, exit 2
+        v.main(["report", "--search", str(search), "--pool", str(pool), "--series", str(series),
+                "--results", str(tmp_path / "empty")])
+    assert e.value.code == 2
+
+
+def test_cli_run_hands_exactly_the_jobs_to_s0twin_run_and_refuses_bad_seeds(tmp_path, monkeypatch, capsys):
+    from evolved_rules.g10 import validate as v
+    from evolved_rules.g10.trigger import Always, Rule
+    from evolved_rules.host import RANDOMNESS_ENV
+    from evolved_rules.ops import s01, s0twin
+    monkeypatch.setenv("PYTHONHASHSEED", "0")                                  # restored by monkeypatch afterwards
+    monkeypatch.setenv(RANDOMNESS_ENV, "keyed")
+    calls = []
+    monkeypatch.setattr(s0twin, "_run", lambda *a: calls.append(a) or 0)
+    monkeypatch.setattr(s01, "_meta", lambda a, argv, extra: {"argv": list(argv), **extra})
+    pool, series = _vpool(tmp_path, [_vm(450), _vm(451, margin=5.0)])
+    b0 = Rule(Always(), 0, "upg_gp3")
+    search = _search_json(tmp_path / "s.json", [_r()], b0, b0)
+    out = tmp_path / "twins"
+    assert v.main(["run", "--search", str(search), "--pool", str(pool), "--series", str(series), "--out", str(out),
+                   "--workers", "2", "--resume"]) == 0
+    (fn, jobs, workers, out_dir, meta, resume), = calls
+    assert fn is s0twin._twin_job and (workers, out_dir, resume) == (2, out, True)
+    assert jobs == v.jobs_for(list(v.load_rules(search).values()), pool, series, out)
+    assert len(jobs) == 3 and {j["variant"] for j in jobs} == {"edit@prio_gp3", "edit@upg_gp3"}   # 450 and 451 at minute 0
+    assert meta["rules"].keys() == {"top1", "static", "time_only"} and meta["cap"] == 3600.0 and meta["tool"] == "g10.validate"
+    # no rule fires anywhere: nothing is run, and that is not an error
+    calls.clear()
+    nothing = _search_json(tmp_path / "n.json", [_r(thr=-9.0)], _r(thr=-9.0), _r(thr=-9.0))
+    assert v.main(["run", "--search", str(nothing), "--pool", str(pool), "--series", str(series), "--out", str(out)]) == 0
+    assert calls == [] and "nothing to play" in capsys.readouterr().out
+    # a pool with a search seed: refused before anything is played
+    bad_pool, bad_series = _vpool(tmp_path, [_vm(450), _vm(420)], name="bad")
+    with pytest.raises(SystemExit) as e:
+        v.main(["run", "--search", str(search), "--pool", str(bad_pool), "--series", str(bad_series), "--out", str(out)])
+    assert e.value.code == 2 and calls == []
