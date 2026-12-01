@@ -34,7 +34,12 @@ dropped for every rule and listed under `maps.excluded`.
 
 Guards. Every pool and series row (error rows included) must have a seed in 450-499; seeds of the search (400-437) and
 selection (438-449) maps and of the test (9600-9799) maps get their own message. Each pool's meta.json must say
-simulator_version 2026-11-21.f35, randomness keyed, snap_minutes == GRID and the base formula's policy hash.
+simulator_version 2026-11-21.f35, randomness keyed, snap_minutes == GRID, cap 3600 (as the table pools) and the base
+formula's policy hash; report() also requires one cap across all pools.
+
+Fire minutes (pre-registration amendment of 2026-12-01). The report gives top1's fire-minute histogram on the usable
+validation maps (`claim.fire_minutes`: grid minute -> maps, "none" for no swap), so a top1 that swaps at one minute on
+nearly every map (a time-only switch in effect) is visible next to the verdict.
 
 Run from the repo root (BASE and the donor paths are repo-root-relative), PYTHONHASHSEED=0, on each machine for its
 own share of the seeds:
@@ -59,6 +64,7 @@ import json
 import math
 import os
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping, Sequence
@@ -70,6 +76,7 @@ from evolved_rules.ops import s01, s0twin
 
 SIM_VERSION = "2026-11-21.f35"
 RANDOMNESS = "keyed"
+CAP = 3600.0                            # the cap of the table pools (run_table.sh plays --cap 3600)
 VALIDATION_SEEDS = range(450, 500)
 DEV_SEEDS = range(400, 450)             # search 400-437 and selection 438-449
 PLANNED_MAPS = len(VALIDATION_SEEDS) * 4
@@ -107,6 +114,8 @@ def _check_meta(pool: Path, meta: dict) -> float:
         bad.append(f"snap_minutes is {meta.get('snap_minutes')!r}, not the grid {list(GRID)}")
     if meta.get("cap") is None:
         bad.append("no cap")
+    elif float(meta["cap"]) != CAP:
+        bad.append(f"cap is {meta['cap']!r}, not {CAP:g} (the table pools' cap)")
     if bad:
         raise ValueError(f"pool {pool}/meta.json: " + "; ".join(bad))
     return float(meta["cap"])
@@ -265,7 +274,8 @@ def report(results_dir, pool, series, rules: Mapping[str, Rule], alpha: float = 
 
     Returns {"alpha", "maps": {usable, planned, excluded}, "rules": {label: {rule, entry, n, fired, fire_rate, mean,
     se, t, p, vs_static, vs_time_only, excluded}}, "claim": {...}} where mean/se/p are the rule minus C* and
-    vs_static / vs_time_only the per-map paired differences, each {n, mean, se, t, p}."""
+    vs_static / vs_time_only the per-map paired differences, each {n, mean, se, t, p}. claim.fire_minutes is top1's
+    swap-minute histogram over the usable maps ({"<minute>": maps, ..., "none": maps}, zero counts left out)."""
     missing_labels = [x for x in (BEST, STATIC, TIME_ONLY) if x not in rules]
     if missing_labels:
         raise ValueError(f"rules must include the labels {BEST!r}, {STATIC!r} and {TIME_ONLY!r}; "
@@ -275,8 +285,12 @@ def report(results_dir, pool, series, rules: Mapping[str, Rule], alpha: float = 
         raise ValueError(f"{len(pools)} pools but {len(serieses)} series dirs (one series dir per pool)")
     maps: dict[str, _Map] = {}
     excluded_maps: list[dict] = []
+    caps: dict[float, Path] = {}
     for p, s in zip(pools, serieses):
         val = _load_one(p, s)
+        caps.setdefault(val.cap, p)
+        if len(caps) > 1:
+            raise ValueError("pools have different caps: " + ", ".join(f"{c:g} ({q})" for c, q in caps.items()))
         dup = [k for k in val.maps if k in maps]
         if dup:
             raise ValueError(f"map {dup[0]} is in two pools ({len(dup)} maps in common)")
@@ -293,12 +307,15 @@ def report(results_dir, pool, series, rules: Mapping[str, Rule], alpha: float = 
 
     diffs: dict[str, dict[str, int]] = {}       # label -> map key -> trips difference, readable maps only
     fired: dict[str, int] = {}
+    hist: Counter = Counter()                   # top1's swap minute on every usable map (None: no swap)
     bad: dict[str, list[dict]] = {}
     unfinished: dict[str, None] = {}
     for label, rule in rules.items():
         diffs[label], fired[label], bad[label] = {}, 0, []
         for m in maps.values():
             minute = _fire(m, rule)
+            if label == BEST:
+                hist[minute] += 1
             if minute is None:
                 diffs[label][m.key] = 0         # never fires: the same game as C*'s
                 continue
@@ -336,6 +353,7 @@ def report(results_dir, pool, series, rules: Mapping[str, Rule], alpha: float = 
     steps = {"primary": primary, "secondary_static": best["vs_static"], "secondary_time_only": best["vs_time_only"]}
     claim = {"best": BEST, "alpha": alpha, **{k: {**v, "pass": _passes(v, alpha)} for k, v in steps.items()}}
     claim["state_triggering_helps"] = all(claim[k]["pass"] for k in steps)
+    claim["fire_minutes"] = {**{str(m): hist[m] for m in GRID if hist[m]}, **({"none": hist[None]} if hist[None] else {})}
     claim["complete"] = (not excluded_maps and not any(bad.values()) and len(maps) == planned_maps)
     return {"alpha": alpha,
             "maps": {"usable": len(maps), "planned": planned_maps, "excluded": excluded_maps},
@@ -402,6 +420,8 @@ def format_report(rep: dict, rules: Mapping[str, Rule]) -> str:
     for k, name in (("primary", "minus C*"), ("secondary_static", "minus static (b)"),
                     ("secondary_time_only", "minus time-only (c)")):
         lines.append(f"    {name:22s} {_fmt(c[k])}  {'PASS' if c[k]['pass'] else 'fail'}")
+    hist = ", ".join(f"{m}: {n}" for m, n in c["fire_minutes"].items()) or "no maps"
+    lines.append(f"    {c['best']} fire minutes on the validation maps (minute: maps)  {hist}")
     lines.append(f"state triggering helps: {'YES' if c['state_triggering_helps'] else 'NO'}"
                  + ("" if c["complete"] else "   (INCOMPLETE: excluded rows or maps, or fewer maps than planned)"))
     return "\n".join(lines)

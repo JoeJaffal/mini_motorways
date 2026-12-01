@@ -112,12 +112,26 @@ def _twin_row(seed, minute, trips, city="Tokyo", variant="edit", **extra):
     return {**row, **extra}
 
 
-def _tiny(tmp_path, twin_rows, base_rows=None, series_rows=None):
-    """Pool of maps 400 (900 trips, game ends at minute 9) and 401 (950 trips, minute 9)."""
+def _twin_meta(d, entry, pool, **over):
+    """The meta.json fields `s0twin twin --variants edit --edit-tree T --edit-from DONOR --base POOL` writes."""
+    import hashlib
+    import json
+    from evolved_rules.g10.library import BASE, LIBRARY, entry_text
+    e = next(x for x in LIBRARY if x.name == entry)
+    sha = hashlib.sha256(entry_text(BASE.read_text(encoding="utf-8"), e).encode()).hexdigest()[:16]
+    meta = {"base": str(pool), "edit_tree": e.tree, "edit_from": e.donor, "edit_sha": sha, "tool": "s0twin", **over}
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+
+
+def _tiny(tmp_path, twin_rows, base_rows=None, series_rows=None, entry="prio_gp3"):
+    """Pool of maps 400 (900 trips, game ends at minute 9) and 401 (950 trips, minute 9); the twin dir is the
+    entry's run on that pool (its meta.json says so)."""
     pool, series, twins = tmp_path / "pool", tmp_path / "series", tmp_path / "twins"
     _games(pool, base_rows if base_rows is not None else [_base_row(400, 900, 9), _base_row(401, 950, 9)])
     _games(series, series_rows if series_rows is not None else [_series_row(400, 9), _series_row(401, 9)])
     _games(twins, twin_rows)
+    _twin_meta(twins, entry, pool)
     return pool, series, twins
 
 
@@ -231,6 +245,7 @@ def test_two_entries_and_merge(tmp_path):
     pool, series, twins = _tiny(tmp_path, [_twin_row(400, 0, 910), _twin_row(401, 0, 960)])
     other = tmp_path / "twins2"
     _games(other, [_twin_row(400, 0, 890), _twin_row(401, 0, 970)])
+    _twin_meta(other, "hold_gp3", pool)
     a = build("v", pool, series, {"prio_gp3": twins, "hold_gp3": other})
     assert outcome(a, "v|Tokyo|400", 0, "hold_gp3") == -10 and outcome(a, "v|Tokyo|400", 0, "prio_gp3") == 10
     pool_b, series_b, twins_b = _tiny(tmp_path / "b", [_twin_row(402, 0, 705)],
@@ -260,6 +275,47 @@ def test_cli_build_then_merge(tmp_path, capsys):
     assert m.maps == ["v|Tokyo|400", "v|Tokyo|401", "w|Tokyo|402"] and len(m.excluded) == 1
 
 
+def test_merge_refuses_one_physical_map_from_two_tables_under_any_tag(tmp_path):
+    import pytest
+    from evolved_rules.g10.table import build, merge
+
+    def table(tag, *args):
+        pool, series, twins = _tiny(*args)
+        return build(tag, pool, series, {"prio_gp3": twins})
+    a = table("lap", tmp_path / "a", [_twin_row(400, 0, 910), _twin_row(401, 0, 960)])          # maps 400, 401
+    b = table("m4", tmp_path / "b", [_twin_row(401, 0, 955)], [_base_row(401, 950, 9)], [_series_row(401, 9)])
+    with pytest.raises(ValueError, match=r"Tokyo\|401"):              # Tokyo 401 from two machines: it would count twice
+        merge([a, b])
+    # a map one machine dropped (bad base row) and another played is still the same physical map
+    c = table("m1", tmp_path / "c", [], [_base_row(400, 900, 9, error="boom")], [])
+    assert c.maps == [] and c.excluded[0]["map"] == "m1|Tokyo|400"
+    with pytest.raises(ValueError, match=r"Tokyo\|400"):
+        merge([a, c])
+    d = table("m4", tmp_path / "d", [_twin_row(401, 0, 955, city="Dar")], [_base_row(401, 950, 9, city="Dar")],
+              [_series_row(401, 9, city="Dar")])
+    assert merge([a, d]).maps == ["lap|Tokyo|400", "lap|Tokyo|401", "m4|Dar|401"]    # same seed, another city: fine
+
+
+def test_build_checks_each_twin_dirs_meta_against_its_entry_and_pool(tmp_path):
+    import pytest
+    from evolved_rules.g10.table import build
+    pool, series, twins = _tiny(tmp_path, [_twin_row(400, 0, 910)])
+    assert len(build("v", pool, series, {"prio_gp3": twins}).diff) == 1
+    with pytest.raises(ValueError, match="edit_tree"):                 # a priority twin set filed as hold_gp3
+        build("v", pool, series, {"hold_gp3": twins})
+    with pytest.raises(ValueError, match="edit_sha"):                  # same tree, another donor
+        build("v", pool, series, {"prio_cma7": twins})
+    for over, why in (({"edit_sha": "0123456789abcdef"}, "edit_sha"), ({"edit_tree": "upgrade"}, "edit_tree"),
+                      ({"base": str(tmp_path / "other-pool")}, "base"), ({"base": None}, "base")):
+        _twin_meta(twins, "prio_gp3", pool, **over)
+        with pytest.raises(ValueError, match=why):
+            build("v", pool, series, {"prio_gp3": twins})
+    _twin_meta(twins, "prio_gp3", pool)
+    (twins / "meta.json").unlink()
+    with pytest.raises(ValueError, match="no meta.json"):
+        build("v", pool, series, {"prio_gp3": twins})
+
+
 # ---- Task 5: live trigger policy, equal to the table lookup ----------------------------------------------------
 
 def _wm_table(ended=21, diff=None):
@@ -286,6 +342,57 @@ def test_pick_maps_spreads_over_the_table_and_takes_all_when_n_is_large():
     assert pick_maps(maps, 1) == ["t|C|0"]
     assert pick_maps(maps, 5) == ["t|C|0", "t|C|2", "t|C|4", "t|C|6", "t|C|8"]
     assert pick_maps(maps, 10) == maps and pick_maps(maps, 50) == maps
+
+
+def test_maps_of_tag_keeps_one_machines_maps(tmp_path):
+    from pathlib import Path
+    from evolved_rules.g10 import live, table as tbl
+    from evolved_rules.g10.live import maps_of_tag, pick_maps
+    maps = ["lap|Tokyo|400", "lap|Tokyo|401", "m4|Tokyo|413", "m4|Dar|414", "m1|LA|426"]
+    assert maps_of_tag(maps, "m4") == ["m4|Tokyo|413", "m4|Dar|414"] and maps_of_tag(maps, None) == maps
+    assert pick_maps(maps_of_tag(maps, "lap"), 8) == ["lap|Tokyo|400", "lap|Tokyo|401"]
+    with pytest.raises(ValueError, match="no map of tag 'm'"):        # a tag is matched whole, never as a prefix
+        maps_of_tag(maps, "m")
+    _, t = _wm_table()                                                 # one map, tag "t"
+    tbl.save(t, tmp_path / "t.json")
+    with pytest.raises(SystemExit) as e:                               # the CLI refuses before any game is played
+        live.main(["check", "--table", str(tmp_path / "t.json"), "--rules",
+                   str(Path(live.__file__).parent / "check_rules.json"), "--maps", "8", "--tag", "lap"])
+    assert e.value.code == 2
+
+
+def test_check_rules_file_loads_and_holds_the_r2_probes(tmp_path):
+    """evolved_rules/g10/check_rules.json, read with live's --rules loader (no game). The straddle probes
+    'time > 60 m + d' from minute m cannot hold at m on the series state (recorded at the minute's first observation,
+    time 60 m), so they fire at the next grid minute; a reading at the snapshot iteration (later in minute m) would fire
+    at m, and the live check would show it."""
+    import json
+    from pathlib import Path
+    from evolved_rules.g10 import live
+    from evolved_rules.g10.library import LIBRARY
+    from evolved_rules.g10.trigger import GRID, Always, Leaf, fire_minute, to_json
+    path = Path(live.__file__).parent / "check_rules.json"
+    rules = live.load_rules(path)
+    assert [to_json(r) for r in rules] == json.loads(path.read_text(encoding="utf-8"))
+    assert len(rules) == len(set(rules)) == 14
+    assert rules[0].cond == Always() and rules[0].min_minute == 0
+    probes = [r for r in rules if isinstance(r.cond, Leaf) and r.cond.feature == "time"]
+    assert sorted((r.min_minute, r.cond.threshold - 60 * r.min_minute) for r in probes) == [
+        (m, d) for m in (5, 11, 15) for d in (5.0, 15.0, 30.0)]
+    series = {str(m): {**{k: float(m) for k in _FEATS}, "time": 60.0 * m, "worst_margin": 1.0} for m in range(0, 25)}
+    late = {k: {**v, "time": v["time"] + 31.0} for k, v in series.items()}      # read later inside the minute
+    for r in probes:
+        nxt = GRID[GRID.index(r.min_minute) + 1]
+        assert r.cond.op == ">" and fire_minute(r, series) == nxt and fire_minute(r, late) == r.min_minute
+    never = [r for r in rules if fire_minute(r, series) is None]
+    assert len(never) == 1 and never[0].cond == Leaf("houses", "<", -1.0)      # houses is never negative
+    assert any(r.cond == Always() and r.min_minute == 21 for r in rules)       # after the end of a short game
+    state = [r for r in rules if r not in probes and r not in never and r.cond != Always()]
+    assert len(state) == 2 and {r.entry for r in rules} == {e.name for e in LIBRARY}   # every twin set is used
+    for bad in ("[]", "{}"):
+        (tmp_path / "r.json").write_text(bad, encoding="utf-8")
+        with pytest.raises(ValueError, match="non-empty JSON list"):
+            live.load_rules(tmp_path / "r.json")
 
 
 @pytest.mark.host
@@ -604,6 +711,44 @@ def test_cli_writes_the_top_rules_by_selection_fitness_with_baselines(tmp_path, 
     assert res["table"]["excluded"] == {}
 
 
+def test_cli_drops_candidates_that_behave_as_a_time_only_switch(tmp_path, capsys):
+    """No state signal, one uniform gain: +50 for upg_gp3 at minute 9 on every map. Every feature but stuck_cars is the
+    minute, so rules on them (time > 8.5, houses > 8.5, ...) fire at one grid minute on every map, exactly as
+    Rule(Always(), 9, upg_gp3) does, and would top both searches. They must be dropped and counted."""
+    import json
+    from evolved_rules.g10 import table as tbl
+    from evolved_rules.g10.search import _Ctx, _fires, main, time_only_fires
+    from evolved_rules.g10.trigger import Always, Leaf, Rule, from_json
+    t = _planted_table(planted=False)
+    for key in t.maps:
+        t.diff[(key, 9, "upg_gp3")] = 50
+    tbl.save(t, tmp_path / "t.json")
+    out = tmp_path / "out.json"
+    args = ["--table", str(tmp_path / "t.json"), "--search", "400-409", "--select", "410-413", "--top", "5",
+            "--out", str(out), "--candidates", "20", "--gp-pop", "20", "--gp-gens", "2"]
+    assert main(args) == 0
+    text = capsys.readouterr().out
+    res = json.loads(out.read_text(encoding="utf-8"))
+    assert res["baselines"]["time_only"]["rule"]["min_minute"] == 9 and res["baselines"]["time_only"]["search"]["mean"] == 50
+    assert res["candidates"]["dropped_time_only"] > 0 and f"{res['candidates']['dropped_time_only']} time-only" in text
+    sctx = _Ctx(t, t.maps[:40])
+    timeonly = time_only_fires(sctx)
+    assert timeonly == {_fires(sctx, Rule(Always(), m, "prio_gp3")) for m in _GRID} and len(timeonly) == len(_GRID)
+    assert _fires(sctx, Rule(Leaf("time", ">", 8.5), 0, "upg_gp3")) in timeonly    # fixture time = minute: fires at 9
+    assert res["top"] and all(_fires(sctx, from_json(r["rule"])) not in timeonly for r in res["top"])
+    assert all(from_json(r["rule"]).cond.feature == "stuck_cars" for r in res["top"]
+               if isinstance(from_json(r["rule"]).cond, Leaf))
+    # with no feature that differs between maps, every rule is a time-only copy: nothing left, exit 1, said so
+    for key in t.maps:
+        for m, st in t.states[key].items():
+            st["stuck_cars"] = float(m)
+    tbl.save(t, tmp_path / "t.json")
+    assert main(args) == 1
+    assert "no candidate is left" in capsys.readouterr().out
+    res = json.loads(out.read_text(encoding="utf-8"))
+    assert res["top"] == [] and res["candidates"]["unique"] == 0 and res["candidates"]["dropped_time_only"] > 0
+
+
 def test_cli_refuses_overlapping_or_stray_ranges(tmp_path):
     from evolved_rules.g10 import table as tbl
     from evolved_rules.g10.search import main
@@ -691,6 +836,23 @@ def test_jobs_only_where_rule_fires_and_no_fire_counts_zero(tmp_path):
     assert top["p"] == pytest.approx(exp["p"]) and top["excluded"] == []
     assert rep["maps"] == {"usable": 3, "planned": 200, "excluded": []}
     assert top["vs_static"]["mean"] == 0 and top["vs_static"]["n"] == 3      # (b) is the same rule here
+    assert rep["claim"]["fire_minutes"] == {"5": 2, "none": 1}               # top1's swap minutes on the maps
+    assert "top1 fire minutes on the validation maps (minute: maps)  5: 2, none: 1" in v.format_report(rep, _labels(rule))
+
+
+def test_fire_minute_histogram_is_top1s_over_every_usable_map(tmp_path):
+    import json
+    from evolved_rules.g10 import validate as v
+    from evolved_rules.g10.trigger import Always, Leaf, Rule
+    # 450 ends after minute 9; 'time > 10' first holds at 11 there (no swap: the game is over) and on 451, 452
+    pool, series = _vpool(tmp_path, [_vm(450, last=9, slast=13), _vm(451), _vm(452)])
+    late, static = Rule(Leaf("time", ">", 10.0), 0, "prio_gp3"), Rule(Always(), 0, "hold_gp3")
+    rows = _outcomes({("prio_gp3", 11): [5, 6]}, [451, 452]) + _outcomes({("hold_gp3", 0): [1, 2, 3]}, [450, 451, 452])
+    rep = v.report(_vresults(tmp_path, rows), pool, series, {"top1": late, "static": static, "time_only": static})
+    assert rep["claim"]["fire_minutes"] == {"11": 2, "none": 1}              # top1's, not the baselines' ({"0": 3})
+    json.dumps(rep, allow_nan=False)
+    rep = v.report(_vresults(tmp_path, rows), pool, series, {"top1": static, "static": late, "time_only": late})
+    assert rep["claim"]["fire_minutes"] == {"0": 3}
 
 
 def _bad_seed_pools(tmp_path, seed):
@@ -812,7 +974,7 @@ def test_a_fire_after_the_games_last_snapshot_is_no_fire(tmp_path):
 @pytest.mark.parametrize("meta", [
     {"simulator_version": "2026-11-21.f34"}, {"simulator_version": None}, {"randomness": "seeded"},
     {"snap_minutes": [0, 3, 5]}, {"snap_minutes": None}, {"policies": {"f0": "0123456789abcdef"}},
-    {"policies": {}}, {"cap": None}])
+    {"policies": {}}, {"cap": None}, {"cap": 1800.0}, {"cap": 3601}])
 def test_pool_meta_must_match_the_run_conditions(tmp_path, meta):
     from evolved_rules.g10 import validate as v
     pool, series = _vpool(tmp_path, [_vm(450)], meta=_vmeta(**meta))
@@ -820,6 +982,17 @@ def test_pool_meta_must_match_the_run_conditions(tmp_path, meta):
         v.jobs_for([_r()], pool, series, tmp_path / "out")
     with pytest.raises(ValueError, match="meta|did not play"):
         v.report(tmp_path / "t", pool, series, _labels(_r()))
+
+
+def test_report_refuses_pools_of_different_caps(tmp_path, monkeypatch):
+    from evolved_rules.g10 import validate as v
+    pa, sa = _vpool(tmp_path, [_vm(450)], name="a")
+    pb, sb = _vpool(tmp_path, [_vm(451)], name="b", meta=_vmeta(cap=1800.0))
+    with pytest.raises(ValueError, match="cap"):                             # _check_meta: not the tables' 3600
+        v.report(tmp_path / "t", [pa, pb], [sa, sb], _labels(_r()))
+    monkeypatch.setattr(v, "_check_meta", lambda pool, meta: float(meta["cap"]))   # past it: the cross-pool check
+    with pytest.raises(ValueError, match="different caps"):
+        v.report(tmp_path / "t", [pa, pb], [sa, sb], _labels(_r()))
 
 
 def test_a_pool_without_meta_json_is_refused(tmp_path):

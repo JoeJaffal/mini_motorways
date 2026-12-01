@@ -5,7 +5,10 @@ One table holds, for every map, the base game's final trips (C* played unchanged
 entry in at that minute (from `s0twin twin --variants edit`) minus the base game's. A rule's outcome on a map is then a
 lookup: fire minute from the states (trigger.fire_minute), difference from `outcome`.
 
-Map key: "<tag>|<city>|<seed>". Diff key: (map, minute, entry). A twin row that errored or whose refeed did not
+Map key: "<tag>|<city>|<seed>". Diff key: (map, minute, entry). One physical map (city, seed) is in one table only:
+`merge` refuses the same (city, seed) under two tags (search.split reads only the seed, so it would count twice).
+Each twin dir must be the s0twin run of its entry on the pool given: its meta.json is checked (edit_tree, edit_sha of
+the entry's edited C* text, base) and a mismatch raises. A twin row that errored or whose refeed did not
 reproduce the base game is left out of `diff` and listed in `excluded`; asking `outcome` for that cell raises KeyError.
 A base game or series row that errored drops its map (listed in `excluded`).
 
@@ -15,13 +18,14 @@ A base game or series row that errored drops its map (listed in `excluded`).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from evolved_rules.g10.library import LIBRARY
+from evolved_rules.g10.library import BASE, LIBRARY, entry_text
 from evolved_rules.g10.trigger import GRID
 from evolved_rules.ops import s01, s0twin
 
@@ -54,6 +58,21 @@ def _excluded(kind: str, key: str, row: dict | None, reason: str, entry: str | N
             "reason": reason, "detail": None if row is None else row.get(reason)}
 
 
+def _check_twin_meta(entry: str, d: Path, pool: Path, base_text: str) -> None:
+    """ValueError unless twin dir d is the s0twin twin run of the entry on this pool: its meta.json has
+    edit_tree == the entry's tree, edit_sha == the hash of the entry's edited C* text, and base == the pool path."""
+    e = next(x for x in LIBRARY if x.name == entry)
+    want = {"edit_tree": e.tree, "edit_sha": hashlib.sha256(entry_text(base_text, e).encode()).hexdigest()[:16]}
+    meta = s01.load_meta(Path(d))
+    if not meta:
+        raise ValueError(f"twin dir {d} for entry {entry!r} has no meta.json")
+    bad = [f"{k} is {meta.get(k)!r}, not {v!r}" for k, v in want.items() if meta.get(k) != v]
+    if meta.get("base") is None or Path(meta["base"]) != Path(pool):
+        bad.append(f"base is {meta.get('base')!r}, not the pool {str(pool)!r}")
+    if bad:
+        raise ValueError(f"twin dir {d} is not the {entry!r} twin run on {pool}: " + "; ".join(bad))
+
+
 def build(tag: str, pool: Path, series: Path, twin_dirs: dict[str, Path]) -> Table:
     """The table of one machine's base pool, its series and its twin runs (entry name -> s0twin twin output dir)."""
     if not tag or "|" in tag:
@@ -62,6 +81,9 @@ def build(tag: str, pool: Path, series: Path, twin_dirs: dict[str, Path]) -> Tab
     for entry in twin_dirs:
         if entry not in names:
             raise ValueError(f"unknown library entry {entry!r}")
+    base_text = BASE.read_text(encoding="utf-8")
+    for entry, d in twin_dirs.items():
+        _check_twin_meta(entry, Path(d), Path(pool), base_text)
     t = Table([], {}, {}, {}, {}, [])
 
     # base games: final trips and the last grid minute each reached
@@ -134,13 +156,24 @@ def build(tag: str, pool: Path, series: Path, twin_dirs: dict[str, Path]) -> Tab
     return t
 
 
+def _physical(key: str) -> str:
+    """The "<city>|<seed>" part of a map key: the map itself, whichever machine (tag) played it."""
+    return key.split("|", 1)[1]
+
+
 def merge(tables: list[Table]) -> Table:
-    """The union of tables whose maps are disjoint (different tags or different seed shares)."""
+    """The union of tables whose physical maps (city, seed) are disjoint, i.e. different seed shares. The same
+    (city, seed) in two tables raises ValueError, under the same tag or not, usable or excluded: search.split reads
+    only the seed, so a map played on two machines would silently count twice."""
     out = Table([], {}, {}, {}, {}, [])
-    for t in tables:
-        dup = [m for m in t.maps if m in out.base]
+    seen: dict[str, int] = {}                               # physical map -> index of the table it came from
+    for i, t in enumerate(tables):
+        phys = {_physical(k) for k in t.maps} | {_physical(x["map"]) for x in t.excluded}
+        dup = sorted(p for p in phys if p in seen)
         if dup:
-            raise ValueError(f"map {dup[0]} is in two tables ({len(dup)} maps in common)")
+            raise ValueError(f"map {dup[0]} (city|seed) is in tables {seen[dup[0]] + 1} and {i + 1} "
+                             f"({len(dup)} maps in common): one physical map must come from one machine only")
+        seen.update({p: i for p in phys})
         out.maps += t.maps
         out.base.update(t.base)
         out.states.update(t.states)

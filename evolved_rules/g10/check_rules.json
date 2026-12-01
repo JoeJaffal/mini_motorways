@@ -1,0 +1,16 @@
+[
+ {"cond": {"kind": "always"}, "min_minute": 0, "entry": "prio_gp3"},
+ {"cond": {"kind": "leaf", "feature": "time", "op": ">", "threshold": 305.0}, "min_minute": 5, "entry": "prio_cma7"},
+ {"cond": {"kind": "leaf", "feature": "time", "op": ">", "threshold": 315.0}, "min_minute": 5, "entry": "prio_cma7"},
+ {"cond": {"kind": "leaf", "feature": "time", "op": ">", "threshold": 330.0}, "min_minute": 5, "entry": "prio_cma7"},
+ {"cond": {"kind": "leaf", "feature": "time", "op": ">", "threshold": 665.0}, "min_minute": 11, "entry": "upg_gp3"},
+ {"cond": {"kind": "leaf", "feature": "time", "op": ">", "threshold": 675.0}, "min_minute": 11, "entry": "upg_gp3"},
+ {"cond": {"kind": "leaf", "feature": "time", "op": ">", "threshold": 690.0}, "min_minute": 11, "entry": "upg_gp3"},
+ {"cond": {"kind": "leaf", "feature": "time", "op": ">", "threshold": 905.0}, "min_minute": 15, "entry": "prio_gp7"},
+ {"cond": {"kind": "leaf", "feature": "time", "op": ">", "threshold": 915.0}, "min_minute": 15, "entry": "prio_gp7"},
+ {"cond": {"kind": "leaf", "feature": "time", "op": ">", "threshold": 930.0}, "min_minute": 15, "entry": "prio_gp7"},
+ {"cond": {"kind": "leaf", "feature": "houses", "op": "<", "threshold": -1.0}, "min_minute": 0, "entry": "hold_gp3"},
+ {"cond": {"kind": "always"}, "min_minute": 21, "entry": "upg_cma7"},
+ {"cond": {"kind": "leaf", "feature": "stuck_cars", "op": ">", "threshold": 3.0}, "min_minute": 3, "entry": "prio_cma1"},
+ {"cond": {"kind": "and", "a": {"kind": "leaf", "feature": "worst_margin", "op": "<", "threshold": 2.0}, "b": {"kind": "leaf", "feature": "houses", "op": ">", "threshold": 10.0}}, "min_minute": 5, "entry": "prio_mut1"}
+]

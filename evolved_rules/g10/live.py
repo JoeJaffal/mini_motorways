@@ -20,15 +20,21 @@ Live play mirrors those recordings exactly:
 A fire minute after the base game's last snapshot has no iteration to swap at: the table gives it outcome 0 and live
 play never swaps, so `predict` reports it as no fire.
 
-    PYTHONHASHSEED=0 PY -m evolved_rules.g10.live check --table FILE --rules FILE --maps N
+    PYTHONHASHSEED=0 PY -m evolved_rules.g10.live check --table FILE --rules FILE --maps N [--tag TAG]
                                                         [--pool TAG=DIR ...] [--workers W] [--out FILE]
 
-  Plays every rule of FILE (a JSON list of trigger.to_json rules) live on N maps of the table (spread evenly over its
-  map list) and compares fire minute and final trips with the table's prediction, and steps and observation chain
-  with the game the prediction comes from (the twin row, or the pool's base game when the rule does not fire). The
-  table carries no run conditions, so the cap, randomness, policy text and simulator version come from each tag's
-  pool (default: the `pool` directory next to the table, as run_table.sh lays it out) and its twin directories
-  (`twin-<entry>` next to the pool). Exit 0 iff every pair is identical.
+  Plays every rule of FILE (a JSON list of trigger.to_json rules; evolved_rules/g10/check_rules.json is the R2 set)
+  live on N maps of the table (spread evenly over its map list, or over the maps of TAG only with --tag) and compares
+  fire minute and final trips with the table's prediction, and steps and observation chain with the game the
+  prediction comes from (the twin row, or the pool's base game when the rule does not fire). The table carries no run
+  conditions, so the cap, randomness, policy text and simulator version come from each tag's pool (default: the
+  `pool` directory next to the table, as run_table.sh lays it out) and its twin directories (`twin-<entry>` next to
+  the pool). Exit 0 iff every pair is identical.
+
+  Run it on each machine, on that machine's own table (run_table.sh's table.json) with its own pool, and --tag set to
+  that machine's TAG. Observation digests differ between Windows and macOS while the games are otherwise the same,
+  so a chain comparison means something only on the platform that played the pool; a map of another machine has no
+  pool here anyway.
 """
 from __future__ import annotations
 
@@ -119,6 +125,25 @@ def predict(t: tbl.Table, map_key: str, rule: Rule) -> tuple[int | None, int]:
     return m, tbl.outcome(t, map_key, m, rule.entry)
 
 
+def maps_of_tag(maps: list[str], tag: str | None) -> list[str]:
+    """The maps whose key's tag field is `tag` (all maps when tag is None). ValueError if none has it."""
+    if tag is None:
+        return list(maps)
+    out = [k for k in maps if k.split("|", 1)[0] == tag]
+    if not out:
+        tags = sorted({k.split("|", 1)[0] for k in maps})
+        raise ValueError(f"the table has no map of tag {tag!r} (its tags: {tags})")
+    return out
+
+
+def load_rules(path: Path) -> list[Rule]:
+    """The rules of a --rules file: a non-empty JSON list of trigger.to_json rules."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, list) or not data:
+        raise ValueError(f"{path}: expected a non-empty JSON list of rules")
+    return [from_json(d) for d in data]
+
+
 def pick_maps(maps: list[str], n: int) -> list[str]:
     """n maps spread evenly over the list (the table lists maps by city, then seed), or all of them."""
     if n >= len(maps):
@@ -142,13 +167,15 @@ def _rule_label(rule: Rule) -> str:
     return json.dumps(to_json(rule), separators=(",", ":"))
 
 
-def check(table_path: Path, rules: list[Rule], n_maps: int, pools: dict[str, Path], workers: int) -> list[dict]:
-    """Play every rule live on n_maps maps of the table; one result row per (map, rule), with `same`."""
+def check(table_path: Path, rules: list[Rule], n_maps: int, pools: dict[str, Path], workers: int,
+          tag: str | None = None) -> list[dict]:
+    """Play every rule live on n_maps maps of the table (of the maps of `tag` only, if given); one result row per
+    (map, rule), with `same`."""
     _require_hash_seed()
     t = tbl.load(table_path)
     base_text = BASE.read_text(encoding="utf-8")
     base_hash = hashlib.sha256(base_text.encode()).hexdigest()[:16]
-    maps = pick_maps(t.maps, n_maps)
+    maps = pick_maps(maps_of_tag(t.maps, tag), n_maps)
     jobs, refs, twin_rows = [], {}, {}
     for key in maps:
         tag, city, seed = key.split("|")
@@ -220,6 +247,7 @@ def main(argv=None) -> int:
     cp.add_argument("--table", required=True)
     cp.add_argument("--rules", required=True, help="JSON list of rules (trigger.to_json)")
     cp.add_argument("--maps", type=int, required=True)
+    cp.add_argument("--tag", default=None, help="only the maps of this tag (this machine's run_table.sh TAG)")
     cp.add_argument("--pool", action="append", default=[], metavar="TAG=DIR",
                     help="the s01 pool of a tag (default: the pool dir next to the table)")
     cp.add_argument("--workers", type=int, default=4)
@@ -231,10 +259,15 @@ def main(argv=None) -> int:
         if not eq or not d or tag in pools:
             p.error(f"--pool wants distinct TAG=DIR items, got {spec!r}")
         pools[tag] = Path(d)
-    rules = [from_json(d) for d in json.loads(Path(a.rules).read_text(encoding="utf-8"))]
-    if not rules or a.maps < 1:
-        p.error("need at least one rule and one map")
-    rows = check(Path(a.table), rules, a.maps, pools, a.workers)
+    try:
+        rules = load_rules(Path(a.rules))
+        if a.tag is not None:
+            maps_of_tag(tbl.load(Path(a.table)).maps, a.tag)
+    except ValueError as e:
+        p.error(str(e))
+    if a.maps < 1:
+        p.error("need at least one map")
+    rows = check(Path(a.table), rules, a.maps, pools, a.workers, a.tag)
     if a.out:
         Path(a.out).write_text(json.dumps(rows, indent=1), encoding="utf-8")
     same = sum(r["same_fire_trips"] for r in rows)

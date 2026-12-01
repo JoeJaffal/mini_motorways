@@ -20,6 +20,12 @@ Conventions fixed here:
 - Selection. The CLI takes the first `--candidates` rules of each search that behave differently on the search maps
   (same entry and same fire minutes on every search map counts as one), re-scores the union on the selection maps and
   writes the top rules by selection mean (the floor is not re-applied there; the selection fire rate is reported).
+- Time-only copies (pre-registration amendment of 2026-12-01). A rule whose search-map behaviour equals that of an
+  unconditional switch Rule(Always(), m, e) at some grid minute m (the same swap minute on every search map) is not a
+  state trigger: baseline (c) already covers it. `time` is a feature (60 m at grid minute m), so Leaf("time", ...)
+  rules, and any condition that is constant at its fire minute, are such copies. The CLI skips them while it takes the
+  candidates (so they do not use up `--candidates`) and reports how many distinct behaviours it skipped. Rules may
+  still combine `time` with state features.
 
     python -m evolved_rules.g10.search --table FILE --search 400-437 --select 438-449 --top 5 --out FILE
         [--candidates 50] [--gp-pop 200] [--gp-gens 40] [--seed 0]
@@ -385,19 +391,31 @@ def describe(rule: Rule) -> str:
     return f"{rule.entry} from minute {rule.min_minute} if {cond(rule.cond)}"
 
 
-def _unique_top(ctx: _Ctx, ranked: list[tuple[Rule, float, float]], n: int) -> list[tuple[tuple, Rule]]:
-    """The first n rules of a ranked list that behave differently on the ctx maps: (signature, rule), where the
-    signature is the entry and the swap minute on every map."""
+def time_only_fires(ctx: _Ctx) -> set[tuple[int | None, ...]]:
+    """The swap minutes on the ctx maps of every unconditional switch Rule(Always(), m, e), m in GRID (they do not
+    depend on e)."""
+    return {_fires(ctx, Rule(Always(), m, _NAMES[0])) for m in GRID}
+
+
+def _unique_top(ctx: _Ctx, ranked: list[tuple[Rule, float, float]], n: int,
+                drop: set | frozenset = frozenset()) -> tuple[list[tuple[tuple, Rule]], set]:
+    """The first n rules of a ranked list that behave differently on the ctx maps, skipping every rule whose swap
+    minutes are in `drop`: ([(signature, rule)], the set of skipped signatures), where the signature is the entry and
+    the swap minute on every map."""
     seen: set = set()
+    dropped: set = set()
     out = []
     for rule, _, _ in ranked:
         sig = (rule.entry, _fires(ctx, rule))
+        if sig[1] in drop:
+            dropped.add(sig)
+            continue
         if sig not in seen:
             seen.add(sig)
             out.append((sig, rule))
             if len(out) == n:
                 break
-    return out
+    return out, dropped
 
 
 def _score_json(s: Score) -> dict:
@@ -436,9 +454,13 @@ def main(argv=None) -> int:
 
     ranked = {"exhaustive": exhaustive(t, search_maps),
               "gp": gp_search(t, search_maps, pop=a.gp_pop, gens=a.gp_gens, seed=a.seed)}
+    timeonly = time_only_fires(sctx)
     cands: dict[tuple, dict] = {}
+    dropped: set = set()
     for source, lst in ranked.items():
-        for sig, rule in _unique_top(sctx, lst, a.candidates):
+        kept, skipped = _unique_top(sctx, lst, a.candidates, timeonly)
+        dropped |= skipped
+        for sig, rule in kept:
             if sig in cands:
                 cands[sig]["sources"].append(source)
             else:
@@ -455,9 +477,11 @@ def main(argv=None) -> int:
                   "excluded": dict(Counter(f"{x['kind']} {x['reason']}" for x in t.excluded))},
         "seeds": {"search": [a.search.start, a.search[-1]], "select": [a.select.start, a.select[-1]]},
         "maps": {"search": len(search_maps), "select": len(select_maps)},
-        "candidates": {"per_search": a.candidates, "unique": len(cands),
+        "candidates": {"per_search": a.candidates, "unique": len(cands), "dropped_time_only": len(dropped),
                        "rule": "first --candidates rules of each search with distinct behaviour on the search maps, "
-                               "re-scored on the selection maps, ranked by selection mean"},
+                               "skipping rules that behave as an unconditional switch at one grid minute on the "
+                               "search maps (covered by baseline time_only), re-scored on the selection maps, ranked "
+                               "by selection mean"},
         "gp": {"pop": a.gp_pop, "gens": a.gp_gens, "seed": a.seed},
         "top": [{"rule": to_json(c["rule"]), "description": describe(c["rule"]), "source": "+".join(c["sources"]),
                  "search": _score_json(c["search"]), "select": _score_json(c["select"])} for c in top],
@@ -470,13 +494,17 @@ def main(argv=None) -> int:
     Path(a.out).write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
 
     print(f"{len(search_maps)} search maps, {len(select_maps)} selection maps, {len(t.excluded)} excluded table rows")
+    print(f"{len(cands)} candidate behaviours re-scored on the selection maps; {len(dropped)} time-only behaviours "
+          f"dropped (they act as an unconditional switch at one grid minute on the search maps)")
+    if not top:
+        print("no candidate is left: every rule found behaves as a time-only switch (no top rules written)")
     for i, c in enumerate(top, 1):
         print(_line(f"{i}", c["rule"], c["search"], c["select"]) + f"   [{'+'.join(c['sources'])}]")
     for name, r in base_rules.items():
         print(_line(name, r, _score(sctx, r), _score(tctx, r)))
     print(f"hindsight: search {res['baselines']['hindsight']['search']:+.1f}, "
           f"select {res['baselines']['hindsight']['select']:+.1f}")
-    return 0
+    return 0 if top else 1
 
 
 if __name__ == "__main__":
