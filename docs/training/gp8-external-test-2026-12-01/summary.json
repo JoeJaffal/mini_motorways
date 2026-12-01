@@ -1,0 +1,69 @@
+{
+  "synthetic": {
+    "A greedy": {
+      "mean": 148.02777777777777,
+      "median": 163.0,
+      "survived": 24
+    },
+    "B resource": {
+      "mean": 154.80555555555554,
+      "median": 168.5,
+      "survived": 27
+    },
+    "B+": {
+      "mean": 156.58333333333334,
+      "median": 175.5,
+      "survived": 28
+    },
+    "GP8 route+hold": {
+      "mean": 151.02777777777777,
+      "median": 176.5,
+      "survived": 28
+    }
+  },
+  "steiner.json": {
+    "GP8": {
+      "optima": 18,
+      "mean_gap_pct": 4.568038759286334
+    },
+    "greedy": {
+      "optima": 17,
+      "mean_gap_pct": 4.6096006247852745
+    }
+  },
+  "steinlib.json": {
+    "GP8": {
+      "optima": 8,
+      "mean_gap_pct": 2.5680859145659243
+    },
+    "greedy": {
+      "optima": 8,
+      "mean_gap_pct": 3.050407775625872
+    }
+  },
+  "online_ties": 10,
+  "traffic": {
+    "GP8": 6016.454638368359,
+    "cheapest": 6039.274939092494,
+    "unchanged": 7480.225290356956
+  },
+  "local": {
+    "n": 24,
+    "gp8": 975.7916666666666,
+    "b7": 1121.7916666666667,
+    "paired_mean": -146.0,
+    "wins": 9,
+    "ties": 0,
+    "losses": 15,
+    "seed_block_interval": [
+      -310.0833333333333,
+      10.125
+    ],
+    "city_mean_differences": {
+      "Beijing": -292.1666666666667,
+      "DarEsSalaam": -28.833333333333332,
+      "LosAngeles": -79.33333333333333,
+      "Tokyo": -183.66666666666666
+    }
+  }
+}
