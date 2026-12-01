@@ -40,6 +40,9 @@ gameJournal_*.dat
 *.dll
 *.pdb
 
+/docs/training
+generalization/
+
 !/docs/training/
 /docs/training/*
 !/docs/training/dndp-2026-12-01/
