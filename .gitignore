@@ -39,3 +39,8 @@ gameJournal_*.dat
 *.exe
 *.dll
 *.pdb
+
+!/docs/training/
+/docs/training/*
+!/docs/training/dndp-2026-12-01/
+!/docs/training/dndp-2026-12-01/*
