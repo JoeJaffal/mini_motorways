@@ -336,3 +336,281 @@ def test_live_rule_matches_table_prediction(tmp_path, monkeypatch):
     base_game = next(iter(s01.load_games(pool).values()))
     assert (live["steps"], live["chain"]) == (twin["steps"], twin["chain"])
     assert live["simulator_version"] == base_game["simulator_version"]
+
+
+# ---- Task 6: search and baselines on the outcome table ---------------------------------------------------------
+
+_CITIES = ("Tokyo", "Dar", "LA", "Paris")
+_GRID = (0, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21)
+
+
+def _planted_table(search=range(400, 410), select=range(410, 414), planted=True):
+    """A synthetic table. stuck_cars is constant over a map's game and cycles 0..9 over the maps, so 'stuck_cars > 3'
+    holds on 60% of them; every other feature is the same on every map (the minute). The planted cell is
+    (minute 7, prio_gp3): +100 on the maps where stuck_cars > 3 and -100 on the others (firing where the condition is
+    false costs, so the time-only switch at minute 7 is worth only +20). Every other cell is zero-mean noise."""
+    import random
+    from evolved_rules.g10.library import LIBRARY
+    from evolved_rules.g10.table import Table
+    rng = random.Random(5)
+    t = Table([], {}, {}, {}, {}, [])
+    i = 0
+    for seed in [*search, *select]:
+        for city in _CITIES:
+            key, sc = f"s|{city}|{seed}", i % 10
+            i += 1
+            t.maps.append(key)
+            t.base[key], t.ended[key] = 900, 21
+            t.states[key] = {str(m): {**{k: float(m) for k in _FEATS}, "stuck_cars": float(sc)} for m in range(0, 22)}
+            for m in _GRID:
+                for e in LIBRARY:
+                    noise = rng.randint(-10, 10)
+                    plant = planted and m == 7 and e.name == "prio_gp3"
+                    t.diff[(key, m, e.name)] = (100 if sc > 3 else -100) if plant else noise
+    return t
+
+
+@pytest.fixture
+def synthetic_table():
+    from evolved_rules.g10.search import split
+    t = _planted_table()
+    search_maps, select_maps = split(t, range(400, 410), range(410, 414))
+    return t, search_maps, select_maps
+
+
+def test_exhaustive_finds_the_planted_rule(synthetic_table):
+    from evolved_rules.g10.search import exhaustive
+    t, search_maps, _ = synthetic_table
+    ranked = exhaustive(t, search_maps)
+    best, mean, rate = ranked[0]
+    assert best.entry == "prio_gp3" and best.cond.feature == "stuck_cars" and best.cond.op == ">"
+    assert best.min_minute == 7 and mean == 60.0 and rate == 0.6
+    means = [m for _, m, _ in ranked]
+    assert means == sorted(means, reverse=True)                      # ranked by mean diff, descending
+
+
+def test_exhaustive_thresholds_are_deciles_of_the_search_maps_states_without_duplicates(synthetic_table):
+    from evolved_rules.g10.search import exhaustive
+    t, search_maps, _ = synthetic_table
+    ranked = exhaustive(t, search_maps)
+    # stuck_cars is 0..9, 44 times each over the 40 maps x 11 grid minutes: the deciles are 0.9, 1.8, ... 8.1
+    thr = sorted({r.cond.threshold for r, _, _ in ranked if r.cond.feature == "stuck_cars"})
+    assert thr == pytest.approx([0.9, 1.8, 2.7, 3.6, 4.5, 5.4, 6.3, 7.2, 8.1])
+    # every single-leaf rule appears once: 2 ops x 11 min_minutes x 8 entries per (feature, threshold)
+    keys = [(r.cond.feature, r.cond.op, r.cond.threshold, r.min_minute, r.entry) for r, _, _ in ranked]
+    assert len(set(keys)) == len(keys)
+    assert {r.min_minute for r, _, _ in ranked} == set(_GRID) and len({r.entry for r, _, _ in ranked}) == 8
+    assert {r.cond.op for r, _, _ in ranked} == {">", "<"}
+    # equal features (all but stuck_cars are the minute) share their thresholds, which are deduplicated: the minute
+    # values 0,3,...,21 (each 40 times) give at most 9 distinct deciles per feature
+    for feat in ("time", "houses"):
+        assert len({r.cond.threshold for r, _, _ in ranked if r.cond.feature == feat}) <= 9
+    # quantiles=1 is the median alone
+    med = {r.cond.threshold for r, _, _ in exhaustive(t, search_maps, quantiles=1) if r.cond.feature == "stuck_cars"}
+    assert sorted(med) == pytest.approx([4.5])
+
+
+def test_exhaustive_ties_go_to_generation_order_and_equals_fitness_with_excluded_cells_and_early_ends(synthetic_table):
+    from evolved_rules.g10.library import LIBRARY
+    from evolved_rules.g10.search import exhaustive, fitness
+    from evolved_rules.g10.trigger import FEATURES, GRID
+    t, search_maps, _ = synthetic_table
+    for k in search_maps[:6]:
+        t.ended[k] = 9                                               # these games end after minute 9
+    t.excluded.append({"kind": "twin", "map": search_maps[7], "minute": 9, "entry": "upg_gp3", "reason": "error",
+                       "detail": "boom"})
+    del t.diff[(search_maps[7], 9, "upg_gp3")]
+    ranked = exhaustive(t, search_maps)
+    names = [e.name for e in LIBRARY]
+
+    def order(r):
+        return (FEATURES.index(r.cond.feature), (">", "<").index(r.cond.op), r.cond.threshold,
+                GRID.index(r.min_minute), names.index(r.entry))
+    ties = [(a, b) for (a, ma, _), (b, mb, _) in zip(ranked, ranked[1:]) if ma == mb]
+    assert ties and all(order(a) < order(b) for a, b in ties)       # equal mean (and size 1): generation order
+    for r, mean, rate in ranked[::499]:                              # the fast path scores like fitness()
+        assert fitness(r, t, search_maps) == (mean, rate)
+    assert any(r.entry == "upg_gp3" and r.min_minute <= 9 for r, _, _ in ranked)    # skipped on one map, not dropped
+
+
+def test_exhaustive_drops_rules_that_fire_on_under_ten_percent_of_the_maps():
+    from evolved_rules.g10.search import exhaustive
+    t = _planted_table(planted=False)
+    search_maps = t.maps[:40]
+    for i, k in enumerate(search_maps):                              # stuck_cars: 0 everywhere but 3 maps (7.5%)
+        for st in t.states[k].values():
+            st["stuck_cars"] = 99.0 if i in (0, 1, 2) else 0.0
+        t.diff[(k, 7, "prio_gp3")] = 500 if i in (0, 1, 2) else -500    # a big win, but on too few maps
+    ranked = exhaustive(t, search_maps)
+    assert ranked and all(rate >= 0.10 for _, _, rate in ranked)
+    assert not any(r.cond.feature == "stuck_cars" and r.cond.op == ">" for r, _, _ in ranked)   # fires on 3 of 40
+    assert ranked[0][1] < 20                                         # 'stuck_cars > 0 at minute 7' would score 37.5
+
+
+def test_rules_firing_on_under_ten_percent_are_rejected(synthetic_table):
+    from evolved_rules.g10.search import gp_search
+    t, search_maps, _ = synthetic_table
+    found = gp_search(t, search_maps, pop=50, gens=5)
+    assert found and all(rate >= 0.10 for _, _, rate in found)
+
+
+def test_gp_search_is_reproducible_bounded_in_depth_and_leaves_global_random_state_alone(synthetic_table):
+    import random
+    from evolved_rules.g10.search import fitness, gp_search
+    from evolved_rules.g10.trigger import And, Or, size
+    t, search_maps, _ = synthetic_table
+    random.seed(1234)
+    before = random.getstate()
+    a = gp_search(t, search_maps, pop=30, gens=3, seed=7)
+    assert random.getstate() == before                               # the caller's random stream is untouched
+    assert a == gp_search(t, search_maps, pop=30, gens=3, seed=7)
+    assert a != gp_search(t, search_maps, pop=30, gens=3, seed=8)
+
+    def height(c):
+        return 1 + max(height(c.a), height(c.b)) if isinstance(c, (And, Or)) else 0
+    assert all(height(r.cond) <= 3 and size(r.cond) <= 15 for r, _, _ in a)
+    assert len({r for r, _, _ in a}) == len(a)                       # distinct rules
+    assert [m for _, m, _ in a] == sorted((m for _, m, _ in a), reverse=True)
+    assert all(size(x.cond) <= size(y.cond) for (x, mx, _), (y, my, _) in zip(a, a[1:]) if mx == my)   # smaller first
+    for r, mean, rate in a[:5]:
+        assert fitness(r, t, search_maps) == (mean, rate)
+
+
+def test_gp_search_beats_every_baseline_on_the_planted_table(synthetic_table):
+    from evolved_rules.g10.search import baselines, gp_search
+    t, search_maps, _ = synthetic_table
+    best, mean, rate = gp_search(t, search_maps, pop=200, gens=40, seed=0)[0]      # the default size
+    b = baselines(t, search_maps)
+    assert mean > max(b["static"][1], b["time_only"][2]) + 30
+    assert best.entry == "prio_gp3" and best.min_minute == 7
+
+
+def test_split_rejects_overlap(synthetic_table):
+    from evolved_rules.g10.search import split
+    t, _, _ = synthetic_table
+    with pytest.raises(ValueError):
+        split(t, range(400, 440), range(438, 450))
+    with pytest.raises(ValueError):
+        split(t, range(400, 411), range(410, 414))                   # one shared seed is enough
+
+
+def test_split_rejects_a_map_outside_both_ranges_and_returns_the_maps_in_table_order(synthetic_table):
+    from evolved_rules.g10.search import split
+    t, search_maps, select_maps = synthetic_table
+    assert len(search_maps) == 40 and len(select_maps) == 16
+    assert search_maps + select_maps == t.maps
+    assert all(400 <= int(m.rsplit("|", 1)[1]) < 410 for m in search_maps)
+    assert all(410 <= int(m.rsplit("|", 1)[1]) < 414 for m in select_maps)
+    with pytest.raises(ValueError):
+        split(t, range(400, 405), range(410, 414))                   # seeds 405-409 are in neither range
+    with pytest.raises(ValueError):
+        split(t, range(400, 410), range(410, 413))                   # seed 413 is in neither range
+
+
+def test_baselines_static_and_time_only(synthetic_table):
+    from evolved_rules.g10.library import LIBRARY
+    from evolved_rules.g10.search import baselines, fitness
+    from evolved_rules.g10.trigger import Always, GRID, Rule
+    t, search_maps, _ = synthetic_table
+    b = baselines(t, search_maps)
+    assert b["static"][0] in [e.name for e in LIBRARY] and b["time_only"][0] in GRID
+    # the planted cell is worth +20 as an unconditional switch at minute 7; no other cell gets near that
+    assert b["time_only"][:2] == (7, "prio_gp3") and b["time_only"][2] == pytest.approx(20.0, abs=3)
+    assert b["static"][1] == max(fitness(Rule(Always(), 0, e.name), t, search_maps)[0] for e in LIBRARY)
+    assert b["hindsight"] >= b["time_only"][2] and b["hindsight"] >= b["static"][1]
+    # hindsight is the per-map best of 'never switch' (0) and every existing cell
+    expected = sum(max(0, *(t.diff[(k, m, e.name)] for m in GRID for e in LIBRARY)) for k in search_maps)
+    assert b["hindsight"] == pytest.approx(expected / len(search_maps))
+
+
+def test_fitness_is_mean_diff_with_no_fire_counting_as_zero_and_reports_the_fire_rate(synthetic_table):
+    from evolved_rules.g10.search import fitness
+    from evolved_rules.g10.trigger import Always, Leaf, Rule
+    t, search_maps, _ = synthetic_table
+    rule = Rule(Leaf("stuck_cars", ">", 3.0), 7, "prio_gp3")
+    assert fitness(rule, t, search_maps) == (60.0, 0.6)              # +100 on 24 of 40 maps, 0 on the 16 no-fires
+    assert fitness(Rule(Leaf("stuck_cars", ">", 99.0), 7, "prio_gp3"), t, search_maps) == (0.0, 0.0)
+    assert fitness(Rule(Always(), 7, "prio_gp3"), t, search_maps) == (20.0, 1.0)
+    # a fire after the game's last snapshot is no fire (live.predict reads it the same way)
+    hit = next(k for k in search_maps if t.states[k]["7"]["stuck_cars"] > 3)
+    t.ended[hit] = 5
+    assert fitness(rule, t, search_maps) == (100 * 23 / 40, 23 / 40)
+    with pytest.raises(ValueError):
+        fitness(rule, t, [])                                          # no maps, no mean
+
+
+def test_fitness_skips_an_excluded_cell_and_reports_it_but_a_hole_in_the_table_raises(synthetic_table):
+    from evolved_rules.g10.search import fitness, score
+    from evolved_rules.g10.trigger import Leaf, Rule
+    t, search_maps, _ = synthetic_table
+    rule = Rule(Leaf("stuck_cars", ">", 3.0), 7, "prio_gp3")
+    hit = next(k for k in search_maps if t.states[k]["7"]["stuck_cars"] > 3)        # a map where the rule fires
+    del t.diff[(hit, 7, "prio_gp3")]
+    with pytest.raises(KeyError):
+        fitness(rule, t, search_maps)                                 # absent and not listed as excluded: a hole
+    t.excluded.append({"kind": "twin", "map": hit, "minute": 7, "entry": "prio_gp3", "reason": "error",
+                       "detail": "boom"})
+    s = score(rule, t, search_maps)
+    assert (s.scored, s.skipped, s.fired) == (39, 1, 23)              # scored on the maps where the cell exists
+    assert s.mean == 100 * 23 / 39 and s.rate == 23 / 39
+    assert fitness(rule, t, search_maps) == (s.mean, s.rate)
+    other = Rule(Leaf("stuck_cars", ">", 3.0), 5, "prio_gp3")        # another cell of the same map: not affected
+    assert score(other, t, search_maps).skipped == 0
+    # an excluded cell the rule never needs (the rule does not fire there) skips nothing
+    assert score(Rule(Leaf("stuck_cars", "<", 3.0), 7, "prio_gp3"), t, search_maps).skipped == 0
+
+
+def test_parse_range_is_inclusive():
+    from evolved_rules.g10.search import parse_range
+    assert parse_range("400-437") == range(400, 438) and parse_range("450") == range(450, 451)
+    for bad in ("437-400", "a-b", "", "1-2-3", "-5"):
+        with pytest.raises(ValueError):
+            parse_range(bad)
+
+
+def test_cli_writes_the_top_rules_by_selection_fitness_with_baselines(tmp_path, capsys):
+    import json
+    from evolved_rules.g10 import table as tbl
+    from evolved_rules.g10.search import fitness, main
+    from evolved_rules.g10.trigger import from_json
+    t = _planted_table()
+    tbl.save(t, tmp_path / "t.json")
+    out = tmp_path / "out.json"
+    assert main(["--table", str(tmp_path / "t.json"), "--search", "400-409", "--select", "410-413", "--top", "5",
+                 "--out", str(out), "--candidates", "20", "--gp-pop", "20", "--gp-gens", "2"]) == 0
+    assert "stuck_cars" in capsys.readouterr().out
+    res = json.loads(out.read_text(encoding="utf-8"))
+    search_maps, select_maps = t.maps[:40], t.maps[40:]
+    assert res["maps"] == {"search": 40, "select": 16}
+    assert len(res["top"]) == 5
+    sel = [r["select"]["mean"] for r in res["top"]]
+    assert sel == sorted(sel, reverse=True)                           # ranked by selection-map fitness
+    for r in res["top"]:
+        rule = from_json(r["rule"])
+        assert (r["search"]["mean"], r["search"]["fire_rate"]) == fitness(rule, t, search_maps)
+        assert (r["select"]["mean"], r["select"]["fire_rate"]) == fitness(rule, t, select_maps)
+        assert r["search"]["fire_rate"] >= 0.10 and r["source"] in ("exhaustive", "gp", "exhaustive+gp")
+        assert r["search"]["skipped"] == 0 and r["select"]["skipped"] == 0
+    assert len({json.dumps(r["rule"], sort_keys=True) for r in res["top"]}) == 5
+    top = from_json(res["top"][0]["rule"])
+    assert top.entry == "prio_gp3" and top.min_minute == 7           # the planted rule holds up on the selection maps
+    for name in ("static", "time_only"):                              # chosen on the search maps, scored on both
+        b = res["baselines"][name]
+        rule = from_json(b["rule"])
+        assert (b["search"]["mean"], b["select"]["mean"]) == (fitness(rule, t, search_maps)[0],
+                                                              fitness(rule, t, select_maps)[0])
+    assert res["baselines"]["time_only"]["rule"]["min_minute"] == 7
+    assert res["baselines"]["hindsight"]["search"] > 0 and res["baselines"]["hindsight"]["select"] > 0
+    assert res["table"]["excluded"] == {}
+
+
+def test_cli_refuses_overlapping_or_stray_ranges(tmp_path):
+    from evolved_rules.g10 import table as tbl
+    from evolved_rules.g10.search import main
+    tbl.save(_planted_table(), tmp_path / "t.json")
+    for search, select in (("400-411", "410-413"), ("400-405", "410-413"), ("409-400", "410-413")):
+        with pytest.raises(SystemExit) as e:
+            main(["--table", str(tmp_path / "t.json"), "--search", search, "--select", select,
+                  "--out", str(tmp_path / "o.json")])
+        assert e.value.code == 2
+    assert not (tmp_path / "o.json").exists()
