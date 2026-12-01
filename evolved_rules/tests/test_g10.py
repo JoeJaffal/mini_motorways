@@ -834,7 +834,7 @@ def test_jobs_only_where_rule_fires_and_no_fire_counts_zero(tmp_path):
     exp = paired_t_one_sided([30, -10, 0])
     assert top["mean"] == pytest.approx(exp["mean"]) and top["se"] == pytest.approx(exp["se"])
     assert top["p"] == pytest.approx(exp["p"]) and top["excluded"] == []
-    assert rep["maps"] == {"usable": 3, "planned": 200, "excluded": []}
+    assert rep["maps"] == {"usable": 3, "planned": 800, "excluded": [], "unfinished": []}
     assert top["vs_static"]["mean"] == 0 and top["vs_static"]["n"] == 3      # (b) is the same rule here
     assert rep["claim"]["fire_minutes"] == {"5": 2, "none": 1}               # top1's swap minutes on the maps
     assert "top1 fire minutes on the validation maps (minute: maps)  5: 2, none: 1" in v.format_report(rep, _labels(rule))
@@ -867,7 +867,7 @@ def _bad_seed_pools(tmp_path, seed):
     return [(row_pool, row_series), (err_pool, err_series), (ser_pool, ser_series)]
 
 
-@pytest.mark.parametrize("seed", [399, 400, 420, 437, 438, 449, 500, 9600, 9650, 9799, 1])
+@pytest.mark.parametrize("seed", [399, 400, 420, 437, 438, 449, 500, 9600, 9650, 9799, 1, 9999, 10150])
 def test_validation_refuses_search_selection_test_and_other_seeds(tmp_path, seed):
     from evolved_rules.g10 import validate as v
     for pool, series in _bad_seed_pools(tmp_path, seed):
@@ -1063,7 +1063,7 @@ def test_claim_needs_the_primary_and_both_secondaries(tmp_path):
         assert c[key]["se"] == pytest.approx(d.std(ddof=1) / np.sqrt(12))
         assert c[key]["p"] == pytest.approx(ref.pvalue) and c[key]["pass"] is True
     assert c["state_triggering_helps"] is True and c["best"] == "top1" and c["alpha"] == 0.05
-    assert c["complete"] is False                                            # 12 maps, 200 planned
+    assert c["complete"] is False                                            # 12 maps, 800 planned
     assert v.report(tmp_path / "twins", pool, series, rules, planned_maps=12)["claim"]["complete"] is True
     # the other rules get the same statistics; top2 beating top1 on these maps does not change the claim's rule
     assert rep["rules"]["top2"]["mean"] > rep["rules"]["top1"]["mean"] + 50
@@ -1173,7 +1173,7 @@ def test_cli_report_prints_the_verdict_and_writes_strict_json(tmp_path, capsys):
     assert v.main(["report", "--search", str(search), "--pool", str(pool), "--series", str(series),
                    "--results", str(results), "--out", str(out)]) == 0
     text = capsys.readouterr().out
-    assert "state triggering helps: YES" in text and "INCOMPLETE" in text and "12 usable of 200 planned" in text
+    assert "state triggering helps: YES" in text and "INCOMPLETE" in text and "12 usable of 800 planned" in text
     rep = json.loads(out.read_text(encoding="utf-8"), parse_constant=lambda c: pytest.fail(f"{c} in the JSON"))
     assert rep["claim"]["state_triggering_helps"] is True and set(rep["rules"]) == {"top1", "top2", "static", "time_only"}
     with pytest.raises(SystemExit) as e:                                      # a missing twin row: refuse, exit 2
@@ -1249,3 +1249,81 @@ def test_jobs_equal_the_jobs_that_s0twin_twin_builds_for_the_same_cells(tmp_path
                         "edit@prio_gp3", "--edit-tree", entry.tree, "--edit-from", entry.donor, "--out", str(out)]) == 0
     (_, theirs, *_), = calls
     assert len(theirs) == 2 and v.jobs_for([_r()], pool, series, out) == theirs
+
+
+# ---- amendments A1-A3 (2026-12-01) -----------------------------------------------------------------------------
+
+def test_a1_validation_seeds_are_450_499_and_10000_10149():
+    from evolved_rules.g10 import validate as v
+    assert len(v.VALIDATION_SEEDS) == 200 and v.PLANNED_MAPS == 800
+    assert 450 in v.VALIDATION_SEEDS and 499 in v.VALIDATION_SEEDS
+    assert 10000 in v.VALIDATION_SEEDS and 10149 in v.VALIDATION_SEEDS
+    assert 500 not in v.VALIDATION_SEEDS and 10150 not in v.VALIDATION_SEEDS and 9999 not in v.VALIDATION_SEEDS
+
+
+def test_a1_new_seeds_are_accepted_and_reported_per_range(tmp_path):
+    from evolved_rules.g10 import validate as v
+    pool, series = _vpool(tmp_path, [_vm(450), _vm(451), _vm(10000), _vm(10149)])
+    jobs = v.jobs_for([_r()], pool, series, tmp_path / "out")
+    assert [j["seed"] for j in jobs] == [450, 451, 10000, 10149]
+    rows = _outcomes({("prio_gp3", 5): [10, 30, -20, -40]}, [450, 451, 10000, 10149])
+    rep = v.report(_vresults(tmp_path, rows), pool, series, _labels(_r()))
+    sub = rep["claim"]["subsets"]
+    assert sub["450-499"]["primary"]["n"] == 2 and sub["450-499"]["primary"]["mean"] == 20.0
+    assert sub["10000-10149"]["primary"]["n"] == 2 and sub["10000-10149"]["primary"]["mean"] == -30.0
+    assert rep["rules"]["top1"]["mean"] == -5.0
+    assert "seeds 10000-10149: vs C* -30.0" in v.format_report(rep, _labels(_r()))
+
+
+def test_a3_unfinished_maps_raise_by_default_and_are_dropped_for_every_rule_with_the_cutoff(tmp_path):
+    from evolved_rules.g10 import validate as v
+    pool, series = _vpool(tmp_path, [_vm(450), _vm(451), _vm(452)])
+    rules = {"top1": _r(), "static": _r("hold_gp3", 0, thr=99.0), "time_only": _r()}
+    rows = (_outcomes({("prio_gp3", 5): [10, 30, 50]}, [450, 451, 452])
+            + _outcomes({("hold_gp3", 0): [1, 2]}, [450, 451]))               # 452's static twin is not done
+    res = _vresults(tmp_path, rows)
+    with pytest.raises(ValueError, match="no result row"):
+        v.report(res, pool, series, rules)
+    rep = v.report(res, pool, series, rules, allow_unfinished=True)
+    assert rep["maps"]["unfinished"] == ["Tokyo|452"] and rep["maps"]["usable"] == 2
+    assert all(r["n"] == 2 for r in rep["rules"].values())                    # the same maps for every rule
+    assert rep["rules"]["top1"]["mean"] == 20.0 and rep["claim"]["complete"] is False
+    assert "1 unfinished at the cutoff" in v.format_report(rep, rules)
+
+
+def test_a2_gate_finds_the_planted_cell_and_runs_r4():
+    from evolved_rules.g10.gate import gate
+    from evolved_rules.g10.search import split
+    t = _planted_table()
+    search_maps, _ = split(t, range(400, 410), range(410, 414))
+    g = gate(t, search_maps, flips=2000, seed=0)
+    b = g["best_time_only"]
+    assert (b["minute"], b["entry"], b["mean"]) == (7, "prio_gp3", 20.0)
+    assert g["cells"] == 88 and g["maps"] == 40 and g["passes_bar"] is False   # +20 is not > +20
+    assert g["null_max"]["median"] < 20.0 and g["run_r4"] is True
+    assert g["hindsight"]["mean"] >= 20.0
+
+
+def test_a2_gate_skips_r4_when_every_cell_is_below_the_null_median():
+    from evolved_rules.g10.gate import gate
+    from evolved_rules.g10.search import split
+    t = _planted_table(planted=False)
+    for k in t.diff:
+        t.diff[k] = -5
+    search_maps, _ = split(t, range(400, 410), range(410, 414))
+    g = gate(t, search_maps, flips=2000, seed=0)
+    assert g["best_time_only"]["mean"] == -5.0 and g["run_r4"] is False
+    assert g["hindsight"]["mean"] == 0.0 and g["null_max"]["p_value"] == 1.0
+
+
+def test_a2_gate_leaves_an_excluded_cell_out_of_its_mean():
+    from evolved_rules.g10.gate import time_only_matrix
+    from evolved_rules.g10.search import split
+    import math
+    t = _planted_table(planted=False)
+    key = t.maps[0]
+    del t.diff[(key, 3, "upg_gp3")]
+    t.excluded.append({"kind": "twin", "map": key, "minute": 3, "entry": "upg_gp3", "reason": "error"})
+    search_maps, _ = split(t, range(400, 410), range(410, 414))
+    cells, v = time_only_matrix(t, search_maps)
+    assert math.isnan(v[0, cells.index((3, "upg_gp3"))])

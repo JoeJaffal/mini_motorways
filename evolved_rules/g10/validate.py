@@ -1,7 +1,8 @@
 """gp-10 g10: validation of the trigger growth rule on fresh maps, and the pre-registered report.
 
 The rules of the search output (top N by selection fitness, baselines (b) `static` and (c) `time_only`) are played
-once, live-equivalently, on validation maps nobody has looked at: seeds 450-499 x 4 cities. Nothing is re-selected
+once, live-equivalently, on validation maps nobody has looked at: seeds 450-499 and 10000-10149 x 4 cities (800
+maps; amendment A1 of 2026-12-01). Nothing is re-selected
 here. A rule's outcome on a map is the twin that swaps the rule's library entry in at the rule's own fire minute
 (the first grid minute >= min_minute whose recorded state satisfies the condition) minus the base game's trips, or 0
 when the rule never fires (a fire after the game's last grid snapshot is no fire, as in search.py and live.py).
@@ -32,7 +33,7 @@ uses the maps readable on both sides and reports its own n. A firing (rule, map)
 unfinished or the wrong directory was given, and report() raises. A map whose base game or series row is bad is
 dropped for every rule and listed under `maps.excluded`.
 
-Guards. Every pool and series row (error rows included) must have a seed in 450-499; seeds of the search (400-437) and
+Guards. Every pool and series row (error rows included) must have a seed in 450-499 or 10000-10149; seeds of the search (400-437) and
 selection (438-449) maps and of the test (9600-9799) maps get their own message. Each pool's meta.json must say
 simulator_version 2026-11-21.f35, randomness keyed, snap_minutes == GRID, cap 3600 (as the table pools) and the base
 formula's policy hash; report() also requires one cap across all pools.
@@ -78,7 +79,12 @@ from evolved_rules.ops import s01, s0twin
 SIM_VERSION = "2026-11-21.f35"
 RANDOMNESS = "keyed"
 CAP = 3600.0                            # the cap of the table pools (run_table.sh plays --cap 3600)
-VALIDATION_SEEDS = range(450, 500)
+# Amendment A1 (2026-12-01, before any R1 table was read): the registered 450-499 plus 10000-10149, 800 maps. cma-8
+# drew its training maps from seeds 1-999, so 450-499 lie inside C*'s training range and 10000-10149 outside it; the
+# claim uses all 800 maps and each range is also reported on its own (`claim.subsets`).
+VALIDATION_RANGES = (range(450, 500), range(10000, 10150))
+VALIDATION_SEEDS = tuple(s for r in VALIDATION_RANGES for s in r)
+VALIDATION_TEXT = " and ".join(f"{r.start}-{r[-1]}" for r in VALIDATION_RANGES)
 DEV_SEEDS = range(400, 450)             # search 400-437 and selection 438-449
 PLANNED_MAPS = len(VALIDATION_SEEDS) * 4
 ALPHA = 0.05
@@ -95,11 +101,9 @@ def _check_seed(seed, where: str) -> None:
         raise ValueError(f"{where}: seed {seed!r} is not an integer")
     for rng, what in _FORBIDDEN:
         if seed in rng:
-            raise ValueError(f"{where}: seed {seed} is {what}; validation maps are seeds "
-                             f"{VALIDATION_SEEDS.start}-{VALIDATION_SEEDS[-1]} only")
+            raise ValueError(f"{where}: seed {seed} is {what}; validation maps are seeds {VALIDATION_TEXT} only")
     if seed not in VALIDATION_SEEDS:
-        raise ValueError(f"{where}: seed {seed} is outside the validation seeds "
-                         f"{VALIDATION_SEEDS.start}-{VALIDATION_SEEDS[-1]}")
+        raise ValueError(f"{where}: seed {seed} is outside the validation seeds {VALIDATION_TEXT}")
 
 
 def _check_meta(pool: Path, meta: dict) -> float:
@@ -265,7 +269,7 @@ def _as_list(x) -> list[Path]:
 
 
 def report(results_dir, pool, series, rules: Mapping[str, Rule], alpha: float = ALPHA,
-           planned_maps: int = PLANNED_MAPS) -> dict:
+           planned_maps: int = PLANNED_MAPS, allow_unfinished: bool = False) -> dict:
     """The pre-registered validation numbers (see the module docstring).
 
     results_dir: the `validate run` output dir(s); pool and series: the i-th series dir belongs to the i-th pool, one
@@ -305,6 +309,23 @@ def report(results_dir, pool, series, rules: Mapping[str, Rule], alpha: float = 
             if k in rows:
                 raise ValueError(f"job {k} has a row in two results dirs")
             rows[k] = r
+
+    # Amendment A3 (cutoff): with allow_unfinished, a map where any rule's twin has no row yet is dropped for EVERY
+    # rule (so all comparisons stay paired on the same maps) and listed under maps.unfinished. Which maps are done
+    # by the cutoff depends on the fixed job order, not on outcomes.
+    unfinished_maps: list[str] = []
+    if allow_unfinished:
+        for m in list(maps.values()):
+            for rule in rules.values():
+                minute = _fire(m, rule)
+                if minute is None:
+                    continue
+                key = s0twin.row_key({"policy": m.policy, "city": m.city, "seed": m.seed, "minute": minute,
+                                      "variant": _variant(rule.entry)})
+                if key not in rows:
+                    unfinished_maps.append(m.key)
+                    del maps[m.key]
+                    break
 
     diffs: dict[str, dict[str, int]] = {}       # label -> map key -> trips difference, readable maps only
     fired: dict[str, int] = {}
@@ -356,8 +377,20 @@ def report(results_dir, pool, series, rules: Mapping[str, Rule], alpha: float = 
     claim["state_triggering_helps"] = all(claim[k]["pass"] for k in steps)
     claim["fire_minutes"] = {**{str(m): hist[m] for m in GRID if hist[m]}, **({"none": hist[None]} if hist[None] else {})}
     claim["complete"] = (not excluded_maps and not any(bad.values()) and len(maps) == planned_maps)
+    # Amendment A1: the three claim comparisons on each validation range alone (reported, not part of the claim).
+    subsets = {}
+    for rng in VALIDATION_RANGES:
+        keys = {m.key for m in maps.values() if m.seed in rng}
+        sub = {lab: {k: v for k, v in diffs[lab].items() if k in keys} for lab in (BEST, STATIC, TIME_ONLY)}
+        subsets[f"{rng.start}-{rng[-1]}"] = {
+            "primary": _test(list(sub[BEST].values())),
+            "secondary_static": _test([sub[BEST][k] - sub[STATIC][k] for k in sub[BEST] if k in sub[STATIC]]),
+            "secondary_time_only": _test([sub[BEST][k] - sub[TIME_ONLY][k] for k in sub[BEST]
+                                          if k in sub[TIME_ONLY]])}
+    claim["subsets"] = subsets
     return {"alpha": alpha,
-            "maps": {"usable": len(maps), "planned": planned_maps, "excluded": excluded_maps},
+            "maps": {"usable": len(maps), "planned": planned_maps, "excluded": excluded_maps,
+                     "unfinished": unfinished_maps},
             "rules": out_rules, "claim": claim}
 
 
@@ -404,7 +437,9 @@ def _fmt(t: dict) -> str:
 
 def format_report(rep: dict, rules: Mapping[str, Rule]) -> str:
     m = rep["maps"]
-    lines = [f"validation maps: {m['usable']} usable of {m['planned']} planned, {len(m['excluded'])} excluded"]
+    lines = [f"validation maps: {m['usable']} usable of {m['planned']} planned, {len(m['excluded'])} excluded"
+             + (f", {len(m['unfinished'])} unfinished at the cutoff (dropped for every rule)"
+                if m.get("unfinished") else "")]
     lines += [f"  excluded map {x['map']}: {x['kind']} {x['reason']}" for x in m["excluded"]]
     first: dict[Rule, str] = {}
     for label, r in rep["rules"].items():
@@ -423,6 +458,9 @@ def format_report(rep: dict, rules: Mapping[str, Rule]) -> str:
         lines.append(f"    {name:22s} {_fmt(c[k])}  {'PASS' if c[k]['pass'] else 'fail'}")
     hist = ", ".join(f"{m}: {n}" for m, n in c["fire_minutes"].items()) or "no maps"
     lines.append(f"    {c['best']} fire minutes on the validation maps (minute: maps)  {hist}")
+    for name, sub in c.get("subsets", {}).items():
+        lines.append(f"    seeds {name}: vs C* {_fmt(sub['primary'])}; vs static {_fmt(sub['secondary_static'])}; "
+                     f"vs time-only {_fmt(sub['secondary_time_only'])}")
     lines.append(f"state triggering helps: {'YES' if c['state_triggering_helps'] else 'NO'}"
                  + ("" if c["complete"] else "   (INCOMPLETE: excluded rows or maps, or fewer maps than planned)"))
     return "\n".join(lines)
@@ -435,7 +473,7 @@ def main(argv=None) -> int:
     rp, qp = sub.add_parser("run"), sub.add_parser("report")
     for q in (rp, qp):
         q.add_argument("--search", required=True, help="the g10.search output JSON")
-    rp.add_argument("--pool", required=True, help="this machine's s01 play output dir (seeds 450-499)")
+    rp.add_argument("--pool", required=True, help="this machine's s01 play output dir (validation seeds)")
     rp.add_argument("--series", required=True, help="this machine's s0twin series output dir")
     rp.add_argument("--out", required=True, help="the twin output dir")
     rp.add_argument("--workers", type=int, default=3)
@@ -444,12 +482,15 @@ def main(argv=None) -> int:
     qp.add_argument("--series", nargs="+", required=True, help="the series dir of each pool, in the same order")
     qp.add_argument("--results", nargs="+", required=True, help="the `run` output dirs")
     qp.add_argument("--out", default="", help="write the report as JSON")
+    qp.add_argument("--allow-unfinished", action="store_true",
+                    help="amendment A3 cutoff: drop (for every rule) the maps whose twins are not all done")
     a = p.parse_args(argv)
 
     try:
         rules = load_rules(Path(a.search))
         if a.cmd == "report":
-            rep = report([Path(d) for d in a.results], [Path(d) for d in a.pool], [Path(d) for d in a.series], rules)
+            rep = report([Path(d) for d in a.results], [Path(d) for d in a.pool], [Path(d) for d in a.series], rules,
+                         allow_unfinished=a.allow_unfinished)
             if a.out:
                 Path(a.out).write_text(json.dumps(rep, indent=1, allow_nan=False) + "\n", encoding="utf-8")
             print(format_report(rep, rules))
