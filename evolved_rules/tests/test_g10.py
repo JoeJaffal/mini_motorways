@@ -42,3 +42,36 @@ def test_rule_json_round_trip_and_size():
     from evolved_rules.g10.trigger import Rule, And, Leaf, Or, to_json, from_json, size
     r = Rule(And(Leaf("stuck_cars", ">", 3.0), Or(Leaf("road_stock", "<", 5.0), Leaf("time", ">", 600.0))), 3, "hold_gp3")
     assert from_json(to_json(r)) == r and size(r.cond) == 5
+
+
+def test_bad_feature_op_or_entry_raises_value_error():
+    import pytest
+    from evolved_rules.g10.trigger import Rule, Leaf, Always
+    with pytest.raises(ValueError):
+        Leaf("worst_marign", "<", 1.0)           # misspelt feature
+    with pytest.raises(ValueError):
+        Leaf("time", "=", 1.0)                   # op must be > or <
+    with pytest.raises(ValueError):
+        Rule(Always(), 0, "prio_gp33")           # misspelt library entry
+
+
+def test_holds_raises_key_error_on_missing_feature_even_if_other_side_is_false():
+    import pytest
+    from evolved_rules.g10.trigger import And, Or, Leaf, holds
+    state = {"time": 0.0}
+    with pytest.raises(KeyError):
+        holds(Leaf("stuck_cars", ">", 1.0), state)
+    # the other side is already decided (False for And, True for Or); the missing feature still raises
+    with pytest.raises(KeyError):
+        holds(And(Leaf("time", ">", 1.0), Leaf("stuck_cars", ">", 1.0)), state)
+    with pytest.raises(KeyError):
+        holds(Or(Leaf("time", "<", 1.0), Leaf("stuck_cars", ">", 1.0)), state)
+
+
+def test_json_round_trip_covers_always_and_float_thresholds():
+    import json
+    from evolved_rules.g10.trigger import Rule, Always, Leaf, Or, to_json, from_json
+    assert from_json(to_json(Rule(Always(), 0, "upg_gp3"))) == Rule(Always(), 0, "upg_gp3")
+    r = Rule(Or(Always(), Leaf("time", ">", 3)), 5, "hold_gp3")      # int threshold in
+    back = from_json(json.loads(json.dumps(to_json(r))))              # through real JSON text
+    assert back == r and isinstance(back.cond.b.threshold, float)
