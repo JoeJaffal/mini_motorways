@@ -1,0 +1,50 @@
+{
+  "cstar-Epworth_Demo-0": {
+    "replayed": 33,
+    "complete_routes_probed": 33,
+    "projected_builds_checked": 67,
+    "max_ad_gain_error": 1.3322676295501878e-15
+  },
+  "hs-Epworth_Demo-0": {
+    "replayed": 33,
+    "complete_routes_probed": 0,
+    "projected_builds_checked": 0,
+    "max_ad_gain_error": 0.0
+  },
+  "hs-Epworth_Demo-1": {
+    "replayed": 33,
+    "complete_routes_probed": 0,
+    "projected_builds_checked": 0,
+    "max_ad_gain_error": 0.0
+  },
+  "hs-Epworth_Demo-2": {
+    "replayed": 33,
+    "complete_routes_probed": 0,
+    "projected_builds_checked": 0,
+    "max_ad_gain_error": 0.0
+  },
+  "greedy-Epworth_Demo-0": {
+    "replayed": 33,
+    "complete_routes_probed": 0,
+    "projected_builds_checked": 0,
+    "max_ad_gain_error": 0.0
+  },
+  "gnn-Epworth_Demo-0": {
+    "replayed": 33,
+    "complete_routes_probed": 0,
+    "projected_builds_checked": 0,
+    "max_ad_gain_error": 0.0
+  },
+  "gnn-Epworth_Demo-1": {
+    "replayed": 33,
+    "complete_routes_probed": 0,
+    "projected_builds_checked": 0,
+    "max_ad_gain_error": 0.0
+  },
+  "gnn-Epworth_Demo-2": {
+    "replayed": 33,
+    "complete_routes_probed": 0,
+    "projected_builds_checked": 0,
+    "max_ad_gain_error": 0.0
+  }
+}

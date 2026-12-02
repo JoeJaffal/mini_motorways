@@ -17,7 +17,7 @@ class Agent(RoadPlanningAgent):
         self.node_dim = self.env.get_node_dim()
 
 
-def run(layout, seed, episodes, iterations, minibatch, label):
+def run(layout, seed, episodes, iterations, minibatch, label, array_rollout):
     os.chdir(BENCH)
     random.seed(seed)
     torch.set_num_threads(1)
@@ -27,6 +27,10 @@ def run(layout, seed, episodes, iterations, minibatch, label):
     cfg.num_episodes_per_iteration = episodes
     cfg.mini_batch_size = minibatch
     agent = Agent(cfg, torch.float32, torch.device("cpu"), num_threads=1, training=True)
+    official = agent.env
+    if array_rollout:
+        from rollout import ArrayRollout
+        agent.env = ArrayRollout(official)
     journal = []
     for iteration in range(iterations):
         start = time.monotonic()
@@ -40,12 +44,12 @@ def run(layout, seed, episodes, iterations, minibatch, label):
     def choose(graph, state, remaining):
         with torch.no_grad():
             return int(agent.policy_net.select_action(tensorfy([state]), mean_action=True).item()), {}
-    result = play(agent.env, choose)
+    result = play(official, choose)
     target = OUT / "training" / f"{label}-{layout}-{seed}.pt"
     torch.save(agent.policy_net.state_dict(), target)
     import hashlib
     result.update(layout=layout, method="gnn", seed=seed, training=journal, minibatch=minibatch,
-                  checkpoint_sha256=hashlib.sha256(target.read_bytes()).hexdigest())
+                  array_rollout=array_rollout, checkpoint_sha256=hashlib.sha256(target.read_bytes()).hexdigest())
     save(f"{label}-{layout}-{seed}.json", result)
 
 
@@ -57,5 +61,6 @@ if __name__ == "__main__":
     parser.add_argument("--iterations", type=int, required=True)
     parser.add_argument("--minibatch", type=int, required=True)
     parser.add_argument("--label", default="gnn")
+    parser.add_argument("--array-rollout", action="store_true")
     args = parser.parse_args()
-    run(args.layout, args.seed, args.episodes, args.iterations, args.minibatch, args.label)
+    run(args.layout, args.seed, args.episodes, args.iterations, args.minibatch, args.label, args.array_rollout)

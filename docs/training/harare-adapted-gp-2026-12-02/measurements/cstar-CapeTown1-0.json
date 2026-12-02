@@ -1,0 +1,778 @@
+{
+  "connected": true,
+  "ad": 1.0322893772122985,
+  "cost": 8.813571017026444,
+  "segments": 38,
+  "first_access": 13,
+  "actions": [
+    {
+      "edge": 50,
+      "cost": 0.49402190277080915,
+      "inaccessible": 13,
+      "route": [
+        50,
+        48,
+        62
+      ],
+      "gain": 4,
+      "projected_ad_gain": 0.0,
+      "candidates": 76,
+      "legal_first": 15,
+      "candidate_first": 15,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 50,
+      "gp_min": 0.2170990426600869,
+      "gp_max": 0.27085872031336644,
+      "phase": "access"
+    },
+    {
+      "edge": 82,
+      "cost": 0.7685078260012723,
+      "inaccessible": 12,
+      "route": [
+        82,
+        74,
+        61
+      ],
+      "gain": 3,
+      "projected_ad_gain": 0.0,
+      "candidates": 55,
+      "legal_first": 17,
+      "candidate_first": 17,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 82,
+      "gp_min": 0.1987811735340369,
+      "gp_max": 0.23834996984978932,
+      "phase": "access"
+    },
+    {
+      "edge": 74,
+      "cost": 0.9931844067557751,
+      "inaccessible": 11,
+      "route": [
+        74,
+        61,
+        58
+      ],
+      "gain": 3,
+      "projected_ad_gain": 0.0,
+      "candidates": 49,
+      "legal_first": 15,
+      "candidate_first": 15,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 74,
+      "gp_min": 0.18102023603403689,
+      "gp_max": 0.22234730603415168,
+      "phase": "access"
+    },
+    {
+      "edge": 37,
+      "cost": 1.4155834939383252,
+      "inaccessible": 10,
+      "route": [
+        37,
+        35,
+        45
+      ],
+      "gain": 3,
+      "projected_ad_gain": 0.0,
+      "candidates": 47,
+      "legal_first": 16,
+      "candidate_first": 16,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 37,
+      "gp_min": 0.16325929853403687,
+      "gp_max": 0.19864968157181193,
+      "phase": "access"
+    },
+    {
+      "edge": 35,
+      "cost": 1.6550868234512635,
+      "inaccessible": 9,
+      "route": [
+        35,
+        45,
+        46
+      ],
+      "gain": 3,
+      "projected_ad_gain": 0.0,
+      "candidates": 42,
+      "legal_first": 15,
+      "candidate_first": 15,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 35,
+      "gp_min": 0.1454983610340369,
+      "gp_max": 0.18819539668897164,
+      "phase": "access"
+    },
+    {
+      "edge": 14,
+      "cost": 1.8175850705704246,
+      "inaccessible": 7,
+      "route": [
+        14,
+        11,
+        13
+      ],
+      "gain": 4,
+      "projected_ad_gain": 0.0,
+      "candidates": 43,
+      "legal_first": 16,
+      "candidate_first": 16,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 14,
+      "gp_min": 0.1277374235340369,
+      "gp_max": 0.16181468807045618,
+      "phase": "access"
+    },
+    {
+      "edge": 45,
+      "cost": 1.965300267266931,
+      "inaccessible": 6,
+      "route": [
+        45,
+        46
+      ],
+      "gain": 2,
+      "projected_ad_gain": 0.0,
+      "candidates": 30,
+      "legal_first": 12,
+      "candidate_first": 12,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 45,
+      "gp_min": 0.10745630160020209,
+      "gp_max": 0.13141371934280885,
+      "phase": "access"
+    },
+    {
+      "edge": 87,
+      "cost": 2.2084136598054496,
+      "inaccessible": 5,
+      "route": [
+        87,
+        79
+      ],
+      "gain": 2,
+      "projected_ad_gain": 0.0,
+      "candidates": 27,
+      "legal_first": 11,
+      "candidate_first": 11,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 87,
+      "gp_min": 0.08969536410020212,
+      "gp_max": 0.11008313551406337,
+      "phase": "access"
+    },
+    {
+      "edge": 43,
+      "cost": 2.4444130944905913,
+      "inaccessible": 4,
+      "route": [
+        43,
+        42,
+        39
+      ],
+      "gain": 3,
+      "projected_ad_gain": 0.0,
+      "candidates": 18,
+      "legal_first": 10,
+      "candidate_first": 10,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 43,
+      "gp_min": 0.0719344266002021,
+      "gp_max": 0.0917907805383705,
+      "phase": "access"
+    },
+    {
+      "edge": 42,
+      "cost": 2.6886221013184275,
+      "inaccessible": 3,
+      "route": [
+        42,
+        39
+      ],
+      "gain": 2,
+      "projected_ad_gain": 0.0,
+      "candidates": 11,
+      "legal_first": 10,
+      "candidate_first": 10,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 42,
+      "gp_min": 0.05417348910020209,
+      "gp_max": 0.07647497309834408,
+      "phase": "access"
+    },
+    {
+      "edge": 39,
+      "cost": 2.816377415851948,
+      "inaccessible": 2,
+      "route": [
+        39
+      ],
+      "gain": 1,
+      "projected_ad_gain": 0.0,
+      "candidates": 9,
+      "legal_first": 9,
+      "candidate_first": 9,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 39,
+      "gp_min": 0.036412551600202125,
+      "gp_max": 0.045564629598819684,
+      "phase": "access"
+    },
+    {
+      "edge": 84,
+      "cost": 2.9544778949991555,
+      "inaccessible": 1,
+      "route": [
+        84
+      ],
+      "gain": 1,
+      "projected_ad_gain": 0.0,
+      "candidates": 6,
+      "legal_first": 6,
+      "candidate_first": 6,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 84,
+      "gp_min": 0.018651614100202107,
+      "gp_max": 0.026745999290937572,
+      "phase": "access"
+    },
+    {
+      "edge": 79,
+      "cost": 3.1286758845363822,
+      "inaccessible": 0,
+      "route": [
+        79
+      ],
+      "gain": 1,
+      "projected_ad_gain": 0.0,
+      "candidates": 3,
+      "legal_first": 3,
+      "candidate_first": 3,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 79,
+      "gp_min": 0.0008906766002020894,
+      "gp_max": 0.008906934751870543,
+      "phase": "access"
+    },
+    {
+      "edge": 11,
+      "cost": 3.4658425647250573,
+      "inaccessible": 0,
+      "route": [
+        11,
+        13,
+        32
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.43561617000328656,
+      "candidates": 212,
+      "legal_first": 34,
+      "candidate_first": 34,
+      "top_routes": 2,
+      "top_first": 2,
+      "gp_first": 11,
+      "gp_min": 0.4997209548404847,
+      "gp_max": 1.0194558771212017,
+      "phase": "distance"
+    },
+    {
+      "edge": 56,
+      "cost": 3.663173277079683,
+      "inaccessible": 0,
+      "route": [
+        56,
+        57,
+        61
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.3579018602370141,
+      "candidates": 206,
+      "legal_first": 35,
+      "candidate_first": 35,
+      "top_routes": 2,
+      "top_first": 2,
+      "gp_first": 56,
+      "gp_min": 0.4899553298404841,
+      "gp_max": 0.918511462111526,
+      "phase": "distance"
+    },
+    {
+      "edge": 12,
+      "cost": 3.9091969496154313,
+      "inaccessible": 0,
+      "route": [
+        12,
+        33,
+        40
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.38638394816901567,
+      "candidates": 205,
+      "legal_first": 36,
+      "candidate_first": 36,
+      "top_routes": 2,
+      "top_first": 2,
+      "gp_first": 12,
+      "gp_min": 0.4699874577935758,
+      "gp_max": 0.9231174971447524,
+      "phase": "distance"
+    },
+    {
+      "edge": 13,
+      "cost": 4.214255453322114,
+      "inaccessible": 0,
+      "route": [
+        13,
+        32
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.3988772598891075,
+      "candidates": 205,
+      "legal_first": 37,
+      "candidate_first": 37,
+      "top_routes": 2,
+      "top_first": 2,
+      "gp_first": 13,
+      "gp_min": 0.4602218327935769,
+      "gp_max": 0.9468101051378854,
+      "phase": "distance"
+    },
+    {
+      "edge": 32,
+      "cost": 4.376671654896001,
+      "inaccessible": 0,
+      "route": [
+        32
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.3297016388409768,
+      "candidates": 203,
+      "legal_first": 37,
+      "candidate_first": 37,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 32,
+      "gp_min": 0.4504562077935769,
+      "gp_max": 0.8695803659355114,
+      "phase": "distance"
+    },
+    {
+      "edge": 57,
+      "cost": 4.660851044913482,
+      "inaccessible": 0,
+      "route": [
+        57,
+        61
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.2921890419628004,
+      "candidates": 202,
+      "legal_first": 36,
+      "candidate_first": 36,
+      "top_routes": 2,
+      "top_first": 2,
+      "gp_first": 57,
+      "gp_min": 0.44048397661557775,
+      "gp_max": 0.8128082786612143,
+      "phase": "distance"
+    },
+    {
+      "edge": 17,
+      "cost": 4.949192134123009,
+      "inaccessible": 0,
+      "route": [
+        17,
+        22,
+        24
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.3048341010860809,
+      "candidates": 200,
+      "legal_first": 36,
+      "candidate_first": 36,
+      "top_routes": 2,
+      "top_first": 2,
+      "gp_first": 17,
+      "gp_min": 0.42505462010136946,
+      "gp_max": 0.7926371421180994,
+      "phase": "distance"
+    },
+    {
+      "edge": 22,
+      "cost": 5.282975971507815,
+      "inaccessible": 0,
+      "route": [
+        22,
+        24
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.24118482702753097,
+      "candidates": 181,
+      "legal_first": 36,
+      "candidate_first": 36,
+      "top_routes": 2,
+      "top_first": 2,
+      "gp_first": 22,
+      "gp_min": 0.41526591429658594,
+      "gp_max": 0.721801552662466,
+      "phase": "distance"
+    },
+    {
+      "edge": 61,
+      "cost": 5.422579435364263,
+      "inaccessible": 0,
+      "route": [
+        61
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.21922248756356377,
+      "candidates": 162,
+      "legal_first": 36,
+      "candidate_first": 36,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 61,
+      "gp_min": 0.4022776124707091,
+      "gp_max": 0.6950746664358399,
+      "phase": "distance"
+    },
+    {
+      "edge": 67,
+      "cost": 5.92455517335671,
+      "inaccessible": 0,
+      "route": [
+        67,
+        63,
+        62
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.11566344162368503,
+      "candidates": 161,
+      "legal_first": 35,
+      "candidate_first": 35,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 67,
+      "gp_min": 0.39251198747070876,
+      "gp_max": 0.6248377463314737,
+      "phase": "distance"
+    },
+    {
+      "edge": 29,
+      "cost": 6.093026374529737,
+      "inaccessible": 0,
+      "route": [
+        29,
+        27
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.08505139866265354,
+      "candidates": 159,
+      "legal_first": 35,
+      "candidate_first": 35,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 29,
+      "gp_min": 0.38274636247070876,
+      "gp_max": 0.6013591015995454,
+      "phase": "distance"
+    },
+    {
+      "edge": 63,
+      "cost": 6.362460718825705,
+      "inaccessible": 0,
+      "route": [
+        63,
+        62,
+        65
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.09664778636536142,
+      "candidates": 154,
+      "legal_first": 36,
+      "candidate_first": 36,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 63,
+      "gp_min": 0.37241917231590277,
+      "gp_max": 0.5876513538059904,
+      "phase": "distance"
+    },
+    {
+      "edge": 62,
+      "cost": 6.496168812497653,
+      "inaccessible": 0,
+      "route": [
+        62,
+        65,
+        68
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.11260415519103995,
+      "candidates": 157,
+      "legal_first": 37,
+      "candidate_first": 37,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 62,
+      "gp_min": 0.3626535473159031,
+      "gp_max": 0.5857842041837691,
+      "phase": "distance"
+    },
+    {
+      "edge": 65,
+      "cost": 6.795798106145135,
+      "inaccessible": 0,
+      "route": [
+        65,
+        68,
+        70
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.07679126941759828,
+      "candidates": 151,
+      "legal_first": 37,
+      "candidate_first": 37,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 65,
+      "gp_min": 0.3528879223159028,
+      "gp_max": 0.5321655147340141,
+      "phase": "distance"
+    },
+    {
+      "edge": 68,
+      "cost": 6.9324807964396,
+      "inaccessible": 0,
+      "route": [
+        68,
+        70
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.0616751096395185,
+      "candidates": 149,
+      "legal_first": 37,
+      "candidate_first": 37,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 68,
+      "gp_min": 0.34312229731590255,
+      "gp_max": 0.5205461329915846,
+      "phase": "distance"
+    },
+    {
+      "edge": 33,
+      "cost": 7.100862685031806,
+      "inaccessible": 0,
+      "route": [
+        33,
+        41,
+        53
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.1485255646640391,
+      "candidates": 148,
+      "legal_first": 38,
+      "candidate_first": 38,
+      "top_routes": 2,
+      "top_first": 2,
+      "gp_first": 33,
+      "gp_min": 0.33335667231590255,
+      "gp_max": 0.524052192246074,
+      "phase": "distance"
+    },
+    {
+      "edge": 41,
+      "cost": 7.378244129935379,
+      "inaccessible": 0,
+      "route": [
+        41,
+        53
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.14596381003351233,
+      "candidates": 142,
+      "legal_first": 38,
+      "candidate_first": 38,
+      "top_routes": 2,
+      "top_first": 2,
+      "gp_first": 41,
+      "gp_min": 0.3235910473159031,
+      "gp_max": 0.5096869670407947,
+      "phase": "distance"
+    },
+    {
+      "edge": 53,
+      "cost": 7.520522595115368,
+      "inaccessible": 0,
+      "route": [
+        53
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.12613119450962684,
+      "candidates": 136,
+      "legal_first": 38,
+      "candidate_first": 38,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 53,
+      "gp_min": 0.31382542231590255,
+      "gp_max": 0.49171747166465013,
+      "phase": "distance"
+    },
+    {
+      "edge": 70,
+      "cost": 7.644702980120602,
+      "inaccessible": 0,
+      "route": [
+        70,
+        71
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.07018604717138333,
+      "candidates": 135,
+      "legal_first": 37,
+      "candidate_first": 37,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 70,
+      "gp_min": 0.3040597973159028,
+      "gp_max": 0.4877268119136696,
+      "phase": "distance"
+    },
+    {
+      "edge": 78,
+      "cost": 7.8271267685621115,
+      "inaccessible": 0,
+      "route": [
+        78,
+        81
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.04611127080887334,
+      "candidates": 125,
+      "legal_first": 37,
+      "candidate_first": 37,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 78,
+      "gp_min": 0.2942941723159031,
+      "gp_max": 0.4502888595219302,
+      "phase": "distance"
+    },
+    {
+      "edge": 9,
+      "cost": 7.959841427042883,
+      "inaccessible": 0,
+      "route": [
+        9,
+        5
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.03344961946397618,
+      "candidates": 115,
+      "legal_first": 37,
+      "candidate_first": 37,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 9,
+      "gp_min": 0.2845285473159031,
+      "gp_max": 0.4380790307347692,
+      "phase": "distance"
+    },
+    {
+      "edge": 27,
+      "cost": 8.101788944629016,
+      "inaccessible": 0,
+      "route": [
+        27
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.03060254170939536,
+      "candidates": 105,
+      "legal_first": 37,
+      "candidate_first": 37,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 27,
+      "gp_min": 0.27356993102363764,
+      "gp_max": 0.42627087341545067,
+      "phase": "distance"
+    },
+    {
+      "edge": 71,
+      "cost": 8.411591424983376,
+      "inaccessible": 0,
+      "route": [
+        71
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.02822431380775825,
+      "candidates": 98,
+      "legal_first": 36,
+      "candidate_first": 36,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 71,
+      "gp_min": 0.26275559246095126,
+      "gp_max": 0.4094724970298958,
+      "phase": "distance"
+    },
+    {
+      "edge": 81,
+      "cost": 8.549941241606879,
+      "inaccessible": 0,
+      "route": [
+        81
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.02249192300250069,
+      "candidates": 71,
+      "legal_first": 35,
+      "candidate_first": 35,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 81,
+      "gp_min": 0.25298996746095126,
+      "gp_max": 0.39684334447361885,
+      "phase": "distance"
+    },
+    {
+      "edge": 5,
+      "cost": 8.813571017026444,
+      "inaccessible": 0,
+      "route": [
+        5
+      ],
+      "gain": 0,
+      "projected_ad_gain": 0.01763920241878192,
+      "candidates": 34,
+      "legal_first": 34,
+      "candidate_first": 34,
+      "top_routes": 1,
+      "top_first": 1,
+      "gp_first": 5,
+      "gp_min": 0.2601658301384212,
+      "gp_max": 0.37804006950038926,
+      "phase": "distance"
+    }
+  ],
+  "layout": "CapeTown1",
+  "method": "cstar",
+  "seed": 0
+}

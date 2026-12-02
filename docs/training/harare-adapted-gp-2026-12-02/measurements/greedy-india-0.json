@@ -1,0 +1,447 @@
+{
+ "connected": true,
+ "ad": 2.8119877904761874,
+ "cost": 19.276804955864414,
+ "segments": 87,
+ "first_access": 45,
+ "actions": [
+  {
+   "edge": 192,
+   "cost": 0.17681843542985473,
+   "inaccessible": 52
+  },
+  {
+   "edge": 89,
+   "cost": 0.36153441378391143,
+   "inaccessible": 51
+  },
+  {
+   "edge": 196,
+   "cost": 0.5472013004890459,
+   "inaccessible": 49
+  },
+  {
+   "edge": 195,
+   "cost": 0.7364584610484756,
+   "inaccessible": 48
+  },
+  {
+   "edge": 201,
+   "cost": 0.887762822467945,
+   "inaccessible": 47
+  },
+  {
+   "edge": 115,
+   "cost": 1.0773510974594833,
+   "inaccessible": 46
+  },
+  {
+   "edge": 190,
+   "cost": 1.2768470047298435,
+   "inaccessible": 45
+  },
+  {
+   "edge": 182,
+   "cost": 1.443252086653619,
+   "inaccessible": 44
+  },
+  {
+   "edge": 122,
+   "cost": 1.6427213893804342,
+   "inaccessible": 43
+  },
+  {
+   "edge": 177,
+   "cost": 1.843353141460156,
+   "inaccessible": 41
+  },
+  {
+   "edge": 73,
+   "cost": 2.0460519354970175,
+   "inaccessible": 40
+  },
+  {
+   "edge": 72,
+   "cost": 2.217694882814688,
+   "inaccessible": 38
+  },
+  {
+   "edge": 29,
+   "cost": 2.4230821480588385,
+   "inaccessible": 36
+  },
+  {
+   "edge": 32,
+   "cost": 2.581757819086878,
+   "inaccessible": 35
+  },
+  {
+   "edge": 126,
+   "cost": 2.7921876786293653,
+   "inaccessible": 34
+  },
+  {
+   "edge": 106,
+   "cost": 3.001532556528399,
+   "inaccessible": 33
+  },
+  {
+   "edge": 108,
+   "cost": 3.206003997562853,
+   "inaccessible": 32
+  },
+  {
+   "edge": 151,
+   "cost": 3.41934841072109,
+   "inaccessible": 31
+  },
+  {
+   "edge": 147,
+   "cost": 3.640368044260935,
+   "inaccessible": 30
+  },
+  {
+   "edge": 176,
+   "cost": 3.861389860699864,
+   "inaccessible": 29
+  },
+  {
+   "edge": 179,
+   "cost": 4.0569311407948865,
+   "inaccessible": 28
+  },
+  {
+   "edge": 71,
+   "cost": 4.281888591226931,
+   "inaccessible": 27
+  },
+  {
+   "edge": 129,
+   "cost": 4.517038381024983,
+   "inaccessible": 25
+  },
+  {
+   "edge": 128,
+   "cost": 4.668632637474005,
+   "inaccessible": 24
+  },
+  {
+   "edge": 123,
+   "cost": 4.855410978297808,
+   "inaccessible": 23
+  },
+  {
+   "edge": 118,
+   "cost": 5.043124640292367,
+   "inaccessible": 22
+  },
+  {
+   "edge": 170,
+   "cost": 5.281001788483141,
+   "inaccessible": 20
+  },
+  {
+   "edge": 92,
+   "cost": 5.520286410237147,
+   "inaccessible": 19
+  },
+  {
+   "edge": 81,
+   "cost": 5.725823959967538,
+   "inaccessible": 18
+  },
+  {
+   "edge": 8,
+   "cost": 5.978025104509414,
+   "inaccessible": 17
+  },
+  {
+   "edge": 11,
+   "cost": 6.169323413509297,
+   "inaccessible": 16
+  },
+  {
+   "edge": 5,
+   "cost": 6.387052925213504,
+   "inaccessible": 15
+  },
+  {
+   "edge": 167,
+   "cost": 6.644839457735211,
+   "inaccessible": 14
+  },
+  {
+   "edge": 158,
+   "cost": 6.906676072537605,
+   "inaccessible": 12
+  },
+  {
+   "edge": 142,
+   "cost": 7.179774008808696,
+   "inaccessible": 11
+  },
+  {
+   "edge": 82,
+   "cost": 7.460200570696171,
+   "inaccessible": 9
+  },
+  {
+   "edge": 46,
+   "cost": 7.751961370040794,
+   "inaccessible": 8
+  },
+  {
+   "edge": 47,
+   "cost": 8.014548698522013,
+   "inaccessible": 7
+  },
+  {
+   "edge": 33,
+   "cost": 8.281744100566723,
+   "inaccessible": 6
+  },
+  {
+   "edge": 35,
+   "cost": 8.540524393738476,
+   "inaccessible": 5
+  },
+  {
+   "edge": 60,
+   "cost": 8.755831753715192,
+   "inaccessible": 4
+  },
+  {
+   "edge": 154,
+   "cost": 8.987675521314914,
+   "inaccessible": 3
+  },
+  {
+   "edge": 64,
+   "cost": 9.206750357379116,
+   "inaccessible": 2
+  },
+  {
+   "edge": 58,
+   "cost": 9.456535260642518,
+   "inaccessible": 1
+  },
+  {
+   "edge": 63,
+   "cost": 9.71881925045608,
+   "inaccessible": 0
+  },
+  {
+   "edge": 194,
+   "cost": 9.868181983379682,
+   "inaccessible": 0
+  },
+  {
+   "edge": 36,
+   "cost": 10.02268899180871,
+   "inaccessible": 0
+  },
+  {
+   "edge": 120,
+   "cost": 10.179184796980026,
+   "inaccessible": 0
+  },
+  {
+   "edge": 124,
+   "cost": 10.362205688265806,
+   "inaccessible": 0
+  },
+  {
+   "edge": 173,
+   "cost": 10.552864848132513,
+   "inaccessible": 0
+  },
+  {
+   "edge": 174,
+   "cost": 10.743199826493614,
+   "inaccessible": 0
+  },
+  {
+   "edge": 191,
+   "cost": 10.936836921355585,
+   "inaccessible": 0
+  },
+  {
+   "edge": 85,
+   "cost": 11.132405340305167,
+   "inaccessible": 0
+  },
+  {
+   "edge": 135,
+   "cost": 11.332010047007136,
+   "inaccessible": 0
+  },
+  {
+   "edge": 109,
+   "cost": 11.547156007142041,
+   "inaccessible": 0
+  },
+  {
+   "edge": 76,
+   "cost": 11.7673336164282,
+   "inaccessible": 0
+  },
+  {
+   "edge": 66,
+   "cost": 11.990320032601756,
+   "inaccessible": 0
+  },
+  {
+   "edge": 88,
+   "cost": 12.213338901257767,
+   "inaccessible": 0
+  },
+  {
+   "edge": 107,
+   "cost": 12.436401032500674,
+   "inaccessible": 0
+  },
+  {
+   "edge": 94,
+   "cost": 12.661403517098671,
+   "inaccessible": 0
+  },
+  {
+   "edge": 127,
+   "cost": 12.887296256586339,
+   "inaccessible": 0
+  },
+  {
+   "edge": 110,
+   "cost": 13.114228882072268,
+   "inaccessible": 0
+  },
+  {
+   "edge": 38,
+   "cost": 13.344122881762095,
+   "inaccessible": 0
+  },
+  {
+   "edge": 138,
+   "cost": 13.581323672885254,
+   "inaccessible": 0
+  },
+  {
+   "edge": 28,
+   "cost": 13.819093301330582,
+   "inaccessible": 0
+  },
+  {
+   "edge": 44,
+   "cost": 14.05879493070964,
+   "inaccessible": 0
+  },
+  {
+   "edge": 19,
+   "cost": 14.299478795658887,
+   "inaccessible": 0
+  },
+  {
+   "edge": 59,
+   "cost": 14.543093527701057,
+   "inaccessible": 0
+  },
+  {
+   "edge": 146,
+   "cost": 14.786708259788785,
+   "inaccessible": 0
+  },
+  {
+   "edge": 77,
+   "cost": 15.030827483386759,
+   "inaccessible": 0
+  },
+  {
+   "edge": 80,
+   "cost": 15.275430434389534,
+   "inaccessible": 0
+  },
+  {
+   "edge": 111,
+   "cost": 15.521510233484266,
+   "inaccessible": 0
+  },
+  {
+   "edge": 48,
+   "cost": 15.772868239680934,
+   "inaccessible": 0
+  },
+  {
+   "edge": 51,
+   "cost": 15.969369424611713,
+   "inaccessible": 0
+  },
+  {
+   "edge": 14,
+   "cost": 16.221853537401675,
+   "inaccessible": 0
+  },
+  {
+   "edge": 185,
+   "cost": 16.475357907732633,
+   "inaccessible": 0
+  },
+  {
+   "edge": 145,
+   "cost": 16.730593972334393,
+   "inaccessible": 0
+  },
+  {
+   "edge": 193,
+   "cost": 16.991540931836912,
+   "inaccessible": 0
+  },
+  {
+   "edge": 20,
+   "cost": 17.255392989041002,
+   "inaccessible": 0
+  },
+  {
+   "edge": 143,
+   "cost": 17.51975106864678,
+   "inaccessible": 0
+  },
+  {
+   "edge": 137,
+   "cost": 17.785121934382197,
+   "inaccessible": 0
+  },
+  {
+   "edge": 199,
+   "cost": 18.05133505352653,
+   "inaccessible": 0
+  },
+  {
+   "edge": 98,
+   "cost": 18.31758622887712,
+   "inaccessible": 0
+  },
+  {
+   "edge": 102,
+   "cost": 18.532983203129806,
+   "inaccessible": 0
+  },
+  {
+   "edge": 101,
+   "cost": 18.739352375268076,
+   "inaccessible": 0
+  },
+  {
+   "edge": 152,
+   "cost": 19.00562348264931,
+   "inaccessible": 0
+  },
+  {
+   "edge": 188,
+   "cost": 19.276804955864414,
+   "inaccessible": 0
+  }
+ ],
+ "layout": "india",
+ "method": "greedy",
+ "seed": 0
+}

@@ -1,0 +1,177 @@
+{
+ "connected": true,
+ "ad": 0.839573828362276,
+ "cost": 3.847146125508459,
+ "segments": 33,
+ "first_access": 11,
+ "actions": [
+  {
+   "edge": 42,
+   "cost": 0.06802276115214015,
+   "inaccessible": 11
+  },
+  {
+   "edge": 41,
+   "cost": 0.16549552659047967,
+   "inaccessible": 10
+  },
+  {
+   "edge": 43,
+   "cost": 0.25379577582041846,
+   "inaccessible": 9
+  },
+  {
+   "edge": 57,
+   "cost": 0.3563631436894047,
+   "inaccessible": 8
+  },
+  {
+   "edge": 17,
+   "cost": 0.4868805369755108,
+   "inaccessible": 7
+  },
+  {
+   "edge": 52,
+   "cost": 0.617986252165092,
+   "inaccessible": 6
+  },
+  {
+   "edge": 54,
+   "cost": 0.7464459516531167,
+   "inaccessible": 5
+  },
+  {
+   "edge": 58,
+   "cost": 0.8797929894311383,
+   "inaccessible": 3
+  },
+  {
+   "edge": 18,
+   "cost": 1.0245764630416054,
+   "inaccessible": 2
+  },
+  {
+   "edge": 14,
+   "cost": 1.1546731534908656,
+   "inaccessible": 1
+  },
+  {
+   "edge": 5,
+   "cost": 1.2874328930062156,
+   "inaccessible": 0
+  },
+  {
+   "edge": 3,
+   "cost": 1.3461708905382626,
+   "inaccessible": 0
+  },
+  {
+   "edge": 4,
+   "cost": 1.391594796087969,
+   "inaccessible": 0
+  },
+  {
+   "edge": 60,
+   "cost": 1.4547512484061826,
+   "inaccessible": 0
+  },
+  {
+   "edge": 61,
+   "cost": 1.560439425225184,
+   "inaccessible": 0
+  },
+  {
+   "edge": 72,
+   "cost": 1.6167333611346624,
+   "inaccessible": 0
+  },
+  {
+   "edge": 71,
+   "cost": 1.7301663644433112,
+   "inaccessible": 0
+  },
+  {
+   "edge": 68,
+   "cost": 1.857544317606017,
+   "inaccessible": 0
+  },
+  {
+   "edge": 69,
+   "cost": 1.9782781499028115,
+   "inaccessible": 0
+  },
+  {
+   "edge": 55,
+   "cost": 2.1074225669048796,
+   "inaccessible": 0
+  },
+  {
+   "edge": 39,
+   "cost": 2.251872878767858,
+   "inaccessible": 0
+  },
+  {
+   "edge": 37,
+   "cost": 2.382091766292053,
+   "inaccessible": 0
+  },
+  {
+   "edge": 7,
+   "cost": 2.5269619837857396,
+   "inaccessible": 0
+  },
+  {
+   "edge": 73,
+   "cost": 2.6752573202726504,
+   "inaccessible": 0
+  },
+  {
+   "edge": 50,
+   "cost": 2.826190912525365,
+   "inaccessible": 0
+  },
+  {
+   "edge": 51,
+   "cost": 2.9749122484815325,
+   "inaccessible": 0
+  },
+  {
+   "edge": 62,
+   "cost": 3.0973910851457225,
+   "inaccessible": 0
+  },
+  {
+   "edge": 84,
+   "cost": 3.1493998471805145,
+   "inaccessible": 0
+  },
+  {
+   "edge": 21,
+   "cost": 3.2127514500009635,
+   "inaccessible": 0
+  },
+  {
+   "edge": 26,
+   "cost": 3.3649911040562497,
+   "inaccessible": 0
+  },
+  {
+   "edge": 79,
+   "cost": 3.519193357562613,
+   "inaccessible": 0
+  },
+  {
+   "edge": 70,
+   "cost": 3.6826392465508686,
+   "inaccessible": 0
+  },
+  {
+   "edge": 0,
+   "cost": 3.847146125508459,
+   "inaccessible": 0
+  }
+ ],
+ "layout": "Epworth_Demo",
+ "method": "greedy",
+ "seed": 0
+}

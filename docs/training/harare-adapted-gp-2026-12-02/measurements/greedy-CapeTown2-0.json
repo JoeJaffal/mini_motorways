@@ -1,0 +1,372 @@
+{
+ "connected": true,
+ "ad": 2.216397307569172,
+ "cost": 14.28876638967769,
+ "segments": 72,
+ "first_access": 35,
+ "actions": [
+  {
+   "edge": 7,
+   "cost": 0.13601122021125614,
+   "inaccessible": 34
+  },
+  {
+   "edge": 18,
+   "cost": 0.3303892895295192,
+   "inaccessible": 33
+  },
+  {
+   "edge": 141,
+   "cost": 0.5473619319395467,
+   "inaccessible": 32
+  },
+  {
+   "edge": 143,
+   "cost": 0.6738596789446719,
+   "inaccessible": 31
+  },
+  {
+   "edge": 157,
+   "cost": 0.9025526791081182,
+   "inaccessible": 30
+  },
+  {
+   "edge": 121,
+   "cost": 1.1766785611832056,
+   "inaccessible": 29
+  },
+  {
+   "edge": 111,
+   "cost": 1.2786234846711506,
+   "inaccessible": 28
+  },
+  {
+   "edge": 109,
+   "cost": 1.4667177083854,
+   "inaccessible": 27
+  },
+  {
+   "edge": 108,
+   "cost": 1.7255117183046365,
+   "inaccessible": 26
+  },
+  {
+   "edge": 44,
+   "cost": 1.9330721488168883,
+   "inaccessible": 25
+  },
+  {
+   "edge": 46,
+   "cost": 2.1898988775829435,
+   "inaccessible": 24
+  },
+  {
+   "edge": 47,
+   "cost": 2.2872680932620755,
+   "inaccessible": 23
+  },
+  {
+   "edge": 42,
+   "cost": 2.5236233913763355,
+   "inaccessible": 22
+  },
+  {
+   "edge": 120,
+   "cost": 2.783414712569867,
+   "inaccessible": 20
+  },
+  {
+   "edge": 127,
+   "cost": 3.0074405387743655,
+   "inaccessible": 19
+  },
+  {
+   "edge": 48,
+   "cost": 3.2811578394599215,
+   "inaccessible": 18
+  },
+  {
+   "edge": 118,
+   "cost": 3.555316098070734,
+   "inaccessible": 17
+  },
+  {
+   "edge": 115,
+   "cost": 3.682731827304375,
+   "inaccessible": 16
+  },
+  {
+   "edge": 112,
+   "cost": 3.9633236810466506,
+   "inaccessible": 15
+  },
+  {
+   "edge": 16,
+   "cost": 4.2547059060235215,
+   "inaccessible": 14
+  },
+  {
+   "edge": 135,
+   "cost": 4.554979746972853,
+   "inaccessible": 13
+  },
+  {
+   "edge": 130,
+   "cost": 4.745575099646636,
+   "inaccessible": 12
+  },
+  {
+   "edge": 129,
+   "cost": 4.841450951397303,
+   "inaccessible": 11
+  },
+  {
+   "edge": 131,
+   "cost": 5.132748174295315,
+   "inaccessible": 10
+  },
+  {
+   "edge": 137,
+   "cost": 5.458366161319119,
+   "inaccessible": 9
+  },
+  {
+   "edge": 89,
+   "cost": 5.799471230282028,
+   "inaccessible": 8
+  },
+  {
+   "edge": 87,
+   "cost": 5.910761325576513,
+   "inaccessible": 7
+  },
+  {
+   "edge": 84,
+   "cost": 6.1446027372349565,
+   "inaccessible": 6
+  },
+  {
+   "edge": 66,
+   "cost": 6.52106921788758,
+   "inaccessible": 5
+  },
+  {
+   "edge": 38,
+   "cost": 6.861908851568669,
+   "inaccessible": 4
+  },
+  {
+   "edge": 101,
+   "cost": 7.260425988492957,
+   "inaccessible": 3
+  },
+  {
+   "edge": 97,
+   "cost": 7.541400163161924,
+   "inaccessible": 2
+  },
+  {
+   "edge": 73,
+   "cost": 8.009011516383548,
+   "inaccessible": 1
+  },
+  {
+   "edge": 35,
+   "cost": 8.105272490611787,
+   "inaccessible": 1
+  },
+  {
+   "edge": 31,
+   "cost": 8.2860108817303,
+   "inaccessible": 0
+  },
+  {
+   "edge": 15,
+   "cost": 8.384378122978827,
+   "inaccessible": 0
+  },
+  {
+   "edge": 96,
+   "cost": 8.491990420434599,
+   "inaccessible": 0
+  },
+  {
+   "edge": 71,
+   "cost": 8.613022066440122,
+   "inaccessible": 0
+  },
+  {
+   "edge": 83,
+   "cost": 8.735620923567648,
+   "inaccessible": 0
+  },
+  {
+   "edge": 86,
+   "cost": 8.847403613101637,
+   "inaccessible": 0
+  },
+  {
+   "edge": 113,
+   "cost": 8.984235226964202,
+   "inaccessible": 0
+  },
+  {
+   "edge": 114,
+   "cost": 9.115046629837206,
+   "inaccessible": 0
+  },
+  {
+   "edge": 72,
+   "cost": 9.261621044578119,
+   "inaccessible": 0
+  },
+  {
+   "edge": 33,
+   "cost": 9.413137788089728,
+   "inaccessible": 0
+  },
+  {
+   "edge": 85,
+   "cost": 9.565961389602993,
+   "inaccessible": 0
+  },
+  {
+   "edge": 76,
+   "cost": 9.721038040425615,
+   "inaccessible": 0
+  },
+  {
+   "edge": 45,
+   "cost": 9.87719527015708,
+   "inaccessible": 0
+  },
+  {
+   "edge": 117,
+   "cost": 10.045156736974967,
+   "inaccessible": 0
+  },
+  {
+   "edge": 43,
+   "cost": 10.214451099843778,
+   "inaccessible": 0
+  },
+  {
+   "edge": 27,
+   "cost": 10.345714259409224,
+   "inaccessible": 0
+  },
+  {
+   "edge": 28,
+   "cost": 10.447903861948843,
+   "inaccessible": 0
+  },
+  {
+   "edge": 21,
+   "cost": 10.633343576689292,
+   "inaccessible": 0
+  },
+  {
+   "edge": 159,
+   "cost": 10.820736240617112,
+   "inaccessible": 0
+  },
+  {
+   "edge": 125,
+   "cost": 10.918371078194399,
+   "inaccessible": 0
+  },
+  {
+   "edge": 25,
+   "cost": 11.115132827664732,
+   "inaccessible": 0
+  },
+  {
+   "edge": 22,
+   "cost": 11.22192545649664,
+   "inaccessible": 0
+  },
+  {
+   "edge": 156,
+   "cost": 11.430232467478595,
+   "inaccessible": 0
+  },
+  {
+   "edge": 155,
+   "cost": 11.628501188031356,
+   "inaccessible": 0
+  },
+  {
+   "edge": 154,
+   "cost": 11.769504880017557,
+   "inaccessible": 0
+  },
+  {
+   "edge": 68,
+   "cost": 11.980213382484273,
+   "inaccessible": 0
+  },
+  {
+   "edge": 122,
+   "cost": 12.196282790593578,
+   "inaccessible": 0
+  },
+  {
+   "edge": 106,
+   "cost": 12.413376460178496,
+   "inaccessible": 0
+  },
+  {
+   "edge": 104,
+   "cost": 12.564799163300322,
+   "inaccessible": 0
+  },
+  {
+   "edge": 30,
+   "cost": 12.735363957955823,
+   "inaccessible": 0
+  },
+  {
+   "edge": 75,
+   "cost": 12.95372320885323,
+   "inaccessible": 0
+  },
+  {
+   "edge": 128,
+   "cost": 13.175225321204248,
+   "inaccessible": 0
+  },
+  {
+   "edge": 67,
+   "cost": 13.399020670666244,
+   "inaccessible": 0
+  },
+  {
+   "edge": 62,
+   "cost": 13.49151830069427,
+   "inaccessible": 0
+  },
+  {
+   "edge": 37,
+   "cost": 13.586473226620981,
+   "inaccessible": 0
+  },
+  {
+   "edge": 124,
+   "cost": 13.816589580704852,
+   "inaccessible": 0
+  },
+  {
+   "edge": 134,
+   "cost": 14.050283462896639,
+   "inaccessible": 0
+  },
+  {
+   "edge": 77,
+   "cost": 14.28876638967769,
+   "inaccessible": 0
+  }
+ ],
+ "layout": "CapeTown2",
+ "method": "greedy",
+ "seed": 0
+}
