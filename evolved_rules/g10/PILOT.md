@@ -63,3 +63,17 @@ All steps run on ONE machine (the rig). Twins restore that machine's own snapsho
 chain is platform-specific. Step 3's pool may run before step 2 finishes, on the same machine. The hold-out arms
 need step 2's `final.json`. The machine's Python needs `cma` 4.5 (`pip install cma==4.5.0`). Before step 3, run
 FINAL.md's seed-unused grep on that machine for 80000-80074; it must print nothing.
+
+## Machine change (2026-12-02 ~23:45, before any pilot game)
+
+The rig is unavailable for now, so every step runs on the **M4** (MK-MacMiniM4, W=10) instead. The one-machine rule
+is unchanged. The M4 was picked from the measured per-game wall times of the R4 validation pools (V1/V5/V7). The
+M4 plays about 0.68x the rig's game rate, and the laptop about 0.26x.
+
+- TAG `m4`: outputs under `../s0-out/pilot-m4/`, results pushed to gp10-pilot `analysis/gp10/data/pilot/m4/`.
+- **Budget.** The stop is by generation count (`--gens 4 --hours 99`), not by hours. `--hours` is checked only
+  between generations and restarts on every resume. Four generations is one fewer than the rig's expected ~5. At
+  about 3 h a generation on the M4, step 2 ends ~Thu 14:00, and the hold-out arms ~Thu 15:30. Order: step 1, then
+  step 3's pool, then step 2, then the hold-out arms.
+- The seed-unused grep for 80000-80074 is run on the M4 itself before step 3.
+- The reading rule is unchanged.
