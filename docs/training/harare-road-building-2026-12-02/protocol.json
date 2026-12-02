@@ -1,0 +1,14 @@
+{
+  "native_revision": "2c4b007562cf6abd108f58161bfda9167fe59ad6",
+  "branch_base": "bc4f975",
+  "policy": "evolved_rules/final/gp8/challengers/cstar.txt",
+  "policy_sha256": "7140f960fe396c30cd50a620deb98fade61f09bc82e3053bc02f4c1dbb5c6b10",
+  "benchmark_revision": "a3d86fbb201545415ddc1e09ea997b20089effd1",
+  "harare_sha256": "4145ba0189e9d99d5f973abf3b71ae15aeda4edb33b932683bff225cac5fdbbf",
+  "target": "Medium construction cost, Appendix E.3 Table 5 of the supplied arXiv PDF. No inferred numerical budget.",
+  "compatibility_rule": "Only pass a native input when its meaning, units and observation time survive. Even granting a straight one-hop interpretation for a segment, only path_len=1 (graph-hop analogy), turns=0 (internal bends), and new_junctions=count of road endpoints crossing from degree 2 to 3 are offered as structural analogues. None selects a house, shop, route kind or game clock. Missing keys stay absent. Call native priority and hold. No fill, native fixture substitution, or proxy policy deployment.",
+  "partial_diagnostic": "Show only the algebraic contribution of these three terminals, with original weights and divisors. Count ties for highest partial contribution and reverse presentation order as an order-sensitivity check. A contribution is never used to build a road.",
+  "harare_witness": "Start with official outer-face roads. Choose the shortest eligible segment by actual graph weight, tie by lower official edge index. Use the official graph mask and update. Stop upon first universal connectivity solely to visit both mask regimes. Sample before steps 0, 1, 3, 5 (completed builds) and at first connectivity. Record every witness action. This is a diagnostic trajectory with no Medium budget claim.",
+  "native_control": "First executed native route in LosAngeles seed 1, keyed mode, using actual game state and the frozen policy. Save measured game inputs separately.",
+  "other_maps": "Inspect initial schemas and map identities only. Performance experiments require Harare compatibility."
+}
