@@ -77,3 +77,22 @@ M4 plays about 0.68x the rig's game rate, and the laptop about 0.26x.
   step 3's pool, then step 2, then the hold-out arms.
 - The seed-unused grep for 80000-80074 is run on the M4 itself before step 3.
 - The reading rule is unchanged.
+
+## Second hold-out on the laptop (2026-12-03 00:04, before any of its games)
+
+The user approved a replication hold-out on the idle laptop. PILOT.md asks that a pass be replicated before any
+claim, and this runs that replication in parallel with the primary.
+
+- **Seeds.** Fresh seeds 80075-80149 x 4 cities. The laptop's seed-unused grep (FINAL.md's pattern, this range)
+  printed nothing before any game.
+- **Machine.** The laptop (LAPTOP-AYA, W=10), from its own C\* pool with a minute-15 snapshot. The same two arms:
+  - trained: the M4's final CMA **mean**, read from the M4's pushed `train/final.json`;
+  - gp3.
+  The gp3 arm plays tonight, and its score is not read until the trained arm is done. The trained arm plays after
+  the M4 pushes `final.json` (~Thu 14:00). Script: `gp10-final/pilot_lap2.sh`, from a clean worktree at
+  g10-pilot-run.
+- **Reading.** The primary result stays the M4's hold-out (80000-80074) under the rule above. This set is
+  reported separately as the **replication**, with the same tests: trained vs C\* one-sided, then trained vs gp3 and
+  gp3 vs C\*. A pass counts as replicated only if both sets pass the primary test. Pooled numbers may be shown as
+  descriptive, but are not the test.
+- Results go to gp10-pilot `analysis/gp10/data/pilot/lap/`.
