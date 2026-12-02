@@ -1,0 +1,63 @@
+# gp-10 pilot: a priority tree trained for the late game (exploratory)
+
+Written 2026-12-02 ~21:00, before any pilot game. This is **exploratory evidence, not a pre-registered claim**. It
+does not change the trigger plan, its gate (failed, `frozen/gate.json`) or R4/R5.
+
+## Question
+
+The trigger rule swapped in trees evolved for whole games (gp-3, cma-7, ...). Can a priority tree tuned **only for
+play from minute 15 on** beat C\*'s own tree there? Can it beat gp-3's borrowed priority tree switched at the
+same minute?
+
+## Design
+
+- **Candidate.** C\*'s priority line, with every `mul(w, feature)` weight scaled by `exp(z[group])`. There are four
+  groups (`pilot.GROUPS`): route (14 terms), shop (9), doorstep (4) and global (16). z = 0 is C\* exactly.
+  Bounds are z in [-1.1, 1.1], so each group is scaled by 1/3 to 3. The global terms act because a route is built
+  only while the best priority clears the hold threshold.
+- **Score.** A candidate is the twin from the base game's minute-15 snapshot, with the candidate as the priority
+  tree from then on. Its score is the mean over maps of (twin trips - C\* trips). Every candidate plays the same
+  maps.
+- **Training maps.** Seeds 400-449 x 4 cities (the R1 search and selection maps), on games still running at
+  minute 15 (~190). Their per-map SD at minute 15 is ~200 trips (R1 table, five priority entries: SD 135-255,
+  means -8 to +14). So SE per candidate is ~15 trips, and the best of 8 pure-noise candidates scores about +20 by
+  luck.
+- **Search.** CMA-ES (`cma` 4.5), popsize 8, sigma0 0.5 (a 4-map smoke at 0.35 changed only ~38% of games), start z = 0, seed 1. Budget: as many generations as fit
+  by Thu ~09:00 (expected ~5). Each generation logs the best and the population average, CMA's mean, sigma, and
+  the share of twins whose action trace differs from C\*'s.
+- **Hold-out.** Fresh seeds 80000-80074 x 4 cities (proposed; must pass FINAL.md's seed-unused grep and be agreed
+  with the final-phase lead). A C\* pool with a minute-15 snapshot. Two arms from minute 15:
+  - **trained:** CMA's final **mean** (not the best sample, which carries the winner's curse);
+  - **gp3:** gp-3's priority tree.
+
+## Reading rule (fixed now)
+
+- **Primary.** trained vs C\*, paired one-sided t on the hold-out maps, alpha 0.05.
+- **Secondary.** trained vs gp3 (paired); gp3 vs C\*.
+- With ~280 hold-out maps still running at minute 15 and per-map SD ~200, SE is ~12. The smallest effect this can
+  detect reliably (80% power) is ~+30 trips.
+- A pass means **exploratory evidence** that a tree trained for the moment helps, and that "trained beats
+  borrowed". To be reported as such and replicated before any claim.
+- A null means **"this budget found no late-game specialist"**. It does not mean specialists cannot work.
+- Training-map scores are never reported as the effect; they are selected.
+
+## Commands (rig or any machine; run from a worktree at the pilot tag, PYTHONHASHSEED=0, f35 DLL)
+
+```bash
+# 1. C* pool on the training seeds with a minute-15 snapshot (same games as every other machine)
+"$PY" -m evolved_rules.ops.s01 play --policy "f0=evolved_rules/final/gp8/challengers/cstar.txt" \
+  --cities LosAngeles,Tokyo,DarEsSalaam,Beijing --seeds 400-449 --snap-minutes 15 --randomness keyed \
+  --cap 3600 --order forward --workers W --out ../s0-out/pilot-<TAG>/pool-train --resume
+# 2. CMA-ES (resumable: re-run the same command)
+"$PY" -m evolved_rules.g10.pilot train --pool ../s0-out/pilot-<TAG>/pool-train --out ../s0-out/pilot-<TAG>/train \
+  --seeds 400-449 --workers W --hours 11
+# 3. Hold-out pool, then the two arms
+"$PY" -m evolved_rules.ops.s01 play --policy "f0=evolved_rules/final/gp8/challengers/cstar.txt" \
+  --cities LosAngeles,Tokyo,DarEsSalaam,Beijing --seeds 80000-80074 --snap-minutes 15 --randomness keyed \
+  --cap 3600 --order forward --workers W --out ../s0-out/pilot-<TAG>/pool-holdout --resume
+"$PY" -m evolved_rules.g10.pilot holdout --pool ../s0-out/pilot-<TAG>/pool-holdout --train ../s0-out/pilot-<TAG>/train \
+  --out ../s0-out/pilot-<TAG>/holdout --workers W
+```
+
+Step 3's pool can run in parallel with step 2 on a second machine, or before step 2 finishes. The hold-out arms
+need step 2's `final.json`.
