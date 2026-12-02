@@ -1,0 +1,146 @@
+{
+  "city": "LosAngeles",
+  "seed": 1,
+  "randomness": "keyed",
+  "simulator": "2026-11-21.f35",
+  "dll_sha256": "d142a82c3afa7df998fc94d60145bb21df22f2b1f626bb8dd9d46c0450aa5d0e",
+  "candidates": [
+    {
+      "raw": {
+        "tiles_needed": 4.0,
+        "bridges_needed": 0.0,
+        "path_len": 5.0,
+        "turns": 1.0,
+        "new_junctions": 0.0,
+        "shared_cells": 0.0,
+        "is_attach": 1.0,
+        "is_direct": 0.0,
+        "is_separated": 0.0,
+        "path_cost_s": 15.32,
+        "house_served": 0.0,
+        "shop_demand": 0.0,
+        "shop_unassigned": 0.0,
+        "shop_capacity": 6.0,
+        "shop_overcrowded": 0.0,
+        "shop_rate": 0.0,
+        "shop_houses": 0.0,
+        "colour_margin": 0.0,
+        "is_clean": 0.0,
+        "near_shop_junctions": 0.0,
+        "ends_near_shop": 1.0,
+        "shop_doorstep_degree": 0.0,
+        "shop_heading": 0.0,
+        "shop_stuck": 0.0,
+        "is_evo": 0.0,
+        "pair_connected": 0.0,
+        "tiles_saved": 0.0,
+        "driveway_turn": 0.0,
+        "road_stock": 25.0,
+        "bridge_stock": 1.0,
+        "time": 0.0,
+        "unserved_houses": 1.0,
+        "pending_refunds": 0.0,
+        "next_offer_s": 140.0,
+        "disconnected_components": 0.0,
+        "unserved_shops": 1.0,
+        "edge_distance": 2.0,
+        "worst_overcrowded": 0.0,
+        "worst_margin": 0.0,
+        "shops": 1.0,
+        "houses": 1.0,
+        "worst_doorstep_degree": 0.0,
+        "most_stuck_near_shop": 0.0,
+        "stuck_cars": 0.0
+      },
+      "priority": 0.30663790625,
+      "kind": "attach"
+    },
+    {
+      "raw": {
+        "tiles_needed": 4.0,
+        "bridges_needed": 0.0,
+        "path_len": 5.0,
+        "turns": 1.0,
+        "new_junctions": 0.0,
+        "shared_cells": 0.0,
+        "is_attach": 0.0,
+        "is_direct": 0.0,
+        "is_separated": 0.0,
+        "path_cost_s": 15.32,
+        "house_served": 0.0,
+        "shop_demand": 0.0,
+        "shop_unassigned": 0.0,
+        "shop_capacity": 6.0,
+        "shop_overcrowded": 0.0,
+        "shop_rate": 0.0,
+        "shop_houses": 0.0,
+        "colour_margin": 0.0,
+        "is_clean": 0.0,
+        "near_shop_junctions": 0.0,
+        "ends_near_shop": 1.0,
+        "shop_doorstep_degree": 0.0,
+        "shop_heading": 0.0,
+        "shop_stuck": 0.0,
+        "is_evo": 1.0,
+        "pair_connected": 0.0,
+        "tiles_saved": 0.0,
+        "driveway_turn": 0.0,
+        "road_stock": 25.0,
+        "bridge_stock": 1.0,
+        "time": 0.0,
+        "unserved_houses": 1.0,
+        "pending_refunds": 0.0,
+        "next_offer_s": 140.0,
+        "disconnected_components": 0.0,
+        "unserved_shops": 1.0,
+        "edge_distance": 2.0,
+        "worst_overcrowded": 0.0,
+        "worst_margin": 0.0,
+        "shops": 1.0,
+        "houses": 1.0,
+        "worst_doorstep_degree": 0.0,
+        "most_stuck_near_shop": 0.0,
+        "stuck_cars": 0.0
+      },
+      "priority": 1.8216379062499999,
+      "kind": "evo"
+    }
+  ],
+  "hold": -1.2707656250000001,
+  "winner": 1,
+  "first_route": {
+    "kind": "evo",
+    "house": 1,
+    "shops": [
+      0
+    ],
+    "path": [
+      [
+        11,
+        9
+      ],
+      [
+        12,
+        9
+      ],
+      [
+        13,
+        8
+      ],
+      [
+        14,
+        7
+      ],
+      [
+        15,
+        6
+      ],
+      [
+        16,
+        5
+      ]
+    ],
+    "time": 0.0,
+    "ok": true
+  }
+}
