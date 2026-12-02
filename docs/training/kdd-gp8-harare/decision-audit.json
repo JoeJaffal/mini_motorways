@@ -1,0 +1,3926 @@
+{
+  "harare": [
+    {
+      "step": 1,
+      "proposed": [
+        "e080",
+        "e068",
+        "e044",
+        "e033",
+        "e028",
+        "e027",
+        "e025"
+      ],
+      "built": [
+        "e080",
+        "e068",
+        "e044",
+        "e033",
+        "e028",
+        "e027",
+        "e025"
+      ],
+      "candidates": 577,
+      "post_access": false,
+      "proxy_pending": 12,
+      "true_pending": 12,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 1.028972073147616,
+      "new_access": 10
+    },
+    {
+      "step": 8,
+      "proposed": [
+        "e032",
+        "e052",
+        "e056"
+      ],
+      "built": [
+        "e032",
+        "e052",
+        "e056"
+      ],
+      "candidates": 330,
+      "post_access": false,
+      "proxy_pending": 2,
+      "true_pending": 2,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 0.5872435034006164,
+      "new_access": 2
+    },
+    {
+      "step": 11,
+      "proposed": [
+        "e009"
+      ],
+      "built": [
+        "e009"
+      ],
+      "candidates": 1242,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3874751682437844,
+      "ad_before": 1.2863266979090906,
+      "best_single": "e065",
+      "best_single_gain": 0.07645655203206081,
+      "best_single_cost": 0.20037279119959953,
+      "new_access": 0,
+      "chosen_gain": 0.006868788169853701,
+      "built_cost": 0.3874751682437844,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 12,
+      "proposed": [
+        "e076"
+      ],
+      "built": [
+        "e076"
+      ],
+      "candidates": 1004,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.36747653751587317,
+      "ad_before": 1.279457909739236,
+      "best_single": "e065",
+      "best_single_gain": 0.07645655203206081,
+      "best_single_cost": 0.20037279119959953,
+      "new_access": 0,
+      "chosen_gain": 0.010627903254661675,
+      "built_cost": 0.36747653751587317,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 13,
+      "proposed": [
+        "e063"
+      ],
+      "built": [
+        "e063"
+      ],
+      "candidates": 861,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.32081017269428824,
+      "ad_before": 1.2688300064845734,
+      "best_single": "e057",
+      "best_single_gain": 0.07458730467363228,
+      "best_single_cost": 0.18865878955556917,
+      "new_access": 0,
+      "chosen_gain": 0.01486924750448737,
+      "built_cost": 0.32081017269428824,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 14,
+      "proposed": [
+        "e061"
+      ],
+      "built": [
+        "e061"
+      ],
+      "candidates": 684,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.2591924592788772,
+      "ad_before": 1.2539607589800865,
+      "best_single": "e057",
+      "best_single_gain": 0.07458730467363228,
+      "best_single_cost": 0.18865878955556917,
+      "new_access": 0,
+      "chosen_gain": 4.440892098500626e-16,
+      "built_cost": 0.2591924592788772,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 15,
+      "proposed": [
+        "e053"
+      ],
+      "built": [
+        "e053"
+      ],
+      "candidates": 683,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.2582687246287404,
+      "ad_before": 1.2539607589800865,
+      "best_single": "e057",
+      "best_single_gain": 0.07458730467363228,
+      "best_single_cost": 0.18865878955556917,
+      "new_access": 0,
+      "chosen_gain": 4.440892098500626e-16,
+      "built_cost": 0.2582687246287404,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 16,
+      "proposed": [
+        "e029"
+      ],
+      "built": [
+        "e029"
+      ],
+      "candidates": 676,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.2578948199608751,
+      "ad_before": 1.2539607589800865,
+      "best_single": "e057",
+      "best_single_gain": 0.07458730467363228,
+      "best_single_cost": 0.18865878955556917,
+      "new_access": 0,
+      "chosen_gain": 0.052230428658127215,
+      "built_cost": 0.2578948199608751,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 17,
+      "proposed": [
+        "e070"
+      ],
+      "built": [
+        "e070"
+      ],
+      "candidates": 434,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.25355753382780544,
+      "ad_before": 1.2017303303219593,
+      "best_single": "e057",
+      "best_single_gain": 0.0740865139907585,
+      "best_single_cost": 0.18865878955556917,
+      "new_access": 0,
+      "chosen_gain": 0.042902165549780324,
+      "built_cost": 0.25355753382780544,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 18,
+      "proposed": [
+        "e024"
+      ],
+      "built": [
+        "e024"
+      ],
+      "candidates": 415,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.25325607497374486,
+      "ad_before": 1.1588281647721792,
+      "best_single": "e057",
+      "best_single_gain": 0.07408651399075894,
+      "best_single_cost": 0.18865878955556917,
+      "new_access": 0,
+      "chosen_gain": 0.035939256329794445,
+      "built_cost": 0.25325607497374486,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 19,
+      "proposed": [
+        "e051"
+      ],
+      "built": [
+        "e051"
+      ],
+      "candidates": 271,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.2425200019903667,
+      "ad_before": 1.1228889084423848,
+      "best_single": "e057",
+      "best_single_gain": 0.06705576129314239,
+      "best_single_cost": 0.18865878955556917,
+      "new_access": 0,
+      "chosen_gain": 0.004619460722694146,
+      "built_cost": 0.2425200019903667,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 20,
+      "proposed": [
+        "e015"
+      ],
+      "built": [
+        "e015"
+      ],
+      "candidates": 264,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.24215479088657518,
+      "ad_before": 1.1182694477196902,
+      "best_single": "e057",
+      "best_single_gain": 0.06705576129314239,
+      "best_single_cost": 0.18865878955556917,
+      "new_access": 0,
+      "chosen_gain": 0.05136508196173839,
+      "built_cost": 0.24215479088657518,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 21,
+      "proposed": [
+        "e014"
+      ],
+      "built": [
+        "e014"
+      ],
+      "candidates": 244,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3168906724644668,
+      "ad_before": 1.0669043657579513,
+      "best_single": "e012",
+      "best_single_gain": 0.07358652544035538,
+      "best_single_cost": 0.1695006973002399,
+      "new_access": 0,
+      "chosen_gain": 0.0011216603765258348,
+      "built_cost": 0.3168906724644668,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 22,
+      "proposed": [
+        "e047"
+      ],
+      "built": [
+        "e047"
+      ],
+      "candidates": 230,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.2387762148285396,
+      "ad_before": 1.0657827053814253,
+      "best_single": "e012",
+      "best_single_gain": 0.07708614000786629,
+      "best_single_cost": 0.1695006973002399,
+      "new_access": 0,
+      "chosen_gain": 0.02560956241031609,
+      "built_cost": 0.2387762148285396,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 23,
+      "proposed": [
+        "e021"
+      ],
+      "built": [
+        "e021"
+      ],
+      "candidates": 175,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.21212821925045938,
+      "ad_before": 1.0401731429711087,
+      "best_single": "e012",
+      "best_single_gain": 0.07234711887835632,
+      "best_single_cost": 0.1695006973002399,
+      "new_access": 0,
+      "chosen_gain": 0.04690072412057056,
+      "built_cost": 0.21212821925045938,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 24,
+      "proposed": [
+        "e065"
+      ],
+      "built": [
+        "e065"
+      ],
+      "candidates": 158,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.20037279119959953,
+      "ad_before": 0.9932724188505379,
+      "best_single": "e012",
+      "best_single_gain": 0.07357441480836346,
+      "best_single_cost": 0.1695006973002399,
+      "new_access": 0,
+      "chosen_gain": 0.06324364217888634,
+      "built_cost": 0.20037279119959953,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 25,
+      "proposed": [
+        "e041"
+      ],
+      "built": [
+        "e041"
+      ],
+      "candidates": 132,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.38048489191944307,
+      "ad_before": 0.9300287766716513,
+      "best_single": "e062",
+      "best_single_gain": 0.05857692222810551,
+      "best_single_cost": 0.19495369584414382,
+      "new_access": 0,
+      "chosen_gain": 0.005058381833653147,
+      "built_cost": 0.38048489191944307,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 26,
+      "proposed": [
+        "e077"
+      ],
+      "built": [
+        "e077"
+      ],
+      "candidates": 122,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.19591281525814103,
+      "ad_before": 0.9249703948379979,
+      "best_single": "e062",
+      "best_single_gain": 0.0587286886776085,
+      "best_single_cost": 0.19495369584414382,
+      "new_access": 0,
+      "chosen_gain": 0.001872175513331964,
+      "built_cost": 0.19591281525814103,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 27,
+      "proposed": [
+        "e062"
+      ],
+      "built": [
+        "e062"
+      ],
+      "candidates": 121,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.19495369584414382,
+      "ad_before": 0.9230982193246657,
+      "best_single": "e062",
+      "best_single_gain": 0.0587286886776085,
+      "best_single_cost": 0.19495369584414382,
+      "new_access": 0,
+      "chosen_gain": 0.058728688677608276,
+      "built_cost": 0.19495369584414382,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 28,
+      "proposed": [
+        "e057"
+      ],
+      "built": [
+        "e057"
+      ],
+      "candidates": 120,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.18865878955556917,
+      "ad_before": 0.8643695306470572,
+      "best_single": "e055",
+      "best_single_gain": 0.04288529693147258,
+      "best_single_cost": 0.12247883666418993,
+      "new_access": 0,
+      "chosen_gain": 0.02936115678918305,
+      "built_cost": 0.18865878955556917,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 29,
+      "proposed": [
+        "e058"
+      ],
+      "built": [
+        "e058"
+      ],
+      "candidates": 96,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.23758333699475137,
+      "ad_before": 0.8350083738578739,
+      "best_single": "e055",
+      "best_single_gain": 0.09207770413345673,
+      "best_single_cost": 0.12247883666418993,
+      "new_access": 0,
+      "chosen_gain": 0.0011496388643601474,
+      "built_cost": 0.23758333699475137,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 30,
+      "proposed": [
+        "e075"
+      ],
+      "built": [
+        "e075"
+      ],
+      "candidates": 88,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.18403187488340184,
+      "ad_before": 0.8338587349935134,
+      "best_single": "e055",
+      "best_single_gain": 0.09395817186804589,
+      "best_single_cost": 0.12247883666418993,
+      "new_access": 0,
+      "chosen_gain": 0.003067634377311279,
+      "built_cost": 0.18403187488340184,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 31,
+      "proposed": [
+        "e002"
+      ],
+      "built": [
+        "e002"
+      ],
+      "candidates": 87,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.1806705176918719,
+      "ad_before": 0.8307911006162019,
+      "best_single": "e055",
+      "best_single_gain": 0.09395817186804578,
+      "best_single_cost": 0.12247883666418993,
+      "new_access": 0,
+      "chosen_gain": 0.00198086973184175,
+      "built_cost": 0.1806705176918719,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 32,
+      "proposed": [
+        "e007"
+      ],
+      "built": [
+        "e007"
+      ],
+      "candidates": 71,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.2359213141706805,
+      "ad_before": 0.8288102308843598,
+      "best_single": "e055",
+      "best_single_gain": 0.09395817186804589,
+      "best_single_cost": 0.12247883666418993,
+      "new_access": 0,
+      "chosen_gain": -3.3306690738754696e-16,
+      "built_cost": 0.2359213141706805,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 33,
+      "proposed": [
+        "e043"
+      ],
+      "built": [
+        "e043"
+      ],
+      "candidates": 32,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": true,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.17868237195985742,
+      "ad_before": 0.8288102308843598,
+      "best_single": "e055",
+      "best_single_gain": 0.09395817186804589,
+      "best_single_cost": 0.12247883666418993,
+      "new_access": 0,
+      "chosen_gain": 0.00939079514180452,
+      "built_cost": 0.17868237195985742,
+      "chosen_single_gain_verified": true
+    }
+  ],
+  "CapeTown1": [
+    {
+      "step": 1,
+      "proposed": [
+        "e085",
+        "e076",
+        "e071",
+        "e063",
+        "e056",
+        "e047",
+        "e040",
+        "e036",
+        "e029",
+        "e025",
+        "e023"
+      ],
+      "built": [
+        "e085",
+        "e076",
+        "e071",
+        "e063",
+        "e056",
+        "e047",
+        "e040",
+        "e036",
+        "e029",
+        "e025"
+      ],
+      "candidates": 738,
+      "post_access": false,
+      "proxy_pending": 17,
+      "true_pending": 15,
+      "served_but_proxy_pending": 2,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 2.4892644187929114,
+      "new_access": 10
+    },
+    {
+      "step": 11,
+      "proposed": [
+        "e060",
+        "e066",
+        "e048",
+        "e039",
+        "e037",
+        "e027",
+        "e024",
+        "e013",
+        "e009",
+        "e010",
+        "e020",
+        "e017",
+        "e018",
+        "e035",
+        "e043",
+        "e050",
+        "e054",
+        "e059"
+      ],
+      "built": [
+        "e060"
+      ],
+      "candidates": 716,
+      "post_access": false,
+      "proxy_pending": 7,
+      "true_pending": 5,
+      "served_but_proxy_pending": 2,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 4.772342701343041,
+      "new_access": 1
+    },
+    {
+      "step": 12,
+      "proposed": [
+        "e031",
+        "e033",
+        "e050",
+        "e053"
+      ],
+      "built": [
+        "e031",
+        "e033",
+        "e050",
+        "e053"
+      ],
+      "candidates": 400,
+      "post_access": false,
+      "proxy_pending": 6,
+      "true_pending": 4,
+      "served_but_proxy_pending": 2,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 0.9671396325884064,
+      "new_access": 4
+    },
+    {
+      "step": 16,
+      "proposed": [
+        "e030"
+      ],
+      "built": [
+        "e030"
+      ],
+      "candidates": 1012,
+      "post_access": true,
+      "proxy_pending": 1,
+      "true_pending": 0,
+      "served_but_proxy_pending": 1,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 0.21666208356589714,
+      "ad_before": 2.6212653194953344,
+      "best_single": "e022",
+      "best_single_gain": 0.21375765158246463,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.06657415850245352,
+      "built_cost": 0.21666208356589714,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 17,
+      "proposed": [
+        "e002"
+      ],
+      "built": [
+        "e002"
+      ],
+      "candidates": 621,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.5516573854658867,
+      "ad_before": 2.554691160992877,
+      "best_single": "e022",
+      "best_single_gain": 0.21618934775427334,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.02600206253035564,
+      "built_cost": 0.5516573854658867,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 18,
+      "proposed": [
+        "e008"
+      ],
+      "built": [
+        "e008"
+      ],
+      "candidates": 545,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.49402190277080915,
+      "ad_before": 2.528689098462517,
+      "best_single": "e022",
+      "best_single_gain": 0.21618934775427334,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.16554819827605982,
+      "built_cost": 0.49402190277080915,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 19,
+      "proposed": [
+        "e004"
+      ],
+      "built": [
+        "e004"
+      ],
+      "candidates": 367,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.48970080226673957,
+      "ad_before": 2.3631409001864543,
+      "best_single": "e022",
+      "best_single_gain": 0.47973965548925035,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.018255040221387464,
+      "built_cost": 0.48970080226673957,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 20,
+      "proposed": [
+        "e018"
+      ],
+      "built": [
+        "e018"
+      ],
+      "candidates": 337,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.4494999397031901,
+      "ad_before": 2.344885859965064,
+      "best_single": "e022",
+      "best_single_gain": 0.4841946447214329,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.024266428994911937,
+      "built_cost": 0.4494999397031901,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 21,
+      "proposed": [
+        "e017"
+      ],
+      "built": [
+        "e017"
+      ],
+      "candidates": 326,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.445272152119494,
+      "ad_before": 2.32061943097015,
+      "best_single": "e022",
+      "best_single_gain": 0.49325507085537623,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.009155581955570202,
+      "built_cost": 0.445272152119494,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 22,
+      "proposed": [
+        "e046"
+      ],
+      "built": [
+        "e046"
+      ],
+      "candidates": 325,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.43975536726975106,
+      "ad_before": 2.3114638490145767,
+      "best_single": "e022",
+      "best_single_gain": 0.5461329299097821,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.017947966526280723,
+      "built_cost": 0.43975536726975106,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 23,
+      "proposed": [
+        "e086"
+      ],
+      "built": [
+        "e086"
+      ],
+      "candidates": 315,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.4223990871825499,
+      "ad_before": 2.2935158824882924,
+      "best_single": "e022",
+      "best_single_gain": 0.5461329299097819,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.08029588996097337,
+      "built_cost": 0.4223990871825499,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 24,
+      "proposed": [
+        "e068"
+      ],
+      "built": [
+        "e068"
+      ],
+      "candidates": 314,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.42047982298888903,
+      "ad_before": 2.213219992527316,
+      "best_single": "e022",
+      "best_single_gain": 0.4960636037438979,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.011662428384537904,
+      "built_cost": 0.42047982298888903,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 25,
+      "proposed": [
+        "e082"
+      ],
+      "built": [
+        "e082"
+      ],
+      "candidates": 288,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.37094098352217814,
+      "ad_before": 2.201557564142776,
+      "best_single": "e022",
+      "best_single_gain": 0.4938980862140543,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.021156945468328026,
+      "built_cost": 0.37094098352217814,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 26,
+      "proposed": [
+        "e078"
+      ],
+      "built": [
+        "e078"
+      ],
+      "candidates": 266,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3644258862520565,
+      "ad_before": 2.1804006186744442,
+      "best_single": "e022",
+      "best_single_gain": 0.49773821905539584,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.01522159891787167,
+      "built_cost": 0.3644258862520565,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 27,
+      "proposed": [
+        "e079"
+      ],
+      "built": [
+        "e079"
+      ],
+      "candidates": 255,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3877094612803329,
+      "ad_before": 2.165179019756568,
+      "best_single": "e022",
+      "best_single_gain": 0.49514256531626333,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.006105775935194124,
+      "built_cost": 0.3877094612803329,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 28,
+      "proposed": [
+        "e084"
+      ],
+      "built": [
+        "e084"
+      ],
+      "candidates": 236,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.35933011693148864,
+      "ad_before": 2.159073243821369,
+      "best_single": "e022",
+      "best_single_gain": 0.49360217856275956,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.014035047042039839,
+      "built_cost": 0.35933011693148864,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 29,
+      "proposed": [
+        "e080"
+      ],
+      "built": [
+        "e080"
+      ],
+      "candidates": 215,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.35737940350365816,
+      "ad_before": 2.1450381967793244,
+      "best_single": "e022",
+      "best_single_gain": 0.48794743764592297,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.06965650995929673,
+      "built_cost": 0.35737940350365816,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 30,
+      "proposed": [
+        "e051"
+      ],
+      "built": [
+        "e051"
+      ],
+      "candidates": 214,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3555007256443131,
+      "ad_before": 2.075381686820027,
+      "best_single": "e022",
+      "best_single_gain": 0.4534903657152809,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.014631187109502175,
+      "built_cost": 0.3555007256443131,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 31,
+      "proposed": [
+        "e016"
+      ],
+      "built": [
+        "e016"
+      ],
+      "candidates": 213,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.33378383738480605,
+      "ad_before": 2.0607504997105246,
+      "best_single": "e022",
+      "best_single_gain": 0.447376188839959,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.0082086922305038,
+      "built_cost": 0.33378383738480605,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 32,
+      "proposed": [
+        "e032"
+      ],
+      "built": [
+        "e032"
+      ],
+      "candidates": 212,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.327272331822228,
+      "ad_before": 2.0525418074800204,
+      "best_single": "e022",
+      "best_single_gain": 0.4708958131688761,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.12255378378333504,
+      "built_cost": 0.327272331822228,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 33,
+      "proposed": [
+        "e049"
+      ],
+      "built": [
+        "e049"
+      ],
+      "candidates": 205,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.31285162191392907,
+      "ad_before": 1.9299880236966853,
+      "best_single": "e022",
+      "best_single_gain": 0.4861099197441927,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.04218411622674689,
+      "built_cost": 0.31285162191392907,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 34,
+      "proposed": [
+        "e072"
+      ],
+      "built": [
+        "e072"
+      ],
+      "candidates": 195,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3086378898926752,
+      "ad_before": 1.887803907469938,
+      "best_single": "e022",
+      "best_single_gain": 0.4670057314397589,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.013492966380240556,
+      "built_cost": 0.3086378898926752,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 35,
+      "proposed": [
+        "e069"
+      ],
+      "built": [
+        "e069"
+      ],
+      "candidates": 158,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.2903228410058405,
+      "ad_before": 1.874310941089697,
+      "best_single": "e022",
+      "best_single_gain": 0.4619020836757095,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.01133257610301941,
+      "built_cost": 0.2903228410058405,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 36,
+      "proposed": [
+        "e022"
+      ],
+      "built": [
+        "e022"
+      ],
+      "candidates": 120,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.2892991977856013,
+      "ad_before": 1.8629783649866771,
+      "best_single": "e022",
+      "best_single_gain": 0.4559723465838259,
+      "best_single_cost": 0.2892991977856013,
+      "new_access": 0,
+      "chosen_gain": 0.45597234658382724,
+      "built_cost": 0.2892991977856013,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 37,
+      "proposed": [
+        "e019"
+      ],
+      "built": [
+        "e019"
+      ],
+      "candidates": 70,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.2883410892095272,
+      "ad_before": 1.4070060184028512,
+      "best_single": "e083",
+      "best_single_gain": 0.12247034071468921,
+      "best_single_cost": 0.14131968097301667,
+      "new_access": 0,
+      "chosen_gain": 0.031149333049181882,
+      "built_cost": 0.2883410892095272,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 38,
+      "proposed": [
+        "e067"
+      ],
+      "built": [
+        "e067"
+      ],
+      "candidates": 27,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": true,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.2841793900174803,
+      "ad_before": 1.3758566853536702,
+      "best_single": "e083",
+      "best_single_gain": 0.12177297706168821,
+      "best_single_cost": 0.14131968097301667,
+      "new_access": 0,
+      "chosen_gain": 0.008913319665651454,
+      "built_cost": 0.2841793900174803,
+      "chosen_single_gain_verified": true
+    }
+  ],
+  "CapeTown2": [
+    {
+      "step": 1,
+      "proposed": [
+        "e156",
+        "e154",
+        "e152",
+        "e151",
+        "e149",
+        "e148",
+        "e130",
+        "e127",
+        "e125",
+        "e108",
+        "e103",
+        "e087",
+        "e078",
+        "e066",
+        "e057",
+        "e044",
+        "e041",
+        "e031"
+      ],
+      "built": [
+        "e156"
+      ],
+      "candidates": 1787,
+      "post_access": false,
+      "proxy_pending": 36,
+      "true_pending": 35,
+      "served_but_proxy_pending": 1,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 3.6431924407880176,
+      "new_access": 1
+    },
+    {
+      "step": 2,
+      "proposed": [
+        "e153",
+        "e151",
+        "e149",
+        "e148",
+        "e130",
+        "e127",
+        "e125",
+        "e108",
+        "e103",
+        "e087",
+        "e078",
+        "e066",
+        "e057",
+        "e044",
+        "e041",
+        "e031"
+      ],
+      "built": [
+        "e153",
+        "e151"
+      ],
+      "candidates": 1686,
+      "post_access": false,
+      "proxy_pending": 35,
+      "true_pending": 34,
+      "served_but_proxy_pending": 1,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 3.336501949612609,
+      "new_access": 2
+    },
+    {
+      "step": 4,
+      "proposed": [
+        "e147",
+        "e145",
+        "e142",
+        "e128",
+        "e125",
+        "e108",
+        "e104",
+        "e097",
+        "e080",
+        "e079",
+        "e072",
+        "e071",
+        "e070",
+        "e069",
+        "e060",
+        "e055",
+        "e036"
+      ],
+      "built": [
+        "e147"
+      ],
+      "candidates": 1723,
+      "post_access": false,
+      "proxy_pending": 32,
+      "true_pending": 32,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 3.783453642567136,
+      "new_access": 2
+    },
+    {
+      "step": 5,
+      "proposed": [
+        "e135",
+        "e120",
+        "e114",
+        "e102",
+        "e089",
+        "e075",
+        "e071",
+        "e059",
+        "e049",
+        "e043",
+        "e030",
+        "e029",
+        "e025"
+      ],
+      "built": [
+        "e135",
+        "e120",
+        "e114",
+        "e102",
+        "e089",
+        "e075",
+        "e071",
+        "e059",
+        "e049",
+        "e043",
+        "e030",
+        "e029"
+      ],
+      "candidates": 1547,
+      "post_access": false,
+      "proxy_pending": 30,
+      "true_pending": 30,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 3.3123616182059297,
+      "new_access": 14
+    },
+    {
+      "step": 17,
+      "proposed": [
+        "e115",
+        "e109",
+        "e094",
+        "e091",
+        "e074",
+        "e060",
+        "e050",
+        "e048",
+        "e034",
+        "e023",
+        "e022",
+        "e011",
+        "e010",
+        "e012",
+        "e013",
+        "e021",
+        "e026",
+        "e037",
+        "e039",
+        "e041",
+        "e044",
+        "e057",
+        "e066",
+        "e078",
+        "e087",
+        "e103",
+        "e108",
+        "e125"
+      ],
+      "built": [
+        "e115"
+      ],
+      "candidates": 1644,
+      "post_access": false,
+      "proxy_pending": 17,
+      "true_pending": 16,
+      "served_but_proxy_pending": 1,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 6.244502582412223,
+      "new_access": 1
+    },
+    {
+      "step": 18,
+      "proposed": [
+        "e092",
+        "e083",
+        "e076",
+        "e061",
+        "e050",
+        "e048",
+        "e034",
+        "e023",
+        "e022",
+        "e011",
+        "e010",
+        "e012",
+        "e013",
+        "e021",
+        "e026",
+        "e037",
+        "e039",
+        "e041",
+        "e044",
+        "e057",
+        "e066",
+        "e078",
+        "e087",
+        "e103",
+        "e108",
+        "e125"
+      ],
+      "built": [
+        "e092"
+      ],
+      "candidates": 1469,
+      "post_access": false,
+      "proxy_pending": 16,
+      "true_pending": 15,
+      "served_but_proxy_pending": 1,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 5.701489879620211,
+      "new_access": 1
+    },
+    {
+      "step": 19,
+      "proposed": [
+        "e112",
+        "e105",
+        "e104",
+        "e103",
+        "e087",
+        "e078",
+        "e066",
+        "e057",
+        "e044",
+        "e041",
+        "e039",
+        "e037",
+        "e026",
+        "e021",
+        "e013",
+        "e012",
+        "e010",
+        "e011",
+        "e022",
+        "e023",
+        "e034",
+        "e048",
+        "e050"
+      ],
+      "built": [
+        "e112",
+        "e105",
+        "e104",
+        "e103",
+        "e087"
+      ],
+      "candidates": 1297,
+      "post_access": false,
+      "proxy_pending": 15,
+      "true_pending": 14,
+      "served_but_proxy_pending": 1,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 5.076027899507418,
+      "new_access": 6
+    },
+    {
+      "step": 24,
+      "proposed": [
+        "e070",
+        "e051",
+        "e048",
+        "e034",
+        "e023",
+        "e022",
+        "e011",
+        "e010",
+        "e012",
+        "e013",
+        "e021",
+        "e026",
+        "e037",
+        "e040",
+        "e052",
+        "e063",
+        "e067",
+        "e086",
+        "e101",
+        "e111",
+        "e117",
+        "e124",
+        "e125"
+      ],
+      "built": [
+        "e070",
+        "e051"
+      ],
+      "candidates": 1081,
+      "post_access": false,
+      "proxy_pending": 11,
+      "true_pending": 8,
+      "served_but_proxy_pending": 3,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 5.049820195956407,
+      "new_access": 2
+    },
+    {
+      "step": 26,
+      "proposed": [
+        "e050",
+        "e055",
+        "e036",
+        "e033",
+        "e032",
+        "e023",
+        "e022",
+        "e011",
+        "e010",
+        "e012",
+        "e013",
+        "e021",
+        "e026",
+        "e037",
+        "e040",
+        "e052",
+        "e063",
+        "e067",
+        "e086",
+        "e101",
+        "e111",
+        "e117",
+        "e124",
+        "e125"
+      ],
+      "built": [
+        "e050"
+      ],
+      "candidates": 925,
+      "post_access": false,
+      "proxy_pending": 10,
+      "true_pending": 6,
+      "served_but_proxy_pending": 4,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 5.804945107579867,
+      "new_access": 1
+    },
+    {
+      "step": 27,
+      "proposed": [
+        "e005",
+        "e016",
+        "e022",
+        "e011",
+        "e010",
+        "e012",
+        "e013",
+        "e021",
+        "e026",
+        "e037",
+        "e040",
+        "e052",
+        "e063",
+        "e067",
+        "e086",
+        "e101",
+        "e111",
+        "e117",
+        "e124",
+        "e125"
+      ],
+      "built": [
+        "e005"
+      ],
+      "candidates": 631,
+      "post_access": false,
+      "proxy_pending": 9,
+      "true_pending": 5,
+      "served_but_proxy_pending": 4,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 4.642558234283098,
+      "new_access": 1
+    },
+    {
+      "step": 28,
+      "proposed": [
+        "e031",
+        "e041",
+        "e044",
+        "e057",
+        "e062",
+        "e063",
+        "e067",
+        "e086",
+        "e101",
+        "e111",
+        "e117",
+        "e124",
+        "e125"
+      ],
+      "built": [
+        "e031"
+      ],
+      "candidates": 448,
+      "post_access": false,
+      "proxy_pending": 9,
+      "true_pending": 4,
+      "served_but_proxy_pending": 5,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 2.6038635823169725,
+      "new_access": 1
+    },
+    {
+      "step": 29,
+      "proposed": [
+        "e097",
+        "e080",
+        "e077",
+        "e066",
+        "e062",
+        "e052",
+        "e040",
+        "e037",
+        "e026",
+        "e021",
+        "e013",
+        "e012",
+        "e010",
+        "e011",
+        "e022",
+        "e023",
+        "e034"
+      ],
+      "built": [
+        "e097"
+      ],
+      "candidates": 256,
+      "post_access": false,
+      "proxy_pending": 8,
+      "true_pending": 3,
+      "served_but_proxy_pending": 5,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 4.075980727990581,
+      "new_access": 1
+    },
+    {
+      "step": 30,
+      "proposed": [
+        "e045",
+        "e052",
+        "e063",
+        "e067",
+        "e086",
+        "e101",
+        "e111",
+        "e117",
+        "e124",
+        "e125"
+      ],
+      "built": [
+        "e045",
+        "e052",
+        "e063",
+        "e067",
+        "e086",
+        "e101",
+        "e111",
+        "e117",
+        "e124",
+        "e125"
+      ],
+      "candidates": 126,
+      "post_access": false,
+      "proxy_pending": 7,
+      "true_pending": 2,
+      "served_but_proxy_pending": 5,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 2.2201064650746902,
+      "new_access": 2
+    },
+    {
+      "step": 40,
+      "proposed": [
+        "e008",
+        "e018",
+        "e033"
+      ],
+      "built": [
+        "e008",
+        "e018",
+        "e033"
+      ],
+      "candidates": 948,
+      "post_access": true,
+      "proxy_pending": 2,
+      "true_pending": 0,
+      "served_but_proxy_pending": 2,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 1.3065232943784995,
+      "ad_before": 3.1823685674932096,
+      "best_single": "e100",
+      "best_single_gain": 0.5222082366000307,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.059124721856616436,
+      "built_cost": 1.3065232943784995,
+      "chosen_single_gain_verified": false
+    },
+    {
+      "step": 43,
+      "proposed": [
+        "e118"
+      ],
+      "built": [
+        "e118"
+      ],
+      "candidates": 737,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.6083133851269563,
+      "ad_before": 3.1232438456365945,
+      "best_single": "e100",
+      "best_single_gain": 0.5001745212632356,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.006076994374689448,
+      "built_cost": 0.6083133851269563,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 44,
+      "proposed": [
+        "e146"
+      ],
+      "built": [
+        "e146"
+      ],
+      "candidates": 730,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.5215603717488753,
+      "ad_before": 3.117166851261905,
+      "best_single": "e100",
+      "best_single_gain": 0.504402173833471,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.00419567043973279,
+      "built_cost": 0.5215603717488753,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 45,
+      "proposed": [
+        "e106"
+      ],
+      "built": [
+        "e106"
+      ],
+      "candidates": 702,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.5214343853778285,
+      "ad_before": 3.1129711808221727,
+      "best_single": "e100",
+      "best_single_gain": 0.5021938577426233,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.04091652040929006,
+      "built_cost": 0.5214343853778285,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 46,
+      "proposed": [
+        "e027"
+      ],
+      "built": [
+        "e027"
+      ],
+      "candidates": 701,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.46761135322162356,
+      "ad_before": 3.0720546604128827,
+      "best_single": "e100",
+      "best_single_gain": 0.46345692792584403,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.05746035884720202,
+      "built_cost": 0.46761135322162356,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 47,
+      "proposed": [
+        "e141"
+      ],
+      "built": [
+        "e141"
+      ],
+      "candidates": 651,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.45273284257970053,
+      "ad_before": 3.0145943015656793,
+      "best_single": "e100",
+      "best_single_gain": 0.4435792823661133,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.010705408983036957,
+      "built_cost": 0.45273284257970053,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 48,
+      "proposed": [
+        "e014"
+      ],
+      "built": [
+        "e014"
+      ],
+      "candidates": 623,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.4409486787480684,
+      "ad_before": 3.0038888925826397,
+      "best_single": "e100",
+      "best_single_gain": 0.44129480509778496,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.00018247314472885634,
+      "built_cost": 0.4409486787480684,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 49,
+      "proposed": [
+        "e061"
+      ],
+      "built": [
+        "e061"
+      ],
+      "candidates": 616,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.42812941228802454,
+      "ad_before": 3.0037064194379086,
+      "best_single": "e100",
+      "best_single_gain": 0.44129480509778496,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.04746733745559695,
+      "built_cost": 0.42812941228802454,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 50,
+      "proposed": [
+        "e019"
+      ],
+      "built": [
+        "e019"
+      ],
+      "candidates": 585,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.41972517580313445,
+      "ad_before": 2.956239081982308,
+      "best_single": "e100",
+      "best_single_gain": 0.4481288998208135,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.057097521200720536,
+      "built_cost": 0.41972517580313445,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 51,
+      "proposed": [
+        "e069"
+      ],
+      "built": [
+        "e069"
+      ],
+      "candidates": 537,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.4138483723085332,
+      "ad_before": 2.8991415607815854,
+      "best_single": "e100",
+      "best_single_gain": 0.42807021994317696,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.022156299530539325,
+      "built_cost": 0.4138483723085332,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 52,
+      "proposed": [
+        "e136"
+      ],
+      "built": [
+        "e136"
+      ],
+      "candidates": 489,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3985171369242892,
+      "ad_before": 2.876985261251046,
+      "best_single": "e100",
+      "best_single_gain": 0.4308862880261186,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.007013167887663929,
+      "built_cost": 0.3985171369242892,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 53,
+      "proposed": [
+        "e056"
+      ],
+      "built": [
+        "e056"
+      ],
+      "candidates": 488,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3891719957875367,
+      "ad_before": 2.869972093363381,
+      "best_single": "e100",
+      "best_single_gain": 0.4246734701243118,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.01082599610099777,
+      "built_cost": 0.3891719957875367,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 54,
+      "proposed": [
+        "e133"
+      ],
+      "built": [
+        "e133"
+      ],
+      "candidates": 439,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3883797477753569,
+      "ad_before": 2.859146097262386,
+      "best_single": "e100",
+      "best_single_gain": 0.41965723251921316,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.0005641126731545931,
+      "built_cost": 0.3883797477753569,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 55,
+      "proposed": [
+        "e126"
+      ],
+      "built": [
+        "e126"
+      ],
+      "candidates": 428,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.38744987272150755,
+      "ad_before": 2.8585819845892337,
+      "best_single": "e100",
+      "best_single_gain": 0.41965723251921316,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.07397176908907888,
+      "built_cost": 0.38744987272150755,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 56,
+      "proposed": [
+        "e113"
+      ],
+      "built": [
+        "e113"
+      ],
+      "candidates": 427,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3858715414720106,
+      "ad_before": 2.7846102155001584,
+      "best_single": "e100",
+      "best_single_gain": 0.37730454703323657,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.011298874347411836,
+      "built_cost": 0.3858715414720106,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 57,
+      "proposed": [
+        "e134"
+      ],
+      "built": [
+        "e134"
+      ],
+      "candidates": 404,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.37646648065262334,
+      "ad_before": 2.7733113411527497,
+      "best_single": "e100",
+      "best_single_gain": 0.3859220598020574,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.14598576055900336,
+      "built_cost": 0.37646648065262334,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 58,
+      "proposed": [
+        "e017"
+      ],
+      "built": [
+        "e017"
+      ],
+      "candidates": 403,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.370974046636333,
+      "ad_before": 2.62732558059375,
+      "best_single": "e100",
+      "best_single_gain": 0.3655340553505173,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.060640172521449376,
+      "built_cost": 0.370974046636333,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 59,
+      "proposed": [
+        "e054"
+      ],
+      "built": [
+        "e054"
+      ],
+      "candidates": 366,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3662714557217183,
+      "ad_before": 2.566685408072303,
+      "best_single": "e100",
+      "best_single_gain": 0.33616479320989257,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.004331085841949189,
+      "built_cost": 0.3662714557217183,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 60,
+      "proposed": [
+        "e032"
+      ],
+      "built": [
+        "e032"
+      ],
+      "candidates": 359,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3609687524422612,
+      "ad_before": 2.5623543222303566,
+      "best_single": "e100",
+      "best_single_gain": 0.33616479320989257,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.026768465675706565,
+      "built_cost": 0.3609687524422612,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 61,
+      "proposed": [
+        "e016"
+      ],
+      "built": [
+        "e016"
+      ],
+      "candidates": 334,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.35083197210968864,
+      "ad_before": 2.535585856554652,
+      "best_single": "e100",
+      "best_single_gain": 0.32874223921739176,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.010706195334208246,
+      "built_cost": 0.35083197210968864,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 62,
+      "proposed": [
+        "e036"
+      ],
+      "built": [
+        "e036"
+      ],
+      "candidates": 322,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.34929206676505087,
+      "ad_before": 2.5248796612204445,
+      "best_single": "e100",
+      "best_single_gain": 0.324604843488439,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.018186470584158343,
+      "built_cost": 0.34929206676505087,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 63,
+      "proposed": [
+        "e132"
+      ],
+      "built": [
+        "e132"
+      ],
+      "candidates": 321,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3408396336810892,
+      "ad_before": 2.5066931906362875,
+      "best_single": "e100",
+      "best_single_gain": 0.3169528837138995,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.0030801735938035257,
+      "built_cost": 0.3408396336810892,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 64,
+      "proposed": [
+        "e157"
+      ],
+      "built": [
+        "e157"
+      ],
+      "candidates": 320,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3351861450107152,
+      "ad_before": 2.503613017042486,
+      "best_single": "e100",
+      "best_single_gain": 0.31645448007627053,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.0004543855763392557,
+      "built_cost": 0.3351861450107152,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 65,
+      "proposed": [
+        "e085"
+      ],
+      "built": [
+        "e085"
+      ],
+      "candidates": 302,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3294100778544274,
+      "ad_before": 2.5031586314661474,
+      "best_single": "e100",
+      "best_single_gain": 0.3164401198068991,
+      "best_single_cost": 0.30851530343516853,
+      "new_access": 0,
+      "chosen_gain": 0.27392958305547266,
+      "built_cost": 0.3294100778544274,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 66,
+      "proposed": [
+        "e108"
+      ],
+      "built": [
+        "e108"
+      ],
+      "candidates": 301,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.32762660367745494,
+      "ad_before": 2.229229048410675,
+      "best_single": "e055",
+      "best_single_gain": 0.2008576689518926,
+      "best_single_cost": 0.22150211235101747,
+      "new_access": 0,
+      "chosen_gain": 0.07000996673103677,
+      "built_cost": 0.32762660367745494,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 67,
+      "proposed": [
+        "e035"
+      ],
+      "built": [
+        "e035"
+      ],
+      "candidates": 284,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.32563824407679476,
+      "ad_before": 2.159219081679637,
+      "best_single": "e055",
+      "best_single_gain": 0.209212329204032,
+      "best_single_cost": 0.22150211235101747,
+      "new_access": 0,
+      "chosen_gain": 0.0017576217396935157,
+      "built_cost": 0.32563824407679476,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 68,
+      "proposed": [
+        "e080"
+      ],
+      "built": [
+        "e080"
+      ],
+      "candidates": 265,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.31400669307938744,
+      "ad_before": 2.157461459939942,
+      "best_single": "e055",
+      "best_single_gain": 0.20804058137756876,
+      "best_single_cost": 0.22150211235101747,
+      "new_access": 0,
+      "chosen_gain": 0.015565602666082423,
+      "built_cost": 0.31400669307938744,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 69,
+      "proposed": [
+        "e010"
+      ],
+      "built": [
+        "e010"
+      ],
+      "candidates": 240,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.31237452610739486,
+      "ad_before": 2.141895857273858,
+      "best_single": "e055",
+      "best_single_gain": 0.20565165493661963,
+      "best_single_cost": 0.22150211235101747,
+      "new_access": 0,
+      "chosen_gain": 0.03510212119950795,
+      "built_cost": 0.31237452610739486,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 70,
+      "proposed": [
+        "e011"
+      ],
+      "built": [
+        "e011"
+      ],
+      "candidates": 191,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.4837223111302874,
+      "ad_before": 2.106793736074349,
+      "best_single": "e055",
+      "best_single_gain": 0.19903401247962416,
+      "best_single_cost": 0.22150211235101747,
+      "new_access": 0,
+      "chosen_gain": 2.8462203350176907e-05,
+      "built_cost": 0.4837223111302874,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 71,
+      "proposed": [
+        "e047"
+      ],
+      "built": [
+        "e047"
+      ],
+      "candidates": 143,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3103943174756471,
+      "ad_before": 2.1067652738709985,
+      "best_single": "e055",
+      "best_single_gain": 0.19903401247962438,
+      "best_single_cost": 0.22150211235101747,
+      "new_access": 0,
+      "chosen_gain": 0.003265672792001517,
+      "built_cost": 0.3103943174756471,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 72,
+      "proposed": [
+        "e013"
+      ],
+      "built": [
+        "e013"
+      ],
+      "candidates": 60,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": true,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3095679909139345,
+      "ad_before": 2.103499601078996,
+      "best_single": "e055",
+      "best_single_gain": 0.19903401247962416,
+      "best_single_cost": 0.22150211235101747,
+      "new_access": 0,
+      "chosen_gain": 8.841782949531307e-05,
+      "built_cost": 0.3095679909139345,
+      "chosen_single_gain_verified": true
+    }
+  ],
+  "india": [
+    {
+      "step": 1,
+      "proposed": [
+        "e177",
+        "e174",
+        "e169",
+        "e168",
+        "e154",
+        "e153",
+        "e125",
+        "e111",
+        "e109",
+        "e088",
+        "e070",
+        "e068",
+        "e058",
+        "e056",
+        "e040"
+      ],
+      "built": [
+        "e177",
+        "e174",
+        "e169"
+      ],
+      "candidates": 3818,
+      "post_access": false,
+      "proxy_pending": 54,
+      "true_pending": 54,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 4.193329232016971,
+      "new_access": 6
+    },
+    {
+      "step": 4,
+      "proposed": [
+        "e047",
+        "e050",
+        "e063",
+        "e065",
+        "e073",
+        "e074",
+        "e095",
+        "e085",
+        "e084",
+        "e087",
+        "e089",
+        "e091"
+      ],
+      "built": [
+        "e047",
+        "e050",
+        "e063",
+        "e065",
+        "e073",
+        "e074",
+        "e095",
+        "e085",
+        "e084",
+        "e087",
+        "e089",
+        "e091"
+      ],
+      "candidates": 2972,
+      "post_access": false,
+      "proxy_pending": 48,
+      "true_pending": 48,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 3.0512821160587693,
+      "new_access": 20
+    },
+    {
+      "step": 16,
+      "proposed": [
+        "e053",
+        "e044",
+        "e043",
+        "e041",
+        "e039",
+        "e040",
+        "e057",
+        "e075",
+        "e100",
+        "e118",
+        "e116",
+        "e114",
+        "e112",
+        "e109",
+        "e111",
+        "e124",
+        "e128",
+        "e129"
+      ],
+      "built": [
+        "e053",
+        "e044",
+        "e043",
+        "e041"
+      ],
+      "candidates": 4061,
+      "post_access": false,
+      "proxy_pending": 28,
+      "true_pending": 28,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 5.846388867647551,
+      "new_access": 8
+    },
+    {
+      "step": 20,
+      "proposed": [
+        "e133",
+        "e132",
+        "e129",
+        "e128",
+        "e124",
+        "e123",
+        "e126",
+        "e136",
+        "e138",
+        "e141"
+      ],
+      "built": [
+        "e133",
+        "e132",
+        "e129",
+        "e128",
+        "e124",
+        "e123",
+        "e126",
+        "e136",
+        "e138"
+      ],
+      "candidates": 1982,
+      "post_access": false,
+      "proxy_pending": 22,
+      "true_pending": 20,
+      "served_but_proxy_pending": 2,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 3.0291868540685885,
+      "new_access": 16
+    },
+    {
+      "step": 29,
+      "proposed": [
+        "e182",
+        "e181",
+        "e158",
+        "e157",
+        "e163",
+        "e165",
+        "e160",
+        "e143",
+        "e121",
+        "e100",
+        "e075",
+        "e057",
+        "e040"
+      ],
+      "built": [
+        "e182"
+      ],
+      "candidates": 1093,
+      "post_access": false,
+      "proxy_pending": 8,
+      "true_pending": 4,
+      "served_but_proxy_pending": 4,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 3.5191898454185364,
+      "new_access": 2
+    },
+    {
+      "step": 30,
+      "proposed": [
+        "e142",
+        "e160",
+        "e143",
+        "e121",
+        "e100",
+        "e075",
+        "e057",
+        "e040"
+      ],
+      "built": [
+        "e142"
+      ],
+      "candidates": 721,
+      "post_access": false,
+      "proxy_pending": 6,
+      "true_pending": 2,
+      "served_but_proxy_pending": 4,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 2.2343989257945838,
+      "new_access": 1
+    },
+    {
+      "step": 31,
+      "proposed": [
+        "e108",
+        "e107",
+        "e115",
+        "e110",
+        "e109",
+        "e112",
+        "e114",
+        "e116",
+        "e118",
+        "e100",
+        "e075",
+        "e057",
+        "e040"
+      ],
+      "built": [
+        "e108",
+        "e107",
+        "e115",
+        "e110",
+        "e109",
+        "e112",
+        "e114",
+        "e116",
+        "e118",
+        "e100",
+        "e075",
+        "e057",
+        "e040"
+      ],
+      "candidates": 277,
+      "post_access": false,
+      "proxy_pending": 4,
+      "true_pending": 1,
+      "served_but_proxy_pending": 3,
+      "max_proposal_cost": false,
+      "max_same_length_cost": false,
+      "chosen_cost": 3.658158508888208,
+      "new_access": 1
+    },
+    {
+      "step": 44,
+      "proposed": [
+        "e049"
+      ],
+      "built": [
+        "e049"
+      ],
+      "candidates": 1341,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.589398786753853,
+      "ad_before": 3.100521652501903,
+      "best_single": "e096",
+      "best_single_gain": 0.2477678534957124,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.014522486858157269,
+      "built_cost": 0.589398786753853,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 45,
+      "proposed": [
+        "e056"
+      ],
+      "built": [
+        "e056"
+      ],
+      "candidates": 1313,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.5229845573983098,
+      "ad_before": 3.085999165643738,
+      "best_single": "e096",
+      "best_single_gain": 0.240911538026213,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.02772659502259467,
+      "built_cost": 0.5229845573983098,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 46,
+      "proposed": [
+        "e160"
+      ],
+      "built": [
+        "e160"
+      ],
+      "candidates": 1270,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.5098791840424036,
+      "ad_before": 3.0582725706211336,
+      "best_single": "e096",
+      "best_single_gain": 0.22529598922163618,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.04781589871192349,
+      "built_cost": 0.5098791840424036,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 47,
+      "proposed": [
+        "e141"
+      ],
+      "built": [
+        "e141"
+      ],
+      "candidates": 1233,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.4803744463644571,
+      "ad_before": 3.0104566719092007,
+      "best_single": "e096",
+      "best_single_gain": 0.23029526364988717,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.003068677096978778,
+      "built_cost": 0.4803744463644571,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 48,
+      "proposed": [
+        "e061"
+      ],
+      "built": [
+        "e061"
+      ],
+      "candidates": 1226,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.47724978246169486,
+      "ad_before": 3.007387994812213,
+      "best_single": "e096",
+      "best_single_gain": 0.22886336088300663,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.009729892434881648,
+      "built_cost": 0.47724978246169486,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 49,
+      "proposed": [
+        "e060"
+      ],
+      "built": [
+        "e060"
+      ],
+      "candidates": 1195,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.4779013872720597,
+      "ad_before": 2.997658102377323,
+      "best_single": "e096",
+      "best_single_gain": 0.22646071003643975,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.00893236665257513,
+      "built_cost": 0.4779013872720597,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 50,
+      "proposed": [
+        "e039"
+      ],
+      "built": [
+        "e039"
+      ],
+      "candidates": 1176,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.4735383815766869,
+      "ad_before": 2.9887257357247408,
+      "best_single": "e096",
+      "best_single_gain": 0.22514638169683066,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.0811249768920379,
+      "built_cost": 0.4735383815766869,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 51,
+      "proposed": [
+        "e186"
+      ],
+      "built": [
+        "e186"
+      ],
+      "candidates": 1175,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.4685986899220153,
+      "ad_before": 2.9076007588326993,
+      "best_single": "e096",
+      "best_single_gain": 0.16905541929360313,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.006620982219515348,
+      "built_cost": 0.4685986899220153,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 52,
+      "proposed": [
+        "e098"
+      ],
+      "built": [
+        "e098"
+      ],
+      "candidates": 1162,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.4599894251156912,
+      "ad_before": 2.900979776613181,
+      "best_single": "e096",
+      "best_single_gain": 0.16905541929360268,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.14273505284805665,
+      "built_cost": 0.4599894251156912,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 53,
+      "proposed": [
+        "e037"
+      ],
+      "built": [
+        "e037"
+      ],
+      "candidates": 1161,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.45847762669564635,
+      "ad_before": 2.7582447237651184,
+      "best_single": "e096",
+      "best_single_gain": 0.1514235814707594,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.012576019493300006,
+      "built_cost": 0.45847762669564635,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 54,
+      "proposed": [
+        "e071"
+      ],
+      "built": [
+        "e071"
+      ],
+      "candidates": 1125,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.454006610113459,
+      "ad_before": 2.7456687042718135,
+      "best_single": "e096",
+      "best_single_gain": 0.1540363839557064,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.006869580856366131,
+      "built_cost": 0.454006610113459,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 55,
+      "proposed": [
+        "e120"
+      ],
+      "built": [
+        "e120"
+      ],
+      "candidates": 1124,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.4538535577385802,
+      "ad_before": 2.738799123415442,
+      "best_single": "e096",
+      "best_single_gain": 0.15375054194444804,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.014179257363106323,
+      "built_cost": 0.4538535577385802,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 56,
+      "proposed": [
+        "e018"
+      ],
+      "built": [
+        "e018"
+      ],
+      "candidates": 1123,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.4284491198955664,
+      "ad_before": 2.7246198660523295,
+      "best_single": "e096",
+      "best_single_gain": 0.15696566811089596,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.00864935451313098,
+      "built_cost": 0.4284491198955664,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 57,
+      "proposed": [
+        "e020"
+      ],
+      "built": [
+        "e020"
+      ],
+      "candidates": 1061,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.46848027175850876,
+      "ad_before": 2.715970511539193,
+      "best_single": "e096",
+      "best_single_gain": 0.15696566811089596,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.008238402269477252,
+      "built_cost": 0.46848027175850876,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 58,
+      "proposed": [
+        "e164"
+      ],
+      "built": [
+        "e164"
+      ],
+      "candidates": 1011,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3882248138348103,
+      "ad_before": 2.707732109269711,
+      "best_single": "e096",
+      "best_single_gain": 0.1568896090859666,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.02156178383084839,
+      "built_cost": 0.3882248138348103,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 59,
+      "proposed": [
+        "e199"
+      ],
+      "built": [
+        "e199"
+      ],
+      "candidates": 783,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.38715457450891294,
+      "ad_before": 2.6861703254388583,
+      "best_single": "e096",
+      "best_single_gain": 0.156636572406478,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.0035746024531033704,
+      "built_cost": 0.38715457450891294,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 60,
+      "proposed": [
+        "e172"
+      ],
+      "built": [
+        "e172"
+      ],
+      "candidates": 737,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3849575486925543,
+      "ad_before": 2.682595722985749,
+      "best_single": "e096",
+      "best_single_gain": 0.15663657240647755,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.011531664490843418,
+      "built_cost": 0.3849575486925543,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 61,
+      "proposed": [
+        "e165"
+      ],
+      "built": [
+        "e165"
+      ],
+      "candidates": 729,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.37142471177885306,
+      "ad_before": 2.6710640584949012,
+      "best_single": "e096",
+      "best_single_gain": 0.1605574887938932,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.0005230910059141891,
+      "built_cost": 0.37142471177885306,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 62,
+      "proposed": [
+        "e161"
+      ],
+      "built": [
+        "e161"
+      ],
+      "candidates": 716,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.36578994597142045,
+      "ad_before": 2.670540967488982,
+      "best_single": "e096",
+      "best_single_gain": 0.1606059819983141,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.047338329292145875,
+      "built_cost": 0.36578994597142045,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 63,
+      "proposed": [
+        "e104"
+      ],
+      "built": [
+        "e104"
+      ],
+      "candidates": 715,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.36443814183124873,
+      "ad_before": 2.6232026381968274,
+      "best_single": "e096",
+      "best_single_gain": 0.15843174100002866,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.0020119023439852946,
+      "built_cost": 0.36443814183124873,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 64,
+      "proposed": [
+        "e106"
+      ],
+      "built": [
+        "e106"
+      ],
+      "candidates": 686,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3635248562620366,
+      "ad_before": 2.6211907358528337,
+      "best_single": "e096",
+      "best_single_gain": 0.15843174100002955,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.0057327888715228426,
+      "built_cost": 0.3635248562620366,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 65,
+      "proposed": [
+        "e105"
+      ],
+      "built": [
+        "e105"
+      ],
+      "candidates": 654,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3546803832997784,
+      "ad_before": 2.615457946981302,
+      "best_single": "e096",
+      "best_single_gain": 0.15711655913123623,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.003083772782039862,
+      "built_cost": 0.3546803832997784,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 66,
+      "proposed": [
+        "e011"
+      ],
+      "built": [
+        "e011"
+      ],
+      "candidates": 653,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.352736653009489,
+      "ad_before": 2.612374174199253,
+      "best_single": "e096",
+      "best_single_gain": 0.15933059648106296,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.005331753299244291,
+      "built_cost": 0.352736653009489,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 67,
+      "proposed": [
+        "e032"
+      ],
+      "built": [
+        "e032"
+      ],
+      "candidates": 615,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3516887451260878,
+      "ad_before": 2.607042420899998,
+      "best_single": "e096",
+      "best_single_gain": 0.15933059648106251,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.010690202008368566,
+      "built_cost": 0.3516887451260878,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 68,
+      "proposed": [
+        "e002"
+      ],
+      "built": [
+        "e002"
+      ],
+      "candidates": 591,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3398805004259805,
+      "ad_before": 2.5963522188916186,
+      "best_single": "e096",
+      "best_single_gain": 0.15914314450023515,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.0029303362696402324,
+      "built_cost": 0.3398805004259805,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 69,
+      "proposed": [
+        "e004"
+      ],
+      "built": [
+        "e004"
+      ],
+      "candidates": 590,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3393079530765092,
+      "ad_before": 2.593421882621968,
+      "best_single": "e096",
+      "best_single_gain": 0.1591431445002356,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.00028625253593705935,
+      "built_cost": 0.3393079530765092,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 70,
+      "proposed": [
+        "e094"
+      ],
+      "built": [
+        "e094"
+      ],
+      "candidates": 573,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3369335843686034,
+      "ad_before": 2.5931356300860204,
+      "best_single": "e096",
+      "best_single_gain": 0.1591431445002356,
+      "best_single_cost": 0.3065057449073342,
+      "new_access": 0,
+      "chosen_gain": 0.04147066537239397,
+      "built_cost": 0.3369335843686034,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 71,
+      "proposed": [
+        "e052"
+      ],
+      "built": [
+        "e052"
+      ],
+      "candidates": 572,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.33606614896318554,
+      "ad_before": 2.5516649647136194,
+      "best_single": "e117",
+      "best_single_gain": 0.15515816604016885,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.0019382682907518323,
+      "built_cost": 0.33606614896318554,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 72,
+      "proposed": [
+        "e059"
+      ],
+      "built": [
+        "e059"
+      ],
+      "candidates": 571,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.33400833632550586,
+      "ad_before": 2.5497266964228604,
+      "best_single": "e117",
+      "best_single_gain": 0.15587658724212883,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.01136516136211796,
+      "built_cost": 0.33400833632550586,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 73,
+      "proposed": [
+        "e171"
+      ],
+      "built": [
+        "e171"
+      ],
+      "candidates": 570,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3322718998345349,
+      "ad_before": 2.538361535060736,
+      "best_single": "e117",
+      "best_single_gain": 0.1585864876333245,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.010205949026799388,
+      "built_cost": 0.3322718998345349,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 74,
+      "proposed": [
+        "e066"
+      ],
+      "built": [
+        "e066"
+      ],
+      "candidates": 549,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3308516916303761,
+      "ad_before": 2.528155586033929,
+      "best_single": "e117",
+      "best_single_gain": 0.15892160406681288,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.0029998479335970885,
+      "built_cost": 0.3308516916303761,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 75,
+      "proposed": [
+        "e125"
+      ],
+      "built": [
+        "e125"
+      ],
+      "candidates": 525,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3280972491467262,
+      "ad_before": 2.5251557381003242,
+      "best_single": "e117",
+      "best_single_gain": 0.15892160406681333,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.04566059179068915,
+      "built_cost": 0.3280972491467262,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 76,
+      "proposed": [
+        "e031"
+      ],
+      "built": [
+        "e031"
+      ],
+      "candidates": 390,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3264165781791958,
+      "ad_before": 2.4794951463096284,
+      "best_single": "e117",
+      "best_single_gain": 0.1657202423414601,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.004333144021518631,
+      "built_cost": 0.3264165781791958,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 77,
+      "proposed": [
+        "e175"
+      ],
+      "built": [
+        "e175"
+      ],
+      "candidates": 377,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.32437638045260614,
+      "ad_before": 2.4751620022881045,
+      "best_single": "e117",
+      "best_single_gain": 0.16572024234146054,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.013624546856167097,
+      "built_cost": 0.32437638045260614,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 78,
+      "proposed": [
+        "e168"
+      ],
+      "built": [
+        "e168"
+      ],
+      "candidates": 338,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.32416361751769357,
+      "ad_before": 2.461537455431931,
+      "best_single": "e117",
+      "best_single_gain": 0.16486182223911028,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.04694870574622456,
+      "built_cost": 0.32416361751769357,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 79,
+      "proposed": [
+        "e092"
+      ],
+      "built": [
+        "e092"
+      ],
+      "candidates": 337,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.32356176912621964,
+      "ad_before": 2.4145887496857044,
+      "best_single": "e117",
+      "best_single_gain": 0.1615988041324612,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.020814778191961647,
+      "built_cost": 0.32356176912621964,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 80,
+      "proposed": [
+        "e139"
+      ],
+      "built": [
+        "e139"
+      ],
+      "candidates": 336,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.31848648850737565,
+      "ad_before": 2.393773971493737,
+      "best_single": "e117",
+      "best_single_gain": 0.1869631156759204,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.008332803819889545,
+      "built_cost": 0.31848648850737565,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 81,
+      "proposed": [
+        "e127"
+      ],
+      "built": [
+        "e127"
+      ],
+      "candidates": 335,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3182697881340075,
+      "ad_before": 2.3854411676738434,
+      "best_single": "e117",
+      "best_single_gain": 0.18315827104294602,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.012593912721462708,
+      "built_cost": 0.3182697881340075,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 82,
+      "proposed": [
+        "e137"
+      ],
+      "built": [
+        "e137"
+      ],
+      "candidates": 316,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.312561245427198,
+      "ad_before": 2.3728472549523736,
+      "best_single": "e117",
+      "best_single_gain": 0.18914397576851805,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.022949983426422182,
+      "built_cost": 0.312561245427198,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 83,
+      "proposed": [
+        "e034"
+      ],
+      "built": [
+        "e034"
+      ],
+      "candidates": 297,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.31144787874332047,
+      "ad_before": 2.3498972715259425,
+      "best_single": "e117",
+      "best_single_gain": 0.22573693798343175,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.017384751041877866,
+      "built_cost": 0.31144787874332047,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 84,
+      "proposed": [
+        "e176"
+      ],
+      "built": [
+        "e176"
+      ],
+      "candidates": 272,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.31026676907972506,
+      "ad_before": 2.332512520484057,
+      "best_single": "e117",
+      "best_single_gain": 0.22208385505587414,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.0020180831866034588,
+      "built_cost": 0.31026676907972506,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 85,
+      "proposed": [
+        "e096"
+      ],
+      "built": [
+        "e096"
+      ],
+      "candidates": 217,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3065057449073342,
+      "ad_before": 2.3304944372974465,
+      "best_single": "e117",
+      "best_single_gain": 0.22195730566779837,
+      "best_single_cost": 0.2966721004331623,
+      "new_access": 0,
+      "chosen_gain": 0.12461365185960105,
+      "built_cost": 0.3065057449073342,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 86,
+      "proposed": [
+        "e170"
+      ],
+      "built": [
+        "e170"
+      ],
+      "candidates": 151,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": false,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3030930194832189,
+      "ad_before": 2.205880785437841,
+      "best_single": "e113",
+      "best_single_gain": 0.1800328200463306,
+      "best_single_cost": 0.2766435347057277,
+      "new_access": 0,
+      "chosen_gain": 0.004239782529129599,
+      "built_cost": 0.3030930194832189,
+      "chosen_single_gain_verified": true
+    },
+    {
+      "step": 87,
+      "proposed": [
+        "e021"
+      ],
+      "built": [
+        "e021"
+      ],
+      "candidates": 80,
+      "post_access": true,
+      "proxy_pending": 0,
+      "true_pending": 0,
+      "served_but_proxy_pending": 0,
+      "max_proposal_cost": true,
+      "max_same_length_cost": true,
+      "chosen_cost": 0.3009476281697495,
+      "ad_before": 2.201641002908706,
+      "best_single": "e113",
+      "best_single_gain": 0.17859148378142997,
+      "best_single_cost": 0.2766435347057277,
+      "new_access": 0,
+      "chosen_gain": 0.09768569609776323,
+      "built_cost": 0.3009476281697495,
+      "chosen_single_gain_verified": true
+    }
+  ]
+}
