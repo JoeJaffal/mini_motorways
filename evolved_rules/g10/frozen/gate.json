@@ -1,0 +1,25 @@
+{
+ "maps": 152,
+ "cells": 88,
+ "flips": 10000,
+ "seed": 0,
+ "best_time_only": {
+  "minute": 19,
+  "entry": "prio_gp3",
+  "mean": 12.960526315789474
+ },
+ "bar": 20.0,
+ "passes_bar": false,
+ "null_max": {
+  "median": 38.703947368421055,
+  "p95": 80.34276315789472,
+  "p_value": 0.9499
+ },
+ "run_r4": false,
+ "hindsight": {
+  "mean": 374.1578947368421,
+  "null_median": 443.8355263157895,
+  "null_p95": 479.9085526315789,
+  "p_value": 0.9988
+ }
+}

@@ -1,0 +1,367 @@
+{
+  "table": {
+    "maps": 200,
+    "cells": 16944,
+    "excluded": {}
+  },
+  "seeds": {
+    "search": [
+      400,
+      437
+    ],
+    "select": [
+      438,
+      449
+    ]
+  },
+  "maps": {
+    "search": 152,
+    "select": 48
+  },
+  "candidates": {
+    "per_search": 50,
+    "unique": 100,
+    "dropped_time_only": 1,
+    "rule": "first --candidates rules of each search with distinct behaviour on the search maps, skipping rules that behave as an unconditional switch at one grid minute on the search maps (covered by baseline time_only), re-scored on the selection maps, ranked by selection mean"
+  },
+  "gp": {
+    "pop": 200,
+    "gens": 40,
+    "seed": 0
+  },
+  "top": [
+    {
+      "rule": {
+        "cond": {
+          "kind": "and",
+          "a": {
+            "kind": "or",
+            "a": {
+              "kind": "or",
+              "a": {
+                "kind": "leaf",
+                "feature": "time",
+                "op": ">",
+                "threshold": 1020.0
+              },
+              "b": {
+                "kind": "leaf",
+                "feature": "road_stock",
+                "op": "<",
+                "threshold": 30.0
+              }
+            },
+            "b": {
+              "kind": "or",
+              "a": {
+                "kind": "leaf",
+                "feature": "time",
+                "op": ">",
+                "threshold": 1020.0
+              },
+              "b": {
+                "kind": "leaf",
+                "feature": "road_stock",
+                "op": "<",
+                "threshold": 26.0
+              }
+            }
+          },
+          "b": {
+            "kind": "or",
+            "a": {
+              "kind": "leaf",
+              "feature": "most_stuck_near_shop",
+              "op": "<",
+              "threshold": 3.0
+            },
+            "b": {
+              "kind": "leaf",
+              "feature": "time",
+              "op": ">",
+              "threshold": 1020.0
+            }
+          }
+        },
+        "min_minute": 15,
+        "entry": "prio_gp3"
+      },
+      "description": "prio_gp3 from minute 15 if (((time > 1020 or road_stock < 30) or (time > 1020 or road_stock < 26)) and (most_stuck_near_shop < 3 or time > 1020))",
+      "source": "gp",
+      "search": {
+        "mean": 29.848684210526315,
+        "fire_rate": 0.9013157894736842,
+        "maps": 152,
+        "skipped": 0
+      },
+      "select": {
+        "mean": 80.85416666666667,
+        "fire_rate": 0.9583333333333334,
+        "maps": 48,
+        "skipped": 0
+      }
+    },
+    {
+      "rule": {
+        "cond": {
+          "kind": "and",
+          "a": {
+            "kind": "or",
+            "a": {
+              "kind": "leaf",
+              "feature": "time",
+              "op": ">",
+              "threshold": 1020.0
+            },
+            "b": {
+              "kind": "leaf",
+              "feature": "road_stock",
+              "op": "<",
+              "threshold": 30.0
+            }
+          },
+          "b": {
+            "kind": "or",
+            "a": {
+              "kind": "and",
+              "a": {
+                "kind": "leaf",
+                "feature": "road_stock",
+                "op": "<",
+                "threshold": 26.0
+              },
+              "b": {
+                "kind": "leaf",
+                "feature": "disconnected_components",
+                "op": ">",
+                "threshold": 0.0
+              }
+            },
+            "b": {
+              "kind": "or",
+              "a": {
+                "kind": "leaf",
+                "feature": "most_stuck_near_shop",
+                "op": "<",
+                "threshold": 3.0
+              },
+              "b": {
+                "kind": "leaf",
+                "feature": "shops",
+                "op": ">",
+                "threshold": 13.0
+              }
+            }
+          }
+        },
+        "min_minute": 15,
+        "entry": "prio_gp3"
+      },
+      "description": "prio_gp3 from minute 15 if ((time > 1020 or road_stock < 30) and ((road_stock < 26 and disconnected_components > 0) or (most_stuck_near_shop < 3 or shops > 13)))",
+      "source": "gp",
+      "search": {
+        "mean": 31.782894736842106,
+        "fire_rate": 0.8355263157894737,
+        "maps": 152,
+        "skipped": 0
+      },
+      "select": {
+        "mean": 77.77083333333333,
+        "fire_rate": 0.875,
+        "maps": 48,
+        "skipped": 0
+      }
+    },
+    {
+      "rule": {
+        "cond": {
+          "kind": "and",
+          "a": {
+            "kind": "leaf",
+            "feature": "most_stuck_near_shop",
+            "op": "<",
+            "threshold": 3.0
+          },
+          "b": {
+            "kind": "or",
+            "a": {
+              "kind": "leaf",
+              "feature": "time",
+              "op": ">",
+              "threshold": 1020.0
+            },
+            "b": {
+              "kind": "leaf",
+              "feature": "road_stock",
+              "op": "<",
+              "threshold": 30.0
+            }
+          }
+        },
+        "min_minute": 15,
+        "entry": "prio_gp3"
+      },
+      "description": "prio_gp3 from minute 15 if (most_stuck_near_shop < 3 and (time > 1020 or road_stock < 30))",
+      "source": "gp",
+      "search": {
+        "mean": 35.776315789473685,
+        "fire_rate": 0.75,
+        "maps": 152,
+        "skipped": 0
+      },
+      "select": {
+        "mean": 71.9375,
+        "fire_rate": 0.7708333333333334,
+        "maps": 48,
+        "skipped": 0
+      }
+    },
+    {
+      "rule": {
+        "cond": {
+          "kind": "leaf",
+          "feature": "road_stock",
+          "op": "<",
+          "threshold": 34.0
+        },
+        "min_minute": 15,
+        "entry": "prio_gp3"
+      },
+      "description": "prio_gp3 from minute 15 if road_stock < 34",
+      "source": "exhaustive",
+      "search": {
+        "mean": 13.203947368421053,
+        "fire_rate": 0.75,
+        "maps": 152,
+        "skipped": 0
+      },
+      "select": {
+        "mean": 67.29166666666667,
+        "fire_rate": 0.7916666666666666,
+        "maps": 48,
+        "skipped": 0
+      }
+    },
+    {
+      "rule": {
+        "cond": {
+          "kind": "and",
+          "a": {
+            "kind": "or",
+            "a": {
+              "kind": "or",
+              "a": {
+                "kind": "leaf",
+                "feature": "time",
+                "op": ">",
+                "threshold": 1020.0
+              },
+              "b": {
+                "kind": "leaf",
+                "feature": "road_stock",
+                "op": "<",
+                "threshold": 26.0
+              }
+            },
+            "b": {
+              "kind": "leaf",
+              "feature": "bridge_stock",
+              "op": ">",
+              "threshold": 1.0
+            }
+          },
+          "b": {
+            "kind": "or",
+            "a": {
+              "kind": "leaf",
+              "feature": "most_stuck_near_shop",
+              "op": "<",
+              "threshold": 3.0
+            },
+            "b": {
+              "kind": "or",
+              "a": {
+                "kind": "leaf",
+                "feature": "most_stuck_near_shop",
+                "op": "<",
+                "threshold": 3.0
+              },
+              "b": {
+                "kind": "leaf",
+                "feature": "road_stock",
+                "op": "<",
+                "threshold": 26.0
+              }
+            }
+          }
+        },
+        "min_minute": 15,
+        "entry": "prio_gp3"
+      },
+      "description": "prio_gp3 from minute 15 if (((time > 1020 or road_stock < 26) or bridge_stock > 1) and (most_stuck_near_shop < 3 or (most_stuck_near_shop < 3 or road_stock < 26)))",
+      "source": "gp",
+      "search": {
+        "mean": 30.07894736842105,
+        "fire_rate": 0.875,
+        "maps": 152,
+        "skipped": 0
+      },
+      "select": {
+        "mean": 64.60416666666667,
+        "fire_rate": 0.9166666666666666,
+        "maps": 48,
+        "skipped": 0
+      }
+    }
+  ],
+  "baselines": {
+    "static": {
+      "rule": {
+        "cond": {
+          "kind": "always"
+        },
+        "min_minute": 0,
+        "entry": "hold_gp3"
+      },
+      "description": "hold_gp3 from minute 0 if always",
+      "search": {
+        "mean": -23.80263157894737,
+        "fire_rate": 1.0,
+        "maps": 152,
+        "skipped": 0
+      },
+      "select": {
+        "mean": 44.1875,
+        "fire_rate": 1.0,
+        "maps": 48,
+        "skipped": 0
+      }
+    },
+    "time_only": {
+      "rule": {
+        "cond": {
+          "kind": "always"
+        },
+        "min_minute": 19,
+        "entry": "prio_gp3"
+      },
+      "description": "prio_gp3 from minute 19 if always",
+      "search": {
+        "mean": 12.960526315789474,
+        "fire_rate": 0.875,
+        "maps": 152,
+        "skipped": 0
+      },
+      "select": {
+        "mean": 42.395833333333336,
+        "fire_rate": 0.9375,
+        "maps": 48,
+        "skipped": 0
+      }
+    },
+    "hindsight": {
+      "search": 374.1578947368421,
+      "select": 414.3958333333333
+    }
+  }
+}

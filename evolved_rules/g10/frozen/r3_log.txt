@@ -1,0 +1,19 @@
+2026-12-02 19:35:30 input tables verified
+152 search maps, 88 time-only cells, 10000 sign flips
+best time-only cell: prio_gp3 at minute 19: +13.0 (bar +20: fail)
+null maximum: median +38.7, 95th percentile +80.3, p 0.950
+hindsight +374.2; null median +443.8, 95th +479.9, p 0.999
+R4: SKIP (best cell below the null median)
+2026-12-02 19:35:32 gate done
+152 search maps, 48 selection maps, 0 excluded table rows
+100 candidate behaviours re-scored on the selection maps; 1 time-only behaviours dropped (they act as an unconditional switch at one grid minute on the search maps)
+1: prio_gp3 from minute 15 if (((time > 1020 or road_stock < 30) or (time > 1020 or road_stock < 26)) and (most_stuck_near_shop < 3 or time > 1020))   search +29.8 (fires 90%, skipped 0)   select +80.9 (fires 96%, skipped 0)   [gp]
+2: prio_gp3 from minute 15 if ((time > 1020 or road_stock < 30) and ((road_stock < 26 and disconnected_components > 0) or (most_stuck_near_shop < 3 or shops > 13)))   search +31.8 (fires 84%, skipped 0)   select +77.8 (fires 88%, skipped 0)   [gp]
+3: prio_gp3 from minute 15 if (most_stuck_near_shop < 3 and (time > 1020 or road_stock < 30))   search +35.8 (fires 75%, skipped 0)   select +71.9 (fires 77%, skipped 0)   [gp]
+4: prio_gp3 from minute 15 if road_stock < 34   search +13.2 (fires 75%, skipped 0)   select +67.3 (fires 79%, skipped 0)   [exhaustive]
+5: prio_gp3 from minute 15 if (((time > 1020 or road_stock < 26) or bridge_stock > 1) and (most_stuck_near_shop < 3 or (most_stuck_near_shop < 3 or road_stock < 26)))   search +30.1 (fires 88%, skipped 0)   select +64.6 (fires 92%, skipped 0)   [gp]
+static: hold_gp3 from minute 0 if always   search -23.8 (fires 100%, skipped 0)   select +44.2 (fires 100%, skipped 0)
+time_only: prio_gp3 from minute 19 if always   search +13.0 (fires 88%, skipped 0)   select +42.4 (fires 94%, skipped 0)
+hindsight: search +374.2, select +414.4
+2026-12-02 19:35:37 search done
+fatal: Cannot fast-forward to multiple branches.
