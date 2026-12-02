@@ -59,5 +59,7 @@ same minute?
   --out ../s0-out/pilot-<TAG>/holdout --workers W
 ```
 
-Step 3's pool can run in parallel with step 2 on a second machine, or before step 2 finishes. The hold-out arms
-need step 2's `final.json`.
+All steps run on ONE machine (the rig). Twins restore that machine's own snapshots, and the observation-digest
+chain is platform-specific. Step 3's pool may run before step 2 finishes, on the same machine. The hold-out arms
+need step 2's `final.json`. The machine's Python needs `cma` 4.5 (`pip install cma==4.5.0`). Before step 3, run
+FINAL.md's seed-unused grep on that machine for 80000-80074; it must print nothing.
