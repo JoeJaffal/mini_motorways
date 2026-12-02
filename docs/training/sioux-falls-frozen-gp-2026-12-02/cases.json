@@ -1,0 +1,332 @@
+[
+  {
+    "name": "base",
+    "budget": 10,
+    "seed": 0,
+    "total_demand": 360600.0,
+    "base": 74802.25331850388,
+    "optima": [
+      [
+        2,
+        1,
+        3,
+        4,
+        0
+      ]
+    ],
+    "methods": {
+      "exhaustive": {
+        "plan": [
+          2,
+          1,
+          3,
+          4,
+          0
+        ],
+        "hours": 57568.49471432353,
+        "savings": 17233.758604180344,
+        "gap_pct": 0.0,
+        "exact": true,
+        "seconds": 0.6903344688471407,
+        "standalone_evals": 1753,
+        "additional_after_enumeration": 0
+      },
+      "diagnostic": {
+        "plan": [
+          0,
+          2,
+          4,
+          4,
+          0
+        ],
+        "hours": 60593.1869157528,
+        "savings": 14209.06640275108,
+        "gap_pct": 5.254075543296599,
+        "exact": false,
+        "seconds": 0.12048660102300346,
+        "standalone_evals": 1,
+        "additional_after_enumeration": 0
+      },
+      "congestion": {
+        "plan": [
+          3,
+          1,
+          2,
+          4,
+          0
+        ],
+        "hours": 57790.71465956143,
+        "savings": 17011.538658942445,
+        "gap_pct": 0.38600965048789515,
+        "exact": false,
+        "seconds": 0.04605731414631009,
+        "standalone_evals": 11,
+        "additional_after_enumeration": 0
+      }
+    }
+  },
+  {
+    "name": "budget6",
+    "budget": 6,
+    "seed": 0,
+    "total_demand": 360600.0,
+    "base": 74802.25331850388,
+    "optima": [
+      [
+        2,
+        0,
+        2,
+        2,
+        0
+      ]
+    ],
+    "methods": {
+      "exhaustive": {
+        "plan": [
+          2,
+          0,
+          2,
+          2,
+          0
+        ],
+        "hours": 61001.54528103715,
+        "savings": 13800.708037466728,
+        "gap_pct": 0.0,
+        "exact": true,
+        "seconds": 0.21241829195059836,
+        "standalone_evals": 432,
+        "additional_after_enumeration": 0
+      },
+      "diagnostic": {
+        "plan": [
+          0,
+          0,
+          4,
+          2,
+          0
+        ],
+        "hours": 63614.178415145194,
+        "savings": 11188.074903358684,
+        "gap_pct": 4.282896641505585,
+        "exact": false,
+        "seconds": 0.01500672590918839,
+        "standalone_evals": 1,
+        "additional_after_enumeration": 0
+      },
+      "congestion": {
+        "plan": [
+          3,
+          0,
+          1,
+          2,
+          0
+        ],
+        "hours": 61121.763404448655,
+        "savings": 13680.489914055222,
+        "gap_pct": 0.1970738984687248,
+        "exact": false,
+        "seconds": 0.03209697897545993,
+        "standalone_evals": 7,
+        "additional_after_enumeration": 0
+      }
+    }
+  },
+  {
+    "name": "budget8",
+    "budget": 8,
+    "seed": 0,
+    "total_demand": 360600.0,
+    "base": 74802.25331850388,
+    "optima": [
+      [
+        2,
+        1,
+        2,
+        3,
+        0
+      ]
+    ],
+    "methods": {
+      "exhaustive": {
+        "plan": [
+          2,
+          1,
+          2,
+          3,
+          0
+        ],
+        "hours": 59209.72118928887,
+        "savings": 15592.532129215004,
+        "gap_pct": 0.0,
+        "exact": true,
+        "seconds": 0.43207551701925695,
+        "standalone_evals": 1007,
+        "additional_after_enumeration": 0
+      },
+      "diagnostic": {
+        "plan": [
+          0,
+          0,
+          4,
+          4,
+          0
+        ],
+        "hours": 61880.59991143221,
+        "savings": 12921.653407071666,
+        "gap_pct": 4.5108787349373625,
+        "exact": false,
+        "seconds": 0.016061775153502822,
+        "standalone_evals": 1,
+        "additional_after_enumeration": 0
+      },
+      "congestion": {
+        "plan": [
+          3,
+          0,
+          2,
+          3,
+          0
+        ],
+        "hours": 59415.870431005955,
+        "savings": 15386.382887497923,
+        "gap_pct": 0.3481678980686853,
+        "exact": false,
+        "seconds": 0.042112542083486915,
+        "standalone_evals": 9,
+        "additional_after_enumeration": 0
+      }
+    }
+  },
+  {
+    "name": "demand41",
+    "budget": 10,
+    "seed": 41,
+    "total_demand": 365747.123581195,
+    "base": 78999.69858330277,
+    "optima": [
+      [
+        2,
+        1,
+        3,
+        4,
+        0
+      ]
+    ],
+    "methods": {
+      "exhaustive": {
+        "plan": [
+          2,
+          1,
+          3,
+          4,
+          0
+        ],
+        "hours": 60083.43078647258,
+        "savings": 18916.267796830194,
+        "gap_pct": 0.0,
+        "exact": true,
+        "seconds": 0.7276515648700297,
+        "standalone_evals": 1753,
+        "additional_after_enumeration": 0
+      },
+      "diagnostic": {
+        "plan": [
+          0,
+          2,
+          4,
+          4,
+          0
+        ],
+        "hours": 63535.51468676786,
+        "savings": 15464.183896534909,
+        "gap_pct": 5.7454839963507975,
+        "exact": false,
+        "seconds": 0.013045050902292132,
+        "standalone_evals": 1,
+        "additional_after_enumeration": 0
+      },
+      "congestion": {
+        "plan": [
+          3,
+          1,
+          2,
+          4,
+          0
+        ],
+        "hours": 60207.74705417922,
+        "savings": 18791.95152912355,
+        "gap_pct": 0.20690607390321247,
+        "exact": false,
+        "seconds": 0.05495178187265992,
+        "standalone_evals": 11,
+        "additional_after_enumeration": 0
+      }
+    }
+  },
+  {
+    "name": "demand73_budget8",
+    "budget": 8,
+    "seed": 73,
+    "total_demand": 357481.81189940777,
+    "base": 73003.78503033762,
+    "optima": [
+      [
+        2,
+        0,
+        3,
+        3,
+        0
+      ]
+    ],
+    "methods": {
+      "exhaustive": {
+        "plan": [
+          2,
+          0,
+          3,
+          3,
+          0
+        ],
+        "hours": 57817.95512753258,
+        "savings": 15185.829902805039,
+        "gap_pct": 0.0,
+        "exact": true,
+        "seconds": 0.44685841305181384,
+        "standalone_evals": 1007,
+        "additional_after_enumeration": 0
+      },
+      "diagnostic": {
+        "plan": [
+          0,
+          0,
+          4,
+          4,
+          0
+        ],
+        "hours": 60194.60504844587,
+        "savings": 12809.17998189175,
+        "gap_pct": 4.110574155849966,
+        "exact": false,
+        "seconds": 0.013618557015433908,
+        "standalone_evals": 1,
+        "additional_after_enumeration": 0
+      },
+      "congestion": {
+        "plan": [
+          3,
+          0,
+          2,
+          3,
+          0
+        ],
+        "hours": 58194.449841089736,
+        "savings": 14809.335189247882,
+        "gap_pct": 0.6511726551496011,
+        "exact": false,
+        "seconds": 0.03291305503807962,
+        "standalone_evals": 9,
+        "additional_after_enumeration": 0
+      }
+    }
+  }
+]
