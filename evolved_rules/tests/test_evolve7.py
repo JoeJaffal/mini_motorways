@@ -279,3 +279,46 @@ def test_slot_proposals_deterministic_bounded_and_no_templates():
 def test_slot_screen_rejects_without_records():
     from evolved_rules import slots
     assert slots.screen([(0, "mul(is_evo, worst_overcrowded)"), (2, "mul(stopped_on, near_shop)")], []) == []
+
+
+def test_continue_run_carries_the_run_on_exactly(tmp_path):
+    """gp82-fix: --continue-from copies checkpoint, generations and cache; the run goes on as if resumed."""
+    sp = _space()
+    cfg = _cfg()
+    x0 = linear.x_from_l(sp)
+    a, b = tmp_path / "a", tmp_path / "b"
+    sa = E.start(cfg, a, x0, sp)
+    ea = FakeEngine()
+    for _ in range(3):
+        sa = E.generation(cfg, sa, ea, a, sp)
+    sb = E.start(cfg, b, x0, sp)
+    eb = FakeEngine()
+    sb = E.generation(cfg, sb, eb, b, sp)
+    E.evo.write_checkpoint(b, sb)
+    (b / E.CACHE).write_text("cached\n")
+    before = (b / E.GENERATIONS).read_bytes()
+    cfg_c, sc, _ = E.continue_run(b, tmp_path / "c", {"workers": 5})
+    assert (b / E.GENERATIONS).read_bytes() == before  # the trunk is only read
+    assert (tmp_path / "c" / E.CACHE).read_text() == "cached\n" and cfg_c["workers"] == 5
+    conf = json.loads((tmp_path / "c" / E.CONFIG).read_text())
+    assert conf["continued_from"]["generation"] == 1 and conf["params"]["workers"] == 5
+    for _ in range(2):
+        sc = E.generation(cfg_c, sc, eb, tmp_path / "c", sp)
+    ra = [_strip(json.loads(x)) for x in (a / E.GENERATIONS).read_text().splitlines()]
+    rc = [_strip(json.loads(x)) for x in (tmp_path / "c" / E.GENERATIONS).read_text().splitlines()]
+    assert ra == rc
+    cfg_d, _, _ = E.load(tmp_path / "c", {})  # and the continuation resumes normally
+    assert cfg_d["workers"] == 5
+
+
+def test_continue_run_refuses_game_code_changes(tmp_path, monkeypatch):
+    sp = _space()
+    E.start(_cfg(), tmp_path / "t", linear.x_from_l(sp), sp)
+    with pytest.raises(ValueError, match="only"):
+        E.continue_run(tmp_path / "t", tmp_path / "u", {"popsize": 8})
+    real = E.ev._git
+    monkeypatch.setattr(E.ev, "_git", lambda *a: "evolved_rules/agent.py\n" if a[0] == "diff" else real(*a))
+    with pytest.raises(ValueError, match="master-only"):
+        E.continue_run(tmp_path / "t", tmp_path / "v", {})
+    monkeypatch.setattr(E.ev, "_git", lambda *a: "evolved_rules/gitsync.py\n" if a[0] == "diff" else real(*a))
+    E.continue_run(tmp_path / "t", tmp_path / "w", {})

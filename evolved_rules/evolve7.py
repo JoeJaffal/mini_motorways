@@ -204,6 +204,48 @@ def fork(trunk_dir: Path, run_dir: Path, workers: int, stop_at: str | None) -> t
     return cfg, state, space
 
 
+def continue_run(trunk_dir: Path, run_dir: Path, overrides: dict) -> tuple[dict, dict, linear.Space]:
+    """gp82-fix: the same run, carried on in a new folder under a later commit that differs from the trunk's only in
+    master-side files (gitsync.MASTER_ONLY: the game-sharing master and this module), so its games cannot differ.
+    Unlike fork() it changes nothing about the search: the checkpoint (CMA state, RNG states, ledger), the
+    generations and the game cache are copied as they are, and only RESUMABLE settings may be overridden."""
+    import shutil
+    from .gitsync import MASTER_ONLY
+    trunk_dir, run_dir = Path(trunk_dir), Path(run_dir)
+    if (run_dir / CHECKPOINT).exists() or (run_dir / CONFIG).exists():
+        raise evo.RunExistsError(f"run folder {run_dir} already holds a run (use --resume)")
+    tconf = json.loads((trunk_dir / CONFIG).read_text(encoding="utf-8"))
+    if tconf.get("format") != FORMAT or tconf["code_version"] != CODE_VERSION:
+        raise ValueError(f"{trunk_dir} is not an evolve7 run under CODE_VERSION {CODE_VERSION}")
+    head = _git_head()
+    changed = [f for f in (ev._git("diff", "--name-only", tconf["commit"], head) or "").splitlines() if f]
+    bad = [f for f in changed if not any(f == m or (m.endswith("/") and f.startswith(m)) for m in MASTER_ONLY)]
+    if bad or head is None:
+        raise ValueError(f"HEAD differs from the trunk's commit {tconf['commit'][:8]} outside the master-only files: "
+                         f"{bad}; fork into a new run instead")
+    bad = set(overrides) - set(RESUMABLE)
+    if bad:
+        raise ValueError(f"only {', '.join(RESUMABLE)} may change, not {sorted(bad)}")
+    with open(trunk_dir / CHECKPOINT, "rb") as f:
+        tstate = pickle.load(f)
+    if tstate.get("format") != FORMAT:
+        raise ValueError("checkpoint format mismatch")
+    run_dir.mkdir(parents=True, exist_ok=True)
+    cfg = {**tconf["params"], **overrides}
+    status = ev._git("status", "--porcelain")
+    config = {**tconf, "params": cfg, "commit": head, "dirty": bool(status.strip()) if status is not None else None,
+              "continued_from": {"run": str(trunk_dir), "generation": tstate["generation"],
+                                 "commit": tconf["commit"], "changed": changed}}
+    evo._write_json(run_dir / CONFIG, config)
+    for name in (GENERATIONS, CACHE, STOP_FILE):  # the trunk folder is only read
+        if (trunk_dir / name).exists():
+            shutil.copyfile(trunk_dir / name, run_dir / name)
+    evo._trim_jsonl(run_dir / GENERATIONS, tstate["generation"])
+    evo.write_checkpoint(run_dir, tstate)
+    _status(run_dir, "running", f"continued from {trunk_dir} at generation {tstate['generation']}", tstate)
+    return cfg, tstate, linear.Space.from_json(tconf["space"])
+
+
 def _status(run_dir: Path, status: str, reason: str, state: dict) -> None:
     evo._write_json(run_dir / STATUS, {"status": status, "reason": reason, "generations": state["generation"],
                                        "ledger": state["ledger"], "elapsed_s": state["elapsed_s"],
@@ -495,6 +537,8 @@ def main(argv=None) -> int:
     p.add_argument("--run", required=True)
     p.add_argument("--resume", action="store_true")
     p.add_argument("--fork-from", dest="fork_from", help="gp-7 arm: the trunk run folder to fork from")
+    p.add_argument("--continue-from", dest="continue_from",
+                   help="gp82-fix: carry this run folder on unchanged under a master-only code change")
     p.add_argument("--x0", help="X0.json (x and space)")
     p.add_argument("--stop-at", dest="stop_at")
     p.add_argument("--workers", type=int)
@@ -521,7 +565,13 @@ def main(argv=None) -> int:
     ev._check_run_name(a.run)
     run_dir = EVOLVE7_DIR / a.run
     try:
-        if a.fork_from and not a.resume:
+        if a.continue_from and not a.resume:
+            overrides = {k: v for k, v in (("workers", a.workers), ("stop_at", a.stop_at), ("listen", a.listen),
+                                           ("git_sync", a.git_sync)) if v is not None}
+            if "stop_at" in overrides:
+                parse_time(overrides["stop_at"])
+            cfg, state, space = continue_run(Path(a.continue_from), run_dir, overrides)
+        elif a.fork_from and not a.resume:
             if not a.workers:
                 p.error("--fork-from needs --workers")
             cfg, state, space = fork(Path(a.fork_from), run_dir, a.workers, a.stop_at)

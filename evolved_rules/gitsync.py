@@ -8,16 +8,28 @@ every result's simulator, city and seed as for local games (engine.check_simulat
 
 Master (in evolve7, via --git-sync CONFIG): GitEngine.play() plays its own share on local workers, then collects the
 others' results from GitHub. A machine that has pushed nothing for the round within `absent_s`, or that is still
-missing games `grace_s` after the master's own share is done, has its missing games played by the master ("stolen").
+missing games `grace_s` after the master's own share is done, has failed the round. gp82-fix: the failed machines'
+missing games go out once more as a rescue round (rounds/<id>-r1) dealt to the master and to every worker that has
+already delivered its whole share, by their shares; workers need no change for this, since they play any open round.
+Games still missing `grace_s` after the master's own part of a rescue are played by the master. Also gp82-fix:
+  - at start the master closes (writes .done for) every round still open on the jobs branch: a restarted master
+    never collects an earlier process's round, so workers must stop playing it; a round whose id is already taken
+    is published as <id>-2, -3, ... with the current shares (the old master could publish its next round in the same
+    second it was stopped, and the new one used to adopt that file while keeping its own, different, assignment);
+  - the shares are read again from the config file at every round, so they change without a restart;
+  - `worker_commit` (optional): the commit put in each round for the workers' check, when the master runs a later
+    commit that differs from it only in master-side files (MASTER_ONLY); the master refuses to start otherwise.
 
 Worker:
   PY -m evolved_rules.gitsync worker --config SYNC.json --name rig --workers 30
 
 Config JSON: {"url": "https://github.com/OWNER/REPO.git", "prefix": "gp82", "master": "m4",
-              "shares": {"m4": 0.25, "rig": 0.6, "lab": 0.15}, "poll_s": 30, "absent_s": 900, "grace_s": 900}
+              "shares": {"m4": 0.25, "rig": 0.6, "lab": 0.15}, "poll_s": 30, "absent_s": 900, "grace_s": 900,
+              "worker_commit": "<sha>" (optional)}
 
 Files on the jobs branch: rounds/<id>.json {"round", "cache_version", "commit", "cap_s", "texts": {hash: text},
-"jobs": [[i, hash, seed], ...], "assign": {name: [i, ...]}} and rounds/<id>.done once the master has every result.
+"jobs": [[i, hash, seed], ...], "assign": {name: [i, ...]}, "master_commit"} and rounds/<id>.done once the master has
+every result (or has closed it at a restart).
 On a result branch: results/<id>.jsonl, one {"i", "hash", "seed", "result"} per line.
 """
 from __future__ import annotations
@@ -33,6 +45,8 @@ import time
 from pathlib import Path
 
 REF_NS = "refs/gp82"
+# gp82-fix: files that only the master runs (never imported by a worker's games); see `worker_commit`
+MASTER_ONLY = ("evolved_rules/gitsync.py", "evolved_rules/evolve7.py", "evolved_rules/tests/", "evolved_rules/seeds/gp82/")
 
 
 # --- git plumbing ------------------------------------------------------------------------------------------------
@@ -120,6 +134,7 @@ class Git:
 
 def load_config(path: str | Path) -> dict:
     cfg = json.loads(Path(path).read_text(encoding="utf-8"))
+    cfg["path"] = str(Path(path).resolve())  # gp82-fix: the master re-reads its shares from here at every round
     cfg.setdefault("prefix", "gp82")
     cfg.setdefault("poll_s", 30)
     cfg.setdefault("absent_s", 900)
@@ -129,6 +144,21 @@ def load_config(path: str | Path) -> dict:
     if any(v < 0 for v in cfg["shares"].values()) or sum(cfg["shares"].values()) <= 0:
         raise ValueError("shares must be >= 0 and not all 0")
     return cfg
+
+
+def check_worker_commit(git: "Git", head: str, worker_commit: str | None) -> str:
+    """The commit the workers must run (gp82-fix): head, or worker_commit if head differs from it only in
+    MASTER_ONLY files; ValueError otherwise."""
+    if not worker_commit:
+        return head
+    full = git.run("rev-parse", "--verify", f"{worker_commit}^{{commit}}", check=False)
+    if not full:
+        raise ValueError(f"worker_commit {worker_commit} is not a commit in this repository")
+    changed = [f for f in git.run("diff", "--name-only", full, head).splitlines() if f]
+    bad = [f for f in changed if not any(f == m or (m.endswith("/") and f.startswith(m)) for m in MASTER_ONLY)]
+    if bad:
+        raise ValueError(f"commit {head[:8]} differs from worker_commit {full[:8]} outside the master-only files: {bad}")
+    return full
 
 
 def text_hash(text: str) -> str:
@@ -167,7 +197,109 @@ class GitEngine(_engine_base()):
         self.jobs_branch = f"{sync['prefix']}-jobs"
         self.own = f"{REF_NS}/own/{self.jobs_branch}"
         self.git.adopt(self.own, self.jobs_branch)
-        self.remote_games = self.stolen_games = 0
+        self.remote_games = self.stolen_games = self.rescued_games = 0
+        self.worker_commit = self._check_worker_commit()
+        self._close_open_rounds()
+
+    # --- gp82-fix helpers ---------------------------------------------------------------------------------------
+
+    def _check_worker_commit(self) -> str:
+        from .remote import _commit
+        head = _commit()
+        wc = check_worker_commit(self.git, head, self.sync.get("worker_commit"))
+        if wc != head:
+            self.log(f"gitsync: master at {head[:8]}, workers at {wc[:8]} (they differ only in master-only files)")
+        return wc
+
+    def _close_open_rounds(self) -> None:
+        names = self.git.ls(self.own, "rounds")
+        done = {n[:-5] for n in names if n.endswith(".done")}
+        stale = sorted(n[:-5] for n in names if n.endswith(".json") and n[:-5] not in done)
+        if stale:
+            self.git.commit(self.own, {f"rounds/{r}.done": b"closed at a master restart\n" for r in stale},
+                            f"close {len(stale)} rounds left open by an earlier master process")
+            self.git.push(self.own, self.jobs_branch)
+            self.log(f"gitsync: closed {len(stale)} round(s) left open by an earlier master: {', '.join(stale)}")
+
+    def _shares(self) -> dict[str, float]:
+        """The shares from the config file now (gp82-fix), or the last good ones if the file is unreadable."""
+        path = self.sync.get("path")
+        if path:
+            try:
+                fresh = load_config(path)
+                if fresh["master"] != self.sync["master"] or fresh["url"] != self.sync["url"] or \
+                        fresh["prefix"] != self.sync["prefix"]:
+                    raise ValueError("master, url and prefix cannot change in a running master")
+                if fresh["shares"] != self.sync["shares"]:
+                    self.log(f"gitsync: shares now {fresh['shares']} (were {self.sync['shares']})")
+                for k in ("shares", "poll_s", "absent_s", "grace_s"):
+                    self.sync[k] = fresh[k]
+            except (OSError, ValueError, KeyError) as e:
+                self.log(f"gitsync: config {path} unreadable ({e}); keeping shares {self.sync['shares']}")
+        return {m: s for m, s in self.sync["shares"].items() if s > 0}
+
+    def _publish(self, base: str, keys: list[tuple], shares: dict[str, float], what: str) -> tuple[str, dict]:
+        """Publish keys as a new round dealt by shares; returns (round id, assignment)."""
+        from .engine import cache_version
+        from .remote import _commit
+        rid, k = base, 1
+        taken = set(self.git.ls(self.own, "rounds"))
+        while f"{rid}.json" in taken:
+            k += 1
+            rid = f"{base}-{k}"
+        plan = assign(len(keys), shares)
+        doc = {"round": rid, "cache_version": cache_version(), "commit": self.worker_commit,
+               "master_commit": _commit(), "cap_s": keys[0][3], "texts": {text_hash(k_[1]): k_[1] for k_ in keys},
+               "jobs": [[i, text_hash(k_[1]), k_[2]] for i, k_ in enumerate(keys)], "assign": plan,
+               "created": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+        self.git.commit(self.own, {f"rounds/{rid}.json": json.dumps(doc, indent=0).encode()},
+                        f"round {rid}: {len(keys)} games{what}")
+        self.git.push(self.own, self.jobs_branch)
+        self.log(f"gitsync: round {rid} published{what}, {len(keys)} games: " +
+                 ", ".join(f"{m} {len(v)}" for m, v in plan.items()))
+        return rid, plan
+
+    def _play_local(self, keys: list[tuple], stolen: bool = False) -> None:
+        from .engine import _play_job, check_simulator
+
+        def store(i: int, result: dict) -> None:
+            if keys[i] in self._cache:
+                return
+            self.games_played += 1
+            check_simulator(result, f"seed {keys[i][2]}", keys[i][2])
+            self._store(keys[i], result)
+        todo = [k for k in keys if k not in self._cache]
+        if stolen:
+            self.stolen_games += len(todo)
+        if todo:
+            keys = todo
+            self._run([(f"seed {k[2]}", _play_job, (k[1], k[2], k[3]), self.timeout_s) for k in keys], store)
+
+    def _take(self, m: str, rounds: dict[str, list[tuple]]) -> set[str]:
+        """Store worker m's results for every round given; returns the rounds for which m has pushed a file."""
+        from .engine import check_simulator
+        branch = f"{self.sync['prefix']}-res-{m}"
+        heard: set[str] = set()
+        if not self.git.fetch(branch):
+            return heard
+        for rid, keys in rounds.items():
+            data = self.git.show(f"{REF_NS}/remote/{branch}", f"results/{rid}.jsonl")
+            if data is None:
+                continue
+            heard.add(rid)
+            for line in data.decode("utf-8", errors="replace").splitlines():
+                try:
+                    r = json.loads(line)
+                    key = keys[int(r["i"])]
+                    if r["hash"] != text_hash(key[1]) or int(r["seed"]) != key[2] or key in self._cache:
+                        continue
+                    check_simulator(r["result"], f"seed {key[2]} from {m}", key[2])
+                except (ValueError, KeyError, TypeError, IndexError):
+                    continue
+                self._store(key, r["result"])
+                self.games_played += 1
+                self.remote_games += 1
+        return heard
 
     def play(self, jobs) -> list[dict]:
         from .engine import cache_key, canonical_text
@@ -186,87 +318,56 @@ class GitEngine(_engine_base()):
         return super().play(jobs)
 
     def _play_round(self, todo: list[tuple]) -> None:
-        from .engine import _play_job, cache_version, check_simulator
-        from .remote import _commit
-        texts = {text_hash(k[1]): k[1] for k in todo}
-        jobs = [[i, text_hash(k[1]), k[2]] for i, k in enumerate(todo)]
-        rid = hashlib.sha256(json.dumps([[j[1], j[2], todo[0][3]] for j in jobs]).encode()).hexdigest()[:16]
-        shares = {m: s for m, s in self.sync["shares"].items() if s > 0}
-        plan = assign(len(todo), shares)
-        doc = {"round": rid, "cache_version": cache_version(), "commit": _commit(), "cap_s": todo[0][3],
-               "texts": texts, "jobs": jobs, "assign": plan, "created": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
-        path = f"rounds/{rid}.json"
+        master = self.sync["master"]
+        base = hashlib.sha256(json.dumps([[text_hash(k[1]), k[2], todo[0][3]] for k in todo]).encode()).hexdigest()[:16]
+        rid, plan = self._publish(base, todo, self._shares(), "")
+        rounds = {rid: todo}  # every round of this batch: id -> its keys (results are taken from all of them)
         published = self._wall()
-        if self.git.show(self.own, path) is None:
-            self.git.commit(self.own, {path: json.dumps(doc, indent=0).encode()}, f"round {rid}: {len(todo)} games")
-        self.git.push(self.own, self.jobs_branch)
-        self.log(f"gitsync: round {rid} published, {len(todo)} games: " +
-                 ", ".join(f"{m} {len(v)}" for m, v in plan.items()))
-
-        def take(m: str) -> tuple[bool, int]:
-            """Store the results of worker m pushed so far: (has it started this round, the number new)."""
-            branch = f"{self.sync['prefix']}-res-{m}"
-            if not self.git.fetch(branch):
-                return False, 0
-            data = self.git.show(f"{REF_NS}/remote/{branch}", f"results/{rid}.jsonl")
-            new = 0
-            for line in (data or b"").decode("utf-8", errors="replace").splitlines():
-                try:
-                    r = json.loads(line)
-                    i = int(r["i"])
-                    key = todo[i]
-                    if r["hash"] != text_hash(key[1]) or int(r["seed"]) != key[2] or key in self._cache:
-                        continue
-                    check_simulator(r["result"], f"seed {key[2]} from {m}", key[2])
-                except (ValueError, KeyError, TypeError, IndexError):
+        self._play_local([todo[i] for i in plan.get(master, [])])
+        # units still owed: (machine, round id, keys, published time, the master's own part done, rescue level)
+        units = [(m, rid, [todo[i] for i in v], published, self._wall(), 0) for m, v in plan.items() if m != master]
+        heard: set[tuple[str, str]] = set()
+        while units:
+            for m in sorted(set(plan) - {master}):  # a failed machine's late results still count
+                heard |= {(m, r) for r in self._take(m, rounds)}
+            now, failed, alive = self._wall(), [], []
+            for u in units:
+                m, r, keys, pub, local_done, level = u
+                if all(k in self._cache for k in keys):
                     continue
-                self._store(key, r["result"])
-                self.games_played += 1
-                self.remote_games += 1
-                new += 1
-            return data is not None, new
-
-        # 1. my own share, on local workers (results land in the cache through the normal path)
-        mine = [todo[i] for i in plan.get(self.sync["master"], [])]
-        if mine:
-            def store(i: int, result: dict) -> None:
-                self.games_played += 1
-                check_simulator(result, f"seed {mine[i][2]}", mine[i][2])
-                self._store(mine[i], result)
-            self._run([(f"seed {k[2]}", _play_job, (k[1], k[2], k[3]), self.timeout_s) for k in mine], store)
-        local_done = self._wall()
-        # 2. the workers' shares, stolen per worker when it is absent or late
-        waiting = {m for m in plan if m != self.sync["master"]}
-        heard: set[str] = set()
-        while waiting:
-            for m in sorted(waiting):
-                started, _ = take(m)
-                if started:
-                    heard.add(m)
-                missing = [todo[i] for i in plan[m] if todo[i] not in self._cache]
-                if not missing:
-                    waiting.discard(m)
-                    continue
-                now = self._wall()
-                absent = m not in heard and now - published > self.sync["absent_s"]
+                absent = (m, r) not in heard and now - pub > self.sync["absent_s"]
                 late = now - local_done > self.sync["grace_s"]
                 if absent or late:
-                    self.log(f"gitsync: round {rid}: {m} {'absent' if absent else 'late'}, playing its "
-                             f"{len(missing)} missing games here")
-                    self.stolen_games += len(missing)
-
-                    def store2(i: int, result: dict, ms=missing) -> None:
-                        if ms[i] in self._cache:
-                            return
-                        self.games_played += 1
-                        check_simulator(result, f"seed {ms[i][2]}", ms[i][2])
-                        self._store(ms[i], result)
-                    self._run([(f"seed {k[2]}", _play_job, (k[1], k[2], k[3]), self.timeout_s) for k in missing],
-                              store2)
-                    waiting.discard(m)
-            if waiting:
+                    self.log(f"gitsync: round {r}: {m} {'absent' if absent else 'late'}, "
+                             f"{sum(k not in self._cache for k in keys)} games missing")
+                    failed.append(u)
+                else:
+                    alive.append(u)
+            units = alive
+            if failed:
+                first = list(dict.fromkeys(k for u in failed if u[5] == 0 for k in u[2] if k not in self._cache))
+                again = [k for k in dict.fromkeys(k for u in failed if u[5] > 0 for k in u[2])
+                         if k not in self._cache and k not in first]
+                owing = {u[0] for u in units} | {u[0] for u in failed}
+                helpers = {m: s for m, s in self._shares().items()
+                           if m == master or (m in plan and m not in owing and (m, rid) in heard)}
+                mine = []
+                if first and len(helpers) > 1:  # one rescue round per failure of the first assignment
+                    rrid, rplan = self._publish(f"{rid}-r1", first, helpers, " (rescue)")
+                    rounds[rrid] = first
+                    self.rescued_games += len(first)
+                    rpub = self._wall()
+                    self._play_local([first[i] for i in rplan.get(master, [])])
+                    units += [(m, rrid, [first[i] for i in v], rpub, self._wall(), 1)
+                              for m, v in rplan.items() if m != master]
+                else:
+                    mine = first
+                self._play_local(mine + again, stolen=True)  # a failed rescue is played here
+                continue
+            if units:
                 time.sleep(self.sync["poll_s"])
-        self.git.commit(self.own, {f"rounds/{rid}.done": b"done\n"}, f"round {rid} done")
+        self.git.commit(self.own, {f"rounds/{r}.done": b"done\n" for r in rounds},
+                        f"round {rid} done" + (f" (+{len(rounds) - 1} rescue)" if len(rounds) > 1 else ""))
         self.git.push(self.own, self.jobs_branch)
         self.log(f"gitsync: round {rid} done in {self._wall() - published:.0f} s")
 
