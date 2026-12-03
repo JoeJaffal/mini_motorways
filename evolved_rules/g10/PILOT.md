@@ -142,3 +142,16 @@ The user decided, in place of the 3-generation stop above:
 - **Hold-out.** On the rig, 80000-80074: the primary result. On the laptop, 80075-80149: the replication, which
   plays this final.json (the laptop checked it against the rig's last log line before playing). The reading rule
   is unchanged.
+
+## The rig's hold-out is dropped; the laptop's set is the only hold-out (2026-12-03 19:02)
+
+The user dropped the rig's hold-out (80000-80074) completely. Its pool reached 62 of 300 games (checkpoint
+b4603e8), and no hold-out arm result was produced or seen. This was decided before the laptop's result was read
+(the laptop's trained arm was at 257 of 275).
+
+- **The laptop's set (80075-80149) is read under the primary rule:** trained vs C\*, paired one-sided t,
+  alpha 0.05; then trained vs gp3 and gp3 vs C\*.
+- **No replication exists now.** Whatever its outcome, the pilot is reported as one exploratory hold-out. A pass
+  would be "exploratory evidence, not replicated".
+- **Integrity.** Twin rows that errored, after the script's retry, are excluded and reported. Two HostError rows
+  (step timeouts while the laptop was overloaded) appeared at 137-138 of 275 in the trained arm.
