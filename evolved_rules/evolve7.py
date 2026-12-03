@@ -68,7 +68,7 @@ CUT_FRACTION = 0.6
 RULE_STD_FACTOR = 0.25
 CONFIG, CHECKPOINT, GENERATIONS, STATUS = "config.json", "checkpoint.pkl", "generations.jsonl", "status.json"
 CACHE, STOP_FILE = "cache.jsonl", "stop_at.txt"
-RESUMABLE = ("workers", "stop_at", "listen")  # gp-9: listen (remote game slots) may change on resume
+RESUMABLE = ("workers", "stop_at", "listen", "git_sync")  # gp-9: listen (remote game slots) may change on resume
 
 
 def _git_head() -> str | None:
@@ -214,6 +214,23 @@ def _mean(games: list[dict]) -> tuple[float, float]:
     return evo._means(games)
 
 
+INFEASIBLE_PENALTY = 10.0  # gp8.2: an infeasible candidate's value is its objective minus this (objective is ~0-2)
+
+
+def _objective(cfg: dict):
+    """gp8.2: the run's Objective, or None for a trips run."""
+    if not cfg.get("objective"):
+        return None
+    from .objective82 import Objective
+    return Objective.from_json(cfg["objective"])
+
+
+def _obj_value(obj, games: list[dict], bases: list[dict]) -> tuple[float, float]:
+    """(objective, minus the penalty if infeasible; mean trips ratio): a rank key like _mean's (trips, seconds)."""
+    c = obj.candidate(games, bases)
+    return (c["objective"] - (0.0 if c["feasible"] else INFEASIBLE_PENALTY), c["r_trips"])
+
+
 def rank_values(order_keys: list[tuple]) -> list[float]:
     """Values for tell (minimised): per sample, the number of samples with a strictly better key (larger is better)."""
     return [float(sum(1 for o in order_keys if o > k)) for k in order_keys]
@@ -265,12 +282,20 @@ def generation(cfg: dict, state: dict, engine, run_dir: Path, space: linear.Spac
     logged = gen == 0 and cfg.get("log_gen0") and not state["sigma0_halved"]
     play = (lambda jobs: engine.play_logged(jobs, run_dir / "decisions_gen0")) if logged else engine.play
     a_seeds, b_seeds = seeds[:CUT_MAPS], seeds[CUT_MAPS:]
+    obj = _objective(cfg)
+    base_text = cfg.get("objective_baseline_text") if obj else None
     jobs_a = [(t, s) for t in distinct for s in a_seeds] + [(mean_text, s) for s in seeds]
+    if obj:  # gp8.2: the baseline's game on every map of the generation (cached once per map)
+        jobs_a += [(base_text, s) for s in seeds]
     res_a = play(jobs_a)
+    base = dict(zip(seeds, res_a[-len(seeds):])) if obj else {}
+    if obj:
+        res_a = res_a[:-len(seeds)]
+    value = (lambda games, ss: _mean(games)) if obj is None else (lambda games, ss: _obj_value(obj, games, [base[x] for x in ss]))
     if cfg.get("arm") == "gp7":  # the trend monitor's decision records feed the slot screen
         engine.play_logged([(mean_text, s) for s in seeds], run_dir / "decisions_tm" / f"gen{gen}")
     k = len(distinct) * len(a_seeds)
-    four = {t: _mean(res_a[i * len(a_seeds):(i + 1) * len(a_seeds)]) for i, t in enumerate(distinct)}
+    four = {t: value(res_a[i * len(a_seeds):(i + 1) * len(a_seeds)], a_seeds) for i, t in enumerate(distinct)}
     trend_games = res_a[k:]
     med = statistics.median(v[0] for v in four.values())
     cut = {t for t in distinct if four[t][0] < CUT_FRACTION * med}
@@ -282,7 +307,7 @@ def generation(cfg: dict, state: dict, engine, run_dir: Path, space: linear.Spac
     nb = len(b_seeds)
     for i, t in enumerate(keep):
         ga = res_a[distinct.index(t) * len(a_seeds):(distinct.index(t) + 1) * len(a_seeds)]
-        full[t] = _mean(ga + res_b[i * nb:(i + 1) * nb])
+        full[t] = value(ga + res_b[i * nb:(i + 1) * nb], a_seeds + b_seeds)
     keys = [(1, *full[t]) if t in full else (0, *four[t]) for t in texts]
     es.tell(xs, rank_values(keys))
     charged = len(set(jobs_a)) + len(keep) * nb
@@ -312,6 +337,19 @@ def generation(cfg: dict, state: dict, engine, run_dir: Path, space: linear.Spac
                        if gen == 0 and not state["sigma0_halved"] else None),
         "final_mean_hash": evo.text_hash(linear.text_from_x(final_x, space)),
     }
+    if obj:  # gp8.2: the objective's view (population numbers above are the objective value, infeasible - 10)
+        cands = {t: obj.candidate(res_a[distinct.index(t) * len(a_seeds):(distinct.index(t) + 1) * len(a_seeds)]
+                                  + (res_b[keep.index(t) * nb:(keep.index(t) + 1) * nb] if t in full else []),
+                                  [base[x] for x in (a_seeds + b_seeds if t in full else a_seeds)]) for t in distinct}
+        done = [cands[t] for t in keep]
+        rec["objective"] = {
+            "population_average": statistics.fmean(c["objective"] for c in done) if done else None,
+            "population_best": max((c["objective"] for c in done), default=None),
+            "feasible": sum(c["feasible"] for c in done), "completed": len(done),
+            "trend_monitor": obj.candidate(trend_games, [base[x] for x in seeds]),
+            "baseline_trips_mean": statistics.fmean(base[x]["trips"] for x in seeds),
+            "best_ratios": max(done, key=lambda c: (c["feasible"], c["objective"])) if done else None,
+        }
     evo._append_jsonl(run_dir / GENERATIONS, rec)
     common = {"np_rng": np.random.get_state(), "rng": random.getstate(), "ledger": state["ledger"] + charged,
               "elapsed_s": state["elapsed_s"] + wall, "games_played": state["games_played"] + played,
@@ -412,8 +450,15 @@ def run(cfg: dict, state: dict, run_dir: Path, space: linear.Space, engine=None,
     now = now or (lambda: dt.datetime.now().astimezone())
     own = engine is None
     if own:
-        engine = Engine(workers=cfg["workers"], cap_s=cfg.get("cap_s", ev.DEFAULT_CAP_S), cache_path=run_dir / CACHE,
-                        randomness=cfg.get("randomness", "stream"), listen=cfg.get("listen"))
+        if cfg.get("git_sync"):  # gp8.2: share games with other machines through GitHub (evolved_rules.gitsync)
+            from .gitsync import GitEngine, load_config
+            engine = GitEngine(workers=cfg["workers"], cap_s=cfg.get("cap_s", ev.DEFAULT_CAP_S),
+                               cache_path=run_dir / CACHE, randomness=cfg.get("randomness", "stream"),
+                               sync=load_config(cfg["git_sync"]), repo=Path(__file__).resolve().parent.parent,
+                               log=log)
+        else:
+            engine = Engine(workers=cfg["workers"], cap_s=cfg.get("cap_s", ev.DEFAULT_CAP_S), cache_path=run_dir / CACHE,
+                            randomness=cfg.get("randomness", "stream"), listen=cfg.get("listen"))
     try:
         while True:
             if cfg.get("max_gens") and state["generation"] >= cfg["max_gens"]:
@@ -461,6 +506,8 @@ def main(argv=None) -> int:
     p.add_argument("--motorway-offer-std", dest="motorway_offer_std", action="store_true",
                    help="gp-9 stage 2: the motorway offer weight (upgrade.type_2) starts at the full std too")
     p.add_argument("--randomness", default="stream", choices=("stream", "keyed"), help="gp-8: simulator randomness")
+    p.add_argument("--objective", help="gp8.2: objective JSON (evolved_rules.objective82); default trips")
+    p.add_argument("--git-sync", dest="git_sync", help="gp8.2: gitsync config JSON (share games via GitHub)")
     p.add_argument("--cap", type=float, default=ev.DEFAULT_CAP_S, help="episode cap in simulated seconds (smoke only)")
     a = p.parse_args(argv)
     ev._check_run_name(a.run)
@@ -471,8 +518,8 @@ def main(argv=None) -> int:
                 p.error("--fork-from needs --workers")
             cfg, state, space = fork(Path(a.fork_from), run_dir, a.workers, a.stop_at)
         elif a.resume:
-            overrides = {k: v for k, v in (("workers", a.workers), ("stop_at", a.stop_at), ("listen", a.listen))
-                         if v is not None}
+            overrides = {k: v for k, v in (("workers", a.workers), ("stop_at", a.stop_at), ("listen", a.listen),
+                                           ("git_sync", a.git_sync)) if v is not None}
             if "stop_at" in overrides:
                 parse_time(overrides["stop_at"])
             cfg, state, space = load(run_dir, overrides)
@@ -487,7 +534,13 @@ def main(argv=None) -> int:
                    "cap_s": float(a.cap), "x0_file": str(a.x0), "max_gens": a.max_gens,
                    "cities": [check_scenario(c) for c in a.cities.split(",")], "randomness": a.randomness,
                    "tool_offer_std": a.tool_offer_std, "motorway_offer_std": a.motorway_offer_std,
-                   "listen": a.listen}
+                   "listen": a.listen, "git_sync": a.git_sync}
+            if a.objective:  # gp8.2: the objective and the baseline's canonical text are frozen into the config
+                from .objective82 import Objective
+                from .engine import canonical_text
+                obj = Objective.load(a.objective)
+                cfg["objective"] = obj.to_json()
+                cfg["objective_baseline_text"] = canonical_text(obj.baseline_text())
             if a.maps % len(cfg["cities"]):
                 p.error("--maps must be a multiple of the number of cities")
             state = start(cfg, run_dir, x0doc["x"], space)

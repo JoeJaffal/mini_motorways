@@ -431,6 +431,15 @@ class GameResult:
     bridges_built: int = 0  # bridge tiles on the map at the end (information only)
     race_stops: int = 0  # routes the parcel-race check stopped (they would have sent a rejected draw before gp-9)
     motorways_built: int = 0  # gp-9 stage 2: motorway candidates executed
+    # gp8.2 end-of-game network metrics (information only; the objective lives in evolved_rules.objective82)
+    houses_end: int = 0  # houses on the map at the end
+    houses_connected_end: int = 0  # of those, houses whose road component reaches a shop of their colour
+    shops_end: int = 0  # shops on the map at the end
+    road_tiles_end: int = 0  # road cells (infrastructure 1) at the end
+    bridge_tiles_end: int = 0  # bridge cells (infrastructure 2) at the end
+    roundabout_tiles_end: int = 0  # roundabout cells (infrastructure 3) at the end
+    lights_end: int = 0  # traffic-light cells (infrastructure 4) at the end
+    roads_drawn: int = 0  # draw commands sent (= action_counts["draw"])
 
     def summary(self) -> dict:
         """Every field except the recording (JSON-ready)."""
@@ -501,4 +510,20 @@ def play_game(host: Host, seed: int, policy: Policy, cap_s: float = 3600.0, reco
         bridges_built=int((state.infra == 2).sum()),
         race_stops=session.memory.race_stops,
         motorways_built=session.memory.motorways_sent,
+        **network_metrics(state, session.action_counts),
     )
+
+
+def network_metrics(state, action_counts: dict) -> dict:
+    """gp8.2: the end-of-game network fields of GameResult, from the final state and the action counts."""
+    houses = state.houses()
+    return {
+        "houses_end": len(houses),
+        "houses_connected_end": sum(1 for h in houses if state.house_connected(h)),
+        "shops_end": len(state.shops()),
+        "road_tiles_end": int((state.infra == 1).sum()),
+        "bridge_tiles_end": int((state.infra == 2).sum()),
+        "roundabout_tiles_end": int((state.infra == 3).sum()),
+        "lights_end": int((state.infra == 4).sum()),
+        "roads_drawn": int(action_counts.get("draw", 0)),
+    }
