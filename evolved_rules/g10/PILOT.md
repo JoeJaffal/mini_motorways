@@ -107,3 +107,21 @@ Disclosure: the change was made after generation 1's training-map line was seen 
 +1.2, the same on the rig and the M4). The reason is time only. The hold-out arms, the trained z (CMA's final mean)
 and the reading rule are unchanged. The M4 resumes its training with `--gens 3` (es.pkl and the twin cache
 resume).
+
+## Stop by deadline on the rig; the M4 stopped (2026-12-03 12:27)
+
+The user decided, in place of the 3-generation stop above:
+
+- **Training run.** The rig's run is the only training run. It started 12-02 night from the same tag and seed, and
+  its generation 1 is identical to the M4's (e148ff4). The M4's run is stopped at the user's request, after its
+  generation 2; it is not a fallback.
+- **Stop rule.** No new generation starts after **Thu 18:00 Beirut**. The generation running at 18:00 finishes,
+  then final.json is written with CMA's mean after that generation. Expected about 8-9 generations at the rig's
+  ~1.2 h per generation. The rig restarts `pilot train` with `--gens 30 --hours H`, where H = hours from that
+  launch to 18:00 Beirut (the loop checks the time only before starting a generation).
+- **Hold-out.** On the rig: its own C\* pool on 80000-80074, then the trained arm (final CMA mean) and gp3. This is
+  the primary result, read under the rule above. The laptop's second hold-out (80075-80149) plays its trained arm
+  from the rig's final.json and stays the replication.
+- **Disclosure.** This is the second change to the stop rule, and both came after training-map lines were seen
+  (generations 1-2: best +13.1/+14.3, population average +1.2/+3.2). The reason is to use the rig's speed up to a
+  fixed deadline. The hold-out maps are untouched by training.
