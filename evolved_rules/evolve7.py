@@ -268,9 +268,15 @@ def _objective(cfg: dict):
 
 
 def _obj_value(obj, games: list[dict], bases: list[dict]) -> tuple[float, float]:
-    """(objective, minus the penalty if infeasible; mean trips ratio): a rank key like _mean's (trips, seconds)."""
+    """A rank key like _mean's (trips, seconds). Feasible: (objective, mean trips ratio). Infeasible (gp83-fix,
+    feasibility first): (r_trips - INFEASIBLE_PENALTY, objective), so every infeasible candidate ranks behind every
+    feasible one and, among themselves, the one nearest the trips floor ranks first. Ranking them by objective, as
+    before, rewarded going deeper below the floor (fewer trips buy lower cost and fewer roads), which pulled the
+    mean under the floor."""
     c = obj.candidate(games, bases)
-    return (c["objective"] - (0.0 if c["feasible"] else INFEASIBLE_PENALTY), c["r_trips"])
+    if c["feasible"]:
+        return (c["objective"], c["r_trips"])
+    return (c["r_trips"] - INFEASIBLE_PENALTY, c["objective"])
 
 
 def rank_values(order_keys: list[tuple]) -> list[float]:
@@ -391,6 +397,9 @@ def generation(cfg: dict, state: dict, engine, run_dir: Path, space: linear.Spac
             "trend_monitor": obj.candidate(trend_games, [base[x] for x in seeds]),
             "baseline_trips_mean": statistics.fmean(base[x]["trips"] for x in seeds),
             "best_ratios": max(done, key=lambda c: (c["feasible"], c["objective"])) if done else None,
+            "feasible_average": statistics.fmean(c["objective"] for c in done if c["feasible"])
+            if any(c["feasible"] for c in done) else None,
+            "feasible_best": max((c["objective"] for c in done if c["feasible"]), default=None),
         }
     evo._append_jsonl(run_dir / GENERATIONS, rec)
     common = {"np_rng": np.random.get_state(), "rng": random.getstate(), "ledger": state["ledger"] + charged,
@@ -483,7 +492,9 @@ def format_record(rec: dict) -> str:
         o, t = rec["objective"], rec["objective"]["trend_monitor"]
         f = lambda v: f"{v:.4f}" if v is not None else "n/a"
         return (f"gen {rec['gen']:3d} | objective population average {f(o['population_average'])} best "
-                f"{f(o['population_best'])} (feasible {o['feasible']}/{o['completed']}) | mean policy {t['objective']:.4f} "
+                f"{f(o['population_best'])} (feasible {o['feasible']}/{o['completed']}"
+                + (f"; feasible average {f(o['feasible_average'])} best {f(o['feasible_best'])}" if "feasible_best" in o else "")
+                + f") | mean policy {t['objective']:.4f}{'' if t.get('feasible', True) else ' INFEASIBLE'} "
                 f"(ad {t['r_ad']:.3f} cost {t['r_cost']:.3f} roads {t['r_roads']:.3f} trips {t['r_trips']:.3f}) | "
                 f"cut {rec['cut']}/{rec['distinct']} | sigma {rec['sigma']:.3f} | ledger {rec['ledger']} | "
                 f"{rec['wall_s']:.0f} s")

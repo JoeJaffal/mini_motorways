@@ -46,6 +46,10 @@ def test_floor_and_penalty():
     v_cheap = evolve7._obj_value(OBJ, [cheap], [base])
     v_base = evolve7._obj_value(OBJ, [base], [base])
     assert v_cheap[0] < v_base[0]  # infeasible ranks below the baseline despite its cost/roads ratios
+    # gp83-fix: among infeasible candidates the one nearest the floor ranks first, not the cheapest
+    deeper = game(trips=700, road=30, bridge=0, roads=40, connected=30)  # cheaper still, but further below
+    assert OBJ.score(deeper, base) > OBJ.score(cheap, base)
+    assert evolve7._obj_value(OBJ, [cheap], [base]) > evolve7._obj_value(OBJ, [deeper], [base])
 
 
 def test_ratio_edges():
