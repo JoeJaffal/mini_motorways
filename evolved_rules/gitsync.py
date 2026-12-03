@@ -8,10 +8,12 @@ every result's simulator, city and seed as for local games (engine.check_simulat
 
 Master (in evolve7, via --git-sync CONFIG): GitEngine.play() plays its own share on local workers, then collects the
 others' results from GitHub. A machine that has pushed nothing for the round within `absent_s`, or that is still
-missing games `grace_s` after the master's own share is done, has failed the round. gp82-fix: the failed machines'
+missing games `grace_s` after the master's own share is done and has delivered nothing for `grace_s`, has failed
+the round. gp82-fix: the failed machines'
 missing games go out once more as a rescue round (rounds/<id>-r1) dealt to the master and to every worker that has
 started the round and not failed it, by their shares; workers need no change for this, since they play any open round.
-Games still missing `grace_s` after the master's own part of a rescue are played by the master. Also gp82-fix:
+A worker's rescue part is queued behind its own share, so it is never "absent"; it is late `grace_s` after
+both the master's own part of the rescue and the worker's own share are done, and then the master plays it. Also gp82-fix:
   - at start the master closes (writes .done for) every round still open on the jobs branch: a restarted master
     never collects an earlier process's round, so workers must stop playing it; a round whose id is already taken
     is published as <id>-2, -3, ... with the current shares (the old master could publish its next round in the same
@@ -37,6 +39,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -280,8 +283,9 @@ class GitEngine(_engine_base()):
             keys = todo
             self._run([(f"seed {k[2]}", _play_job, (k[1], k[2], k[3]), self.timeout_s) for k in keys], store)
 
-    def _take(self, m: str, rounds: dict[str, list[tuple]]) -> set[str]:
-        """Store worker m's results for every round given; returns the rounds for which m has pushed a file."""
+    def _take(self, m: str, rounds: dict[str, list[tuple]], progress: dict | None = None) -> set[str]:
+        """Store worker m's results for every round given; returns the rounds for which m has pushed a file.
+        progress[(m, round)] is set to the time of any round that brought new results."""
         from .engine import check_simulator
         branch = f"{self.sync['prefix']}-res-{m}"
         heard: set[str] = set()
@@ -308,6 +312,8 @@ class GitEngine(_engine_base()):
                 self._store(key, r["result"])
                 self.games_played += 1
                 self.remote_games += 1
+                if progress is not None:
+                    progress[(m, rid)] = self._wall()
         return heard
 
     def play(self, jobs) -> list[dict]:
@@ -336,16 +342,30 @@ class GitEngine(_engine_base()):
         # units still owed: (machine, round id, keys, published time, the master's own part done, rescue level)
         units = [(m, rid, [todo[i] for i in v], published, self._wall(), 0) for m, v in plan.items() if m != master]
         heard: set[tuple[str, str]] = set()
+        free_at: dict[str, float] = {}  # when each worker was first seen with its whole first share delivered
+        progress: dict[tuple[str, str], float] = {}  # (worker, round) -> when it last delivered (or started)
         while units:
             for m in sorted(set(plan) - {master}):  # a failed machine's late results still count
-                heard |= {(m, r) for r in self._take(m, rounds)}
+                for r in self._take(m, rounds, progress):
+                    if (m, r) not in heard:
+                        heard.add((m, r))
+                        progress.setdefault((m, r), self._wall())
             now, failed, alive = self._wall(), [], []
+            for m, v in plan.items():
+                if m not in free_at and all(todo[i] in self._cache for i in v):
+                    free_at[m] = now
             for u in units:
                 m, r, keys, pub, local_done, level = u
                 if all(k in self._cache for k in keys):
                     continue
-                absent = (m, r) not in heard and now - pub > self.sync["absent_s"]
-                late = now - local_done > self.sync["grace_s"]
+                grace = self.sync["grace_s"]
+                if level == 0:  # late: grace_s past the master's own share AND grace_s without a delivery
+                    absent = (m, r) not in heard and now - pub > self.sync["absent_s"]
+                    late = now - local_done > grace and now - progress.get((m, r), pub) > grace
+                else:  # a rescue part is queued behind the worker's own share: its clock starts when that is done
+                    absent = False
+                    start = max(local_done, free_at.get(m, math.inf), progress.get((m, r), 0.0))
+                    late = now - start > grace
                 if absent or late:
                     self.log(f"gitsync: round {r}: {m} {'absent' if absent else 'late'}, "
                              f"{sum(k not in self._cache for k in keys)} games missing")

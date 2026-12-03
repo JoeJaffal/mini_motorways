@@ -297,3 +297,46 @@ def test_rescue_goes_to_a_worker_still_playing_its_share(tmp_path, hub):
     eng._play_round(ks)
     assert all(k in eng._cache for k in ks)
     assert eng.rescued_games == 2 and eng.stolen_games == 0
+
+
+def test_a_busy_helper_is_not_absent_from_its_rescue(tmp_path, hub):
+    """The rescue part waits behind the worker's own share; only lateness after that share counts."""
+    clock = Clock()
+    eng, _, played = make_master(tmp_path, hub, {"m4": 1, "rig": 2, "lab": 1}, clock, absent_s=300, grace_s=2000)
+    rig = FakeWorker(tmp_path, hub, "rig")
+    first = {}
+
+    def start():
+        rid = next(iter(rig.rounds()))
+        first["rid"] = rid
+        rig.git.commit(rig.own, {f"results/{rid}.jsonl": b""}, "started")
+        rig.git.push(rig.own, "gp82-res-rig")
+    clock.at(0, start)
+    for t in range(1500, 6000, 300):  # its own share takes until 1500 s, well past absent_s from the rescue
+        clock.at(t, rig.play_all)
+    ks = keys(8)
+    eng._play_round(ks)
+    assert all(k in eng._cache for k in ks)
+    assert eng.rescued_games == 2 and eng.stolen_games == 0
+
+
+def test_a_slow_but_delivering_worker_is_not_late(tmp_path, hub):
+    clock = Clock()
+    eng, _, played = make_master(tmp_path, hub, {"m4": 1, "rig": 3}, clock, grace_s=600)
+    rig = FakeWorker(tmp_path, hub, "rig")
+    state = {"n": 0}
+
+    def part():  # the rig delivers its 6 games 2 at a time, every 500 s (each gap < grace_s)
+        for rid, doc in rig.rounds().items():
+            mine = [j for j in doc["jobs"] if j[0] in doc["assign"].get("rig", [])]
+            state["n"] = min(len(mine), state["n"] + 2)
+            lines = b"".join(json.dumps({"i": i, "hash": h, "seed": s, "result": {"trips": s}}).encode() + b"\n"
+                             for i, h, s in mine[:state["n"]])
+            rig.git.commit(rig.own, {f"results/{rid}.jsonl": lines}, "part")
+            rig.git.push(rig.own, "gp82-res-rig")
+    for t in (0, 500, 1000, 1500):
+        clock.at(t, part)
+    ks = keys(8)
+    eng._play_round(ks)
+    assert all(k in eng._cache for k in ks) and eng.stolen_games == 0 and eng.rescued_games == 0
+    assert len(played) == 2
