@@ -181,7 +181,7 @@ class FakeWorker:
     def play_all(self):
         for rid, doc in self.rounds().items():
             mine = [j for j in doc["jobs"] if j[0] in doc["assign"].get(self.name, [])]
-            if not mine or self.git.show(self.own, f"results/{rid}.jsonl") is not None:
+            if not mine or self.git.show(self.own, f"results/{rid}.jsonl"):  # a non-empty file: already played
                 continue
             lines = b"".join(json.dumps({"i": i, "hash": h, "seed": s, "result": {"trips": s}}).encode() + b"\n"
                              for i, h, s in mine)
@@ -283,3 +283,17 @@ def test_worker_commit_allows_only_master_files(tmp_path):
         check_worker_commit(g, game, base)
     with pytest.raises(ValueError, match="not a commit"):
         check_worker_commit(g, game, "deadbeef")
+
+
+def test_rescue_goes_to_a_worker_still_playing_its_share(tmp_path, hub):
+    clock = Clock()
+    eng, _, played = make_master(tmp_path, hub, {"m4": 1, "rig": 2, "lab": 1}, clock, absent_s=300)
+    rig = FakeWorker(tmp_path, hub, "rig")
+    clock.at(0, lambda: (rig.git.commit(rig.own, {f"results/{next(iter(rig.rounds()))}.jsonl": b""}, "started"),
+                         rig.git.push(rig.own, "gp82-res-rig")))  # started, but slow
+    for t in range(600, 4000, 300):  # the lab is absent at 300 s, while the rig is still playing its share
+        clock.at(t, rig.play_all)
+    ks = keys(8)
+    eng._play_round(ks)
+    assert all(k in eng._cache for k in ks)
+    assert eng.rescued_games == 2 and eng.stolen_games == 0

@@ -10,7 +10,7 @@ Master (in evolve7, via --git-sync CONFIG): GitEngine.play() plays its own share
 others' results from GitHub. A machine that has pushed nothing for the round within `absent_s`, or that is still
 missing games `grace_s` after the master's own share is done, has failed the round. gp82-fix: the failed machines'
 missing games go out once more as a rescue round (rounds/<id>-r1) dealt to the master and to every worker that has
-already delivered its whole share, by their shares; workers need no change for this, since they play any open round.
+started the round and not failed it, by their shares; workers need no change for this, since they play any open round.
 Games still missing `grace_s` after the master's own part of a rescue are played by the master. Also gp82-fix:
   - at start the master closes (writes .done for) every round still open on the jobs branch: a restarted master
     never collects an earlier process's round, so workers must stop playing it; a round whose id is already taken
@@ -357,9 +357,9 @@ class GitEngine(_engine_base()):
                 first = list(dict.fromkeys(k for u in failed if u[5] == 0 for k in u[2] if k not in self._cache))
                 again = [k for k in dict.fromkeys(k for u in failed if u[5] > 0 for k in u[2])
                          if k not in self._cache and k not in first]
-                owing = {u[0] for u in units} | {u[0] for u in failed}
-                helpers = {m: s for m, s in self._shares().items()
-                           if m == master or (m in plan and m not in owing and (m, rid) in heard)}
+                down = {u[0] for u in failed}  # a worker still busy with its own share gets its rescue part
+                helpers = {m: s for m, s in self._shares().items()  # queued after it (round ids sort that way)
+                           if m == master or (m in plan and m not in down and (m, rid) in heard)}
                 mine = []
                 if first and len(helpers) > 1:  # one rescue round per failure of the first assignment
                     rrid, rplan = self._publish(f"{rid}-r1", first, helpers, " (rescue)")
