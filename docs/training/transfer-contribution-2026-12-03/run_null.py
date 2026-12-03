@@ -74,12 +74,14 @@ def main():
     parser.add_argument("--count", type=int, default=PROTOCOL["draws"])
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--pack", action="store_true")
+    parser.add_argument("--layouts", nargs="+", choices=LAYOUTS, default=LAYOUTS,
+                        help="maps to run (default: all four)")
     args = parser.parse_args()
     if args.pack:
         return pack()
     RAW.mkdir(parents=True, exist_ok=True)
     # Largest maps first so the slow jobs don't straggle at the end.
-    order = ["india", "CapeTown2", "CapeTown1", "Epworth_Demo"]
+    order = [m for m in ["india", "CapeTown2", "CapeTown1", "Epworth_Demo"] if m in args.layouts]
     jobs = [(args.null, i, layout) for layout in order for i in range(args.start, args.start + args.count)]
     done = 0
     with ProcessPoolExecutor(args.workers) as pool:
