@@ -46,6 +46,7 @@ from pathlib import Path
 
 REF_NS = "refs/gp82"
 # gp82-fix: files that only the master runs (never imported by a worker's games); see `worker_commit`
+MASTER_PUSH_TRIES = 10  # gp82-fix: the master waits out a network outage of about 7 minutes before it gives up
 MASTER_ONLY = ("evolved_rules/gitsync.py", "evolved_rules/evolve7.py", "evolved_rules/tests/", "evolved_rules/seeds/gp82/")
 
 
@@ -108,11 +109,15 @@ class Git:
     def push(self, ref: str, branch: str, tries: int = 5) -> None:
         last = ""
         for k in range(tries):
-            r = subprocess.run(["git", "-C", self.repo, "push", "-q", self.url, f"{ref}:refs/heads/{branch}"],
-                               capture_output=True, env=self.env, timeout=300)
-            if r.returncode == 0:
-                return
-            last = r.stderr.decode(errors="replace").strip()
+            try:
+                r = subprocess.run(["git", "-C", self.repo, "push", "-q", self.url, f"{ref}:refs/heads/{branch}"],
+                                   capture_output=True, env=self.env, timeout=300)
+            except subprocess.TimeoutExpired:
+                last = "timed out after 300 s"
+            else:
+                if r.returncode == 0:
+                    return
+                last = r.stderr.decode(errors="replace").strip()
             time.sleep(min(60, 5 * 2 ** k))
         raise RuntimeError(f"git push {branch} failed {tries} times: {last}")
 
@@ -218,7 +223,7 @@ class GitEngine(_engine_base()):
         if stale:
             self.git.commit(self.own, {f"rounds/{r}.done": b"closed at a master restart\n" for r in stale},
                             f"close {len(stale)} rounds left open by an earlier master process")
-            self.git.push(self.own, self.jobs_branch)
+            self.git.push(self.own, self.jobs_branch, tries=MASTER_PUSH_TRIES)
             self.log(f"gitsync: closed {len(stale)} round(s) left open by an earlier master: {', '.join(stale)}")
 
     def _shares(self) -> dict[str, float]:
@@ -254,7 +259,7 @@ class GitEngine(_engine_base()):
                "created": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
         self.git.commit(self.own, {f"rounds/{rid}.json": json.dumps(doc, indent=0).encode()},
                         f"round {rid}: {len(keys)} games{what}")
-        self.git.push(self.own, self.jobs_branch)
+        self.git.push(self.own, self.jobs_branch, tries=MASTER_PUSH_TRIES)
         self.log(f"gitsync: round {rid} published{what}, {len(keys)} games: " +
                  ", ".join(f"{m} {len(v)}" for m, v in plan.items()))
         return rid, plan
@@ -280,7 +285,11 @@ class GitEngine(_engine_base()):
         from .engine import check_simulator
         branch = f"{self.sync['prefix']}-res-{m}"
         heard: set[str] = set()
-        if not self.git.fetch(branch):
+        try:
+            if not self.git.fetch(branch):
+                return heard
+        except (RuntimeError, subprocess.SubprocessError) as e:  # a network blip: try again at the next poll
+            self.log(f"gitsync: fetching {branch} failed, retrying at the next poll ({str(e).splitlines()[-1][:160]})")
             return heard
         for rid, keys in rounds.items():
             data = self.git.show(f"{REF_NS}/remote/{branch}", f"results/{rid}.jsonl")
@@ -368,7 +377,7 @@ class GitEngine(_engine_base()):
                 time.sleep(self.sync["poll_s"])
         self.git.commit(self.own, {f"rounds/{r}.done": b"done\n" for r in rounds},
                         f"round {rid} done" + (f" (+{len(rounds) - 1} rescue)" if len(rounds) > 1 else ""))
-        self.git.push(self.own, self.jobs_branch)
+        self.git.push(self.own, self.jobs_branch, tries=MASTER_PUSH_TRIES)
         self.log(f"gitsync: round {rid} done in {self._wall() - published:.0f} s")
 
 
