@@ -437,6 +437,14 @@ def slot_epoch(cfg: dict, state: dict, engine, run_dir: Path, space: linear.Spac
 
 
 def format_record(rec: dict) -> str:
+    if rec.get("objective"):  # gp8.2: the objective line (population average next to the best, as always)
+        o, t = rec["objective"], rec["objective"]["trend_monitor"]
+        f = lambda v: f"{v:.4f}" if v is not None else "n/a"
+        return (f"gen {rec['gen']:3d} | objective population average {f(o['population_average'])} best "
+                f"{f(o['population_best'])} (feasible {o['feasible']}/{o['completed']}) | mean policy {t['objective']:.4f} "
+                f"(ad {t['r_ad']:.3f} cost {t['r_cost']:.3f} roads {t['r_roads']:.3f} trips {t['r_trips']:.3f}) | "
+                f"cut {rec['cut']}/{rec['distinct']} | sigma {rec['sigma']:.3f} | ledger {rec['ledger']} | "
+                f"{rec['wall_s']:.0f} s")
     p, tm = rec["population"], rec["trend_monitor"]
     avg = f"{p['average']:6.1f}" if p["average"] is not None else "   n/a"
     best = f"{p['best']:6.1f}" if p["best"] is not None else "   n/a"

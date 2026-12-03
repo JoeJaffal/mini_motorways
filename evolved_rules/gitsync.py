@@ -180,7 +180,10 @@ class GitEngine(_engine_base()):
         others = {m: s for m, s in self.sync["shares"].items() if m != self.sync["master"] and s > 0}
         if todo and others:
             self._play_round(todo)
-        return super().play(jobs)  # everything is cached now (or played locally if a round was not used)
+            out = super().play(jobs)  # every job is cached now
+            self.cache_hits -= len(todo)  # the round's games are counted in games_played, not as cache hits
+            return out
+        return super().play(jobs)
 
     def _play_round(self, todo: list[tuple]) -> None:
         from .engine import _play_job, cache_version, check_simulator
