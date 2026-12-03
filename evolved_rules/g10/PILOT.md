@@ -96,3 +96,14 @@ claim, and this runs that replication in parallel with the primary.
   gp3 vs C\*. A pass counts as replicated only if both sets pass the primary test. Pooled numbers may be shown as
   descriptive, but are not the test.
 - Results go to gp10-pilot `analysis/gp10/data/pilot/lap/`.
+
+## Stop after 3 generations (2026-12-03 10:35, after generation 1 was seen)
+
+The user moved the stop from 4 generations to **3**, for time. The M4 plays a generation in about 5.4 h, not the
+planned 3 h, so 4 generations would put the hold-out results at about Fri 00:30, the night before the deadline.
+With 3, training ends around Thu 17:00, and both hold-outs finish around Thu 19:00.
+
+Disclosure: the change was made after generation 1's training-map line was seen (best +13.1, population average
++1.2, the same on the rig and the M4). The reason is time only. The hold-out arms, the trained z (CMA's final mean)
+and the reading rule are unchanged. The M4 resumes its training with `--gens 3` (es.pkl and the twin cache
+resume).
