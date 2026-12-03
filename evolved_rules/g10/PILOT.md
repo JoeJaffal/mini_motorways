@@ -155,3 +155,20 @@ b4603e8), and no hold-out arm result was produced or seen. This was decided befo
   would be "exploratory evidence, not replicated".
 - **Integrity.** Twin rows that errored, after the script's retry, are excluded and reported. Two HostError rows
   (step timeouts while the laptop was overloaded) appeared at 137-138 of 275 in the trained arm.
+
+## Result (2026-12-03 19:07): null
+
+This is the laptop's hold-out, 80075-80149 × 4 cities, with 275 maps still running at minute 15. Both arms: 0
+errors after the script's retry, 0 missing. The trained z is the rig's generation-4 CMA mean
+[-0.048, 0.342, 0.114, -0.009] (final.json sha256 3df481ee…). Data: `analysis/gp10/data/pilot/lap/`.
+
+| Comparison | Mean trips | SE | One-sided p |
+|---|---|---|---|
+| trained − C\* (primary) | −5.3 | 5.6 | 0.83 |
+| gp3 − C\* | −7.2 | 12.9 | 0.71 |
+| trained − gp3 | +1.8 | 13.4 | 0.45 |
+
+**Reading (rule above):** the primary test fails. This budget found no late-game specialist: CMA's tuned group
+weights do not beat C\*'s own priority tree from minute 15 on fresh maps, and the trained tree is not
+distinguishable from gp-3's borrowed one. The training-map scores (+13 best, +6.7 population average at
+generation 4) did not carry over. A single exploratory hold-out, no replication.

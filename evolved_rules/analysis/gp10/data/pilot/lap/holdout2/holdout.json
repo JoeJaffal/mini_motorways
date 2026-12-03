@@ -1,0 +1,26 @@
+{
+ "maps": 275,
+ "trained_z": [
+  -0.048,
+  0.342,
+  0.114,
+  -0.009
+ ],
+ "trained": {
+  "mean": -5.3,
+  "se": 5.6,
+  "p_one_sided": 0.8296,
+  "errors": 0
+ },
+ "gp3": {
+  "mean": -7.2,
+  "se": 12.9,
+  "p_one_sided": 0.7101,
+  "errors": 0
+ },
+ "trained_minus_gp3": {
+  "mean": 1.8,
+  "se": 13.4,
+  "p_one_sided": 0.4461
+ }
+}
