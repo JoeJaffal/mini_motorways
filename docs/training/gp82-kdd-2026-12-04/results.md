@@ -1,12 +1,12 @@
-# gp8.2 on the KDD 2023 slum road-planning maps
+# GP-MO (gp8.2) on the KDD 2023 slum road-planning maps
 
 2026-12-04. Evaluation only: no training, no tuning on these maps, no change to either harness. Exploratory: one deterministic run per map, on four maps already used in earlier studies, with no held-out test.
 
 ## What was run
 
-- **Main model (ours): gp8.2 run1d, generation 27.**
+- **Main model (ours): GP-MO, our multi-objective GP planner, which is gp8.2 run1d, generation 27.**
   - File [`evolved_rules/final/gp82/run1d-gen27/mean_policy_scored.txt`](../../../evolved_rules/final/gp82/run1d-gen27/mean_policy_scored.txt), sha256 `b9acdca2bd46d7f203436e064787efa90f4039638f5a1c2e3219dfbf80c12293`, policy hash `d18a070168912db5`.
-  - gp8.2 starts from C\* and was tuned further in the game with objective82: average distance 0.35, cost 0.25, roads 0.20, trips 0.20, with trips held at least 0.85 of C\*'s.
+  - GP-MO starts from C\* and was tuned further in the game with objective82: average distance 0.35, cost 0.25, roads 0.20, trips 0.20, with trips held at least 0.85 of C\*'s.
   - **How it was picked:** on that in-game score only, before any KDD run. It is the model [`evolved_rules/final/gp82/README.md`](../../../evolved_rules/final/gp82/README.md) labels the robust pick: score 1.2237, beating C\* on all four ratios. Generation 30 scores higher (1.2483), but its trips ratio sits only 0.007 above the floor.
 - **Earlier check, kept for comparison:** gp8.2 run 1 after generation 7, [`evolved_rules/final/gp82/run1-gen7/final_mean.txt`](../../../evolved_rules/final/gp82/run1-gen7/final_mean.txt), sha256 `73f64f6b44aee017825a09eb56ab2812cd1339817c1f21e0aaf51083b4f92a9b`.
 - **Maps:** the four KDD 2023 layouts, Harare (Epworth_Demo), CapeTown1, CapeTown2 and Mumbai (india), each with its full official budget.
@@ -28,7 +28,7 @@
   - `kdd_gp8`: every action and metric matches [`../kdd-gp8-harare/*result.json`](../kdd-gp8-harare/README.md) on all four maps.
   - Route adapter: every built edge, AD, cost and first-access value matches `../harare-adapted-gp-2026-12-02/measurements/cstar-*-0.json` on all four maps.
   - The fresh C\* outputs are byte-identical to the ones in `measurements/`.
-- **Parser check:** gp8.2 uses a newer `evolved_rules/gp.py` that only adds terms. The `gp.py` of the `kdd_gp8` harness, of the route-adapter harness and of this repository give identical priority and hold values for the generation-27 text on 2,000 random inputs. The same holds for the generation-7 text.
+- **Parser check:** GP-MO uses a newer `evolved_rules/gp.py` that only adds terms. The `gp.py` of the `kdd_gp8` harness, of the route-adapter harness and of this repository give identical priority and hold values for the GP-MO text on 2,000 random inputs. The same holds for the generation-7 text.
 
 ## Results
 
@@ -39,7 +39,7 @@ Each cell is NR / AD / SC (lower is better). **Bold** = best in the row for that
 
 ### kdd_gp8 harness (priority and hold trees)
 
-| Map | C* (archived, replayed) | gp8.2 run1d gen 27 | gp8.2 run1 gen 7 | DRL-GNN (published) |
+| Map | C* (archived, replayed) | GP-MO (gp8.2 run1d gen 27) | gp8.2 run1 gen 7 | DRL-GNN (published) |
 |---|---|---|---|---|
 | Harare | **9** / 0.819 / 7.40 | **9** / 0.560 / **4.07** | 10 / 0.824 / 7.42 | **9** / **0.500** / 4.60 |
 | CapeTown1 | 14 / 1.367 / 12.11 | 14 / 1.589 / **7.48** | 15 / 1.286 / 12.22 | **13** / **0.930** / 8.24 |
@@ -49,7 +49,7 @@ Each cell is NR / AD / SC (lower is better). **Bold** = best in the row for that
 
 ### Route adapter (priority tree, first of the tied routes)
 
-| Map | C* (archived, replayed) | gp8.2 run1d gen 27 | gp8.2 run1 gen 7 | DRL-GNN (published) |
+| Map | C* (archived, replayed) | GP-MO (gp8.2 run1d gen 27) | gp8.2 run1 gen 7 | DRL-GNN (published) |
 |---|---|---|---|---|
 | Harare | 10 / 0.532 / 4.54 | 10 / 0.538 / 4.86 | 10 / 0.547 / **4.39** | **9** / **0.500** / 4.60 |
 | CapeTown1 | **13** / 1.032 / 8.81 | **13** / 0.945 / 9.10 | **13** / 0.991 / 9.00 | **13** / **0.930** / **8.24** |
@@ -59,7 +59,7 @@ Each cell is NR / AD / SC (lower is better). **Bold** = best in the row for that
 
 ### Route adapter, tie-order check (last of the tied routes)
 
-| Map | C*, last tie | gp8.2 gen 27, last tie | gp8.2 gen 7, last tie |
+| Map | C*, last tie | GP-MO, last tie | gp8.2 gen 7, last tie |
 |---|---|---|---|
 | Harare | **10** / **0.545** / 4.49 | **10** / 0.546 / 5.04 | **10** / 0.547 / **4.39** |
 | CapeTown1 | **13** / 0.994 / **8.90** | **13** / 0.996 / 9.03 | **13** / **0.987** / 8.95 |
@@ -70,12 +70,12 @@ Each cell is NR / AD / SC (lower is better). **Bold** = best in the row for that
 
 ### What the tables show
 
-- **Route adapter (main harness).** Generation 27 trades cost for distance against C\*.
+- **Route adapter (main harness).** GP-MO trades cost for distance against C\*.
   - Its AD is lower on 3 of 4 maps: CapeTown1 0.945 vs 1.032, CapeTown2 1.450 vs 1.490, Mumbai 1.497 vs 1.576. Harare is slightly higher, 0.538 vs 0.532.
   - Its mean AD is 1.107, against 1.158 for C\* and 1.113 for the published DRL-GNN.
   - SC is higher on all four maps. NR is the same except CapeTown2 (30 vs 29).
   - It beats the published DRL-GNN AD on CapeTown2 and Mumbai.
-- **`kdd_gp8` harness.** Generation 27 is much cheaper than C\* on every map, with lower SC on all four maps: mean 12.05 vs 17.99.
+- **`kdd_gp8` harness.** GP-MO is much cheaper than C\* on every map, with lower SC on all four maps: mean 12.05 vs 17.99.
   - Its SC is also below the published DRL-GNN figure on all four maps, and its NR equals the GNN's on Harare and CapeTown2.
   - Its AD is lower than C\*'s on Harare and Mumbai, and higher on CapeTown1 and CapeTown2. The GNN's AD is lower on every map.
 - **Tallies against the published Table 3** (route adapter, first ties, values rounded to the published precision): 9 / 0 / 3 against HS-MC and 3 / 1 / 8 against DRL-GNN. For C\* the tallies are 11 / 0 / 1 and 4 / 1 / 7. See [tables/kdd.md](../../../tables/kdd.md).
@@ -83,9 +83,9 @@ Each cell is NR / AD / SC (lower is better). **Bold** = best in the row for that
 ## Caveats
 
 - **Small sample.** These are four maps with one trajectory each. The differences are per-map outcomes, not estimates with uncertainty.
-- **Tie order matters.** Building the last of the tied routes instead of the first moves generation 27's mean AD from 1.107 to 1.125, and C\*'s from 1.158 to 1.161.
-- **Not trained for these maps.** gp8.2 was trained on Mini Motorways with objective82. Nothing was fitted to these maps.
-- **H3 is about C\*.** The preregistered null test (`transfer-contribution-2026-12-03/protocol.json`) was fixed for C\* before gp8.2 existed. Its verdicts and percentiles apply to C\* only. Any comparison of gp8.2 with those null draws would be post hoc.
+- **Tie order matters.** Building the last of the tied routes instead of the first moves GP-MO's mean AD from 1.107 to 1.125, and C\*'s from 1.158 to 1.161.
+- **Not trained for these maps.** GP-MO was trained on Mini Motorways with objective82. Nothing was fitted to these maps.
+- **H3 is about C\*.** The preregistered null test (`transfer-contribution-2026-12-03/protocol.json`) was fixed for C\* before GP-MO existed. Its verdicts and percentiles apply to C\* only. Any comparison of gp8.2 with those null draws would be post hoc.
 - **Rounded comparison figures.** The DRL-GNN figures are the paper's rounded Table 3 values.
 
 ## Reproduce

@@ -268,13 +268,13 @@ def t_kdd():
            "NR = segments built until every parcel has access (first access), AD = final mean travel distance, "
            "SC = final total road cost; lower is better. Local rows are this project's runs (HS-MC and GNN: mean "
            "of seeds 0-2; the local GNN's training budget is in the archive's training-budget.json). Published rows are KDD 2023 "
-           "Table 3 (rounded as published). Ours = gp8.2 (run1d, generation 27): it starts from C* and was tuned further "
+           "Table 3 (rounded as published). Ours = GP-MO, our multi-objective GP planner (gp8.2 run1d, generation 27): it starts from C* and was tuned further "
            "in the game with objective82 (average distance 0.35, cost 0.25, roads 0.20, trips 0.20, trips at least 0.85 of "
            "C*'s). It was picked on that in-game score before any KDD run, then run once per map through the same route "
            "adapter, unchanged.", ""]
-    methods = [("**gp8.2 (ours)** through the route adapter", gp82_route),
-               ("gp8.2 (ours), ties broken last (robustness check)", lambda L: gp82_route(L, "last")),
-               ("C* (trips-only, before gp8.2) through the route adapter", lambda L: archive_mean("cstar", L, [0])),
+    methods = [("**GP-MO (ours)** through the route adapter", gp82_route),
+               ("GP-MO (ours), ties broken last (robustness check)", lambda L: gp82_route(L, "last")),
+               ("C* (trips-only, before GP-MO) through the route adapter", lambda L: archive_mean("cstar", L, [0])),
                ("C*, ties broken last (preregistered descriptive tie test)", lambda L: traj(TRANSFER / "measurements" / f"tie-last-cstar-{L}.json")),
                ("Cheapest legal segment (control)", lambda L: archive_mean("greedy", L, [0])),
                ("HS-MC, local reconstruction", lambda L: archive_mean("hs", L, [0, 1, 2])),
@@ -309,10 +309,10 @@ def t_kdd():
                 "Rule: our value rounded to the published precision (NR as an integer, AD and SC to 2 decimals) "
                 "against the published value; lower wins, equal ties. 12 comparisons = 3 metrics x 4 maps.", "",
                 table(["Comparison", "wins / ties / losses (12)"], [
-                    ["gp8.2 (ours) vs published HS-MC", tally(g8, fin["published_hsmc"])],
-                    ["gp8.2 (ours) vs published DRL-GNN", tally(g8, fin["published_gnn"])],
-                    ["C* (before gp8.2) vs published HS-MC", tally(cs, fin["published_hsmc"])],
-                    ["C* (before gp8.2) vs published DRL-GNN", tally(cs, fin["published_gnn"])]]), ""]
+                    ["GP-MO (ours) vs published HS-MC", tally(g8, fin["published_hsmc"])],
+                    ["GP-MO (ours) vs published DRL-GNN", tally(g8, fin["published_gnn"])],
+                    ["C* (before GP-MO) vs published HS-MC", tally(cs, fin["published_hsmc"])],
+                    ["C* (before GP-MO) vs published DRL-GNN", tally(cs, fin["published_gnn"])]]), ""]
     # parcel waiting
     def waiting(method, L, seeds):
         runs = [traj(ARCH / "measurements" / f"{method}-{L}-{s}.json") for s in seeds]
@@ -320,7 +320,7 @@ def t_kdd():
     wm = [("C* through the route adapter", "cstar", [0]), ("HS-MC, local reconstruction", "hs", [0, 1, 2]),
           ("DRL-GNN, local reproduction", "gnn", [0, 1, 2]), ("Cheapest legal segment (control)", "greedy", [0])]
     rows = [[name] + [NR if (v := waiting(m, L, sd)) is None else num(v, 1) for L in MAPS] for name, m, sd in wm]
-    rows.insert(0, ["gp8.2 (ours) through the route adapter"] +
+    rows.insert(0, ["GP-MO (ours) through the route adapter"] +
                 [NR if (v := gp82_route(L)) is None or v["unserved"] is None else num(v["unserved"], 1) for L in MAPS])
     doc += ["## Parcel waiting: parcels without road access, summed over builds (unserved_area)", "",
             "Lower means parcels wait fewer builds for access. Each archived build records how many parcels still "
@@ -329,7 +329,7 @@ def t_kdd():
             table(["Method"] + [LABEL[L] for L in MAPS], rows), "", src(ARCH / "measurements", GP82_KDD), ""]
     # null percentiles
     doc += ["## Random-formula nulls (H3): C*'s percentile per map and metric", "",
-            "The preregistered H3 test was fixed for C* before gp8.2 existed, so these percentiles are C*'s only.", ""]
+            "The preregistered H3 test was fixed for C* before GP-MO existed, so these percentiles are C*'s only.", ""]
     if summ is None:
         return doc + [missing(summ_p)]
     rows = []
@@ -590,9 +590,9 @@ def t_gp82():
             else:
                 cells.append(f"{r['first_access']} / {f(r['ad'], 3)} / {f(r['cost'], 2)}")
         rows.append([LABEL[L]] + cells)
-    return doc + ["## gp8.2 on the KDD maps (NR / AD / SC)", "",
-                  table(["Map", "C*, kdd_gp8", "gp8.2 run1d gen 27, kdd_gp8", "gp8.2 run1 gen 7, kdd_gp8", "C*, route adapter",
-                         "gp8.2 run1d gen 27, route adapter", "gp8.2 run1 gen 7, route adapter"], rows), "",
+    return doc + ["## GP-MO and other gp8.2 models on the KDD maps (NR / AD / SC)", "",
+                  table(["Map", "C*, kdd_gp8", "GP-MO (gp8.2 run1d gen 27), kdd_gp8", "gp8.2 run1 gen 7, kdd_gp8", "C*, route adapter",
+                         "GP-MO (gp8.2 run1d gen 27), route adapter", "gp8.2 run1 gen 7, route adapter"], rows), "",
                   src(kd)]
 
 

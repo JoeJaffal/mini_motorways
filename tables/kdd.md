@@ -2,40 +2,40 @@
 
 # KDD 2023 settlement road planning: archived single configuration, four official maps
 
-NR = segments built until every parcel has access (first access), AD = final mean travel distance, SC = final total road cost; lower is better. Local rows are this project's runs (HS-MC and GNN: mean of seeds 0-2; the local GNN's training budget is in the archive's training-budget.json). Published rows are KDD 2023 Table 3 (rounded as published). Ours = gp8.2 (run1d, generation 27): it starts from C* and was tuned further in the game with objective82 (average distance 0.35, cost 0.25, roads 0.20, trips 0.20, trips at least 0.85 of C*'s). It was picked on that in-game score before any KDD run, then run once per map through the same route adapter, unchanged.
+NR = segments built until every parcel has access (first access), AD = final mean travel distance, SC = final total road cost; lower is better. Local rows are this project's runs (HS-MC and GNN: mean of seeds 0-2; the local GNN's training budget is in the archive's training-budget.json). Published rows are KDD 2023 Table 3 (rounded as published). Ours = GP-MO, our multi-objective GP planner (gp8.2 run1d, generation 27): it starts from C* and was tuned further in the game with objective82 (average distance 0.35, cost 0.25, roads 0.20, trips 0.20, trips at least 0.85 of C*'s). It was picked on that in-game score before any KDD run, then run once per map through the same route adapter, unchanged.
 
 | Map | Method | NR | AD | SC |
 |---|---|---|---|---|
-| Harare | **gp8.2 (ours)** through the route adapter | 10 | 0.538 | 4.86 |
-| Harare | gp8.2 (ours), ties broken last (robustness check) | 10 | 0.546 | 5.04 |
-| Harare | C* (trips-only, before gp8.2) through the route adapter | 10 | 0.532 | 4.54 |
+| Harare | **GP-MO (ours)** through the route adapter | 10 | 0.538 | 4.86 |
+| Harare | GP-MO (ours), ties broken last (robustness check) | 10 | 0.546 | 5.04 |
+| Harare | C* (trips-only, before GP-MO) through the route adapter | 10 | 0.532 | 4.54 |
 | Harare | C*, ties broken last (preregistered descriptive tie test) | 10 | 0.545 | 4.49 |
 | Harare | Cheapest legal segment (control) | 11 | 0.840 | 3.85 |
 | Harare | HS-MC, local reconstruction | 11.33 | 0.627 | 4.79 |
 | Harare | DRL-GNN, local reproduction (reduced budget, see training-budget.json) | 10 | 0.557 | 4.77 |
 | Harare | HS-MC, published | 13 | 0.62 | 5.31 |
 | Harare | DRL-GNN, published | 9 | 0.50 | 4.60 |
-| Cape Town A | **gp8.2 (ours)** through the route adapter | 13 | 0.945 | 9.10 |
-| Cape Town A | gp8.2 (ours), ties broken last (robustness check) | 13 | 0.996 | 9.03 |
-| Cape Town A | C* (trips-only, before gp8.2) through the route adapter | 13 | 1.032 | 8.81 |
+| Cape Town A | **GP-MO (ours)** through the route adapter | 13 | 0.945 | 9.10 |
+| Cape Town A | GP-MO (ours), ties broken last (robustness check) | 13 | 0.996 | 9.03 |
+| Cape Town A | C* (trips-only, before GP-MO) through the route adapter | 13 | 1.032 | 8.81 |
 | Cape Town A | C*, ties broken last (preregistered descriptive tie test) | 13 | 0.994 | 8.90 |
 | Cape Town A | Cheapest legal segment (control) | 14 | 1.809 | 7.23 |
 | Cape Town A | HS-MC, local reconstruction | 14.67 | 1.092 | 8.79 |
 | Cape Town A | DRL-GNN, local reproduction (reduced budget, see training-budget.json) | 14 | 1.119 | 8.52 |
 | Cape Town A | HS-MC, published | 16 | 1.09 | 9.09 |
 | Cape Town A | DRL-GNN, published | 13 | 0.93 | 8.24 |
-| Cape Town B | **gp8.2 (ours)** through the route adapter | 30 | 1.450 | 17.80 |
-| Cape Town B | gp8.2 (ours), ties broken last (robustness check) | 30 | 1.466 | 17.97 |
-| Cape Town B | C* (trips-only, before gp8.2) through the route adapter | 29 | 1.490 | 17.53 |
+| Cape Town B | **GP-MO (ours)** through the route adapter | 30 | 1.450 | 17.80 |
+| Cape Town B | GP-MO (ours), ties broken last (robustness check) | 30 | 1.466 | 17.97 |
+| Cape Town B | C* (trips-only, before GP-MO) through the route adapter | 29 | 1.490 | 17.53 |
 | Cape Town B | C*, ties broken last (preregistered descriptive tie test) | 29 | 1.510 | 17.61 |
 | Cape Town B | Cheapest legal segment (control) | 35 | 2.216 | 14.29 |
 | Cape Town B | HS-MC, local reconstruction | 32.67 | 1.556 | 17.36 |
 | Cape Town B | DRL-GNN, local reproduction (reduced budget, see training-budget.json) | 32.67 | 1.648 | 16.21 |
 | Cape Town B | HS-MC, published | 37 | 1.55 | 16.98 |
 | Cape Town B | DRL-GNN, published | 31 | 1.51 | 15.62 |
-| Mumbai | **gp8.2 (ours)** through the route adapter | 32 | 1.497 | 23.17 |
-| Mumbai | gp8.2 (ours), ties broken last (robustness check) | 32 | 1.492 | 22.97 |
-| Mumbai | C* (trips-only, before gp8.2) through the route adapter | 32 | 1.576 | 22.67 |
+| Mumbai | **GP-MO (ours)** through the route adapter | 32 | 1.497 | 23.17 |
+| Mumbai | GP-MO (ours), ties broken last (robustness check) | 32 | 1.492 | 22.97 |
+| Mumbai | C* (trips-only, before GP-MO) through the route adapter | 32 | 1.576 | 22.67 |
 | Mumbai | C*, ties broken last (preregistered descriptive tie test) | 32 | 1.595 | 22.43 |
 | Mumbai | Cheapest legal segment (control) | 45 | 2.812 | 19.28 |
 | Mumbai | HS-MC, local reconstruction | 37.67 | 1.637 | 22.68 |
@@ -51,10 +51,10 @@ Rule: our value rounded to the published precision (NR as an integer, AD and SC 
 
 | Comparison | wins / ties / losses (12) |
 |---|---|
-| gp8.2 (ours) vs published HS-MC | 9 / 0 / 3 |
-| gp8.2 (ours) vs published DRL-GNN | 3 / 1 / 8 |
-| C* (before gp8.2) vs published HS-MC | 11 / 0 / 1 |
-| C* (before gp8.2) vs published DRL-GNN | 4 / 1 / 7 |
+| GP-MO (ours) vs published HS-MC | 9 / 0 / 3 |
+| GP-MO (ours) vs published DRL-GNN | 3 / 1 / 8 |
+| C* (before GP-MO) vs published HS-MC | 11 / 0 / 1 |
+| C* (before GP-MO) vs published DRL-GNN | 4 / 1 / 7 |
 
 ## Parcel waiting: parcels without road access, summed over builds (unserved_area)
 
@@ -62,7 +62,7 @@ Lower means parcels wait fewer builds for access. Each archived build records ho
 
 | Method | Harare | Cape Town A | Cape Town B | Mumbai |
 |---|---|---|---|---|
-| gp8.2 (ours) through the route adapter | 50 | 84 | 482 | 701 |
+| GP-MO (ours) through the route adapter | 50 | 84 | 482 | 701 |
 | C* through the route adapter | 51 | 83 | 445 | 702 |
 | HS-MC, local reconstruction | 61.3 | 100.3 | 527.7 | 879 |
 | DRL-GNN, local reproduction | 52 | 91 | 517 | 686.3 |
@@ -72,7 +72,7 @@ Source: `docs/training/harare-adapted-gp-2026-12-02/measurements`, `docs/trainin
 
 ## Random-formula nulls (H3): C*'s percentile per map and metric
 
-The preregistered H3 test was fixed for C* before gp8.2 existed, so these percentiles are C*'s only.
+The preregistered H3 test was fixed for C* before GP-MO existed, so these percentiles are C*'s only.
 
 | Metric | Map | C* | Percentile, Gaussian null | Percentile, permutation null | Gaussian null median [5%, 95%] | Permutation null median [5%, 95%] |
 |---|---|---|---|---|---|---|
