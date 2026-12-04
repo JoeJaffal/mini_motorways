@@ -20,7 +20,7 @@ active overcrowding; it does not show exact native footprint/lane/signal animati
 Play default doesn't change model. Error status reports host problems.
 
 ```powershell
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 .\.venv\Scripts\python.exe .\training\watch_live.py
 ```
 

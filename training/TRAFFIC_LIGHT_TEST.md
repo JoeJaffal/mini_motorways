@@ -3,7 +3,7 @@
 For the **new v4 model**, use this prepared test on new seeds7000-7009:
 
 ```powershell
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 .\.venv\Scripts\python.exe .\training\compare_traffic_lights.py --checkpoint output/training/signals-context-01/validation-best.zip --seed-start 7000 --output output/experiments/lights-context-test-01
 ```
 
@@ -19,7 +19,7 @@ the now-exposed seeds must not be called an unseen test after tuning on results.
 Paste into PowerShell; no training is needed:
 
 ```powershell
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 .\.venv\Scripts\python.exe .\training\compare_traffic_lights.py --output output/experiments/lights-test-01
 ```
 

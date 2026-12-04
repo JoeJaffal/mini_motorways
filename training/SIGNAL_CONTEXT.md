@@ -18,7 +18,7 @@ training continuation (not a new model reset):
 
 ```powershell
 
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 
 .\.venv\Scripts\python.exe .\training\train_goal.py --output output/training/signals-context-02 --resume output/training/signals-context-01/validation-best.zip --minutes 120 --workers 4 --validation-minutes 30
 
@@ -58,7 +58,7 @@ map. Before extending training, run the frozen fresh-map comparison:
 
 ```powershell
 
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 
 .\.venv\Scripts\python.exe .\training\evaluate_fresh_signals.py --run output/training/signals-context-01 --seed-start 6000 --output output/experiments/signals-context-fresh-01
 
@@ -98,7 +98,7 @@ Start a one-hour trial in PowerShell:
 
 ```powershell
 
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 
 .\.venv\Scripts\python.exe .\training\train_goal.py --output output/training/signals-context-01 --signal-context --warm-start output/training/signals-night-01/validation-best.zip --minutes 60 --workers 4 --validation-minutes 15
 

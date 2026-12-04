@@ -3,7 +3,7 @@
 **New traffic-light experiment, eight hours/four workers:**
 
 ```powershell
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 powershell -NoProfile -ExecutionPolicy Bypass -File .\training\start_signals.ps1 -Hours 8 -RunName signals-night-01
 ```
 
@@ -16,7 +16,7 @@ overnight run has not been started by preparing this command.
 For the new optional traffic-map/bypass agent, start a **fresh** 30-minute trial:
 
 ```powershell
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 .\.venv\Scripts\python.exe .\training\train_goal.py --output output/training/congestion-v2-01 --minutes 30 --workers 4 --congestion-aware --reward-scale .01
 ```
 
@@ -35,7 +35,7 @@ The investigation has finished. The
 No training is currently running. Watch that exact best recording with:
 
 ```powershell
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 .\.venv\Scripts\python.exe .\training\watch_best.py --run output/training/goal-rate-20261028
 ```
 
@@ -66,7 +66,7 @@ separately authorized training and the documented investigation above.
 Open PowerShell:
 
 ```powershell
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 powershell -NoProfile -ExecutionPolicy Bypass -File .\training\start_training.ps1 -Minutes 30 -EpisodesPerSeed 100 -RunName seed-test-01
 ```
 

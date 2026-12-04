@@ -67,7 +67,7 @@ not evidence of learning or a reliable improvement. See
 Recommended first trial (four workers, 30 learner minutes, new output name):
 
 ```powershell
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 .\.venv\Scripts\python.exe .\training\train_goal.py --output output/training/congestion-v2-01 --minutes 30 --workers 4 --congestion-aware --reward-scale .01
 ```
 
@@ -138,7 +138,7 @@ balance and is an experiment, not a simulator change or proven improvement.
 ## Run explicitly
 
 ```powershell
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 .\tmp\dotnet\dotnet.exe build .\simulation\Headless
 .\.venv\Scripts\python.exe .\training\train_goal.py --output output/training/my-goal-experiment-01 --minutes 30 --workers 4 --reward-scale .01
 ```

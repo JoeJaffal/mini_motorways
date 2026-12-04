@@ -20,7 +20,7 @@ router. OriginalReference rules and material stock are unchanged.
 Paste into PowerShell:
 
 ```powershell
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 powershell -NoProfile -ExecutionPolicy Bypass -File .\training\start_signals.ps1 -Hours 8 -RunName signals-night-01
 ```
 
@@ -51,7 +51,7 @@ untrained when learning does not help. The last evaluation is eligible too.
 Watch the best recorded game from another terminal after it records actions:
 
 ```powershell
-cd C:\Users\moham\mini_motorways
+cd (git rev-parse --show-toplevel)  # repository root
 .\.venv\Scripts\python.exe .\training\watch_best.py --run output/training/signals-night-01 --play
 ```
 
