@@ -1,0 +1,768 @@
+[
+ {
+  "instance": "SF_DNDP_10_1",
+  "method": "GP8",
+  "budget": 4500.0,
+  "spent": 4050.0,
+  "built": [
+   [
+    7,
+    16
+   ],
+   [
+    16,
+    7
+   ],
+   [
+    19,
+    22
+   ],
+   [
+    22,
+    19
+   ],
+   [
+    11,
+    15
+   ]
+  ],
+  "paper_tap": 5680.2,
+  "tstt": 6470.2155387688435,
+  "relative_equilibrium_gap": 7.023986048348974e-08,
+  "flow_residual": 1.9258692418588907e-09
+ },
+ {
+  "instance": "SF_DNDP_10_1",
+  "method": "cheapest",
+  "budget": 4500.0,
+  "spent": 4050.0,
+  "built": [
+   [
+    7,
+    16
+   ],
+   [
+    16,
+    7
+   ],
+   [
+    19,
+    22
+   ],
+   [
+    22,
+    19
+   ],
+   [
+    11,
+    15
+   ]
+  ],
+  "paper_tap": 5680.2,
+  "tstt": 6470.2155387688435,
+  "relative_equilibrium_gap": 7.023986048348974e-08,
+  "flow_residual": 1.9258692418588907e-09
+ },
+ {
+  "instance": "SF_DNDP_10_1",
+  "method": "unchanged",
+  "budget": 4500.0,
+  "spent": 0,
+  "built": [],
+  "paper_tap": 5680.2,
+  "tstt": 7480.225290356956,
+  "relative_equilibrium_gap": 4.9945496294334646e-08,
+  "flow_residual": 1.1827196999547596e-09
+ },
+ {
+  "instance": "SF_DNDP_10_2",
+  "method": "GP8",
+  "budget": 4125.0,
+  "spent": 3875.0,
+  "built": [
+   [
+    7,
+    16
+   ],
+   [
+    16,
+    7
+   ],
+   [
+    3,
+    11
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    4,
+    10
+   ]
+  ],
+  "paper_tap": 5756.8,
+  "tstt": 6844.073952168498,
+  "relative_equilibrium_gap": 4.0044129900884684e-08,
+  "flow_residual": 5.108837797251908e-09
+ },
+ {
+  "instance": "SF_DNDP_10_2",
+  "method": "cheapest",
+  "budget": 4125.0,
+  "spent": 3875.0,
+  "built": [
+   [
+    7,
+    16
+   ],
+   [
+    16,
+    7
+   ],
+   [
+    3,
+    11
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    19,
+    22
+   ]
+  ],
+  "paper_tap": 5756.8,
+  "tstt": 7072.276959409842,
+  "relative_equilibrium_gap": 4.78321434682627e-08,
+  "flow_residual": 2.4904728945784882e-08
+ },
+ {
+  "instance": "SF_DNDP_10_2",
+  "method": "unchanged",
+  "budget": 4125.0,
+  "spent": 0,
+  "built": [],
+  "paper_tap": 5756.8,
+  "tstt": 7480.225290356956,
+  "relative_equilibrium_gap": 4.9945496294334646e-08,
+  "flow_residual": 1.1827196999547596e-09
+ },
+ {
+  "instance": "SF_DNDP_10_3",
+  "method": "GP8",
+  "budget": 5100.0,
+  "spent": 4300.0,
+  "built": [
+   [
+    3,
+    11
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    11,
+    15
+   ],
+   [
+    15,
+    11
+   ],
+   [
+    10,
+    19
+   ]
+  ],
+  "paper_tap": 5448.4,
+  "tstt": 5607.1425320381995,
+  "relative_equilibrium_gap": 4.40253223876752e-08,
+  "flow_residual": 1.6960084003869724e-08
+ },
+ {
+  "instance": "SF_DNDP_10_3",
+  "method": "cheapest",
+  "budget": 5100.0,
+  "spent": 4300.0,
+  "built": [
+   [
+    3,
+    11
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    11,
+    15
+   ],
+   [
+    15,
+    11
+   ],
+   [
+    10,
+    19
+   ]
+  ],
+  "paper_tap": 5448.4,
+  "tstt": 5607.1425320381995,
+  "relative_equilibrium_gap": 4.40253223876752e-08,
+  "flow_residual": 1.6960084003869724e-08
+ },
+ {
+  "instance": "SF_DNDP_10_3",
+  "method": "unchanged",
+  "budget": 5100.0,
+  "spent": 0,
+  "built": [],
+  "paper_tap": 5448.4,
+  "tstt": 7480.225290356956,
+  "relative_equilibrium_gap": 4.9945496294334646e-08,
+  "flow_residual": 1.1827196999547596e-09
+ },
+ {
+  "instance": "SF_DNDP_10_4",
+  "method": "GP8",
+  "budget": 5300.0,
+  "spent": 5300.0,
+  "built": [
+   [
+    12,
+    14
+   ],
+   [
+    14,
+    12
+   ],
+   [
+    11,
+    15
+   ],
+   [
+    15,
+    11
+   ],
+   [
+    10,
+    19
+   ],
+   [
+    19,
+    10
+   ]
+  ],
+  "paper_tap": 5626.4,
+  "tstt": 5626.430845007093,
+  "relative_equilibrium_gap": 1.9062300182781655e-08,
+  "flow_residual": 1.2179270925116725e-09
+ },
+ {
+  "instance": "SF_DNDP_10_4",
+  "method": "cheapest",
+  "budget": 5300.0,
+  "spent": 5300.0,
+  "built": [
+   [
+    12,
+    14
+   ],
+   [
+    14,
+    12
+   ],
+   [
+    11,
+    15
+   ],
+   [
+    15,
+    11
+   ],
+   [
+    10,
+    19
+   ],
+   [
+    19,
+    10
+   ]
+  ],
+  "paper_tap": 5626.4,
+  "tstt": 5626.430845007093,
+  "relative_equilibrium_gap": 1.9062300182781655e-08,
+  "flow_residual": 1.2179270925116725e-09
+ },
+ {
+  "instance": "SF_DNDP_10_4",
+  "method": "unchanged",
+  "budget": 5300.0,
+  "spent": 0,
+  "built": [],
+  "paper_tap": 5626.4,
+  "tstt": 7480.225290356956,
+  "relative_equilibrium_gap": 4.9945496294334646e-08,
+  "flow_residual": 1.1827196999547596e-09
+ },
+ {
+  "instance": "SF_DNDP_10_5",
+  "method": "GP8",
+  "budget": 5125.0,
+  "spent": 4850.0,
+  "built": [
+   [
+    2,
+    7
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    3,
+    11
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    10,
+    19
+   ],
+   [
+    19,
+    10
+   ]
+  ],
+  "paper_tap": 5359.0,
+  "tstt": 5358.963623208504,
+  "relative_equilibrium_gap": 2.522969189122648e-08,
+  "flow_residual": 2.0073827045052894e-08
+ },
+ {
+  "instance": "SF_DNDP_10_5",
+  "method": "cheapest",
+  "budget": 5125.0,
+  "spent": 4850.0,
+  "built": [
+   [
+    2,
+    7
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    3,
+    11
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    10,
+    19
+   ],
+   [
+    19,
+    10
+   ]
+  ],
+  "paper_tap": 5359.0,
+  "tstt": 5358.963623208504,
+  "relative_equilibrium_gap": 2.522969189122648e-08,
+  "flow_residual": 2.0073827045052894e-08
+ },
+ {
+  "instance": "SF_DNDP_10_5",
+  "method": "unchanged",
+  "budget": 5125.0,
+  "spent": 0,
+  "built": [],
+  "paper_tap": 5359.0,
+  "tstt": 7480.225290356956,
+  "relative_equilibrium_gap": 4.9945496294334646e-08,
+  "flow_residual": 1.1827196999547596e-09
+ },
+ {
+  "instance": "SF_DNDP_10_6",
+  "method": "GP8",
+  "budget": 4500.0,
+  "spent": 3825.0,
+  "built": [
+   [
+    2,
+    7
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    12,
+    14
+   ],
+   [
+    14,
+    12
+   ],
+   [
+    4,
+    10
+   ]
+  ],
+  "paper_tap": 5152.0,
+  "tstt": 5235.544577234148,
+  "relative_equilibrium_gap": 3.3615649042140205e-08,
+  "flow_residual": 6.418694908916223e-09
+ },
+ {
+  "instance": "SF_DNDP_10_6",
+  "method": "cheapest",
+  "budget": 4500.0,
+  "spent": 3825.0,
+  "built": [
+   [
+    2,
+    7
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    12,
+    14
+   ],
+   [
+    14,
+    12
+   ],
+   [
+    4,
+    10
+   ]
+  ],
+  "paper_tap": 5152.0,
+  "tstt": 5235.544577234148,
+  "relative_equilibrium_gap": 3.3615649042140205e-08,
+  "flow_residual": 6.418694908916223e-09
+ },
+ {
+  "instance": "SF_DNDP_10_6",
+  "method": "unchanged",
+  "budget": 4500.0,
+  "spent": 0,
+  "built": [],
+  "paper_tap": 5152.0,
+  "tstt": 7480.225290356956,
+  "relative_equilibrium_gap": 4.9945496294334646e-08,
+  "flow_residual": 1.1827196999547596e-09
+ },
+ {
+  "instance": "SF_DNDP_10_7",
+  "method": "GP8",
+  "budget": 5650.0,
+  "spent": 4750.0,
+  "built": [
+   [
+    2,
+    7
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    18,
+    1
+   ],
+   [
+    2,
+    12
+   ]
+  ],
+  "paper_tap": 5650.4,
+  "tstt": 5772.791417696231,
+  "relative_equilibrium_gap": 2.082748973286641e-09,
+  "flow_residual": 5.134040748089319e-09
+ },
+ {
+  "instance": "SF_DNDP_10_7",
+  "method": "cheapest",
+  "budget": 5650.0,
+  "spent": 4750.0,
+  "built": [
+   [
+    2,
+    7
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    18,
+    1
+   ],
+   [
+    2,
+    12
+   ]
+  ],
+  "paper_tap": 5650.4,
+  "tstt": 5772.791417696231,
+  "relative_equilibrium_gap": 2.082748973286641e-09,
+  "flow_residual": 5.134040748089319e-09
+ },
+ {
+  "instance": "SF_DNDP_10_7",
+  "method": "unchanged",
+  "budget": 5650.0,
+  "spent": 0,
+  "built": [],
+  "paper_tap": 5650.4,
+  "tstt": 7480.225290356956,
+  "relative_equilibrium_gap": 4.9945496294334646e-08,
+  "flow_residual": 1.1827196999547596e-09
+ },
+ {
+  "instance": "SF_DNDP_10_8",
+  "method": "GP8",
+  "budget": 5025.0,
+  "spent": 4250.0,
+  "built": [
+   [
+    7,
+    16
+   ],
+   [
+    16,
+    7
+   ],
+   [
+    4,
+    10
+   ],
+   [
+    10,
+    4
+   ],
+   [
+    1,
+    18
+   ]
+  ],
+  "paper_tap": 5366.5,
+  "tstt": 6040.75749713414,
+  "relative_equilibrium_gap": 2.301934820536644e-08,
+  "flow_residual": 5.3307616099118604e-09
+ },
+ {
+  "instance": "SF_DNDP_10_8",
+  "method": "cheapest",
+  "budget": 5025.0,
+  "spent": 4250.0,
+  "built": [
+   [
+    7,
+    16
+   ],
+   [
+    16,
+    7
+   ],
+   [
+    4,
+    10
+   ],
+   [
+    10,
+    4
+   ],
+   [
+    1,
+    18
+   ]
+  ],
+  "paper_tap": 5366.5,
+  "tstt": 6040.75749713414,
+  "relative_equilibrium_gap": 2.301934820536644e-08,
+  "flow_residual": 5.3307616099118604e-09
+ },
+ {
+  "instance": "SF_DNDP_10_8",
+  "method": "unchanged",
+  "budget": 5025.0,
+  "spent": 0,
+  "built": [],
+  "paper_tap": 5366.5,
+  "tstt": 7480.225290356956,
+  "relative_equilibrium_gap": 4.9945496294334646e-08,
+  "flow_residual": 1.1827196999547596e-09
+ },
+ {
+  "instance": "SF_DNDP_10_9",
+  "method": "GP8",
+  "budget": 4250.0,
+  "spent": 3850.0,
+  "built": [
+   [
+    7,
+    16
+   ],
+   [
+    16,
+    7
+   ],
+   [
+    3,
+    11
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    12,
+    14
+   ]
+  ],
+  "paper_tap": 5377.4,
+  "tstt": 6902.057208305512,
+  "relative_equilibrium_gap": 1.4821415761367973e-08,
+  "flow_residual": 2.3899886514300306e-09
+ },
+ {
+  "instance": "SF_DNDP_10_9",
+  "method": "cheapest",
+  "budget": 4250.0,
+  "spent": 3850.0,
+  "built": [
+   [
+    7,
+    16
+   ],
+   [
+    16,
+    7
+   ],
+   [
+    3,
+    11
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    12,
+    14
+   ]
+  ],
+  "paper_tap": 5377.4,
+  "tstt": 6902.057208305512,
+  "relative_equilibrium_gap": 1.4821415761367973e-08,
+  "flow_residual": 2.3899886514300306e-09
+ },
+ {
+  "instance": "SF_DNDP_10_9",
+  "method": "unchanged",
+  "budget": 4250.0,
+  "spent": 0,
+  "built": [],
+  "paper_tap": 5377.4,
+  "tstt": 7480.225290356956,
+  "relative_equilibrium_gap": 4.9945496294334646e-08,
+  "flow_residual": 1.1827196999547596e-09
+ },
+ {
+  "instance": "SF_DNDP_10_10",
+  "method": "GP8",
+  "budget": 5125.0,
+  "spent": 4175.0,
+  "built": [
+   [
+    3,
+    11
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    4,
+    10
+   ],
+   [
+    10,
+    4
+   ],
+   [
+    9,
+    11
+   ]
+  ],
+  "paper_tap": 5505.2,
+  "tstt": 6306.56919212242,
+  "relative_equilibrium_gap": 2.6088271098956284e-08,
+  "flow_residual": 1.8165522419621993e-09
+ },
+ {
+  "instance": "SF_DNDP_10_10",
+  "method": "cheapest",
+  "budget": 5125.0,
+  "spent": 4175.0,
+  "built": [
+   [
+    3,
+    11
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    4,
+    10
+   ],
+   [
+    10,
+    4
+   ],
+   [
+    9,
+    11
+   ]
+  ],
+  "paper_tap": 5505.2,
+  "tstt": 6306.56919212242,
+  "relative_equilibrium_gap": 2.6088271098956284e-08,
+  "flow_residual": 1.8165522419621993e-09
+ },
+ {
+  "instance": "SF_DNDP_10_10",
+  "method": "unchanged",
+  "budget": 5125.0,
+  "spent": 0,
+  "built": [],
+  "paper_tap": 5505.2,
+  "tstt": 7480.225290356956,
+  "relative_equilibrium_gap": 4.9945496294334646e-08,
+  "flow_residual": 1.1827196999547596e-09
+ }
+]

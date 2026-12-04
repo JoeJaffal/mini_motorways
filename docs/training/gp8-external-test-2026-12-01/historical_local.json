@@ -1,0 +1,42 @@
+{
+  "revision": "486f468",
+  "headline": {
+    "n": 800,
+    "mean": 33.8075,
+    "sd": 346.16105325012234,
+    "se": 12.238641406791954,
+    "t": 2.7623572646910133,
+    "df": 799,
+    "p": 0.0029351947993722415,
+    "bca90": [
+      14.009903380451805,
+      54.20188614763824
+    ],
+    "wilcoxon_p_one_sided": 0.006305861241077958,
+    "decision": "C* > B7"
+  },
+  "test": {
+    "C*": {
+      "n": 800,
+      "mean": 1092.3425,
+      "median": 1113.0,
+      "best": 2256,
+      "worst": 155,
+      "lights_per_game": 0.0,
+      "roundabouts_per_game": 0.0025,
+      "mean_car_wait": 0.12293536689430776,
+      "rejected_actions": 2
+    },
+    "B7": {
+      "n": 800,
+      "mean": 1058.535,
+      "median": 1078.0,
+      "best": 2564,
+      "worst": 155,
+      "lights_per_game": 0.0,
+      "roundabouts_per_game": 0.0,
+      "mean_car_wait": 0.11061864454385509,
+      "rejected_actions": 4
+    }
+  }
+}

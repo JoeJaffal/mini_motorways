@@ -1,0 +1,38 @@
+{
+  "WAIT": {
+    "n": 36,
+    "sum": 0,
+    "mean": 0,
+    "median": 0.0
+  },
+  "A_greedy_nearest": {
+    "n": 36,
+    "sum": 5329,
+    "mean": 148.02777777777777,
+    "median": 163.0
+  },
+  "B_resource_aware_planner": {
+    "n": 36,
+    "sum": 5573,
+    "mean": 154.80555555555554,
+    "median": 168.5
+  },
+  "RANDOM_uniform_over_legal": {
+    "n": 36,
+    "sum": 0,
+    "mean": 0,
+    "median": 0.0
+  },
+  "S8C_frozen_stochastic": {
+    "n": 36,
+    "sum": 919,
+    "mean": 25.52777777777778,
+    "median": 8.5
+  },
+  "SCRIPTED_reference_controller": {
+    "n": 36,
+    "sum": 5239,
+    "mean": 145.52777777777777,
+    "median": 162.5
+  }
+}
