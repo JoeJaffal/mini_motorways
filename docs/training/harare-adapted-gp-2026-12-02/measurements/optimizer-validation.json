@@ -1,0 +1,13 @@
+{
+ "layout": "Epworth_Demo",
+ "seed": 0,
+ "updates": 1,
+ "episodes": 4,
+ "tensors": 39,
+ "max_tensor_error": 0.0,
+ "greedy_actions_matched": 33,
+ "sha256": {
+  "bench-Epworth_Demo-0.pt": "18a478b4f5e344e3fe4f75706cad2ba4d9c9237a9e6e91867aa8b4c43528900a",
+  "bench-array-Epworth_Demo-0.pt": "5b350bb933ffdda7e7d05bfc6992b1455c5b34719269716daf5056abbc9805d2"
+ }
+}

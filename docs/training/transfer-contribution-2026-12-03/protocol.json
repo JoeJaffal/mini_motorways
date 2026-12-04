@@ -1,0 +1,49 @@
+{
+  "title": "Phase A preregistration: does game training add signal beyond the route adapter?",
+  "date": "2026-12-03",
+  "archive": "docs/training/harare-adapted-gp-2026-12-02 (commit ba56c20, unchanged)",
+  "policy_sha256": "7140f960fe396c30cd50a620deb98fade61f09bc82e3053bc02f4c1dbb5c6b10",
+  "seen_before": "The archived C*, HS-MC, GNN and cheapest-legal-edge results on all four maps were seen before this protocol was written. No null, tie-break or dose-response run had been made.",
+  "maps": [
+    "Epworth_Demo",
+    "CapeTown1",
+    "CapeTown2",
+    "india"
+  ],
+  "metrics": {
+    "final_ad": "official face2face_avg after the full budget; infinite if any parcel lacks access",
+    "first_access": "build at which no parcel lacks access; infinite if never",
+    "unserved_area": "sum over builds of the number of parcels still without access after that build",
+    "cost": "official total road cost after the full budget"
+  },
+  "metric_direction": "lower is better for every metric",
+  "features": [
+    "tiles_needed",
+    "path_len",
+    "turns",
+    "new_junctions",
+    "coverage",
+    "shop_unassigned",
+    "pair_connected"
+  ],
+  "feature_notes": "Features as the archived adapter computes them. coverage sets both shop_demand and shop_houses. Inputs that are constant within a decision (is_attach, is_direct, unserved_shops, shops, road_stock) cannot change a ranking and are excluded.",
+  "scales": "s_k = standard deviation of feature k over all candidate routes on C*'s archived visited states, all four maps pooled (computed in Task 5 from archived data only)",
+  "scorer": "a null scorer ranks routes by sum_k w_k * x_k, with the archived generator, the 1e-12 tie tolerance and the first-in-sorted-order tie rule",
+  "nulls": {
+    "gauss": "w_k = z_k / s_k, z ~ N(0, I_7)",
+    "perm": "w_k = (c_pi(k) * s_pi(k)) / s_k: C*'s standardized effective weights c_k * s_k, permuted across the 7 features by a uniformly random permutation pi"
+  },
+  "seed": 20261203,
+  "rng": "draw i of null n uses numpy.random.default_rng([20261203, i, n]), with n = 0 for gauss and 1 for perm",
+  "draws": 1000,
+  "draws_rule": "draws = min(1000, floor(12 h * 8 workers / T)), T = 83.4 s = summed C* wall time over the four maps (measurements/regen-timing.json) = 1000",
+  "percentile": "C*'s percentile for a metric on a map = (draws strictly worse than C* + 0.5 * draws tied with C*) / draws",
+  "decision_rule": "For each metric separately: game training adds signal on that metric if C*'s percentile is >= 0.95 under BOTH nulls on at least 3 of the 4 maps. Every metric gets a verdict and every verdict is reported.",
+  "secondary": [
+    "share of null draws whose final_ad beats local HS-MC (three-seed mean) on each map, testing whether the adapter alone suffices",
+    "null median and 5th-95th percentile range per map and metric"
+  ],
+  "tie_test": "Rerun C* with ties broken by the last route in sorted order instead of the first; report changes in every metric. Descriptive only.",
+  "dose_response": "If time allows: gp3_final, gp7_final (B7) and cma7_final through the same adapter, terminals not supplied set to zero as for C*. Descriptive only.",
+  "stop_rule": "Any regenerated archive trajectory that differs from the archive stops the analysis (regeneration on this machine: 24/24 identical)."
+}

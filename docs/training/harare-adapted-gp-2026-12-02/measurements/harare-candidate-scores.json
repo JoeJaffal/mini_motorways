@@ -1,0 +1,5101 @@
+[
+  {
+    "after_builds": 0,
+    "selected": 17,
+    "candidates": [
+      {
+        "edges": [
+          0
+        ],
+        "gp": 0.16205588095320667,
+        "features": {
+          "tiles_needed": 1.0029757621285424,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 1.0,
+          "shop_houses": 1.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          0,
+          3
+        ],
+        "gp": 0.1636982145134401,
+        "features": {
+          "tiles_needed": 1.3610932354762488,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          0,
+          3,
+          5
+        ],
+        "gp": 0.17719463559770862,
+        "features": {
+          "tiles_needed": 2.170511065077902,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          0,
+          3,
+          6
+        ],
+        "gp": 0.15765419262600677,
+        "features": {
+          "tiles_needed": 2.825161132948669,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          7
+        ],
+        "gp": 0.162887948977197,
+        "features": {
+          "tiles_needed": 0.883253744288203,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 1.0,
+          "shop_houses": 1.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          7,
+          8
+        ],
+        "gp": 0.15695203465246477,
+        "features": {
+          "tiles_needed": 2.331766596767664,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          7,
+          8,
+          62
+        ],
+        "gp": 0.1558934654058916,
+        "features": {
+          "tiles_needed": 3.078503179008409,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9
+        ],
+        "gp": 0.17184033296781506,
+        "features": {
+          "tiles_needed": 1.545905328371938,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          5
+        ],
+        "gp": 0.17034612905208354,
+        "features": {
+          "tiles_needed": 2.355323157973592,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          5,
+          6
+        ],
+        "gp": 0.16430210716465027,
+        "features": {
+          "tiles_needed": 3.8193910554460113,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 4.0,
+          "shop_houses": 4.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          14
+        ],
+        "gp": 0.18401678344113298,
+        "features": {
+          "tiles_needed": 2.339086914944899,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 4.0,
+          "shop_houses": 4.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          14,
+          19
+        ],
+        "gp": 0.1874759021398471,
+        "features": {
+          "tiles_needed": 4.386560843187474,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 6.0,
+          "shop_houses": 6.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          15
+        ],
+        "gp": 0.180685861390002,
+        "features": {
+          "tiles_needed": 3.0245163467623035,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          15,
+          21
+        ],
+        "gp": 0.18213270176811547,
+        "features": {
+          "tiles_needed": 3.410762335522963,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 4.0,
+          "shop_houses": 4.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          15,
+          22
+        ],
+        "gp": 0.19080358145830384,
+        "features": {
+          "tiles_needed": 4.113918135495858,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 5.0,
+          "shop_houses": 5.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          13
+        ],
+        "gp": 0.17459029991129568,
+        "features": {
+          "tiles_needed": 1.150226631468254,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          13,
+          62
+        ],
+        "gp": 0.1885223556647225,
+        "features": {
+          "tiles_needed": 1.896963213708999,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          13,
+          62,
+          84
+        ],
+        "gp": 0.2054404534118518,
+        "features": {
+          "tiles_needed": 2.214053465920612,
+          "path_len": 3.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 4.0,
+          "shop_houses": 4.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          17
+        ],
+        "gp": 0.16349612395128998,
+        "features": {
+          "tiles_needed": 0.7957465537712259,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 1.0,
+          "shop_houses": 1.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          17,
+          18
+        ],
+        "gp": 0.19004087354369462,
+        "features": {
+          "tiles_needed": 1.6784714325619292,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          17,
+          18,
+          14
+        ],
+        "gp": 0.18865951151701255,
+        "features": {
+          "tiles_needed": 2.4716530191348904,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 4.0,
+          "shop_houses": 4.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          17,
+          18,
+          19
+        ],
+        "gp": 0.20849061724240875,
+        "features": {
+          "tiles_needed": 3.725945360804504,
+          "path_len": 3.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 5.0,
+          "shop_houses": 5.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          23
+        ],
+        "gp": 0.16072511118833588,
+        "features": {
+          "tiles_needed": 1.194453426138723,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 1.0,
+          "shop_houses": 1.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          23,
+          28
+        ],
+        "gp": 0.17486692586229333,
+        "features": {
+          "tiles_needed": 1.911008868734777,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          23,
+          28,
+          20
+        ],
+        "gp": 0.1705077411343048,
+        "features": {
+          "tiles_needed": 3.1326541533374397,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          31
+        ],
+        "gp": 0.15345540866635526,
+        "features": {
+          "tiles_needed": 2.2404537890136313,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 1.0,
+          "shop_houses": 1.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          31,
+          28
+        ],
+        "gp": 0.1526065983403127,
+        "features": {
+          "tiles_needed": 2.957009231609686,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          31,
+          28,
+          20
+        ],
+        "gp": 0.14824741361232424,
+        "features": {
+          "tiles_needed": 4.178654516212348,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          42
+        ],
+        "gp": 0.16614422098984716,
+        "features": {
+          "tiles_needed": 0.41472539714429696,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 1.0,
+          "shop_houses": 1.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          42,
+          30
+        ],
+        "gp": 0.15415311165908463,
+        "features": {
+          "tiles_needed": 2.7344893296281128,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          42,
+          30,
+          20
+        ],
+        "gp": 0.14979392693109617,
+        "features": {
+          "tiles_needed": 3.956134614230775,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          42,
+          41
+        ],
+        "gp": 0.1811358637973617,
+        "features": {
+          "tiles_needed": 1.0090034104515593,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          42,
+          41,
+          26
+        ],
+        "gp": 0.19237404622512494,
+        "features": {
+          "tiles_needed": 1.937187593507212,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 4.0,
+          "shop_houses": 4.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          42,
+          41,
+          43
+        ],
+        "gp": 0.18152555039414944,
+        "features": {
+          "tiles_needed": 1.54735785695692,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          48
+        ],
+        "gp": 0.15890885213393346,
+        "features": {
+          "tiles_needed": 1.4557856641822378,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 1.0,
+          "shop_houses": 1.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          48,
+          50
+        ],
+        "gp": 0.1566445640690574,
+        "features": {
+          "tiles_needed": 2.3760069684809526,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          48,
+          50,
+          58
+        ],
+        "gp": 0.16868328695135404,
+        "features": {
+          "tiles_needed": 3.189005474625328,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 4.0,
+          "shop_houses": 4.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          48,
+          51
+        ],
+        "gp": 0.1567383044295872,
+        "features": {
+          "tiles_needed": 2.362519146821988,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          48,
+          51,
+          62
+        ],
+        "gp": 0.15567973518301403,
+        "features": {
+          "tiles_needed": 3.109255729062733,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          52
+        ],
+        "gp": 0.16347119487438994,
+        "features": {
+          "tiles_needed": 0.7993334713108073,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 1.0,
+          "shop_houses": 1.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          52,
+          54
+        ],
+        "gp": 0.17714982237980556,
+        "features": {
+          "tiles_needed": 1.5825345496682675,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          52,
+          54,
+          58
+        ],
+        "gp": 0.2041791702621022,
+        "features": {
+          "tiles_needed": 2.3955330558126424,
+          "path_len": 3.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 4.0,
+          "shop_houses": 4.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          52,
+          55
+        ],
+        "gp": 0.16213018371320298,
+        "features": {
+          "tiles_needed": 1.5867091779564102,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          52,
+          55,
+          83
+        ],
+        "gp": 0.15553016545488352,
+        "features": {
+          "tiles_needed": 3.130776553254181,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          57
+        ],
+        "gp": 0.164680455741195,
+        "features": {
+          "tiles_needed": 0.6253391019863386,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 1.0,
+          "shop_houses": 1.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          57,
+          80
+        ],
+        "gp": 0.1765897073632546,
+        "features": {
+          "tiles_needed": 1.66312663838064,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          57,
+          80,
+          81
+        ],
+        "gp": 0.17173240762689665,
+        "features": {
+          "tiles_needed": 2.9564431472091175,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          57,
+          82
+        ],
+        "gp": 0.16150760583796725,
+        "features": {
+          "tiles_needed": 1.6762887283500392,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          57,
+          82,
+          83
+        ],
+        "gp": 0.1549075875796478,
+        "features": {
+          "tiles_needed": 3.2203561036478097,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          63
+        ],
+        "gp": 0.16184427693038572,
+        "features": {
+          "tiles_needed": 1.0334223841171666,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 1.0,
+          "shop_houses": 1.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          63,
+          44
+        ],
+        "gp": 0.15571465551274843,
+        "features": {
+          "tiles_needed": 2.5098067607556236,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          63,
+          44,
+          43
+        ],
+        "gp": 0.17109496710953617,
+        "features": {
+          "tiles_needed": 3.0481612072609843,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          63,
+          44,
+          45
+        ],
+        "gp": 0.1489180788230311,
+        "features": {
+          "tiles_needed": 4.08215592474374,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          63,
+          65
+        ],
+        "gp": 0.16753848266271662,
+        "features": {
+          "tiles_needed": 2.965461127666677,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 2.0,
+          "shop_houses": 2.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          63,
+          65,
+          71
+        ],
+        "gp": 0.16686321424858516,
+        "features": {
+          "tiles_needed": 3.657046510994941,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_attach": 1.0,
+          "shop_demand": 3.0,
+          "shop_houses": 3.0,
+          "road_stock": 33.0,
+          "unserved_shops": 12.0,
+          "shops": 32.0
+        }
+      }
+    ]
+  },
+  {
+    "after_builds": 10,
+    "selected": 22,
+    "candidates": [
+      {
+        "edges": [
+          0
+        ],
+        "gp": 0.602947448814362,
+        "features": {
+          "tiles_needed": 1.0029757621285424,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.182931424622546,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          0,
+          3
+        ],
+        "gp": 0.6273726750723218,
+        "features": {
+          "tiles_needed": 1.3610932354762488,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 6.714905809822972,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          0,
+          3,
+          5
+        ],
+        "gp": 0.6674337193052189,
+        "features": {
+          "tiles_needed": 2.170511065077902,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 10.614428788581106,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          0,
+          3,
+          6
+        ],
+        "gp": 0.7028588464900973,
+        "features": {
+          "tiles_needed": 2.825161132948669,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 24.820801590435533,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          0,
+          4
+        ],
+        "gp": 0.6008889173477991,
+        "features": {
+          "tiles_needed": 1.2799190521372046,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.086102816476494,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          0,
+          4,
+          7
+        ],
+        "gp": 0.5420407456279476,
+        "features": {
+          "tiles_needed": 2.1631727964254077,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 7.286692452602384,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          0,
+          4,
+          8
+        ],
+        "gp": 0.6642028844282728,
+        "features": {
+          "tiles_needed": 2.7284319046166656,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 20.9984679036947,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          6
+        ],
+        "gp": 0.5976149167884562,
+        "features": {
+          "tiles_needed": 1.4640678974724197,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.976115528104682,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          6,
+          3
+        ],
+        "gp": 0.5960971308465544,
+        "features": {
+          "tiles_needed": 1.822185370820126,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.986673389704287,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          6,
+          3,
+          0
+        ],
+        "gp": 0.7028588464900978,
+        "features": {
+          "tiles_needed": 2.8251611329486686,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 24.82080159043558,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          6,
+          3,
+          4
+        ],
+        "gp": 0.6010942863924417,
+        "features": {
+          "tiles_needed": 2.099128660828788,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.11864351929068,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          6,
+          5
+        ],
+        "gp": 0.6175131265560523,
+        "features": {
+          "tiles_needed": 2.2734857270740734,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 6.3729484449353,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          6,
+          5,
+          9
+        ],
+        "gp": 0.7149343830917558,
+        "features": {
+          "tiles_needed": 3.8193910554460113,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 26.666007075679214,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          6,
+          5,
+          14
+        ],
+        "gp": 0.8149903154241752,
+        "features": {
+          "tiles_needed": 3.0666673136470344,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 25.560871386875352,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          6,
+          5,
+          15
+        ],
+        "gp": 0.5115152503294814,
+        "features": {
+          "tiles_needed": 3.7520967454644385,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 6.77191898780471,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          7
+        ],
+        "gp": 0.5852449184826879,
+        "features": {
+          "tiles_needed": 0.883253744288203,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.381542973958121,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          7,
+          4
+        ],
+        "gp": 0.6058621099147143,
+        "features": {
+          "tiles_needed": 1.1601970342968653,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.03163352376153,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          7,
+          4,
+          0
+        ],
+        "gp": 0.5420407456279476,
+        "features": {
+          "tiles_needed": 2.1631727964254077,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 7.286692452602384,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          7,
+          4,
+          3
+        ],
+        "gp": 0.6261517419936798,
+        "features": {
+          "tiles_needed": 1.5183145076445717,
+          "path_len": 3.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.704719484579833,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          7,
+          8
+        ],
+        "gp": 0.4899795941601484,
+        "features": {
+          "tiles_needed": 2.331766596767664,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.8814940144142107,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          8
+        ],
+        "gp": 0.5747943120947213,
+        "features": {
+          "tiles_needed": 1.4485128524794613,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 0.7476605783523623,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          8,
+          4
+        ],
+        "gp": 0.5914265777418516,
+        "features": {
+          "tiles_needed": 1.7254561424881234,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.4674014694870468,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          8,
+          4,
+          0
+        ],
+        "gp": 0.6642028844282728,
+        "features": {
+          "tiles_needed": 2.7284319046166656,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 20.9984679036947,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          8,
+          4,
+          3
+        ],
+        "gp": 0.5974364302864932,
+        "features": {
+          "tiles_needed": 2.08357361583583,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.752627308518371,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          8,
+          7
+        ],
+        "gp": 0.4899795941601484,
+        "features": {
+          "tiles_needed": 2.331766596767664,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.8814940144142107,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          9
+        ],
+        "gp": 0.6541991543007619,
+        "features": {
+          "tiles_needed": 1.545905328371938,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 8.53084975749218,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          5
+        ],
+        "gp": 0.6675992231899256,
+        "features": {
+          "tiles_needed": 2.355323157973592,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 11.296124563131196,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          5,
+          3
+        ],
+        "gp": 0.674473367184392,
+        "features": {
+          "tiles_needed": 2.713440631321298,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 11.665351393489452,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          5,
+          6
+        ],
+        "gp": 0.7149343830917558,
+        "features": {
+          "tiles_needed": 3.8193910554460113,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 26.666007075679214,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          14
+        ],
+        "gp": 0.7581853621683523,
+        "features": {
+          "tiles_needed": 2.339086914944899,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 20.089277203556634,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          14,
+          18
+        ],
+        "gp": 0.6593376714339023,
+        "features": {
+          "tiles_needed": 3.221811793735603,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 20.780672524864613,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          14,
+          19
+        ],
+        "gp": 0.8151971810988103,
+        "features": {
+          "tiles_needed": 4.386560843187474,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 27.929478896543127,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          14,
+          20
+        ],
+        "gp": 0.8694817926121694,
+        "features": {
+          "tiles_needed": 3.560732199547562,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 31.19065817697434,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          9,
+          15
+        ],
+        "gp": 0.7703345743473721,
+        "features": {
+          "tiles_needed": 3.0245163467623035,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 29.06213762987349,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          15
+        ],
+        "gp": 0.6325671725332012,
+        "features": {
+          "tiles_needed": 1.4786110183903654,
+          "path_len": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 6.304761158853316,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          15,
+          5
+        ],
+        "gp": 0.6198746550083845,
+        "features": {
+          "tiles_needed": 2.2880288479920186,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 6.534082235570935,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          15,
+          5,
+          3
+        ],
+        "gp": 0.6305231013257746,
+        "features": {
+          "tiles_needed": 2.6461463213397254,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 7.270135715385708,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          15,
+          5,
+          6
+        ],
+        "gp": 0.5115152503294814,
+        "features": {
+          "tiles_needed": 3.7520967454644385,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 6.77191898780471,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          15,
+          9
+        ],
+        "gp": 0.7703345743473721,
+        "features": {
+          "tiles_needed": 3.0245163467623035,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 29.06213762987349,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          15,
+          14
+        ],
+        "gp": 0.820979171144236,
+        "features": {
+          "tiles_needed": 2.2717926049633266,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 26.068580567834164,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          15,
+          14,
+          18
+        ],
+        "gp": 0.9148466066398098,
+        "features": {
+          "tiles_needed": 3.15451748375403,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 45.490071680670646,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          15,
+          14,
+          19
+        ],
+        "gp": 0.8098861948529468,
+        "features": {
+          "tiles_needed": 4.3192665332059015,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 27.289637394925712,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          15,
+          14,
+          20
+        ],
+        "gp": 1.0244468735174812,
+        "features": {
+          "tiles_needed": 3.493437889565989,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 46.12814134912339,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          18
+        ],
+        "gp": 0.7350893009528378,
+        "features": {
+          "tiles_needed": 0.8827248787907033,
+          "path_len": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 15.866440830778622,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          18,
+          14
+        ],
+        "gp": 0.7674743283590143,
+        "features": {
+          "tiles_needed": 1.6759064653636646,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 20.46590768530095,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          18,
+          14,
+          5
+        ],
+        "gp": 0.7995466400640355,
+        "features": {
+          "tiles_needed": 2.4853242949653183,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 23.589001078965612,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          18,
+          14,
+          9
+        ],
+        "gp": 0.6593376714339023,
+        "features": {
+          "tiles_needed": 3.221811793735603,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 20.780672524864613,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          18,
+          14,
+          15
+        ],
+        "gp": 0.9148466066398098,
+        "features": {
+          "tiles_needed": 3.15451748375403,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 45.490071680670646,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          18,
+          19
+        ],
+        "gp": 0.8216924437213791,
+        "features": {
+          "tiles_needed": 2.930198807033278,
+          "path_len": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 25.12569298031384,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          18,
+          19,
+          22
+        ],
+        "gp": 0.8887906567442363,
+        "features": {
+          "tiles_needed": 4.019600595766834,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 42.08507270558575,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          18,
+          19,
+          26
+        ],
+        "gp": 0.8948478314713496,
+        "features": {
+          "tiles_needed": 3.858382990088931,
+          "path_len": 3.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 32.32189820525123,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          18,
+          19,
+          27
+        ],
+        "gp": 0.8856216318727634,
+        "features": {
+          "tiles_needed": 4.105115528840074,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 41.8348364876005,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          18,
+          20
+        ],
+        "gp": 0.8233098323974131,
+        "features": {
+          "tiles_needed": 2.1043701633933662,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 26.182009297056652,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          18,
+          20,
+          28
+        ],
+        "gp": 0.8164253319395509,
+        "features": {
+          "tiles_needed": 2.8209256059894208,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 26.913088767920062,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          18,
+          20,
+          29
+        ],
+        "gp": 0.870817869047121,
+        "features": {
+          "tiles_needed": 3.292975970688903,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 31.061441656458882,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          18,
+          20,
+          30
+        ],
+        "gp": 0.7944309182859501,
+        "features": {
+          "tiles_needed": 4.424134095877181,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 34.6443942538299,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          22
+        ],
+        "gp": 0.7480644134067087,
+        "features": {
+          "tiles_needed": 1.0894017887335552,
+          "path_len": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 17.267104591735837,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          22,
+          19
+        ],
+        "gp": 0.8004390186749164,
+        "features": {
+          "tiles_needed": 3.13687571697613,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 24.65661277768509,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          22,
+          19,
+          14
+        ],
+        "gp": 0.8117752463441934,
+        "features": {
+          "tiles_needed": 3.930057303549091,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 27.210334479342475,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          22,
+          19,
+          18
+        ],
+        "gp": 0.8887906567442363,
+        "features": {
+          "tiles_needed": 4.019600595766834,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 42.08507270558575,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          22,
+          19,
+          20
+        ],
+        "gp": 0.9670865417142769,
+        "features": {
+          "tiles_needed": 4.358521001578793,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 42.59454641035076,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          22,
+          26
+        ],
+        "gp": 0.8774866777906916,
+        "features": {
+          "tiles_needed": 2.017585971789208,
+          "path_len": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 29.931920453843748,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          22,
+          26,
+          41
+        ],
+        "gp": 1.147092074751739,
+        "features": {
+          "tiles_needed": 2.61186398509647,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 66.23864826831011,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          22,
+          26,
+          43
+        ],
+        "gp": 0.8856761051747111,
+        "features": {
+          "tiles_needed": 2.555940418294569,
+          "path_len": 3.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 30.550725936581536,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          22,
+          27
+        ],
+        "gp": 0.6462276406290304,
+        "features": {
+          "tiles_needed": 2.264318510540351,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 17.86535743925027,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          23
+        ],
+        "gp": 0.6043069672144533,
+        "features": {
+          "tiles_needed": 1.194453426138723,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.4444021042847646,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          23,
+          25
+        ],
+        "gp": 0.5008570639255592,
+        "features": {
+          "tiles_needed": 2.3164703967160354,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.850141417912049,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          23,
+          28
+        ],
+        "gp": 0.7806496999710925,
+        "features": {
+          "tiles_needed": 1.911008868734777,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 20.526495889086032,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          23,
+          28,
+          20
+        ],
+        "gp": 0.8213913168697136,
+        "features": {
+          "tiles_needed": 3.1326541533374397,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 26.22756089152038,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          23,
+          28,
+          29
+        ],
+        "gp": 0.8073053220493742,
+        "features": {
+          "tiles_needed": 3.099614676030314,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 24.836217492875072,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          23,
+          28,
+          30
+        ],
+        "gp": 0.7611179737009964,
+        "features": {
+          "tiles_needed": 4.230772801218592,
+          "path_len": 3.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 28.440391888907833,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          23,
+          31
+        ],
+        "gp": 0.5024891846293774,
+        "features": {
+          "tiles_needed": 3.434907215152354,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.842451853576196,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          25
+        ],
+        "gp": 0.6070051817782333,
+        "features": {
+          "tiles_needed": 1.1220169705773126,
+          "path_len": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.5795061234923633,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          25,
+          23
+        ],
+        "gp": 0.5008570639255592,
+        "features": {
+          "tiles_needed": 2.3164703967160354,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.850141417912049,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          25,
+          28
+        ],
+        "gp": 0.7767729486717622,
+        "features": {
+          "tiles_needed": 1.8385724131733667,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 21.479522740124974,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          25,
+          28,
+          20
+        ],
+        "gp": 0.8105139950515057,
+        "features": {
+          "tiles_needed": 3.0602176977760296,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 26.50019820086127,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          25,
+          28,
+          29
+        ],
+        "gp": 0.8122088751121055,
+        "features": {
+          "tiles_needed": 3.0271782204689037,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 26.642607258374067,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          25,
+          28,
+          30
+        ],
+        "gp": 0.7634515730613924,
+        "features": {
+          "tiles_needed": 4.158336345657182,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 29.997006351522295,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          25,
+          31
+        ],
+        "gp": 0.5287470508602246,
+        "features": {
+          "tiles_needed": 3.3624707595909444,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 5.8103845845412705,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          27
+        ],
+        "gp": 0.7136744320254909,
+        "features": {
+          "tiles_needed": 1.1749167218067957,
+          "path_len": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 13.982485356858136,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          27,
+          19
+        ],
+        "gp": 0.768183326834462,
+        "features": {
+          "tiles_needed": 3.22239065004937,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 21.57942639111243,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          27,
+          19,
+          14
+        ],
+        "gp": 0.7917591619562618,
+        "features": {
+          "tiles_needed": 4.015572236622331,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 25.322722697115232,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          27,
+          19,
+          18
+        ],
+        "gp": 0.8856216318727634,
+        "features": {
+          "tiles_needed": 4.105115528840074,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 41.8348364876005,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          27,
+          19,
+          20
+        ],
+        "gp": 0.9170269223784677,
+        "features": {
+          "tiles_needed": 4.444035934652033,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 37.78698590122273,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          27,
+          22
+        ],
+        "gp": 0.6462276406290304,
+        "features": {
+          "tiles_needed": 2.264318510540351,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 17.86535743925027,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          27,
+          26
+        ],
+        "gp": 0.8182524045026255,
+        "features": {
+          "tiles_needed": 2.103100904862449,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 25.689617571223767,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          27,
+          26,
+          41
+        ],
+        "gp": 1.0666286602021073,
+        "features": {
+          "tiles_needed": 2.697378918169711,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 59.933072734604046,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          27,
+          26,
+          43
+        ],
+        "gp": 0.8218935207406811,
+        "features": {
+          "tiles_needed": 2.64145535136781,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 25.866370034460132,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          30
+        ],
+        "gp": 0.6049202516871038,
+        "features": {
+          "tiles_needed": 2.3197639324838155,
+          "path_len": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.185918155115342,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          30,
+          20
+        ],
+        "gp": 0.6754022504446688,
+        "features": {
+          "tiles_needed": 3.5414092170864784,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 12.777468258494874,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          30,
+          20,
+          14
+        ],
+        "gp": 0.7628798783120052,
+        "features": {
+          "tiles_needed": 4.33459080365944,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 21.274469554192947,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          30,
+          20,
+          18
+        ],
+        "gp": 0.7944309182859501,
+        "features": {
+          "tiles_needed": 4.424134095877182,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 34.6443942538299,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          30,
+          20,
+          19
+        ],
+        "gp": 0.7753145619733279,
+        "features": {
+          "tiles_needed": 5.588883145329053,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 24.787193909393096,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          30,
+          28
+        ],
+        "gp": 0.6373304929716662,
+        "features": {
+          "tiles_needed": 3.0363193750798696,
+          "path_len": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 7.279128941871174,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          30,
+          28,
+          23
+        ],
+        "gp": 0.7611179737009964,
+        "features": {
+          "tiles_needed": 4.230772801218592,
+          "path_len": 3.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 28.440391888907833,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          30,
+          28,
+          25
+        ],
+        "gp": 0.7634515730613924,
+        "features": {
+          "tiles_needed": 4.158336345657182,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 29.997006351522295,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          30,
+          28,
+          31
+        ],
+        "gp": 0.5725542244621586,
+        "features": {
+          "tiles_needed": 5.276773164093501,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 12.277265100936896,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          30,
+          29
+        ],
+        "gp": 0.6015485532560038,
+        "features": {
+          "tiles_needed": 3.5083697397793525,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 5.577266922760978,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          30,
+          29,
+          34
+        ],
+        "gp": 0.5327918404655675,
+        "features": {
+          "tiles_needed": 5.464305135888794,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 9.99635643772158,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          30,
+          29,
+          35
+        ],
+        "gp": 0.5403886185940767,
+        "features": {
+          "tiles_needed": 5.088630431797106,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 9.023985430651884,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          30,
+          29,
+          37
+        ],
+        "gp": 0.5882467644352762,
+        "features": {
+          "tiles_needed": 4.302296345072133,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 5.7369086380345715,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          31
+        ],
+        "gp": 0.5853847061748813,
+        "features": {
+          "tiles_needed": 2.2404537890136313,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.311883129150592,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          31,
+          23
+        ],
+        "gp": 0.5024891846293774,
+        "features": {
+          "tiles_needed": 3.434907215152354,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.842451853576196,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          31,
+          25
+        ],
+        "gp": 0.5287470508602246,
+        "features": {
+          "tiles_needed": 3.3624707595909444,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 5.8103845845412705,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          31,
+          28
+        ],
+        "gp": 0.6467060734512041,
+        "features": {
+          "tiles_needed": 2.957009231609686,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 9.67193076248603,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          31,
+          28,
+          20
+        ],
+        "gp": 0.706197980359416,
+        "features": {
+          "tiles_needed": 4.178654516212348,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 17.195347413536652,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          31,
+          28,
+          29
+        ],
+        "gp": 0.6408190051929444,
+        "features": {
+          "tiles_needed": 4.145615038905222,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 10.818809265988598,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          31,
+          28,
+          30
+        ],
+        "gp": 0.5725542244621586,
+        "features": {
+          "tiles_needed": 5.276773164093501,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 12.277265100936896,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          34
+        ],
+        "gp": 0.5922527390781259,
+        "features": {
+          "tiles_needed": 1.955935396109442,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.78720632526885,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          34,
+          29
+        ],
+        "gp": 0.6330094185442914,
+        "features": {
+          "tiles_needed": 3.1445412034049784,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 8.467417940940296,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          34,
+          29,
+          20
+        ],
+        "gp": 0.7111828860585931,
+        "features": {
+          "tiles_needed": 4.366186488007641,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 16.34955878149698,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          34,
+          29,
+          28
+        ],
+        "gp": 0.6357414172241077,
+        "features": {
+          "tiles_needed": 3.861096646001033,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 10.13313058539735,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          34,
+          29,
+          30
+        ],
+        "gp": 0.5327918404655675,
+        "features": {
+          "tiles_needed": 5.464305135888794,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 9.99635643772158,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          34,
+          35
+        ],
+        "gp": 0.4806386772686025,
+        "features": {
+          "tiles_needed": 3.5361960881271957,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.78720632526885,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          34,
+          37
+        ],
+        "gp": 0.5777534000690948,
+        "features": {
+          "tiles_needed": 2.749862001402222,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.8304574375790104,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          34,
+          37,
+          38
+        ],
+        "gp": 0.4661784798451431,
+        "features": {
+          "tiles_needed": 4.324490810603913,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.8304574375790104,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          34,
+          37,
+          39
+        ],
+        "gp": 0.505048528910117,
+        "features": {
+          "tiles_needed": 3.63055563894808,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.682577066745023,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          35
+        ],
+        "gp": 0.5894580664169522,
+        "features": {
+          "tiles_needed": 1.5802606920177538,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.261831748662781,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          35,
+          29
+        ],
+        "gp": 0.6427185493065379,
+        "features": {
+          "tiles_needed": 2.7688664993132908,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 7.700347721356086,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          35,
+          29,
+          20
+        ],
+        "gp": 0.726445091489817,
+        "features": {
+          "tiles_needed": 3.9905117839159536,
+          "path_len": 3.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 16.12219513566303,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          35,
+          29,
+          28
+        ],
+        "gp": 0.6488456283290917,
+        "features": {
+          "tiles_needed": 3.4854219419093453,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 9.696030209298629,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          35,
+          29,
+          30
+        ],
+        "gp": 0.5403886185940767,
+        "features": {
+          "tiles_needed": 5.088630431797106,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 9.023985430651884,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          35,
+          34
+        ],
+        "gp": 0.4806386772686025,
+        "features": {
+          "tiles_needed": 3.5361960881271957,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.78720632526885,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          35,
+          37
+        ],
+        "gp": 0.5749587274079212,
+        "features": {
+          "tiles_needed": 2.374187297310534,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.305082860972942,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          35,
+          37,
+          38
+        ],
+        "gp": 0.4633838071839694,
+        "features": {
+          "tiles_needed": 3.9488161065122243,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.305082860972942,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          35,
+          37,
+          39
+        ],
+        "gp": 0.4997743507468239,
+        "features": {
+          "tiles_needed": 3.2548809348563923,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.916217900715043,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          38
+        ],
+        "gp": 0.5772088662856445,
+        "features": {
+          "tiles_needed": 1.5746288092016902,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.0675206326714728,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          38,
+          37
+        ],
+        "gp": 0.5667440979036624,
+        "features": {
+          "tiles_needed": 2.368555414494471,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.5028940230851033,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          38,
+          37,
+          29
+        ],
+        "gp": 0.5889325629715879,
+        "features": {
+          "tiles_needed": 3.5571612217900075,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 5.3784500252601735,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          38,
+          37,
+          34
+        ],
+        "gp": 0.4661784798451431,
+        "features": {
+          "tiles_needed": 4.324490810603913,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.8304574375790104,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          38,
+          37,
+          35
+        ],
+        "gp": 0.4633838071839694,
+        "features": {
+          "tiles_needed": 3.9488161065122247,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.305082860972942,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          38,
+          39
+        ],
+        "gp": 0.4760009074368255,
+        "features": {
+          "tiles_needed": 2.4553224467475485,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.6063561127868473,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          39
+        ],
+        "gp": 0.5780890476901087,
+        "features": {
+          "tiles_needed": 0.880693637545858,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 0.6843304208767778,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          39,
+          37
+        ],
+        "gp": 0.5945513643501982,
+        "features": {
+          "tiles_needed": 1.674620242838638,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.2798153415752695,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          39,
+          37,
+          29
+        ],
+        "gp": 0.6172141273209137,
+        "features": {
+          "tiles_needed": 2.863226050134175,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 6.201468634226518,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          39,
+          37,
+          34
+        ],
+        "gp": 0.5050485289101165,
+        "features": {
+          "tiles_needed": 3.63055563894808,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.6825770667449795,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          39,
+          37,
+          35
+        ],
+        "gp": 0.4997743507468239,
+        "features": {
+          "tiles_needed": 3.2548809348563923,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.916217900715043,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          39,
+          38
+        ],
+        "gp": 0.4760009074368255,
+        "features": {
+          "tiles_needed": 2.4553224467475485,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.6063561127868473,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          41
+        ],
+        "gp": 0.6560249665424829,
+        "features": {
+          "tiles_needed": 0.5942780133072623,
+          "path_len": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 7.987293422988577,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          41,
+          26
+        ],
+        "gp": 0.7602230769053903,
+        "features": {
+          "tiles_needed": 1.5224621963629152,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 19.657506616381475,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          41,
+          26,
+          19
+        ],
+        "gp": 0.8219110241517162,
+        "features": {
+          "tiles_needed": 3.56993612460549,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 26.49523634614178,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          41,
+          26,
+          22
+        ],
+        "gp": 1.147092074751739,
+        "features": {
+          "tiles_needed": 2.6118639850964707,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 66.23864826831011,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          41,
+          26,
+          27
+        ],
+        "gp": 1.0666286602021073,
+        "features": {
+          "tiles_needed": 2.697378918169711,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 59.933072734604046,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          41,
+          43
+        ],
+        "gp": 0.719048955780396,
+        "features": {
+          "tiles_needed": 1.132632459812623,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 15.39244964019742,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          41,
+          43,
+          44
+        ],
+        "gp": 0.7190479777059678,
+        "features": {
+          "tiles_needed": 2.60901683645108,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 15.84884018532329,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          41,
+          43,
+          45
+        ],
+        "gp": 1.0361344331449553,
+        "features": {
+          "tiles_needed": 2.7049816238007396,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 56.974456412367076,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          45
+        ],
+        "gp": 0.6899129048518322,
+        "features": {
+          "tiles_needed": 1.5723491639881166,
+          "path_len": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 11.941544143749704,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          45,
+          43
+        ],
+        "gp": 0.8037507065200644,
+        "features": {
+          "tiles_needed": 2.1107036104934775,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 24.285324499972095,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          45,
+          43,
+          26
+        ],
+        "gp": 0.813745093444936,
+        "features": {
+          "tiles_needed": 3.0388877935491307,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 25.342875126874045,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          45,
+          43,
+          41
+        ],
+        "gp": 1.0361344331449553,
+        "features": {
+          "tiles_needed": 2.7049816238007396,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 56.974456412367076,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          45,
+          44
+        ],
+        "gp": 0.7325792703478997,
+        "features": {
+          "tiles_needed": 3.048733540626573,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 18.001746364671654,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          45,
+          44,
+          63
+        ],
+        "gp": 0.8749096629056012,
+        "features": {
+          "tiles_needed": 4.08215592474374,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 42.31338098904252,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          45,
+          44,
+          65
+        ],
+        "gp": 0.7119766504893945,
+        "features": {
+          "tiles_needed": 4.980772284176084,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 18.220581842555468,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          48
+        ],
+        "gp": 0.5707033901916906,
+        "features": {
+          "tiles_needed": 1.4557856641822378,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 0.3549740860994066,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          48,
+          50
+        ],
+        "gp": 0.5767180782453054,
+        "features": {
+          "tiles_needed": 2.3760069684809526,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.477304339073464,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          48,
+          50,
+          54
+        ],
+        "gp": 0.5651995762532521,
+        "features": {
+          "tiles_needed": 3.1592080468384127,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.803019923222271,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          48,
+          50,
+          58
+        ],
+        "gp": 0.517097824513666,
+        "features": {
+          "tiles_needed": 3.189005474625328,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 6.934138806359867,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          48,
+          51
+        ],
+        "gp": 0.4705039508281074,
+        "features": {
+          "tiles_needed": 2.362519146821988,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.0094174176238342,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          51
+        ],
+        "gp": 0.578950638532799,
+        "features": {
+          "tiles_needed": 0.9067334826397505,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 0.7856581916132142,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          51,
+          48
+        ],
+        "gp": 0.4705039508281074,
+        "features": {
+          "tiles_needed": 2.362519146821988,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.0094174176238342,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          51,
+          50
+        ],
+        "gp": 0.5958581615861928,
+        "features": {
+          "tiles_needed": 1.8269547869384657,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.5097218386432303,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          51,
+          50,
+          54
+        ],
+        "gp": 0.587958899425111,
+        "features": {
+          "tiles_needed": 2.6101558652959254,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.1871934579965604,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          51,
+          50,
+          58
+        ],
+        "gp": 0.5138458710203808,
+        "features": {
+          "tiles_needed": 2.6399532930828404,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.790261154240884,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          52
+        ],
+        "gp": 0.6104835825885075,
+        "features": {
+          "tiles_needed": 0.7993334713108073,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.7778174847434016,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          52,
+          54
+        ],
+        "gp": 0.6188086639290258,
+        "features": {
+          "tiles_needed": 1.5825345496682675,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.575194926575704,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          52,
+          54,
+          50
+        ],
+        "gp": 0.6035701272371118,
+        "features": {
+          "tiles_needed": 2.5027558539669825,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.631911840576563,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          52,
+          54,
+          58
+        ],
+        "gp": 0.6162728611464529,
+        "features": {
+          "tiles_needed": 2.3955330558126424,
+          "path_len": 3.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 13.123152948517006,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          52,
+          55
+        ],
+        "gp": 0.6292497499805374,
+        "features": {
+          "tiles_needed": 1.5867091779564102,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 7.049737647850278,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          52,
+          55,
+          82
+        ],
+        "gp": 0.6317538374085796,
+        "features": {
+          "tiles_needed": 2.637658804320111,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 7.462226621580389,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          52,
+          55,
+          83
+        ],
+        "gp": 0.564806348335472,
+        "features": {
+          "tiles_needed": 3.130776553254181,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 11.531625974726921,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          57
+        ],
+        "gp": 0.6161875449259151,
+        "features": {
+          "tiles_needed": 0.6253391019863386,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.214660148552908,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          57,
+          80
+        ],
+        "gp": 0.6488611062548639,
+        "features": {
+          "tiles_needed": 1.66312663838064,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 7.550447272684892,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          57,
+          80,
+          70
+        ],
+        "gp": 0.6835271302200187,
+        "features": {
+          "tiles_needed": 2.6596336909339504,
+          "path_len": 3.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 11.051999088547635,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          57,
+          80,
+          81
+        ],
+        "gp": 0.6470947482646405,
+        "features": {
+          "tiles_needed": 2.9564431472091175,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 17.954578285217337,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          57,
+          82
+        ],
+        "gp": 0.6337003705297747,
+        "features": {
+          "tiles_needed": 1.6762887283500392,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 7.542804768831707,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          57,
+          82,
+          55
+        ],
+        "gp": 0.6381552243892417,
+        "features": {
+          "tiles_needed": 2.4636644349956422,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 7.966852394225555,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          57,
+          82,
+          83
+        ],
+        "gp": 0.6189880025706849,
+        "features": {
+          "tiles_needed": 3.2203561036478097,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 16.85808133549944,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          58
+        ],
+        "gp": 0.5897179605064898,
+        "features": {
+          "tiles_needed": 0.8129985061443751,
+          "path_len": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.6906168685624483,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          58,
+          50
+        ],
+        "gp": 0.5781853742750568,
+        "features": {
+          "tiles_needed": 1.7332198104430903,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.1075172745462782,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          58,
+          50,
+          48
+        ],
+        "gp": 0.517097824513666,
+        "features": {
+          "tiles_needed": 3.189005474625328,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 6.934138806359867,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          58,
+          50,
+          51
+        ],
+        "gp": 0.5138458710203808,
+        "features": {
+          "tiles_needed": 2.6399532930828404,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.790261154240884,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          58,
+          54
+        ],
+        "gp": 0.6090487557965959,
+        "features": {
+          "tiles_needed": 1.596199584501835,
+          "path_len": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.5576460837791313,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          58,
+          54,
+          52
+        ],
+        "gp": 0.6162728611464529,
+        "features": {
+          "tiles_needed": 2.3955330558126424,
+          "path_len": 3.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 13.123152948517006,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          58,
+          54,
+          55
+        ],
+        "gp": 0.595737723499264,
+        "features": {
+          "tiles_needed": 2.3835752911474377,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.7119644547536477,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          63
+        ],
+        "gp": 0.641711174111691,
+        "features": {
+          "tiles_needed": 1.0334223841171666,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 6.970966468646232,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          63,
+          44
+        ],
+        "gp": 0.6864541924470372,
+        "features": {
+          "tiles_needed": 2.5098067607556236,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 13.232999793157912,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          63,
+          44,
+          43
+        ],
+        "gp": 0.6948008878652016,
+        "features": {
+          "tiles_needed": 3.0481612072609843,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 13.867090248082903,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          63,
+          44,
+          45
+        ],
+        "gp": 0.8749096629056012,
+        "features": {
+          "tiles_needed": 4.08215592474374,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 42.31338098904252,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          63,
+          65
+        ],
+        "gp": 0.6887128799626326,
+        "features": {
+          "tiles_needed": 2.965461127666677,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 12.303358279718502,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          63,
+          65,
+          68
+        ],
+        "gp": 0.7146456323014189,
+        "features": {
+          "tiles_needed": 3.7420669478079365,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 16.264528239446893,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          63,
+          65,
+          71
+        ],
+        "gp": 0.9300498693925816,
+        "features": {
+          "tiles_needed": 3.657046510994941,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 46.00659974064658,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          66
+        ],
+        "gp": 0.5832171502175892,
+        "features": {
+          "tiles_needed": 1.0530992748382781,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.299189326307947,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          66,
+          73
+        ],
+        "gp": 0.5944882767716586,
+        "features": {
+          "tiles_needed": 1.9572354974421495,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.464583238646051,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          66,
+          73,
+          69
+        ],
+        "gp": 0.6442578019465447,
+        "features": {
+          "tiles_needed": 2.693333028620737,
+          "path_len": 3.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 7.258153159771245,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          66,
+          73,
+          77
+        ],
+        "gp": 0.5003960400051206,
+        "features": {
+          "tiles_needed": 4.319618180997783,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.695843169681907,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          66,
+          74
+        ],
+        "gp": 0.5637938486048817,
+        "features": {
+          "tiles_needed": 2.491479003285417,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.299189326307947,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          66,
+          74,
+          76
+        ],
+        "gp": 0.45550701209260575,
+        "features": {
+          "tiles_needed": 3.5930022424618064,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.299189326307947,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          66,
+          74,
+          79
+        ],
+        "gp": 0.5047786488968278,
+        "features": {
+          "tiles_needed": 3.431628884630831,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.521977307943472,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          71
+        ],
+        "gp": 0.6603632760565235,
+        "features": {
+          "tiles_needed": 0.6915853833282636,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 8.552872962979365,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          71,
+          65
+        ],
+        "gp": 0.7524261515479198,
+        "features": {
+          "tiles_needed": 2.6236241268777745,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 19.72173380516644,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          71,
+          65,
+          44
+        ],
+        "gp": 0.7347081374538075,
+        "features": {
+          "tiles_needed": 4.100008503516232,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 19.91314286925999,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          71,
+          65,
+          63
+        ],
+        "gp": 0.9300498693925816,
+        "features": {
+          "tiles_needed": 3.657046510994941,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 46.00659974064658,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          71,
+          68
+        ],
+        "gp": 0.6964926418952855,
+        "features": {
+          "tiles_needed": 1.4681912034695228,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 12.048110142143528,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          71,
+          68,
+          69
+        ],
+        "gp": 0.7327711419261314,
+        "features": {
+          "tiles_needed": 2.20428873464811,
+          "path_len": 3.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 15.530479441828225,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          71,
+          68,
+          70
+        ],
+        "gp": 0.6822792286911518,
+        "features": {
+          "tiles_needed": 2.4646982560228334,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 12.255988489768672,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          76
+        ],
+        "gp": 0.5759214752736826,
+        "features": {
+          "tiles_needed": 1.1015232391763898,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 0.6228275691744078,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          76,
+          74
+        ],
+        "gp": 0.5580855435793693,
+        "features": {
+          "tiles_needed": 2.5399029676235285,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 0.7771049796182027,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          76,
+          74,
+          66
+        ],
+        "gp": 0.45550701209260575,
+        "features": {
+          "tiles_needed": 3.5930022424618064,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.299189326307947,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          76,
+          74,
+          73
+        ],
+        "gp": 0.5468577372746348,
+        "features": {
+          "tiles_needed": 3.4440391902273992,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.21276206133603,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          76,
+          79
+        ],
+        "gp": 0.49176065787193507,
+        "features": {
+          "tiles_needed": 2.041673120521804,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.8586458736703784,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          77
+        ],
+        "gp": 0.5885510223336019,
+        "features": {
+          "tiles_needed": 2.362382683555634,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.701979114648549,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          77,
+          69
+        ],
+        "gp": 0.6080694563621009,
+        "features": {
+          "tiles_needed": 3.098480214734221,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 6.012375408790033,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          77,
+          69,
+          68
+        ],
+        "gp": 0.6420224637138534,
+        "features": {
+          "tiles_needed": 3.8750860348754803,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 9.296091034167404,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          77,
+          69,
+          70
+        ],
+        "gp": 0.6227865485678583,
+        "features": {
+          "tiles_needed": 4.094987267287531,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 9.032026491772859,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          77,
+          73
+        ],
+        "gp": 0.5758815366453387,
+        "features": {
+          "tiles_needed": 3.2665189061595057,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.997518534185922,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          77,
+          73,
+          66
+        ],
+        "gp": 0.5003960400051205,
+        "features": {
+          "tiles_needed": 4.319618180997784,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.695843169681907,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          77,
+          73,
+          74
+        ],
+        "gp": 0.5564582350326311,
+        "features": {
+          "tiles_needed": 4.704898634606645,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.997518534185922,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          79
+        ],
+        "gp": 0.5908172782320831,
+        "features": {
+          "tiles_needed": 0.9401498813454143,
+          "path_len": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.9615557692874088,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          79,
+          74
+        ],
+        "gp": 0.6023195189710653,
+        "features": {
+          "tiles_needed": 2.3785296097925532,
+          "path_len": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.510279703240552,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          79,
+          74,
+          66
+        ],
+        "gp": 0.5047786488968278,
+        "features": {
+          "tiles_needed": 3.431628884630831,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.521977307943472,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          79,
+          74,
+          73
+        ],
+        "gp": 0.5893830331384359,
+        "features": {
+          "tiles_needed": 3.282665832396424,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.7798692226421036,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          79,
+          76
+        ],
+        "gp": 0.49176065787193507,
+        "features": {
+          "tiles_needed": 2.041673120521804,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "new_junctions": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.8586458736703784,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          81
+        ],
+        "gp": 0.6035996895236075,
+        "features": {
+          "tiles_needed": 1.2933165088284775,
+          "path_len": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.3642328210141055,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          81,
+          70
+        ],
+        "gp": 0.6627404653362737,
+        "features": {
+          "tiles_needed": 2.289823561381788,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 10.701447686597021,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          81,
+          70,
+          68
+        ],
+        "gp": 0.6511461820435434,
+        "features": {
+          "tiles_needed": 3.0664293815230472,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 11.015343112662457,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          81,
+          70,
+          69
+        ],
+        "gp": 0.6796964245246035,
+        "features": {
+          "tiles_needed": 3.0259210925603752,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 13.762795552840519,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          81,
+          80
+        ],
+        "gp": 0.60207362275867,
+        "features": {
+          "tiles_needed": 2.3311040452227787,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.833085703674985,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          81,
+          80,
+          57
+        ],
+        "gp": 0.6470947482646405,
+        "features": {
+          "tiles_needed": 2.9564431472091175,
+          "path_len": 3.0,
+          "turns": 1.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 17.954578285217337,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          81,
+          80,
+          82
+        ],
+        "gp": 0.5870512573371786,
+        "features": {
+          "tiles_needed": 3.3820536715864793,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.999116086106448,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          83
+        ],
+        "gp": 0.5859362663063363,
+        "features": {
+          "tiles_needed": 1.5440673752977705,
+          "path_len": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 1.8168902234441553,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          83,
+          55
+        ],
+        "gp": 0.582122151883429,
+        "features": {
+          "tiles_needed": 2.3314430819433736,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 2.8942195951220535,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          83,
+          55,
+          52
+        ],
+        "gp": 0.564806348335472,
+        "features": {
+          "tiles_needed": 3.130776553254181,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 11.531625974726921,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          83,
+          55,
+          54
+        ],
+        "gp": 0.5693630951411491,
+        "features": {
+          "tiles_needed": 3.1146441603008337,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 3.0993649377909707,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          83,
+          82
+        ],
+        "gp": 0.5962101148110545,
+        "features": {
+          "tiles_needed": 2.5950170016614713,
+          "path_len": 2.0,
+          "turns": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.441474427101764,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      },
+      {
+        "edges": [
+          83,
+          82,
+          57
+        ],
+        "gp": 0.6189880025706849,
+        "features": {
+          "tiles_needed": 3.2203561036478097,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "new_junctions": 1.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 16.85808133549944,
+          "road_stock": 23.0,
+          "shops": 32.0,
+          "pair_connected": 1.0
+        }
+      },
+      {
+        "edges": [
+          83,
+          82,
+          80
+        ],
+        "gp": 0.5816296022894765,
+        "features": {
+          "tiles_needed": 3.6328045380557725,
+          "path_len": 3.0,
+          "turns": 2.0,
+          "is_direct": 1.0,
+          "shop_unassigned": 4.641558094234937,
+          "road_stock": 23.0,
+          "shops": 32.0
+        }
+      }
+    ]
+  }
+]

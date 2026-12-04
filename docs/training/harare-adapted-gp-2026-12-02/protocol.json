@@ -1,0 +1,10 @@
+{
+  "benchmark": "a3d86fbb201545415ddc1e09ea997b20089effd1",
+  "planner_base": "1e05aad67fc3e27047e713ce55913122d7926ba5",
+  "policy_sha256": "7140f960fe396c30cd50a620deb98fade61f09bc82e3053bc02f4c1dbb5c6b10",
+  "task": "Released segment-count environment, build_ration=0.5. All builds use the current released mask; connecting switches at full access or floor(K/2); full_connected stops at total steps > K/2. K denotes initially unbuilt edges. Cost and AD in graph weight units.",
+  "layouts": {"Epworth_Demo":"epwoth","CapeTown1":"capetown1","CapeTown2":"capetown2","india":"india"},
+  "comparison": "Universal connectivity first, then lowest mean final AD across seeds. A disconnected run has infinite AD. Report construction cost and first universal-access step as secondary outcomes. Score one trajectory per deterministic method. GNN greedy argmax after map-specific training, no validation-set selection. HS and GNN seeds 0,1,2; show all runs.",
+  "development": "Harare only. Freeze candidate generation, proxies, tie rule, training budget and heuristics before evaluating the three remaining maps. No use of the published distances for parameter selection.",
+  "seeds": [0,1,2]
+}

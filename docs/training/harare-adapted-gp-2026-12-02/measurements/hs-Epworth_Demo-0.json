@@ -1,0 +1,443 @@
+{
+ "connected": true,
+ "ad": 0.642431009256661,
+ "cost": 4.67540128976759,
+ "segments": 33,
+ "first_access": 12,
+ "actions": [
+  {
+   "edge": 42,
+   "cost": 0.06802276115214015,
+   "inaccessible": 11,
+   "mode": "deepest",
+   "depth": 5,
+   "candidates": 34,
+   "route": [
+    42,
+    41,
+    26
+   ]
+  },
+  {
+   "edge": 57,
+   "cost": 0.17059012902112636,
+   "inaccessible": 10,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 47,
+   "route": [
+    57
+   ]
+  },
+  {
+   "edge": 41,
+   "cost": 0.26806289445946585,
+   "inaccessible": 9,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 40,
+   "route": [
+    41
+   ]
+  },
+  {
+   "edge": 43,
+   "cost": 0.35636314368940464,
+   "inaccessible": 8,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 31,
+   "route": [
+    43
+   ]
+  },
+  {
+   "edge": 52,
+   "cost": 0.4874688588789857,
+   "inaccessible": 7,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 31,
+   "route": [
+    52
+   ]
+  },
+  {
+   "edge": 0,
+   "cost": 0.6519757378365764,
+   "inaccessible": 6,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 29,
+   "route": [
+    0
+   ]
+  },
+  {
+   "edge": 3,
+   "cost": 0.7107137353686234,
+   "inaccessible": 5,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 16,
+   "route": [
+    3
+   ]
+  },
+  {
+   "edge": 5,
+   "cost": 0.8434734748839734,
+   "inaccessible": 4,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 17,
+   "route": [
+    5
+   ]
+  },
+  {
+   "edge": 17,
+   "cost": 0.9739908681700795,
+   "inaccessible": 3,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 16,
+   "route": [
+    17
+   ]
+  },
+  {
+   "edge": 54,
+   "cost": 1.1024505676581042,
+   "inaccessible": 2,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 13,
+   "route": [
+    54
+   ]
+  },
+  {
+   "edge": 26,
+   "cost": 1.2546902217133906,
+   "inaccessible": 1,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 7,
+   "route": [
+    26
+   ]
+  },
+  {
+   "edge": 58,
+   "cost": 1.388037259491412,
+   "inaccessible": 0,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 4,
+   "route": [
+    58
+   ]
+  },
+  {
+   "edge": 27,
+   "cost": 1.580745687987562,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    13,
+    32
+   ],
+   "route": [
+    27,
+    72,
+    61
+   ]
+  },
+  {
+   "edge": 61,
+   "cost": 1.6864338648065635,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    32,
+    53
+   ],
+   "route": [
+    61,
+    72
+   ]
+  },
+  {
+   "edge": 72,
+   "cost": 1.7427278007160418,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    39,
+    53
+   ],
+   "route": [
+    72
+   ]
+  },
+  {
+   "edge": 15,
+   "cost": 1.9852478027064084,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    7,
+    13
+   ],
+   "route": [
+    15,
+    22
+   ]
+  },
+  {
+   "edge": 22,
+   "cost": 2.163930174666266,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    10,
+    13
+   ],
+   "route": [
+    22
+   ]
+  },
+  {
+   "edge": 14,
+   "cost": 2.2940268651155264,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    7,
+    12
+   ],
+   "route": [
+    14,
+    18
+   ]
+  },
+  {
+   "edge": 18,
+   "cost": 2.4388103387259936,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    9,
+    12
+   ],
+   "route": [
+    18
+   ]
+  },
+  {
+   "edge": 4,
+   "cost": 2.4842342442757004,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    1,
+    5
+   ],
+   "route": [
+    4,
+    7
+   ]
+  },
+  {
+   "edge": 7,
+   "cost": 2.629104461769387,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    3,
+    5
+   ],
+   "route": [
+    7
+   ]
+  },
+  {
+   "edge": 66,
+   "cost": 2.801832539034672,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    36,
+    39
+   ],
+   "route": [
+    66,
+    73,
+    69,
+    68,
+    71
+   ]
+  },
+  {
+   "edge": 71,
+   "cost": 2.915265542343321,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    39,
+    40
+   ],
+   "route": [
+    71,
+    68,
+    69,
+    73
+   ]
+  },
+  {
+   "edge": 68,
+   "cost": 3.042643495506027,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    38,
+    40
+   ],
+   "route": [
+    68,
+    69,
+    73
+   ]
+  },
+  {
+   "edge": 69,
+   "cost": 3.1633773278028214,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    37,
+    40
+   ],
+   "route": [
+    69,
+    73
+   ]
+  },
+  {
+   "edge": 73,
+   "cost": 3.3116726642897323,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    40,
+    42
+   ],
+   "route": [
+    73
+   ]
+  },
+  {
+   "edge": 70,
+   "cost": 3.475118553277988,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    42,
+    46
+   ],
+   "route": [
+    69,
+    70,
+    80
+   ]
+  },
+  {
+   "edge": 80,
+   "cost": 3.6453352176079417,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    45,
+    46
+   ],
+   "route": [
+    80
+   ]
+  },
+  {
+   "edge": 63,
+   "cost": 3.8148359149081816,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    34,
+    42
+   ],
+   "route": [
+    63,
+    65,
+    68,
+    69
+   ]
+  },
+  {
+   "edge": 65,
+   "cost": 4.131726587372649,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    35,
+    37
+   ],
+   "route": [
+    65,
+    68
+   ]
+  },
+  {
+   "edge": 44,
+   "cost": 4.373881378259224,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    24,
+    35
+   ],
+   "route": [
+    44
+   ]
+  },
+  {
+   "edge": 55,
+   "cost": 4.503025795261292,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    31,
+    46
+   ],
+   "route": [
+    54,
+    55,
+    82
+   ]
+  },
+  {
+   "edge": 82,
+   "cost": 4.67540128976759,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    46,
+    52
+   ],
+   "route": [
+    82
+   ]
+  }
+ ],
+ "layout": "Epworth_Demo",
+ "method": "hs",
+ "seed": 0
+}

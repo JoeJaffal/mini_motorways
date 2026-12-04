@@ -1,0 +1,357 @@
+[
+  {
+    "archived": "FREEZE.md",
+    "bytes": 668,
+    "sha256": "40b20b1ae51ab03b0f1e74ec100f3c55b706bc59fe2e61b949982d3726dd6264"
+  },
+  {
+    "archived": "METHODS.md",
+    "bytes": 8945,
+    "sha256": "e5a3ff8bfdff5a05410a9f42a90c5fb3a86f720e39853f499fb96c234219aae6"
+  },
+  {
+    "archived": "README.md",
+    "bytes": 3359,
+    "sha256": "1303a58347a3aa07ff393e09c70abee3750433ef8ed23594b3e10360ff244f10"
+  },
+  {
+    "archived": "REPRODUCE.md",
+    "bytes": 3353,
+    "sha256": "b950cf480b309b2640e7e1fadec12102bb62427d76f187aadd6b71bc69e98f42"
+  },
+  {
+    "archived": "RESULTS.md",
+    "bytes": 6992,
+    "sha256": "b6acc45d2ba3bf089f71bbd73c5cce06ca9e1b5506cac10769d3b47953a13578"
+  },
+  {
+    "archived": "adapter.py",
+    "bytes": 6510,
+    "sha256": "c0aed4b6dc876bac757b9692ad8b1f1f7c241c6a69d5c8bfe790f712df9110b9"
+  },
+  {
+    "archived": "audit.py",
+    "bytes": 3489,
+    "sha256": "ca6fdcd45b170b1fa54998cc55fc66100714e65cdd2c9ada1ec298581a14644a"
+  },
+  {
+    "archived": "check_hs.py",
+    "bytes": 2937,
+    "sha256": "74ca5f3b0e04f8b945f9780be363f1f90bc2bd78090a313632da9c13353c2593"
+  },
+  {
+    "archived": "check_models.py",
+    "bytes": 1398,
+    "sha256": "796b456ef290a256d5fbe6c6433608e39acf4a5297c2c6ac4787e557341914b0"
+  },
+  {
+    "archived": "check_rollout.py",
+    "bytes": 1473,
+    "sha256": "879f1de8f3af646f0453fc3f51415459aedd2f103bda06c0b251bed2479cd3e0"
+  },
+  {
+    "archived": "common.py",
+    "bytes": 2658,
+    "sha256": "7109be5e130590a2bfbc7ba8822d2229e1dd8725d20b7a3ec92c12ebc43bcc2e"
+  },
+  {
+    "archived": "evaluate.py",
+    "bytes": 1089,
+    "sha256": "0ac972a640947f320cb65c95be2c39dded14c8070845a885ec4c2d00b017ce43"
+  },
+  {
+    "archived": "harare-plans.png",
+    "bytes": 207654,
+    "sha256": "0e52d2f27fa50ea2531efe16178724eb63e365a3479184fbcd7227aa16c77656"
+  },
+  {
+    "archived": "heuristic.py",
+    "bytes": 2621,
+    "sha256": "23ace31b64d8d88d51af71653657813d9c1feb963764c6749d86a40e912b80e2"
+  },
+  {
+    "archived": "inspect_scores.py",
+    "bytes": 1966,
+    "sha256": "920b5f0b903e47ee630818b5f6b61f82e01a6c3a08aee4cc5b520e2496c7a45a"
+  },
+  {
+    "archived": "inspect_ties.py",
+    "bytes": 1543,
+    "sha256": "fbc482870568229a073e17e599303c75104dc6e784a65ac8d542543b19293c07"
+  },
+  {
+    "archived": "map_figure.py",
+    "bytes": 2732,
+    "sha256": "d1c610b49e8072f9da49048110373dd225e66c61f989f59b45753d147a621c59"
+  },
+  {
+    "archived": "measurements/audit-CapeTown1.json",
+    "bytes": 1186,
+    "sha256": "43b17c2bc751ae65c9bff55f208e5832911fb9ac46f94b167c760866872bd29b"
+  },
+  {
+    "archived": "measurements/audit-CapeTown2.json",
+    "bytes": 1186,
+    "sha256": "c73cb3e04625298cb02364a442fae379fdd37b180fdd681024e48724951a0932"
+  },
+  {
+    "archived": "measurements/audit-Epworth_Demo.json",
+    "bytes": 1210,
+    "sha256": "6c952f9d9b65551ac5df82594a6dc427aaf46a480d94f58707f7562f6d38cf82"
+  },
+  {
+    "archived": "measurements/audit-india.json",
+    "bytes": 1155,
+    "sha256": "7b24c11ecae29f737960cb39204b178fd1dfb02dab7b4d5950dc44b860fffbf7"
+  },
+  {
+    "archived": "measurements/cstar-CapeTown1-0.json",
+    "bytes": 17040,
+    "sha256": "42881aa1883c2a0cc8984d619abd5bc9c8b358dbdcc6bf84e6550473db07d4d2"
+  },
+  {
+    "archived": "measurements/cstar-CapeTown2-0.json",
+    "bytes": 32195,
+    "sha256": "02ce5892d8518a4e98529824a4504778cc98659710c660a2e4381cb199099d96"
+  },
+  {
+    "archived": "measurements/cstar-Epworth_Demo-0.json",
+    "bytes": 14804,
+    "sha256": "e84e99cd1c11ea38ffad9ae46482328a97011bb5373b3f10ca3fc1815003adf4"
+  },
+  {
+    "archived": "measurements/cstar-india-0.json",
+    "bytes": 38957,
+    "sha256": "b58724585855676ffb2e56ffba9629a9a8d98fde8e0501f522b8669047b48f39"
+  },
+  {
+    "archived": "measurements/gnn-CapeTown1-0.json",
+    "bytes": 12775,
+    "sha256": "b1ae7a49bb0fe8e3c853483893cf40c3132b8f05567387717f3bfd44182b6808"
+  },
+  {
+    "archived": "measurements/gnn-CapeTown1-1.json",
+    "bytes": 12778,
+    "sha256": "2884fdacec040b9e47c17c5f433f434e233c7cff0646859e9a268857699a9a5c"
+  },
+  {
+    "archived": "measurements/gnn-CapeTown1-2.json",
+    "bytes": 12779,
+    "sha256": "c2f003b31dc1b34ade9e57e9d67f24b69e08301f4be7c6a74b36e79bf3aa108b"
+  },
+  {
+    "archived": "measurements/gnn-CapeTown2-0.json",
+    "bytes": 15443,
+    "sha256": "343d7efcfff021cf99470ca03279310b471b09151fb2ebba3b464d3d9a859781"
+  },
+  {
+    "archived": "measurements/gnn-CapeTown2-1.json",
+    "bytes": 15443,
+    "sha256": "fca6dd4ff80e9f95a43663abed63468ff5bf222d1ee58e99e9a8eb99a577b8c0"
+  },
+  {
+    "archived": "measurements/gnn-CapeTown2-2.json",
+    "bytes": 15449,
+    "sha256": "2a2a3a62441a639ff5b08a39792a85100e85afb9247d2327e4e05a66f136e4d2"
+  },
+  {
+    "archived": "measurements/gnn-Epworth_Demo-0.json",
+    "bytes": 12446,
+    "sha256": "325324df356886eaa9730a06af66b78d064b04c5810123a55929a8657b689f75"
+  },
+  {
+    "archived": "measurements/gnn-Epworth_Demo-1.json",
+    "bytes": 12445,
+    "sha256": "90019e09d0123015a9ec4b711ef9594be5ac527a418eea666f1a37529558be62"
+  },
+  {
+    "archived": "measurements/gnn-Epworth_Demo-2.json",
+    "bytes": 12450,
+    "sha256": "e5ba38bb15fbbdea606e8f8eee9a369891c941c54f373bc1c0182d7d7eecf3af"
+  },
+  {
+    "archived": "measurements/gnn-india-0.json",
+    "bytes": 16558,
+    "sha256": "2de0d98cdbba07e6411f88e68bea03fc9ac94e849cf068350762489e59c443db"
+  },
+  {
+    "archived": "measurements/gnn-india-1.json",
+    "bytes": 16562,
+    "sha256": "c085743440904b08a06ad2bd2f9199e69d5255114061ac33edb349cfc8a359a4"
+  },
+  {
+    "archived": "measurements/gnn-india-2.json",
+    "bytes": 16577,
+    "sha256": "04820b17d21055ac7b1883512c2034ec2ba0f16c2042d46b8c1b11c179185d2f"
+  },
+  {
+    "archived": "measurements/greedy-CapeTown1-0.json",
+    "bytes": 3058,
+    "sha256": "7d8b90866d813a08b1d600f794dad643d407752daf93fba8cba915c1e6aaabf7"
+  },
+  {
+    "archived": "measurements/greedy-CapeTown2-0.json",
+    "bytes": 5677,
+    "sha256": "422d7a13f42e9d5d998ab8ee611991030c54cf94a2295d4441ec418f65026cba"
+  },
+  {
+    "archived": "measurements/greedy-Epworth_Demo-0.json",
+    "bytes": 2691,
+    "sha256": "02ece464d31c5a1364133c269e1f835fdd86127ec67de63cc2f1b66586a0b086"
+  },
+  {
+    "archived": "measurements/greedy-india-0.json",
+    "bytes": 6838,
+    "sha256": "a8c4b3b43b144cc4f405ee9336643e96be628e2ece81ff56af8c2f2ffb2b1827"
+  },
+  {
+    "archived": "measurements/harare-candidate-scores.json",
+    "bytes": 118404,
+    "sha256": "f827c6d4c6dbacce7b1f41a3681bf6ddb1eb7635d19f050cab987cc3af11a026"
+  },
+  {
+    "archived": "measurements/hs-CapeTown1-0.json",
+    "bytes": 6655,
+    "sha256": "11915309d36c2c60f8ae8a347583a862183dfdb1213610b4961430b2f3b5951c"
+  },
+  {
+    "archived": "measurements/hs-CapeTown1-1.json",
+    "bytes": 6526,
+    "sha256": "71cafa49e4d94f229d16c60fb314a8364062f572898b42cdd19a23a523964fc8"
+  },
+  {
+    "archived": "measurements/hs-CapeTown1-2.json",
+    "bytes": 6622,
+    "sha256": "89527c4ab6d4035c621f0068e6f089902095a4cc4d26b2b9471b92d3f8eb1eb1"
+  },
+  {
+    "archived": "measurements/hs-CapeTown2-0.json",
+    "bytes": 12642,
+    "sha256": "bd64ada891e546be20412d6cea1013fab890afc8ebce071202f06d29616ed4fb"
+  },
+  {
+    "archived": "measurements/hs-CapeTown2-1.json",
+    "bytes": 12534,
+    "sha256": "7878e202180097f9fe91724c221f2365a240cef426cc628546702c0c4ebbe44c"
+  },
+  {
+    "archived": "measurements/hs-CapeTown2-2.json",
+    "bytes": 12519,
+    "sha256": "04e413c886027d30968f7d5d1691527d3dc1dbcd6aafaee4288d6624cb1dab7b"
+  },
+  {
+    "archived": "measurements/hs-Epworth_Demo-0.json",
+    "bytes": 5723,
+    "sha256": "2e9b9dc1daa90cbb1b4ce974592a3e35d1dc133f4e5a85c2b119e29eedcb75dc"
+  },
+  {
+    "archived": "measurements/hs-Epworth_Demo-1.json",
+    "bytes": 5740,
+    "sha256": "0d55ff45a907df281d23e8a68863b332f980842d98921c517d41cc3f43a6338d"
+  },
+  {
+    "archived": "measurements/hs-Epworth_Demo-2.json",
+    "bytes": 5723,
+    "sha256": "29289ece4fe70a1d7f551b3c4f05191a30f0a4d07ce08be7e57ce84c3a651a5c"
+  },
+  {
+    "archived": "measurements/hs-india-0.json",
+    "bytes": 14885,
+    "sha256": "7e411e172d4e1e49293d60d84d2cc2003c3f760d0d3b30468eee16156e6db6ba"
+  },
+  {
+    "archived": "measurements/hs-india-1.json",
+    "bytes": 14781,
+    "sha256": "7074931b6be1c3e090f1ba200e840bed6a14e932e010d8324066028ef8eb758b"
+  },
+  {
+    "archived": "measurements/hs-india-2.json",
+    "bytes": 14972,
+    "sha256": "dea418144ac806d9f12b39b941fe5ff4d8c50f0d4207fd280e50e5c68fccd5f9"
+  },
+  {
+    "archived": "measurements/hs-validation.json",
+    "bytes": 150,
+    "sha256": "4c0dd3ec7fc7b4ac42fae415ce6eb502591553b25fb7a2640b96931a3675bcfc"
+  },
+  {
+    "archived": "measurements/model-check-CapeTown1.json",
+    "bytes": 423,
+    "sha256": "aea030d3da1044c608d5280dfc0f82bb2497faf49581865b023fce67451f1791"
+  },
+  {
+    "archived": "measurements/model-check-CapeTown2.json",
+    "bytes": 423,
+    "sha256": "908d160f21341c8e3c44459882109c4aad75a010136edb07545a8545b910f475"
+  },
+  {
+    "archived": "measurements/model-check-Epworth_Demo.json",
+    "bytes": 432,
+    "sha256": "ffa5475a90016dcb6ccd88f02703cb0c748ba95d64bd21abd45d2c0eeba8d0b9"
+  },
+  {
+    "archived": "measurements/model-check-india.json",
+    "bytes": 411,
+    "sha256": "99e0f0eac2b48148083727bd5a3956753926755624b994ae4b47e51f55fba27f"
+  },
+  {
+    "archived": "measurements/optimizer-validation.json",
+    "bytes": 362,
+    "sha256": "12af69f7aa922da5a046a44cdbb9aa0412d59304c821456415035c0ab3868048"
+  },
+  {
+    "archived": "measurements/rollout-validation.json",
+    "bytes": 295,
+    "sha256": "8d91864f3b76237c71348e8d49144d979b5d5dc23e0ef86af6d933ae20d61b91"
+  },
+  {
+    "archived": "measurements/top-tie-routes.json",
+    "bytes": 6044,
+    "sha256": "901a47f0f500f37fbf88c41def8f3cb28339fabad54b33606543e6299467bd70"
+  },
+  {
+    "archived": "measurements/topology-CapeTown1.json",
+    "bytes": 5705,
+    "sha256": "7937e939e1ed2660787ff6cb829e6a44618abc520c9a15b06414c8ca4270a181"
+  },
+  {
+    "archived": "measurements/topology-CapeTown2.json",
+    "bytes": 10271,
+    "sha256": "3115fa5104588f3c878aca29c61848cbd69cf41305c77ccf88790e4624cb010d"
+  },
+  {
+    "archived": "measurements/topology-Epworth_Demo.json",
+    "bytes": 5372,
+    "sha256": "2a7d931cb3bdf355bf9c806b4d2c57606cca6c6f69239787295e9f672ff2ce6e"
+  },
+  {
+    "archived": "measurements/topology-india.json",
+    "bytes": 12588,
+    "sha256": "884f64a47ed6dfe6bce68f2e379b5d99b3b06c10daea62e60dcb9955bcaef150"
+  },
+  {
+    "archived": "protocol.json",
+    "bytes": 1189,
+    "sha256": "ef904d5f62b98d0d379106dc0132851a7a7e9ca44ea33d7492bf0975dc1bebef"
+  },
+  {
+    "archived": "rollout.py",
+    "bytes": 4984,
+    "sha256": "09d15751c2f607bea1da4d25345acb835a94a13afd34b65d168ef9c1764e0bcb"
+  },
+  {
+    "archived": "summarize.py",
+    "bytes": 4339,
+    "sha256": "b84c7b2a51cb4718fb0acc7245312a5dc15f7ac2d185925cbcdb71b28b3d2af0"
+  },
+  {
+    "archived": "train_gnn.py",
+    "bytes": 2778,
+    "sha256": "e0dc794fcb9cd30300597c0590144b24a30604406b751947b9d4e2684db58556"
+  },
+  {
+    "archived": "training-budget.json",
+    "bytes": 505,
+    "sha256": "8f81b7a68ce6d1ac53297c56ea48d19d2b30e6b0a3bb40835a34ea919c978f3e"
+  }
+]

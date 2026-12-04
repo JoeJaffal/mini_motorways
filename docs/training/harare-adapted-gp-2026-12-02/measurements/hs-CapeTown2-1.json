@@ -1,0 +1,960 @@
+{
+ "connected": true,
+ "ad": 1.5401308582940916,
+ "cost": 17.597617616218805,
+ "segments": 72,
+ "first_access": 33,
+ "actions": [
+  {
+   "edge": 138,
+   "cost": 0.362398127836602,
+   "inaccessible": 33,
+   "mode": "deepest",
+   "depth": 7,
+   "candidates": 664,
+   "route": [
+    138,
+    132,
+    133,
+    156,
+    90,
+    89,
+    115
+   ]
+  },
+  {
+   "edge": 132,
+   "cost": 0.6174234780871379,
+   "inaccessible": 32,
+   "mode": "deepest",
+   "depth": 7,
+   "candidates": 289,
+   "route": [
+    132,
+    133,
+    155,
+    119,
+    49,
+    43
+   ]
+  },
+  {
+   "edge": 99,
+   "cost": 1.1389838498360132,
+   "inaccessible": 31,
+   "mode": "deepest",
+   "depth": 5,
+   "candidates": 529,
+   "route": [
+    99,
+    96,
+    29,
+    24
+   ]
+  },
+  {
+   "edge": 33,
+   "cost": 1.2905005933476217,
+   "inaccessible": 30,
+   "mode": "deepest",
+   "depth": 5,
+   "candidates": 522,
+   "route": [
+    33,
+    26,
+    25,
+    31,
+    36
+   ]
+  },
+  {
+   "edge": 26,
+   "cost": 1.5489648590924139,
+   "inaccessible": 29,
+   "mode": "deepest",
+   "depth": 5,
+   "candidates": 351,
+   "route": [
+    26,
+    25,
+    31
+   ]
+  },
+  {
+   "edge": 22,
+   "cost": 1.655757487924321,
+   "inaccessible": 28,
+   "mode": "deepest",
+   "depth": 5,
+   "candidates": 187,
+   "route": [
+    22,
+    23,
+    27,
+    43
+   ]
+  },
+  {
+   "edge": 157,
+   "cost": 1.8844504880877673,
+   "inaccessible": 27,
+   "mode": "deepest",
+   "depth": 5,
+   "candidates": 194,
+   "route": [
+    157,
+    121,
+    111,
+    109
+   ]
+  },
+  {
+   "edge": 121,
+   "cost": 2.1585763701628546,
+   "inaccessible": 26,
+   "mode": "deepest",
+   "depth": 5,
+   "candidates": 102,
+   "route": [
+    121,
+    111,
+    109
+   ]
+  },
+  {
+   "edge": 133,
+   "cost": 2.423684866604173,
+   "inaccessible": 25,
+   "mode": "deepest",
+   "depth": 5,
+   "candidates": 21,
+   "route": [
+    133,
+    155,
+    119
+   ]
+  },
+  {
+   "edge": 96,
+   "cost": 2.531297164059945,
+   "inaccessible": 24,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 129,
+   "route": [
+    96
+   ]
+  },
+  {
+   "edge": 111,
+   "cost": 2.6332420875478904,
+   "inaccessible": 23,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 127,
+   "route": [
+    111
+   ]
+  },
+  {
+   "edge": 7,
+   "cost": 2.7692533077591466,
+   "inaccessible": 22,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 105,
+   "route": [
+    7
+   ]
+  },
+  {
+   "edge": 155,
+   "cost": 2.967522028311908,
+   "inaccessible": 21,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 102,
+   "route": [
+    155
+   ]
+  },
+  {
+   "edge": 120,
+   "cost": 3.22731334950544,
+   "inaccessible": 19,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 99,
+   "route": [
+    120
+   ]
+  },
+  {
+   "edge": 154,
+   "cost": 3.3683170414916415,
+   "inaccessible": 18,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 85,
+   "route": [
+    154
+   ]
+  },
+  {
+   "edge": 162,
+   "cost": 3.73458849721336,
+   "inaccessible": 17,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 82,
+   "route": [
+    162
+   ]
+  },
+  {
+   "edge": 74,
+   "cost": 4.002108238260618,
+   "inaccessible": 16,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 77,
+   "route": [
+    74
+   ]
+  },
+  {
+   "edge": 109,
+   "cost": 4.1902024619748675,
+   "inaccessible": 15,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 73,
+   "route": [
+    109
+   ]
+  },
+  {
+   "edge": 25,
+   "cost": 4.386964211445201,
+   "inaccessible": 14,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 75,
+   "route": [
+    25
+   ]
+  },
+  {
+   "edge": 31,
+   "cost": 4.567702602563714,
+   "inaccessible": 13,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 68,
+   "route": [
+    31,
+    35
+   ]
+  },
+  {
+   "edge": 35,
+   "cost": 4.663963576791953,
+   "inaccessible": 12,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 63,
+   "route": [
+    35
+   ]
+  },
+  {
+   "edge": 18,
+   "cost": 4.858341646110215,
+   "inaccessible": 11,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 62,
+   "route": [
+    18
+   ]
+  },
+  {
+   "edge": 141,
+   "cost": 5.075314288520243,
+   "inaccessible": 10,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 58,
+   "route": [
+    141
+   ]
+  },
+  {
+   "edge": 143,
+   "cost": 5.201812035525368,
+   "inaccessible": 9,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 54,
+   "route": [
+    143
+   ]
+  },
+  {
+   "edge": 75,
+   "cost": 5.420171286422775,
+   "inaccessible": 8,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 52,
+   "route": [
+    75
+   ]
+  },
+  {
+   "edge": 86,
+   "cost": 5.531953975956764,
+   "inaccessible": 7,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 38,
+   "route": [
+    86
+   ]
+  },
+  {
+   "edge": 83,
+   "cost": 5.654552833084291,
+   "inaccessible": 6,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 37,
+   "route": [
+    83
+   ]
+  },
+  {
+   "edge": 119,
+   "cost": 5.913510481329446,
+   "inaccessible": 5,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 29,
+   "route": [
+    119
+   ]
+  },
+  {
+   "edge": 110,
+   "cost": 6.272407295171902,
+   "inaccessible": 4,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 23,
+   "route": [
+    110
+   ]
+  },
+  {
+   "edge": 108,
+   "cost": 6.531201305091138,
+   "inaccessible": 3,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 18,
+   "route": [
+    108
+   ]
+  },
+  {
+   "edge": 46,
+   "cost": 6.788028033857194,
+   "inaccessible": 2,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 14,
+   "route": [
+    46,
+    47
+   ]
+  },
+  {
+   "edge": 112,
+   "cost": 7.0686198875994695,
+   "inaccessible": 1,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 9,
+   "route": [
+    112
+   ]
+  },
+  {
+   "edge": 16,
+   "cost": 7.36000211257634,
+   "inaccessible": 0,
+   "mode": "deepest",
+   "depth": 3,
+   "candidates": 3,
+   "route": [
+    16,
+    15
+   ]
+  },
+  {
+   "edge": 113,
+   "cost": 7.496833726438905,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    62,
+    66
+   ],
+   "route": [
+    113,
+    115,
+    117
+   ]
+  },
+  {
+   "edge": 115,
+   "cost": 7.624249455672547,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    63,
+    66
+   ],
+   "route": [
+    115,
+    117
+   ]
+  },
+  {
+   "edge": 117,
+   "cost": 7.792210922490433,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    65,
+    66
+   ],
+   "route": [
+    117
+   ]
+  },
+  {
+   "edge": 36,
+   "cost": 8.178082463962443,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    19,
+    23
+   ],
+   "route": [
+    35,
+    36,
+    42
+   ]
+  },
+  {
+   "edge": 42,
+   "cost": 8.414437762076703,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    20,
+    23
+   ],
+   "route": [
+    42
+   ]
+  },
+  {
+   "edge": 38,
+   "cost": 8.755277395757792,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    19,
+    83
+   ],
+   "route": [
+    38,
+    66
+   ]
+  },
+  {
+   "edge": 66,
+   "cost": 9.131743876410416,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    32,
+    83
+   ],
+   "route": [
+    66
+   ]
+  },
+  {
+   "edge": 127,
+   "cost": 9.355769702614914,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    71,
+    103
+   ],
+   "route": [
+    127,
+    128
+   ]
+  },
+  {
+   "edge": 128,
+   "cost": 9.577271814965933,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    72,
+    103
+   ],
+   "route": [
+    128
+   ]
+  },
+  {
+   "edge": 23,
+   "cost": 9.904898418643388,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    11,
+    98
+   ],
+   "route": [
+    23,
+    28,
+    51
+   ]
+  },
+  {
+   "edge": 28,
+   "cost": 10.007088021183007,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    13,
+    98
+   ],
+   "route": [
+    28,
+    51
+   ]
+  },
+  {
+   "edge": 51,
+   "cost": 10.323686108350381,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    25,
+    98
+   ],
+   "route": [
+    51
+   ]
+  },
+  {
+   "edge": 4,
+   "cost": 10.80740841948067,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    3,
+    44
+   ],
+   "route": [
+    4,
+    3,
+    6
+   ]
+  },
+  {
+   "edge": 3,
+   "cost": 11.106169069521277,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    1,
+    44
+   ],
+   "route": [
+    3,
+    6
+   ]
+  },
+  {
+   "edge": 6,
+   "cost": 11.395554922661633,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    2,
+    44
+   ],
+   "route": [
+    6
+   ]
+  },
+  {
+   "edge": 0,
+   "cost": 11.502000539594905,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    1,
+    72
+   ],
+   "route": [
+    0,
+    2,
+    11,
+    91,
+    93
+   ]
+  },
+  {
+   "edge": 2,
+   "cost": 11.747134449822097,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    0,
+    72
+   ],
+   "route": [
+    2,
+    11,
+    91,
+    93
+   ]
+  },
+  {
+   "edge": 11,
+   "cost": 12.029567383705864,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    5,
+    72
+   ],
+   "route": [
+    11,
+    91,
+    93
+   ]
+  },
+  {
+   "edge": 91,
+   "cost": 12.16462316956578,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    48,
+    72
+   ],
+   "route": [
+    91,
+    93
+   ]
+  },
+  {
+   "edge": 93,
+   "cost": 12.557655746182208,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    49,
+    72
+   ],
+   "route": [
+    93
+   ]
+  },
+  {
+   "edge": 92,
+   "cost": 12.868580959614995,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    48,
+    63
+   ],
+   "route": [
+    91,
+    92,
+    114,
+    113
+   ]
+  },
+  {
+   "edge": 114,
+   "cost": 12.999392362487999,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    62,
+    64
+   ],
+   "route": [
+    114
+   ]
+  },
+  {
+   "edge": 123,
+   "cost": 13.247798340502841,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    69,
+    83
+   ],
+   "route": [
+    123,
+    148,
+    144,
+    143
+   ]
+  },
+  {
+   "edge": 144,
+   "cost": 13.643872189019763,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    83,
+    86
+   ],
+   "route": [
+    143,
+    144,
+    148
+   ]
+  },
+  {
+   "edge": 148,
+   "cost": 13.73782828315936,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    84,
+    86
+   ],
+   "route": [
+    148
+   ]
+  },
+  {
+   "edge": 5,
+   "cost": 13.899275377586848,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    2,
+    43
+   ],
+   "route": [
+    5,
+    20,
+    21
+   ]
+  },
+  {
+   "edge": 20,
+   "cost": 14.27024942422318,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    41,
+    43
+   ],
+   "route": [
+    20,
+    21
+   ]
+  },
+  {
+   "edge": 21,
+   "cost": 14.45568913896363,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    10,
+    43
+   ],
+   "route": [
+    21
+   ]
+  },
+  {
+   "edge": 8,
+   "cost": 14.768063665071024,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    3,
+    10
+   ],
+   "route": [
+    8
+   ]
+  },
+  {
+   "edge": 24,
+   "cost": 15.012081794191943,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    11,
+    95
+   ],
+   "route": [
+    24,
+    30,
+    104,
+    105
+   ]
+  },
+  {
+   "edge": 30,
+   "cost": 15.182646588847444,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    14,
+    95
+   ],
+   "route": [
+    30,
+    104,
+    105
+   ]
+  },
+  {
+   "edge": 104,
+   "cost": 15.33406929196927,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    56,
+    95
+   ],
+   "route": [
+    104,
+    105
+   ]
+  },
+  {
+   "edge": 105,
+   "cost": 15.855503677347098,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    57,
+    95
+   ],
+   "route": [
+    105
+   ]
+  },
+  {
+   "edge": 12,
+   "cost": 16.21647242978936,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    5,
+    7
+   ],
+   "route": [
+    12,
+    94,
+    15
+   ]
+  },
+  {
+   "edge": 15,
+   "cost": 16.314839671037888,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    7,
+    50
+   ],
+   "route": [
+    15,
+    94
+   ]
+  },
+  {
+   "edge": 94,
+   "cost": 16.701450457974868,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    50,
+    89
+   ],
+   "route": [
+    94
+   ]
+  },
+  {
+   "edge": 95,
+   "cost": 16.991005197473044,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    50,
+    105
+   ],
+   "route": [
+    95,
+    152
+   ]
+  },
+  {
+   "edge": 152,
+   "cost": 17.31664344154984,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    90,
+    105
+   ],
+   "route": [
+    152
+   ]
+  },
+  {
+   "edge": 97,
+   "cost": 17.597617616218805,
+   "inaccessible": 0,
+   "mode": "bisect",
+   "endpoints": [
+    52,
+    58
+   ],
+   "route": [
+    97,
+    101
+   ]
+  }
+ ],
+ "layout": "CapeTown2",
+ "method": "hs",
+ "seed": 1
+}

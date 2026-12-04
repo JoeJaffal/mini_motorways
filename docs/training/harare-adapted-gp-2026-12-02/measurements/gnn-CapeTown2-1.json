@@ -1,0 +1,977 @@
+{
+ "connected": true,
+ "ad": 1.8681170203627089,
+ "cost": 16.25000356006014,
+ "segments": 72,
+ "first_access": 33,
+ "actions": [
+  {
+   "edge": 60,
+   "cost": 0.39560412387877747,
+   "inaccessible": 33
+  },
+  {
+   "edge": 138,
+   "cost": 0.7580022517153795,
+   "inaccessible": 31
+  },
+  {
+   "edge": 98,
+   "cost": 1.2031905491311408,
+   "inaccessible": 29
+  },
+  {
+   "edge": 7,
+   "cost": 1.339201769342397,
+   "inaccessible": 28
+  },
+  {
+   "edge": 141,
+   "cost": 1.5561744117524245,
+   "inaccessible": 27
+  },
+  {
+   "edge": 132,
+   "cost": 1.8111997620029605,
+   "inaccessible": 26
+  },
+  {
+   "edge": 133,
+   "cost": 2.076308258444279,
+   "inaccessible": 25
+  },
+  {
+   "edge": 155,
+   "cost": 2.2745769789970405,
+   "inaccessible": 24
+  },
+  {
+   "edge": 154,
+   "cost": 2.415580670983242,
+   "inaccessible": 23
+  },
+  {
+   "edge": 156,
+   "cost": 2.623887681965197,
+   "inaccessible": 22
+  },
+  {
+   "edge": 85,
+   "cost": 2.7767112834784626,
+   "inaccessible": 21
+  },
+  {
+   "edge": 86,
+   "cost": 2.8884939730124515,
+   "inaccessible": 20
+  },
+  {
+   "edge": 83,
+   "cost": 3.0110928301399786,
+   "inaccessible": 19
+  },
+  {
+   "edge": 84,
+   "cost": 3.2449342417984224,
+   "inaccessible": 18
+  },
+  {
+   "edge": 51,
+   "cost": 3.5615323289657965,
+   "inaccessible": 17
+  },
+  {
+   "edge": 28,
+   "cost": 3.6637219315054157,
+   "inaccessible": 16
+  },
+  {
+   "edge": 27,
+   "cost": 3.7949850910708616,
+   "inaccessible": 15
+  },
+  {
+   "edge": 40,
+   "cost": 4.114515305017937,
+   "inaccessible": 13
+  },
+  {
+   "edge": 42,
+   "cost": 4.350870603132197,
+   "inaccessible": 12
+  },
+  {
+   "edge": 47,
+   "cost": 4.448239818811329,
+   "inaccessible": 11
+  },
+  {
+   "edge": 157,
+   "cost": 4.676932818974775,
+   "inaccessible": 10
+  },
+  {
+   "edge": 46,
+   "cost": 4.933759547740831,
+   "inaccessible": 9
+  },
+  {
+   "edge": 108,
+   "cost": 5.192553557660067,
+   "inaccessible": 8
+  },
+  {
+   "edge": 59,
+   "cost": 5.487810704330659,
+   "inaccessible": 7
+  },
+  {
+   "edge": 88,
+   "cost": 5.798205021806306,
+   "inaccessible": 6
+  },
+  {
+   "edge": 91,
+   "cost": 5.9332608076662225,
+   "inaccessible": 5
+  },
+  {
+   "edge": 11,
+   "cost": 6.215693741549989,
+   "inaccessible": 4
+  },
+  {
+   "edge": 18,
+   "cost": 6.410071810868252,
+   "inaccessible": 3
+  },
+  {
+   "edge": 144,
+   "cost": 6.806145659385174,
+   "inaccessible": 2
+  },
+  {
+   "edge": 93,
+   "cost": 7.199178236001602,
+   "inaccessible": 1
+  },
+  {
+   "edge": 148,
+   "cost": 7.293134330141197,
+   "inaccessible": 1
+  },
+  {
+   "edge": 62,
+   "cost": 7.385631960169223,
+   "inaccessible": 1
+  },
+  {
+   "edge": 37,
+   "cost": 7.480586886095934,
+   "inaccessible": 0
+  },
+  {
+   "edge": 129,
+   "cost": 7.576462737846601,
+   "inaccessible": 0
+  },
+  {
+   "edge": 109,
+   "cost": 7.76455696156085,
+   "inaccessible": 0
+  },
+  {
+   "edge": 111,
+   "cost": 7.8665018850487956,
+   "inaccessible": 0
+  },
+  {
+   "edge": 121,
+   "cost": 8.140627767123883,
+   "inaccessible": 0
+  },
+  {
+   "edge": 143,
+   "cost": 8.267125514129008,
+   "inaccessible": 0
+  },
+  {
+   "edge": 96,
+   "cost": 8.37473781158478,
+   "inaccessible": 0
+  },
+  {
+   "edge": 82,
+   "cost": 8.637896608443672,
+   "inaccessible": 0
+  },
+  {
+   "edge": 77,
+   "cost": 8.876379535224723,
+   "inaccessible": 0
+  },
+  {
+   "edge": 72,
+   "cost": 9.022953949965636,
+   "inaccessible": 0
+  },
+  {
+   "edge": 73,
+   "cost": 9.49056530318726,
+   "inaccessible": 0
+  },
+  {
+   "edge": 5,
+   "cost": 9.65201239761475,
+   "inaccessible": 0
+  },
+  {
+   "edge": 149,
+   "cost": 9.893242781203021,
+   "inaccessible": 0
+  },
+  {
+   "edge": 128,
+   "cost": 10.11474489355404,
+   "inaccessible": 0
+  },
+  {
+   "edge": 162,
+   "cost": 10.481016349275757,
+   "inaccessible": 0
+  },
+  {
+   "edge": 6,
+   "cost": 10.770402202416113,
+   "inaccessible": 0
+  },
+  {
+   "edge": 2,
+   "cost": 11.015536112643305,
+   "inaccessible": 0
+  },
+  {
+   "edge": 0,
+   "cost": 11.121981729576577,
+   "inaccessible": 0
+  },
+  {
+   "edge": 3,
+   "cost": 11.420742379617185,
+   "inaccessible": 0
+  },
+  {
+   "edge": 4,
+   "cost": 11.904464690747472,
+   "inaccessible": 0
+  },
+  {
+   "edge": 127,
+   "cost": 12.12849051695197,
+   "inaccessible": 0
+  },
+  {
+   "edge": 120,
+   "cost": 12.388281838145502,
+   "inaccessible": 0
+  },
+  {
+   "edge": 87,
+   "cost": 12.499571933439988,
+   "inaccessible": 0
+  },
+  {
+   "edge": 124,
+   "cost": 12.729688287523858,
+   "inaccessible": 0
+  },
+  {
+   "edge": 71,
+   "cost": 12.850719933529382,
+   "inaccessible": 0
+  },
+  {
+   "edge": 74,
+   "cost": 13.118239674576639,
+   "inaccessible": 0
+  },
+  {
+   "edge": 75,
+   "cost": 13.336598925474046,
+   "inaccessible": 0
+  },
+  {
+   "edge": 45,
+   "cost": 13.49275615520551,
+   "inaccessible": 0
+  },
+  {
+   "edge": 44,
+   "cost": 13.700316585717763,
+   "inaccessible": 0
+  },
+  {
+   "edge": 41,
+   "cost": 14.000330378558388,
+   "inaccessible": 0
+  },
+  {
+   "edge": 52,
+   "cost": 14.241279159272985,
+   "inaccessible": 0
+  },
+  {
+   "edge": 54,
+   "cost": 14.513488525170786,
+   "inaccessible": 0
+  },
+  {
+   "edge": 53,
+   "cost": 14.607267250527773,
+   "inaccessible": 0
+  },
+  {
+   "edge": 57,
+   "cost": 14.94357377432717,
+   "inaccessible": 0
+  },
+  {
+   "edge": 119,
+   "cost": 15.202531422572324,
+   "inaccessible": 0
+  },
+  {
+   "edge": 117,
+   "cost": 15.370492889390212,
+   "inaccessible": 0
+  },
+  {
+   "edge": 118,
+   "cost": 15.644651148001024,
+   "inaccessible": 0
+  },
+  {
+   "edge": 115,
+   "cost": 15.772066877234666,
+   "inaccessible": 0
+  },
+  {
+   "edge": 89,
+   "cost": 16.113171946197575,
+   "inaccessible": 0
+  },
+  {
+   "edge": 113,
+   "cost": 16.25000356006014,
+   "inaccessible": 0
+  }
+ ],
+ "layout": "CapeTown2",
+ "method": "gnn",
+ "seed": 1,
+ "training": [
+  {
+   "iteration": 1,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.4975968210492283
+  },
+  {
+   "iteration": 2,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.254989474080503
+  },
+  {
+   "iteration": 3,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.5966915290337056
+  },
+  {
+   "iteration": 4,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.5961365569382906
+  },
+  {
+   "iteration": 5,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.689420905895531
+  },
+  {
+   "iteration": 6,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.821409760043025
+  },
+  {
+   "iteration": 7,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.49114122800529
+  },
+  {
+   "iteration": 8,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.6735419649630785
+  },
+  {
+   "iteration": 9,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.935792669886723
+  },
+  {
+   "iteration": 10,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.7286505470983684
+  },
+  {
+   "iteration": 11,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.69513508095406
+  },
+  {
+   "iteration": 12,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.8309790999628603
+  },
+  {
+   "iteration": 13,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.818012331146747
+  },
+  {
+   "iteration": 14,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.7045710280071944
+  },
+  {
+   "iteration": 15,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.64971918403171
+  },
+  {
+   "iteration": 16,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.570214904146269
+  },
+  {
+   "iteration": 17,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.470150763168931
+  },
+  {
+   "iteration": 18,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.6820796239189804
+  },
+  {
+   "iteration": 19,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.3779057539068162
+  },
+  {
+   "iteration": 20,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.4337119401898235
+  },
+  {
+   "iteration": 21,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.373951986897737
+  },
+  {
+   "iteration": 22,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.396112952148542
+  },
+  {
+   "iteration": 23,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.6162745538167655
+  },
+  {
+   "iteration": 24,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.5257943018805236
+  },
+  {
+   "iteration": 25,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 4.180814594961703
+  },
+  {
+   "iteration": 26,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.855048576137051
+  },
+  {
+   "iteration": 27,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.5969929229468107
+  },
+  {
+   "iteration": 28,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.388047392014414
+  },
+  {
+   "iteration": 29,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.5296440029051155
+  },
+  {
+   "iteration": 30,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.4895521979779005
+  },
+  {
+   "iteration": 31,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.4406542929355055
+  },
+  {
+   "iteration": 32,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.507284108083695
+  },
+  {
+   "iteration": 33,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.625341288978234
+  },
+  {
+   "iteration": 34,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.567494621966034
+  },
+  {
+   "iteration": 35,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.560481144115329
+  },
+  {
+   "iteration": 36,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.869057091884315
+  },
+  {
+   "iteration": 37,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.701918485807255
+  },
+  {
+   "iteration": 38,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.7721784389577806
+  },
+  {
+   "iteration": 39,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.7232580890413374
+  },
+  {
+   "iteration": 40,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.601719419937581
+  },
+  {
+   "iteration": 41,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.8096418261993676
+  },
+  {
+   "iteration": 42,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.654859720962122
+  },
+  {
+   "iteration": 43,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.7316041979938745
+  },
+  {
+   "iteration": 44,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.7122811269946396
+  },
+  {
+   "iteration": 45,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.842969562858343
+  },
+  {
+   "iteration": 46,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 4.061819279799238
+  },
+  {
+   "iteration": 47,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.982591724023223
+  },
+  {
+   "iteration": 48,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.8400186551734805
+  },
+  {
+   "iteration": 49,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.729567804839462
+  },
+  {
+   "iteration": 50,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.8458839131053537
+  },
+  {
+   "iteration": 51,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 4.063435927964747
+  },
+  {
+   "iteration": 52,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.848221425199881
+  },
+  {
+   "iteration": 53,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 4.039729940006509
+  },
+  {
+   "iteration": 54,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.789939932990819
+  },
+  {
+   "iteration": 55,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.407758097164333
+  },
+  {
+   "iteration": 56,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.689780293032527
+  },
+  {
+   "iteration": 57,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 4.01079676207155
+  },
+  {
+   "iteration": 58,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.844619105802849
+  },
+  {
+   "iteration": 59,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.9814717930275947
+  },
+  {
+   "iteration": 60,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.7712727319449186
+  },
+  {
+   "iteration": 61,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 4.025808932026848
+  },
+  {
+   "iteration": 62,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.732911419123411
+  },
+  {
+   "iteration": 63,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.6346783458720893
+  },
+  {
+   "iteration": 64,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.753541348967701
+  },
+  {
+   "iteration": 65,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.805580843007192
+  },
+  {
+   "iteration": 66,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.6856563750188798
+  },
+  {
+   "iteration": 67,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.6158214709721506
+  },
+  {
+   "iteration": 68,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.6361520560458302
+  },
+  {
+   "iteration": 69,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.485845183953643
+  },
+  {
+   "iteration": 70,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.4150793340522796
+  },
+  {
+   "iteration": 71,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.604868962895125
+  },
+  {
+   "iteration": 72,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.626854739850387
+  },
+  {
+   "iteration": 73,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.445169980172068
+  },
+  {
+   "iteration": 74,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.4035232758615166
+  },
+  {
+   "iteration": 75,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.5385270710103214
+  },
+  {
+   "iteration": 76,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.7567033420782536
+  },
+  {
+   "iteration": 77,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.7964852589648217
+  },
+  {
+   "iteration": 78,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.5456057868432254
+  },
+  {
+   "iteration": 79,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.440112301846966
+  },
+  {
+   "iteration": 80,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.6305634370073676
+  },
+  {
+   "iteration": 81,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.826358157908544
+  },
+  {
+   "iteration": 82,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.8614667360670865
+  },
+  {
+   "iteration": 83,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.9391559560317546
+  },
+  {
+   "iteration": 84,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.469154478982091
+  },
+  {
+   "iteration": 85,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.4305861259344965
+  },
+  {
+   "iteration": 86,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.43899984494783
+  },
+  {
+   "iteration": 87,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.479127231054008
+  },
+  {
+   "iteration": 88,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.540287493960932
+  },
+  {
+   "iteration": 89,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.3622516109608114
+  },
+  {
+   "iteration": 90,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.413258376996964
+  },
+  {
+   "iteration": 91,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.903313755057752
+  },
+  {
+   "iteration": 92,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.804079169873148
+  },
+  {
+   "iteration": 93,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.718366467859596
+  },
+  {
+   "iteration": 94,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.604527944000438
+  },
+  {
+   "iteration": 95,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.7851325960364193
+  },
+  {
+   "iteration": 96,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.5902643320150673
+  },
+  {
+   "iteration": 97,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.386347962077707
+  },
+  {
+   "iteration": 98,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.418678489048034
+  },
+  {
+   "iteration": 99,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.5067322170361876
+  },
+  {
+   "iteration": 100,
+   "episodes": 9,
+   "steps": 648,
+   "seconds": 3.4316024309955537
+  }
+ ],
+ "minibatch": 64,
+ "array_rollout": true,
+ "checkpoint_sha256": "576c3047621d9f732647d9df526832ca7ce118dc5c6ea9e3b7ac71e427277e85"
+}

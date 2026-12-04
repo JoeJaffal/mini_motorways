@@ -1,0 +1,202 @@
+{
+ "connected": true,
+ "ad": 1.8091937290011053,
+ "cost": 7.2285201948047595,
+ "segments": 38,
+ "first_access": 14,
+ "actions": [
+  {
+   "edge": 84,
+   "cost": 0.13810047914720716,
+   "inaccessible": 14
+  },
+  {
+   "edge": 14,
+   "cost": 0.3005987262663683,
+   "inaccessible": 12
+  },
+  {
+   "edge": 89,
+   "cost": 0.5234790601985932,
+   "inaccessible": 11
+  },
+  {
+   "edge": 59,
+   "cost": 0.7693223336418369,
+   "inaccessible": 10
+  },
+  {
+   "edge": 7,
+   "cost": 1.082173955555766,
+   "inaccessible": 9
+  },
+  {
+   "edge": 12,
+   "cost": 1.3281976280915138,
+   "inaccessible": 8
+  },
+  {
+   "edge": 33,
+   "cost": 1.4965795166837201,
+   "inaccessible": 7
+  },
+  {
+   "edge": 41,
+   "cost": 1.7739609615872935,
+   "inaccessible": 6
+  },
+  {
+   "edge": 53,
+   "cost": 1.9162394267672824,
+   "inaccessible": 5
+  },
+  {
+   "edge": 62,
+   "cost": 2.04994752043923,
+   "inaccessible": 4
+  },
+  {
+   "edge": 13,
+   "cost": 2.3550060241459123,
+   "inaccessible": 3
+  },
+  {
+   "edge": 54,
+   "cost": 2.7143361410774007,
+   "inaccessible": 2
+  },
+  {
+   "edge": 55,
+   "cost": 3.022974030970076,
+   "inaccessible": 1
+  },
+  {
+   "edge": 56,
+   "cost": 3.220304743324702,
+   "inaccessible": 0
+  },
+  {
+   "edge": 9,
+   "cost": 3.3530194018054735,
+   "inaccessible": 0
+  },
+  {
+   "edge": 81,
+   "cost": 3.4913692184289764,
+   "inaccessible": 0
+  },
+  {
+   "edge": 20,
+   "cost": 3.6302191095047154,
+   "inaccessible": 0
+  },
+  {
+   "edge": 72,
+   "cost": 3.7699234695135204,
+   "inaccessible": 0
+  },
+  {
+   "edge": 36,
+   "cost": 3.9112431504865373,
+   "inaccessible": 0
+  },
+  {
+   "edge": 45,
+   "cost": 4.058958347183044,
+   "inaccessible": 0
+  },
+  {
+   "edge": 46,
+   "cost": 4.215497796824677,
+   "inaccessible": 0
+  },
+  {
+   "edge": 47,
+   "cost": 4.368224885008384,
+   "inaccessible": 0
+  },
+  {
+   "edge": 32,
+   "cost": 4.530641086582271,
+   "inaccessible": 0
+  },
+  {
+   "edge": 39,
+   "cost": 4.658396401115792,
+   "inaccessible": 0
+  },
+  {
+   "edge": 83,
+   "cost": 4.835594213209634,
+   "inaccessible": 0
+  },
+  {
+   "edge": 78,
+   "cost": 5.018018001651144,
+   "inaccessible": 0
+  },
+  {
+   "edge": 70,
+   "cost": 5.142198386656378,
+   "inaccessible": 0
+  },
+  {
+   "edge": 68,
+   "cost": 5.278881076950842,
+   "inaccessible": 0
+  },
+  {
+   "edge": 86,
+   "cost": 5.474467180963893,
+   "inaccessible": 0
+  },
+  {
+   "edge": 79,
+   "cost": 5.64866517050112,
+   "inaccessible": 0
+  },
+  {
+   "edge": 66,
+   "cost": 5.788399512617167,
+   "inaccessible": 0
+  },
+  {
+   "edge": 69,
+   "cost": 6.005061596183063,
+   "inaccessible": 0
+  },
+  {
+   "edge": 49,
+   "cost": 6.224274891853552,
+   "inaccessible": 0
+  },
+  {
+   "edge": 58,
+   "cost": 6.45976951433564,
+   "inaccessible": 0
+  },
+  {
+   "edge": 61,
+   "cost": 6.599372978192088,
+   "inaccessible": 0
+  },
+  {
+   "edge": 74,
+   "cost": 6.824049558946591,
+   "inaccessible": 0
+  },
+  {
+   "edge": 43,
+   "cost": 7.0600489936317326,
+   "inaccessible": 0
+  },
+  {
+   "edge": 29,
+   "cost": 7.2285201948047595,
+   "inaccessible": 0
+  }
+ ],
+ "layout": "CapeTown1",
+ "method": "greedy",
+ "seed": 0
+}

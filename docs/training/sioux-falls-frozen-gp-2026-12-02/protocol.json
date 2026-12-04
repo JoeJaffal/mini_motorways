@@ -1,0 +1,22 @@
+{
+  "source_revision": "2c4b007562cf6abd108f58161bfda9167fe59ad6",
+  "policy_sha256": "7140f960fe396c30cd50a620deb98fade61f09bc82e3053bc02f4c1dbb5c6b10",
+  "tntp_revision": "d1639b4ef218c17928ba573e806ddf8ba5e7ae6d",
+  "projects": [[6,8],[9,10],[13,24],[10,16],[7,8]],
+  "max_lanes": 4,
+  "increment_per_direction": 2000,
+  "hours_per_time_unit": 0.01,
+  "assignment": "Single-class, all Table A1 trips by car, static BPR Wardrop assignment. Add 2000 units of capacity to each direction per budget unit as an engineering assumption.",
+  "solver_relative_gap": 1e-10,
+  "tie_vehicle_hours": 0.1,
+  "baseline": "Choose largest current maximum of the two directional equilibrium volume/capacity ratios. Reassign after each lane. Exact ties retain first Table 2 project. Spend to budget.",
+  "diagnostic": "Use the complete shared native context of the first candidate of test_candidates._layout(). Override only tiles_needed=1, road_stock=remaining budget and path_cost_s=mean bidirectional free-flow time in seconds. Use unmodified priority and hold; first legal project in Table 2 order wins an exact tie. Stop at hold, no eligible project or budget. No other head or generator transfers.",
+  "demand_variation": "For nonzero seed use Python random.Random(seed), multiply every positive OD in origin-major order by an independent uniform(0.75,1.25); no rounding or renormalization. Seed 0 denotes unchanged appendix data.",
+  "cases": [
+    {"name":"base","budget":10,"seed":0},
+    {"name":"budget6","budget":6,"seed":0},
+    {"name":"budget8","budget":8,"seed":0},
+    {"name":"demand41","budget":10,"seed":41},
+    {"name":"demand73_budget8","budget":8,"seed":73}
+  ]
+}

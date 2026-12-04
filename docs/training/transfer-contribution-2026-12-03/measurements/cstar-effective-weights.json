@@ -1,0 +1,50 @@
+{
+ "weights": {
+  "tiles_needed": -0.006950000000000012,
+  "path_len": 0.005564062500000022,
+  "turns": -0.01499062499999998,
+  "new_junctions": -0.000804687500000012,
+  "coverage": 0.013557812499999988,
+  "shop_unassigned": 0.010289062500000001,
+  "pair_connected": -0.09039999999999998
+ },
+ "scales": {
+  "tiles_needed": 0.9230817829635958,
+  "path_len": 0.7761348915220251,
+  "turns": 0.7175307804765076,
+  "new_junctions": 0.6680055179173716,
+  "coverage": 1.0920562512019631,
+  "shop_unassigned": 19.280709258784565,
+  "pair_connected": 0.4975110134441172
+ },
+ "standardized_weights": {
+  "tiles_needed": -0.006415418391597001,
+  "path_len": 0.0043184630448592845,
+  "turns": -0.010756234856080633,
+  "new_junctions": -0.000537535690199143,
+  "coverage": 0.014805893893249104,
+  "shop_unassigned": 0.1983804226079631,
+  "pair_connected": -0.044974995615348186
+ },
+ "max_phase_weight_gap": 0.0,
+ "max_linear_residual": 8.881784197001252e-16,
+ "candidate_routes": 49019,
+ "per_map": {
+  "Epworth_Demo": {
+   "decisions": 33,
+   "candidate_routes": 3371
+  },
+  "CapeTown1": {
+   "decisions": 38,
+   "candidate_routes": 4232
+  },
+  "CapeTown2": {
+   "decisions": 72,
+   "candidate_routes": 14139
+  },
+  "india": {
+   "decisions": 87,
+   "candidate_routes": 27277
+  }
+ }
+}
