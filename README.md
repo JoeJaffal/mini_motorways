@@ -21,7 +21,7 @@ EECE 490 research project by Aya Khalil, Mohammad Jaffal and Yehya Ghosn.
 
 About 15 minutes: watch C\* play one game, then read the paper.
 
-**1. Play one game with C\*.** You need the .NET 8 SDK and Python 3.12. Run from the repository root:
+**1. Play one game with C\*.** You need git, the .NET 8 SDK and Python 3.12 (64-bit). Get the code with `git clone https://github.com/JoeJaffal/mini_motorways.git`, not Download ZIP: `--verify` builds its replay checker from the git history. Run from the repository root:
 
 ```sh
 python -m pip install -r evolved_rules/requirements.txt
@@ -94,7 +94,7 @@ Start with [REPORT.md](REPORT.md), the full manuscript. Its sections follow the 
 2. **What to try:** the offline checks below (2 minutes), then one in-game game (the instructor's step 1).
 3. **What to check next:** the difficult case above, the H3 evidence ([tables/h3.md](tables/h3.md), [CONTRIBUTION.md](docs/training/transfer-contribution-2026-12-03/CONTRIBUTION.md)), and a rerun of a block of in-game maps against the committed records.
 
-### Checks that run offline in about 2 minutes
+### Checks that run offline in under a minute
 
 You need Python 3.12 with numpy and scipy (`pip install numpy scipy`); no network or .NET. Run from the repository root:
 
@@ -102,19 +102,19 @@ You need Python 3.12 with numpy and scipy (`pip install numpy scipy`); no networ
 python docs/training/transfer-contribution-2026-12-03/verdicts.py   # H3 verdicts from the 8,000 committed null draws
 python evolved_rules/final/recompute_paired.py                      # earlier in-game paired statistics (2026-11-07 build) from per-game rows
 python evolved_rules/final/runs-f35/paired_f35.py                   # f35 in-game paired statistics (figure above)
-python tools/make_tables.py --check                                 # every REPORT table regenerated from records
+python tools/make_tables.py --check                                 # regenerates every tables/*.md from records and compares
 ```
 
 Expected output:
 
 - `verdicts.py`: four lines, each ending `NOT supported` (final_ad `1/4`, the other three metrics `0/4`), then `259 checks run. ALL CHECKS PASS: recomputed verdicts match summary.json`.
-- `recompute_paired.py`: prints `gp - ppo_sampled   diff  +44.65  BCa95 [+24.9, +64.1] ... W/L/T 70/29/1` and `gp - cma   diff   -4.73  BCa95 [-22.9, +13.1]`, and ends `ALL CHECKS PASS`. These are the earlier head-to-head, played on the 2026-11-07 simulator build. Means and W/L must match exactly; CI bounds may differ by up to 0.2 between scipy versions.
+- `recompute_paired.py`: prints `gp - ppo_sampled   diff  +44.65  BCa95 [+24.9, +64.1] ... W/L/T 70/29/1` and, in the one-time-test block, `gp - cma           diff   -4.73  BCa95 [-22.9, +13.1]`, and ends `ALL CHECKS PASS`. A later `gp - cma ... -6.87` line is the information-only rerun on build 2026-11-08.7. These are the earlier head-to-head, played on the 2026-11-07 simulator build. Means and W/L must match exactly; CI bounds may differ by up to 0.2 between scipy versions.
 - `paired_f35.py`: a run table and a paired table whose first row is `C* stream 9000 - PPO sampled stream 9000 | 100 | +710.8 | [+638.2, +781.0] | ... | 96/4/0`. It rewrites `paired_f35.json` with identical numbers.
 - `make_tables.py --check`: prints `all tables match`.
 
 ### Full reruns
 
-- **In-game.** Every game reruns deterministically with the .NET 8 headless host. The instructor's commands play one; for a block, run for example `python -m evolved_rules.evaluate --policy tree:evolved_rules/final/gp8/challengers/cstar.txt --seeds 7000-7009 --workers 4 --run block --randomness keyed --cap 3600` and compare each game's trips with [runs-f35/cstar-7000-keyed/games.jsonl](evolved_rules/final/runs-f35/cstar-7000-keyed/games.jsonl). The same 30 games gave identical results on Windows and macOS.
+- **In-game.** Every game reruns deterministically with the .NET 8 headless host. The instructor's commands play one; for a block, run for example `python -m evolved_rules.evaluate --policy tree:evolved_rules/final/gp8/challengers/cstar.txt --seeds 7000-7009 --workers 4 --run cstar-block --randomness keyed --cap 3600` (a new `--run` name each time) and compare each game's trips in `output/evolved_rules/runs/cstar-block/games.jsonl` with [runs-f35/cstar-7000-keyed/games.jsonl](evolved_rules/final/runs-f35/cstar-7000-keyed/games.jsonl). The same 30 games gave identical results on Windows and macOS.
 - **KDD.** The archive replays byte-identically from two pinned public clones; see [REPORT.md §13](REPORT.md#13-reproduction) and the environment in [CONTRIBUTION.md](docs/training/transfer-contribution-2026-12-03/CONTRIBUTION.md#environment).
 
 ### Evidence for each rubric criterion
@@ -133,7 +133,7 @@ Expected output:
 | 10 | Research output | [REPORT.md](REPORT.md), [REPORT §15](REPORT.md#15-venue) | The manuscript, its venue, and committed records for every number. |
 | 11 | Robustness | [REPORT §10](REPORT.md#10-robustness-of-the-claim), [tables/robustness.md](tables/robustness.md) | Tie rule, interface, units, simulator build, seed panel, city and training seed varied; the failed 24-map replication and its intervals reported. |
 | 12 | Recommendation and depth | [REPORT §11](REPORT.md#11-recommendation-and-decision-trace) | Decision trace from the 11/12 result through H3 and the dose-response follow-up to the final recommendation, who can use it, and when to withdraw it. |
-| 13 | Independent reproduction | [Checks](#checks-that-run-offline-in-about-2-minutes), [Full reruns](#full-reruns), [REPORT §13](REPORT.md#13-reproduction) | The four offline scripts recompute every headline number from committed records; in-game games and the KDD archive rerun deterministically. |
+| 13 | Independent reproduction | [Checks](#checks-that-run-offline-in-under-a-minute), [Full reruns](#full-reruns), [REPORT §13](REPORT.md#13-reproduction) | The four offline scripts recompute every headline number from committed records; in-game games and the KDD archive rerun deterministically. |
 
 ## Scale of the work
 
