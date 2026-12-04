@@ -5,7 +5,8 @@
 
 Every table names the committed file(s) it was read from. A value that no committed record holds is printed as
 "not recorded" (with the missing path when a whole input is absent); nothing is filled in from memory.
-Needs numpy and scipy (evolved_rules/requirements.txt) only for the -s2 paired t intervals and Wilcoxon tests.
+Needs numpy and scipy (evolved_rules/requirements.txt) only for the -s2 paired t intervals, Wilcoxon tests and the
+24-map paired t-test.
 """
 import argparse
 import csv

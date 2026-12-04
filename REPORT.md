@@ -21,7 +21,7 @@ The contribution has two parts:
 ## 1. Problem, community and gap
 
 **Who needs the answer.** Settlement-upgrading teams plan access roads parcel by parcel under a fixed construction budget.
-- The KDD 2023 benchmark poses this problem on four real settlements, all four maps released with the benchmark: Zheng et al., "Road Planning for Slums via Deep Reinforcement Learning", [arXiv 2305.13060](https://arxiv.org/pdf/2305.13060) [1], with parcels from Brelsford et al. (2018) [2].
+- The KDD 2023 benchmark poses this problem on real settlements; we use all four maps released with the benchmark: Zheng et al., "Road Planning for Slums via Deep Reinforcement Learning", [arXiv 2305.13060](https://arxiv.org/pdf/2305.13060) [1], with parcels from Brelsford et al. (2018) [2].
 - The task is to build one parcel-boundary segment per turn until every parcel has road access, then to shorten travel.
 - Two communities need the answer:
   - urban computing (KDD applied data science, spatial optimisation);
@@ -178,7 +178,7 @@ Exploratory, computed after the verdicts. The preregistered rule used the percen
 
 ## 5. Data and test validity
 
-**KDD data.** There are four maps, as released with the benchmark: Harare = `Epworth_Demo`, Cape Town A = `CapeTown1`, Cape Town B = `CapeTown2`, Mumbai = `india`. The metrics are defined in the [H3 protocol](docs/training/transfer-contribution-2026-12-03/protocol.json):
+**KDD data.** We use all four maps released with the benchmark: Harare = `Epworth_Demo`, Cape Town A = `CapeTown1`, Cape Town B = `CapeTown2`, Mumbai = `india`. The metrics are defined in the [H3 protocol](docs/training/transfer-contribution-2026-12-03/protocol.json):
 - `first_access` (NR): the build at which no parcel lacks access.
 - `final_ad` (AD): the official mean parcel-to-parcel road distance after the full budget.
 - `cost` (SC): total road cost.
@@ -529,10 +529,10 @@ The operating constraint is the construction limit: the same road-segment budget
 - **Waiting for access.** The one resident-facing quantity available is how long parcels wait for access (`unserved_area`, parcels without access summed over builds).
   - C\* scores 51 / 83 / 445 / 702, against Gaussian-null medians of 56 / 92 / 541 / 1001. That places it at the 64th-90th percentile (null-percentile table in [tables/kdd.md](tables/kdd.md)).
   - C\* is therefore not markedly better at serving residents early than random weightings of the same features.
-  - Against the local baselines (Table 20), C\*'s plans leave parcels waiting less than local HS-MC and the cheapest-segment control on all four maps, and less than the local GNN on three; the local GNN is lower on Mumbai (686.3 vs 702).
+  - Against the local baselines (Table 17a), C\*'s plans leave parcels waiting less than local HS-MC and the cheapest-segment control on all four maps, and less than the local GNN on three; the local GNN is lower on Mumbai (686.3 vs 702).
   - The published GNN reaches full access sooner on Harare (9 vs 10) and Mumbai (29 vs 32).
 
-**Table 20. Parcel waiting: parcels without road access, summed over builds (unserved_area)** (generated: [tables/kdd.md](tables/kdd.md))
+**Table 17a. Parcel waiting: parcels without road access, summed over builds (unserved_area)** (generated: [tables/kdd.md](tables/kdd.md))
 
 Lower means parcels wait fewer builds for access. Each archived build records how many parcels still lack access; the sum over a plan's builds is the area under the parcels-waiting curve. Local HS-MC and GNN: mean of seeds 0-2. The published Table 3 has no such column.
 
@@ -545,7 +545,7 @@ Lower means parcels wait fewer builds for access. Each archived build records ho
 
 Source: `docs/training/harare-adapted-gp-2026-12-02/measurements`.
 
-**Data provenance.** The four maps are all four maps released with the KDD 2023 benchmark, built from the parcel data of Brelsford et al. [2]. The released files describe parcel and road geometry; they contain no personal data.
+**Data provenance.** We use all four maps released with the KDD 2023 benchmark, a public release built from the parcel data of Brelsford et al. [2]. The released files describe parcel and road geometry; they contain no personal data.
 
 **2. Over-trust of automated layouts.** A layout from a "learned" planner invites deference. Our evidence shows how fragile the apparent skill is:
 - the advantage over permutations of C\*'s own weights is borderline (5.1% of them do at least as well, pooled), and its size depends on the adapter's units (section 4);
