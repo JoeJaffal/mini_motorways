@@ -26,6 +26,10 @@ TRANSFER = TD / "transfer-contribution-2026-12-03"
 EXT = TD / "gp8-external-test-2026-12-01"
 DNDP = TD / "dndp-2026-12-01"
 PUBLISHED = TD / "kdd-2023-table3-published.json"
+# run records keep the commit they were played from; docs/commit-map.txt maps it to the published history
+_CM = ROOT / "docs" / "commit-map.txt"
+COMMIT_MAP = ({o: n for o, n in (l.split() for l in _CM.read_text(encoding="utf-8").splitlines()[1:] if l.strip())
+               if n.strip("0")} if _CM.exists() else {})
 MAPS = ["Epworth_Demo", "CapeTown1", "CapeTown2", "india"]
 LABEL = {"Epworth_Demo": "Harare", "CapeTown1": "Cape Town A", "CapeTown2": "Cape Town B", "india": "Mumbai"}
 KDD_KEY = {"Epworth_Demo": "Harare", "CapeTown1": "CapeTown1", "CapeTown2": "CapeTown2", "india": "Mumbai"}
@@ -108,7 +112,10 @@ def t_ingame():
     def commit(run):
         s = load(FINAL / "runs" / run / "summary.json")
         c = (s or {}).get("config", {}).get("commit")
-        return f"GP-side code commit {c[:8]}" if c else f"code commit {NR}"
+        if not c:
+            return f"code commit {NR}"
+        pub = COMMIT_MAP.get(c)
+        return f"GP-side code commit {c[:8]}, published as {pub[:8]}" if pub else f"GP-side code commit {c[:8]}"
     for title, path, note in [
         (f"GP vs PPO head-to-head, seeds 9000-9099 ({commit('h2h-gp')})", FINAL / "h2h_ppo_9000-9099.json",
          "One GP policy against one MaskablePPO checkpoint (`final/ppo/validation-best.zip`); the two were trained "

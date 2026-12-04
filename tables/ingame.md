@@ -2,7 +2,7 @@
 
 # In-game results (Los Angeles, simulator builds as stated)
 
-## GP vs PPO head-to-head, seeds 9000-9099 (GP-side code commit ee725e1c)
+## GP vs PPO head-to-head, seeds 9000-9099 (GP-side code commit 99d980bf, published as ee725e1c)
 
 | Policy | n | Mean trips | Median trips | Replays verified |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 
 One GP policy against one MaskablePPO checkpoint (`final/ppo/validation-best.zip`); the two were trained at unequal and partly unrecorded budgets, so this compares two policies, not two methods. PPO replays are not verified by its evaluator. Source: `evolved_rules/final/h2h_ppo_9000-9099.json`.
 
-## One-time test, seeds 7000-7099 (GP-side code commit c3e6c296)
+## One-time test, seeds 7000-7099 (GP-side code commit 1e394801, published as c3e6c296)
 
 | Policy | n | Mean trips | Median trips | Replays verified |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ One GP policy against one MaskablePPO checkpoint (`final/ppo/validation-best.zip
 
 Each policy played each map once. Source: `evolved_rules/final/test_7000-7099.json`.
 
-## Same test policies rerun on simulator .7 (version 2026-11-08.7, replayed 2026-11-09; -s2 runs, seeds 7000-7099, GP-side code commit 00522c29)
+## Same test policies rerun on simulator .7 (version 2026-11-08.7, replayed 2026-11-09; -s2 runs, seeds 7000-7099, GP-side code commit 4d73f0b1, published as 00522c29)
 
 | Policy | n | Mean trips | Median trips |
 |---|---|---|---|

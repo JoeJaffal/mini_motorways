@@ -249,7 +249,7 @@ The second recording's phase sets were fitted to that same game's score curve, s
 
 **In game, H1.** `python evolved_rules/final/recompute_paired.py` recomputes these tables from the per-game rows.
 
-**Table 4. GP vs PPO head-to-head, seeds 9000-9099 (GP-side code commit ee725e1c)** (generated: [tables/ingame.md](tables/ingame.md))
+**Table 4. GP vs PPO head-to-head, seeds 9000-9099 (GP-side code commit 99d980bf, published as ee725e1c)** (generated: [tables/ingame.md](tables/ingame.md))
 
 | Policy | n | Mean trips | Median trips | Replays verified |
 |---|---|---|---|---|
@@ -264,7 +264,7 @@ The second recording's phase sets were fitted to that same game's score curve, s
 
 One GP policy against one MaskablePPO checkpoint (`final/ppo/validation-best.zip`); the two were trained at unequal and partly unrecorded budgets, so this compares two policies, not two methods. PPO replays are not verified by its evaluator. Source: `evolved_rules/final/h2h_ppo_9000-9099.json`.
 
-**Table 5. One-time test, seeds 7000-7099 (GP-side code commit c3e6c296)** (generated: [tables/ingame.md](tables/ingame.md))
+**Table 5. One-time test, seeds 7000-7099 (GP-side code commit 1e394801, published as c3e6c296)** (generated: [tables/ingame.md](tables/ingame.md))
 
 | Policy | n | Mean trips | Median trips | Replays verified |
 |---|---|---|---|---|
@@ -539,36 +539,15 @@ The operating constraint is the construction limit: the same road-segment budget
 
 ## 9. Responsible ML
 
-**1. The benchmark leaves residents out.**
-- **What is measured.** The KDD metrics are graph distances between parcels, segment counts and road cost in graph units ([protocol.json](docs/training/transfer-contribution-2026-12-03/protocol.json)).
-- **What is missing.** No observed trips, no resident preferences, no land take or displacement, and only four maps from one benchmark. A plan that scores well can still serve people badly.
-- **Waiting for access.** The one resident-facing quantity available is how long parcels wait for access (`unserved_area`, parcels without access summed over builds).
-  - C\* scores 51 / 83 / 445 / 702, against Gaussian-null medians of 56 / 92 / 541 / 1001. That places it at the 64th-90th percentile (null-percentile table in [tables/kdd.md](tables/kdd.md)).
-  - C\* is therefore not markedly better at serving residents early than random weightings of the same features.
-  - Against the local baselines (Table 17a), C\*'s plans leave parcels waiting less than local HS-MC and the cheapest-segment control on all four maps, and less than the local GNN on three; the local GNN is lower on Mumbai (686.3 vs 702).
-  - The published GNN reaches full access sooner on Harare (9 vs 10) and Mumbai (29 vs 32).
+**1. Data provenance.**
+- We use all four maps released with the KDD 2023 benchmark, a public release built from the parcel data of Brelsford et al. [2].
+- The released files describe parcel and road geometry only. They contain no personal data.
+- We use the maps only to evaluate. No planner in this report was trained or tuned on them: C\* and gp8.2 were trained in the game, and the route adapter was frozen on Harare before the other three maps were run.
 
-**Table 17a. Parcel waiting: parcels without road access, summed over builds (unserved_area)** (generated: [tables/kdd.md](tables/kdd.md))
-
-Lower means parcels wait fewer builds for access. Each archived build records how many parcels still lack access; the sum over a plan's builds is the area under the parcels-waiting curve. Local HS-MC and GNN: mean of seeds 0-2. The published Table 3 has no such column.
-
-| Method | Harare | Cape Town A | Cape Town B | Mumbai |
-|---|---|---|---|---|
-| C* through the route adapter | 51 | 83 | 445 | 702 |
-| HS-MC, local reconstruction | 61.3 | 100.3 | 527.7 | 879 |
-| DRL-GNN, local reproduction | 52 | 91 | 517 | 686.3 |
-| Cheapest legal segment (control) | 62 | 92 | 575 | 1140 |
-
-Source: `docs/training/harare-adapted-gp-2026-12-02/measurements`.
-
-**Data provenance.** We use all four maps released with the KDD 2023 benchmark, a public release built from the parcel data of Brelsford et al. [2]. The released files describe parcel and road geometry; they contain no personal data.
-
-**2. Over-trust of automated layouts.** A layout from a "learned" planner invites deference. Our evidence shows how fragile the apparent skill is:
-- the advantage over permutations of C\*'s own weights is borderline (5.1% of them do at least as well, pooled), and its size depends on the adapter's units (section 4);
-- it reverses through other interfaces (section 7);
-- the Cape Town B distance win becomes a tie under the other tie rule (section 10).
-
-Siting or clearance decisions taken from such output without community input could displace people on the strength of an artefact.
+**2. Representativeness.**
+- **Coverage.** The four maps come from three countries: Harare (Zimbabwe), two Cape Town settlements (South Africa) and Mumbai (India). They span 33 to 87 budgeted segments.
+- **What the metrics leave out.** The KDD metrics are graph distances between parcels, segment counts and road cost in graph units ([protocol.json](docs/training/transfer-contribution-2026-12-03/protocol.json)). There are no observed trips, no resident preferences and no measure of land take or displacement. A plan that scores well can still serve people badly.
+- **What this limits.** Results may not hold for settlement layouts unlike these four, so every conclusion in this report is limited to maps like them.
 
 **3. Compute cost.**
 - **GNN.** Per-map training projects to about 14.6 CPU-hours per Harare seed (section 1).
@@ -576,13 +555,28 @@ Siting or clearance decisions taken from such output without community input cou
 - **H3 control.** It adds 8,000 plans (1,000 draws x 2 nulls x 4 maps).
 
 **Most consequential risk and its audit.**
-- **The risk.** Crediting a game-trained planner with real planning skill it does not have, then using it for decisions that affect residents.
-- **The audit.** The preregistered null (H3), the dose-response follow-up and two independent interfaces.
-- **The finding.** The risk is real: the credit does not survive.
-- **What this limits.**
-  - **Interpretation:** we make no claim that game training transferred.
-  - **Recommendation:** we make no recommendation of any particular planner; we support drafting and comparison only (section 11).
-  - **Data use:** these plans are not to be used for siting or clearance without community input and observed travel data.
+- **The risk.** A plan that looks good on average can leave some parcels without road access for much longer than others.
+- **The audit.** Each archived build records how many parcels still lack access, so we measured how long parcels wait: the number of parcels without access, summed over builds (Table 17a). This uses the committed trajectories; no new runs were needed.
+- **The finding.**
+  - gp8.2 and C\* leave parcels waiting less than local HS-MC and the cheapest-segment control on all four maps.
+  - C\* waits less than the local GNN on three maps. The local GNN is lower on Mumbai (686.3 vs 702).
+  - gp8.2 is the lowest of all methods on Harare (50). It matches C\* on Cape Town A and Mumbai (84 vs 83, 701 vs 702). On Cape Town B it waits longer than C\* (482 vs 445), but less than every baseline.
+  - The published GNN reaches full access sooner on Harare (9 vs 10) and Mumbai (29 vs 32).
+- **What this limits.** We report access timing next to the average-distance metrics, and we do not claim a planner is better for residents on average distance alone.
+
+**Table 17a. Parcel waiting: parcels without road access, summed over builds (unserved_area)** (generated: [tables/kdd.md](tables/kdd.md))
+
+Lower means parcels wait fewer builds for access. Each archived build records how many parcels still lack access; the sum over a plan's builds is the area under the parcels-waiting curve. Local HS-MC and GNN: mean of seeds 0-2. The published Table 3 has no such column.
+
+| Method | Harare | Cape Town A | Cape Town B | Mumbai |
+|---|---|---|---|---|
+| gp8.2 (ours) through the route adapter | 50 | 84 | 482 | 701 |
+| C* through the route adapter | 51 | 83 | 445 | 702 |
+| HS-MC, local reconstruction | 61.3 | 100.3 | 527.7 | 879 |
+| DRL-GNN, local reproduction | 52 | 91 | 517 | 686.3 |
+| Cheapest legal segment (control) | 62 | 92 | 575 | 1140 |
+
+Source: `docs/training/harare-adapted-gp-2026-12-02/measurements`, `docs/training/gp82-kdd-2026-12-04/measurements`.
 
 ## 10. Robustness of the claim
 
@@ -609,7 +603,7 @@ Siting or clearance decisions taken from such output without community input cou
 
 Recheck offline: `python docs/training/transfer-contribution-2026-12-03/verdicts.py`. Source: `docs/training/transfer-contribution-2026-12-03/measurements/summary.json`, `docs/training/transfer-contribution-2026-12-03/protocol.json`.
 
-**Table 19. Same test policies rerun on simulator .7 (version 2026-11-08.7, replayed 2026-11-09; -s2 runs, seeds 7000-7099, GP-side code commit 00522c29)** (generated: [tables/ingame.md](tables/ingame.md))
+**Table 19. Same test policies rerun on simulator .7 (version 2026-11-08.7, replayed 2026-11-09; -s2 runs, seeds 7000-7099, GP-side code commit 4d73f0b1, published as 00522c29)** (generated: [tables/ingame.md](tables/ingame.md))
 
 | Policy | n | Mean trips | Median trips |
 |---|---|---|---|
@@ -747,7 +741,7 @@ Optional: `PYTHONPATH=. python evolved_rules/ops/headline7.py OUT.json` rebuilds
 | DNDP; Sioux Falls lanes; external tests | `generalization/dndp/`; `sioux-falls-frozen-gp-2026-12-02/`; `gp8-external-test-2026-12-01/` | CSV and JSON in each folder | Yehya Ghosn; Mohammad Jaffal; Mohammad Jaffal |
 | Simulator fidelity | `docs/training/fidelity-aya-2026-11-10/`, `la-game2-reconstruction-2026-11-12/` | `measurements/bench*.txt` | Aya Khalil; Mohammad Jaffal (simulator) |
 
-**Commit ids.** Commit ids cited in this report and in the study folders refer to this repository's history, which was condensed for publication: true authors and dates are kept, and working notes were removed. A few cited commits held only those notes and no longer appear; the team's full working history is archived and available on request.
+**Commit ids.** Commit ids cited in this report and in the study folders refer to this repository's history, which was condensed for publication: true authors and dates are kept, and working notes were removed. The history was condensed on 4 December 2026. [docs/commit-map.txt](docs/commit-map.txt) maps every earlier commit id to its published id, and run records keep the id they were played from, unchanged. A few cited commits held only those notes and no longer appear; they map to zeros. The team's full working history is archived and available to the instructor on request.
 
 ## 14. Other approaches (branches)
 

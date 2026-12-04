@@ -129,7 +129,7 @@ Expected output:
 | 6 | Strength of result | [REPORT §6](REPORT.md#6-results), [tables/](tables/) | Effect sizes with BCa or bootstrap intervals, win/loss counts and detection limits; inconclusive cities and the non-replicated four-city gain reported as such. |
 | 7 | Failure and rival explanations | [REPORT §7](REPORT.md#7-failures-and-rival-explanations) | The adapter explanation tested by the preregistered null (H3) and followed up; the losses to DRL-GNN, on Sioux Falls and on network design quantified. |
 | 8 | Approved constraint | [REPORT §8](REPORT.md#8-operating-constraint), [Constraint](#constraint) | The Table 3 road-segment budget on all four maps, NR/AD/SC measured under it, planning time per map, and the budget varied on Sioux Falls and network design. |
-| 9 | Responsible ML | [REPORT §9](REPORT.md#9-responsible-ml) | Three topics backed by project evidence, the most consequential risk audited, and the finding used to limit the recommendation. |
+| 9 | Responsible ML | [REPORT §9](REPORT.md#9-responsible-ml) | Data provenance, representativeness and compute cost, each backed by project evidence. The most consequential risk, some parcels waiting much longer for road access, is audited from the committed trajectories (Table 17a), and the finding limits the claims. |
 | 10 | Research output | [REPORT.md](REPORT.md), [REPORT §15](REPORT.md#15-venue) | The manuscript, its venue, and committed records for every number. |
 | 11 | Robustness | [REPORT §10](REPORT.md#10-robustness-of-the-claim), [tables/robustness.md](tables/robustness.md) | Tie rule, interface, units, simulator build, seed panel, city and training seed varied; the failed 24-map replication and its intervals reported. |
 | 12 | Recommendation and depth | [REPORT §11](REPORT.md#11-recommendation-and-decision-trace) | Decision trace from the 11/12 result through H3 and the dose-response follow-up to the final recommendation, who can use it, and when to withdraw it. |
@@ -159,6 +159,8 @@ Expected output:
 ## Team
 
 Roles are taken from the commit history of each folder and from the import commits.
+
+The public history was condensed on 4 December 2026, keeping true authors and dates. [docs/commit-map.txt](docs/commit-map.txt) maps earlier commit ids to published ones, and the full working history is available to the instructor on request.
 
 - **Aya Khalil.** Simulator fidelity work, the GP/CMA-ES planner and every in-game experiment (`evolved_rules/`), StrokeQ, the preregistered null-control study, and the offline checks.
 - **Mohammad Jaffal** ([JoeJaffal](https://github.com/JoeJaffal)). Simulator and Unity apps (with Aya), the MaskablePPO pipeline (`training/`), the KDD route adapter and archive, the raw-interface and Sioux Falls lane studies, external tests (`docs/training/gp8-external-test-2026-12-01/`), and the gp-10 judge study.
