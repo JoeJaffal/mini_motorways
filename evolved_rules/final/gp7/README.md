@@ -132,7 +132,7 @@ tested claim.
 - Validation and test took 1,500 more games (00:13-05:07, 10 workers). No chunk failed, and no validation or test
   game hit the 3600 s cap.
 - Rejected actions on test: gp-7 final 4, L 1, hand 2, over 900 games each.
-- L and hand were pre-played by the gp6-final code (f7bf5f5) on the same simulator (f34) and cap.
+- L and hand were pre-played by the gp6-final code (b7c8613) on the same simulator (f34) and cap.
 
 ## Not done
 

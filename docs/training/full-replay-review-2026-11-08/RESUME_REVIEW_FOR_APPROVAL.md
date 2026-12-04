@@ -7,11 +7,11 @@ corrections) on the questions at the end before any engine or replay work starts
 
 ## Where the work was checked
 
-- Branch `mohammad`, tip `f7ce005` (unchanged after `git fetch upstream` on 8 November).
+- Branch `mohammad`, tip `d6bc639` (unchanged after `git fetch upstream` on 8 November).
 - A different machine from yours: no `tmp/`, no source video, no installed player or backups
   (`simulation/Builds/` does not exist). System .NET SDK 8.0.427 replaces `tmp/dotnet`.
   Unity 6000.6.0f1 is installed. Python checks ran with Python 3.12.5.
-- The handoff calls the 77-suite source "uncommitted", but `f7ce005` committed it. Every engine
+- The handoff calls the 77-suite source "uncommitted", but `d6bc639` committed it. Every engine
   file under `simulation/Assets/Simulation/` matches the copy archived in `source/` (only line
   endings differ), including the final `NativeDriveways.cs` deduplication edit.
 
@@ -27,7 +27,7 @@ corrections) on the questions at the end before any engine or replay work starts
 So the deduplication edit does not break the core suites. The five-map script also rewrites the
 tracked `simulation/Reports/five-map-protocol-checks.json`. Its 20-second Original runs now give
 1 trip on Los Angeles, Beijing, Tokyo and Dar es Salaam, where the committed report has 0. That
-report was last written on 25 October (`742ec9e`), before many engine changes, so the difference is
+report was last written on 25 October (`49db15d`), before many engine changes, so the difference is
 not attributed to 75–77. The new output is kept as
 [five-map-report-77-dedup.json](measurements/five-map-report-77-dedup.json), and the tracked report
 is left unchanged.
@@ -44,7 +44,7 @@ The two non-passing checks:
   252.95 s**. The first difference is at action 66 (t = 67 s): the fixture has 3 trips and the
   simulator has 2. Details: [reward-fixture-v4-replay-77-dedup.json](measurements/reward-fixture-v4-replay-77-dedup.json).
   The cause has not been isolated yet. The candidates are the native-motorway attachment (75), the
-  native common-endpoint join (77) and the deduplication edit. `f7ce005` contains 59→77 in one commit,
+  native common-endpoint join (77) and the deduplication edit. `d6bc639` contains 59→77 in one commit,
   so the source cannot be bisected through Git; it has to be traced in code and by replaying.
   The handoff records step 7 as passing only for 74, so this appears to be a new finding.
   Any old Evolved Rules or PPO result is invalid under this source unless the change is reverted.

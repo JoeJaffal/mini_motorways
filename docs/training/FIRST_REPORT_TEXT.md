@@ -508,7 +508,7 @@ Run command used
 --dotnet ./tmp/dotnet/dotnet.exe
 --minutes 29.5 --steps 65536 --eval-episodes 3
 --output output/training/first-full-tools
-Source revision: 30ef7ab15da7b0452e588cf171ba905ba7121459. The run began from a clean working
+Source revision: e055f5f65ed4870bba71da23e4dfa73c6699c286. The run began from a clean working
 tree and saved copies of the training source. Packages: PyTorch 2.14.1+cpu, NumPy 2.5.4, Gymnasium
 1.4.0, Stable-Baselines3 2.9.2 and SB3-Contrib 2.9.2.
 What was verified

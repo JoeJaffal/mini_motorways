@@ -7,9 +7,9 @@ time. About 4 h of run time was lost to the M4 reboot on 2026-11-23 (plan §6).
 **C\* = cma-8's final in-bounds mean** (after the tell of gen 99), by rule. There is one challenger, so validation
 does not pick anything.
 
-**Frozen commit: `29b78daf` (tag `cma8-launch`, gp8-v1)**, worktree `../mm-cma8` (clean), its own simulator build
+**Frozen commit: `7ac0cd65` (tag `cma8-launch`, gp8-v1)**, worktree `../mm-cma8` (clean), its own simulator build
 (`2026-11-21.f35-keyed`; every call passes `--randomness keyed`). cma-8, the tracker
-and both baseline halves were played by this commit (the laptop half's `config.commit` is 29b78daf; the M1 half's
+and both baseline halves were played by this commit (the laptop half's `config.commit` is 7ac0cd65; the M1 half's
 is checked when its branch is fetched).
 
 | Policy | File | Canonical text hash | Origin |
@@ -39,7 +39,7 @@ and checked.
 ## Appendix: evaluation rule (gp-8 plan section 5, lifted verbatim 2026-12-04)
 
 Source: `evolved_rules/plans/2026-11-21-gp8-plan.md`, section 5 "Evaluation (fixed now, before any training
-game)". First committed in c401cb4c (2026-11-21 15:32 +02:00), before cma-8 started (2026-11-21 20:48); the
+game)". First committed in c8dbd1b9 (2026-11-21 15:32 +02:00), before cma-8 started (2026-11-21 20:48); the
 section's text did not change in any later commit of that file (last: dee151f2).
 
 > - Seed blocks, per city (all four cities): validation 9500-9549 (200 maps), test 9600-9799 (800 maps).

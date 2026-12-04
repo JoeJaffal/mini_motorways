@@ -52,9 +52,9 @@ The loss comes almost entirely from target braking (decision 123), as on the fir
   f34's arrivals match the recording within about 0.4 s; f31's are clearly too fast. The earlier "f34 brakes a little early" came mostly from the different rest criterion.
 - **0.1 s step** (the original's step) on draft 4 and the same 60 phase sets: f34 582.0 (paired -9.5 +/- 4.5 against its 0.05 s run), f31 613.3 (+5.0 +/- 4.6). The arrival profile of f34 is unchanged (last tile 3.1 s to the parked state at both steps). The step is not the cause of the f31/f34 difference.
 
-On 12 November the user had f34 merged into upstream main (938b9f8), replacing f31 (b018019).
+On 12 November the user had f34 merged into upstream main (ac39b8e), replacing f31 (546010a).
 
-On 12 November, at the user's request, f31 (fidelity-aya 4f3bb7c) was merged into upstream main as b018019.
+On 12 November, at the user's request, f31 (fidelity-aya 74121da) was merged into upstream main as 546010a.
 
 **Correction to draft 3 (below).** Draft 3's conclusion, that every build ends 80 to 125 s too early because lots overflow too soon, was mostly an artefact of the reconstruction. The erase pass ([post_erase.py](source/post_erase.py)) also removed links added on purpose (manual and connectivity repairs) whenever their exact pixels looked like land. One such link was 32,11 to 31,12, which joins the shared lot's east access to the row-12 road. Without it, magenta cars from the far-east houses drove through the shared lot and crossed the river twice to reach 27,18: 35 tiles instead of 28. Real tracked trips were much shorter. For example, (24,19) to (27,18) took 7 s in the video against 13.5 s in the simulator, through a wrong driveway, now also fixed. Draft 4 keeps deliberate links out of the erase pass and builds route-length checks into the harness (`ROUTEALL`, `ROUTEPAIR`, `TRIPS`, `DUMPEVERY`, `REGION` in `tmp/harness/Trace.cs`). Its network still has about 25 to 35 more road tiles than the stock series implies (about 20%), so the replay still runs with unlimited stock.
 

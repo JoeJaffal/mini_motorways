@@ -5,7 +5,7 @@ This folder backs the gp-10 results of 2026-11-30 summarised in [`../../EXPERIME
 mid-game swap (null on 200 fresh maps), the edit screen, the ceiling edits, the end-of-game mechanism, and the
 trained and nonlinear judges (no judge beats chance on realistic edits). The trigger gate and the late-game pilot
 that followed are in [`../../g10/PILOT.md`](../../g10/PILOT.md). The night's full decision log is in the repository
-history (`evolved_rules/analysis/gp10/README.md` at commit `8f68b8f3`).
+history (`evolved_rules/analysis/gp10/README.md` at commit `514e7e8a`).
 
 Start formula f0 = C\* (`../../final/gp8/challengers/cstar.txt`), simulator `2026-11-21.f35-keyed`. Every seed is
 from the training range (Stage 0: 1-32; validation of the night pilot: 300-349; M1 fresh maps: 350-362), so no

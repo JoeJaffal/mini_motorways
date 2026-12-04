@@ -6,7 +6,7 @@ useful held-out strategy or meet the 1,000-trip target. Everything is on branch
 
 ## Run and results
 
-Source revision: `30ef7ab15da7b0452e588cf171ba905ba7121459` (clean working tree).
+Source revision: `e055f5f65ed4870bba71da23e4dfa73c6699c286` (clean working tree).
 Experiment schema: `full-tools-staged-grid-v1`. Configuration and exact source
 snapshots are saved with the run under `output/training/first-full-tools/`.
 

@@ -24,11 +24,11 @@ The graph hash and policy revision are pinned by the benchmark and freeze commit
 
 | Revision | Decision |
 |---|---|
-| 1e05aad | Base of codex/harare-adapted-gp. Preserves the previous strict-interface report. |
+| 9edbbfa | Base of codex/harare-adapted-gp. Preserves the previous strict-interface report. |
 | a3d86fb | Zheng et al. release. Same public data and evaluator for all competitors. |
 | 2232a3d | Brelsford original for independent access-phase HS-MC validation. |
-| f5f5eeb | Segment-count protocol, metric ordering, seeds, development split. |
-| cd8b621 | PPO budget and final-checkpoint rule before score comparisons. |
-| 48953a0 | Working adapter, heuristic and training entry frozen after Harare diagnostics and before held-out runs. |
+| 6c46c16 | Segment-count protocol, metric ordering, seeds, development split. |
+| ac8f375 | PPO budget and final-checkpoint rule before score comparisons. |
+| 4aeed85 | Working adapter, heuristic and training entry frozen after Harare diagnostics and before held-out runs. |
 
 The data, graph, policy and training entry are available from the [official release](https://github.com/tsinghua-fib-lab/road-planning-for-slums/tree/a3d86fbb201545415ddc1e09ea997b20089effd1). The construction-cost cases in Appendix E.3 have separate budgets. This experiment uses Table 3's segment-count task throughout. [Paper](https://arxiv.org/pdf/2305.13060)

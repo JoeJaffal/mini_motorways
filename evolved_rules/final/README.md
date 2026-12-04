@@ -6,7 +6,7 @@ per-game rows behind every number. The later versions are in `gp7/` (gp-7 / cma-
 is the champion C\*) and `gp82/` (exploratory). The run-by-run lab log is [`../EXPERIMENTS.md`](../EXPERIMENTS.md).
 
 **Simulator.** Everything in this file was played on the simulator as it was on 2026-11-07 (the engine of
-`e6119eb`), before the simulator repairs of 8-9 November. The same rules were replayed later on simulator .7 and on
+`64a1ee5`), before the simulator repairs of 8-9 November. The same rules were replayed later on simulator .7 and on
 f34, where the gaps between rules changed (see "Limits" below). The champion C\* of the later versions is a
 different rule: a CMA-ES-tuned linear rule (cma-8's final mean, started from gp-7's, which is cma-7's mean, because
 gp-7's GP part never inserted a tree). **C\* never played PPO.**
@@ -113,7 +113,7 @@ supply, not from using it better.
 
 ## Head-to-head with PPO, LA 9000–9099 (run once, 2026-11-07)
 
-Maps agreed as fresh for both sides. GP final (replays verified, 100/100) against Mohammad's checkpoint `validation-best.zip` (MaskablePPO, about 100k steps), played with his own evaluator (`training/evaluate_checkpoint.py`, branch `mohammad` at a652042) in both modes. His sampling seed per map follows his protocol (43 + seed offset), split into 5 blocks of 20 seeds. Both sides use a 3600 s cap. His branch's simulator adds only read-only probes; the same three rules on three maps played identical games on both builds (9/9). His evaluator does not verify replays. `h2h_ppo_9000-9099.json` has the full record.
+Maps agreed as fresh for both sides. GP final (replays verified, 100/100) against Mohammad's checkpoint `validation-best.zip` (MaskablePPO, about 100k steps), played with his own evaluator (`training/evaluate_checkpoint.py`, branch `mohammad` at 5b69369) in both modes. His sampling seed per map follows his protocol (43 + seed offset), split into 5 blocks of 20 seeds. Both sides use a 3600 s cap. His branch's simulator adds only read-only probes; the same three rules on three maps played identical games on both builds (9/9). His evaluator does not verify replays. `h2h_ppo_9000-9099.json` has the full record.
 
 | Agent | Mean | Median |
 |---|---|---|
@@ -187,7 +187,7 @@ python evolved_rules/final/recompute_paired.py
 pairs the rows by `scenario_seed`, recomputes means, differences, BCa and paired-t intervals, Wilcoxon p and
 better / worse counts, and checks them against `h2h_ppo_9000-9099.json` and `test_7000-7099.json` (offline, numpy
 and scipy only; see the script's header for tolerances). Replaying a game needs the .NET headless simulator built
-from a commit of that date (e.g. `c1d1f0cf`) and `python -m evolved_rules.evaluate --policy tree:<rule file>
+from a commit of that date (e.g. `1cb49d40`) and `python -m evolved_rules.evaluate --policy tree:<rule file>
 --seeds <range> --verify`.
 
 ## Files in this folder

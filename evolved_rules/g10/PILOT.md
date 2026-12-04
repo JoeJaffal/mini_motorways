@@ -150,7 +150,7 @@ resume).
 We decided, in place of the 3-generation stop above:
 
 - **Training run.** The rig's run is the only training run. It started 12-02 night from the same tag and seed, and
-  its generation 1 is identical to the M4's (e148ff4). The M4's run was stopped by our decision, after its
+  its generation 1 is identical to the M4's (a4d96b3). The M4's run was stopped by our decision, after its
   generation 2; it is not a fallback.
 - **Stop rule.** No new generation starts after **Thu 18:00 Beirut**. The generation running at 18:00 finishes,
   then final.json is written with CMA's mean after that generation. Expected about 8-9 generations at the rig's
@@ -168,13 +168,13 @@ We decided, in place of the 3-generation stop above:
 - **Stop.** The rig's training ended after generation 4 at 16:23, from its own launch settings (`--gens 4
   --hours 10`). The 18:00 rule above never reached it. We stopped the rig's generations there and accepted
   generation 4 as final. The trained arm is CMA's mean after generation 4: z = [-0.048, 0.342, 0.114, -0.009]
-  (route, shop, doorstep, global), rig final.json sha256 3df481ee…bc4a6 (gp10-pilot 6c171f4). The stop did not
+  (route, shop, doorstep, global), rig final.json sha256 3df481ee…bc4a6 (gp10-pilot 0a85840). The stop did not
   depend on the hold-out, which no one had seen.
 - **Training log (selected training-map scores, not the effect).** Best and population average per generation:
   +13.1/+1.2, +12.9/+1.1, +13.8/+6.4, +13.0/+6.7. Sigma fell from 0.44 to 0.30.
 - **Correction to the notes above.** The rig and the M4 runs were identical only through generation 1: the same 8
   candidates, and the same score on every map. From generation 2 on, CMA-ES drew different candidates on the two
-  machines, though the games themselves replay identically. So the M4's generations 1-2 (585f903) are a separate,
+  machines, though the games themselves replay identically. So the M4's generations 1-2 (8afd01b) are a separate,
   stopped run, not a copy of the rig's.
 - **Hold-out.** On the rig, 80000-80074: the primary result. On the laptop, 80075-80149: the replication, which
   plays this final.json (the laptop checked it against the rig's last log line before playing). The reading rule
@@ -183,7 +183,7 @@ We decided, in place of the 3-generation stop above:
 ## The rig's hold-out is dropped; the laptop's set is the only hold-out (2026-12-03 19:02)
 
 We dropped the rig's hold-out (80000-80074) completely. Its pool reached 62 of 300 games (checkpoint
-b4603e8), and no hold-out arm result was produced or seen. This was decided before the laptop's result was read
+7ab1727), and no hold-out arm result was produced or seen. This was decided before the laptop's result was read
 (the laptop's trained arm was at 257 of 275).
 
 - **The laptop's set (80075-80149) is read under the primary rule:** trained vs C\*, paired one-sided t,

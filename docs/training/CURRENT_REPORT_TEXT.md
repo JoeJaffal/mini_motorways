@@ -268,7 +268,7 @@ seven. All held-out evaluations scored zero. The final deterministic replay spen
 The later single-seed experiment clearly found more reliable ways to earn some trips. However, these
 runs differ in starting weights, seed schedule, duration and worker count. They do not isolate which
 change caused the improvement.
-Baseline: first-full-tools, revision 30ef7ab, 65,536 selections, 35,610 commands, random seeds 1000-1099. Baseline mean score
+Baseline: first-full-tools, revision e055f5f, 65,536 selections, 35,610 commands, random seeds 1000-1099. Baseline mean score
 0.0413; all 242 games failed normally. The original 16-page report is preserved unchanged, including survival, optimizer,
 material-use and network/parameter graphics.
 
@@ -325,7 +325,7 @@ Forty simulator suites, seven environment tests, four workflow tests, three para
 test and five-map protocol checks passed at the fix revision. The earlier
 73-trip/479.8-second/480-command replay verified in headless and native runtimes. That is a different
 recording from the latest 73-trip/461.4-second best.
-Source: revision e6119eb and documented validation. Exact command replay and internal tests do not establish commercial-game
+Source: revision 64a1ee5 and documented validation. Exact command replay and internal tests do not establish commercial-game
 parity. Roundabout connectors, parking and other rendering/geometry approximations remain documented limits.
 
 
@@ -407,7 +407,7 @@ Four action phases / thirteen selected tools
 All inputs clip to [0, 1]. Schema: full-tools-staged-grid-v1. Unknown colors, changed grid sizes or more than two upgrade offers raise
 errors rather than being silently truncated.
 Evidence and reproduction
-Latest run: seed-1000-parallel-02; source e6119eb; resumed parallel-01/latest.zip; 240-minute budget. Sources: archived configs,
+Latest run: seed-1000-parallel-02; source 64a1ee5; resumed parallel-01/latest.zip; 240-minute budget. Sources: archived configs,
 summaries, episodes, monitor and optimizer CSV under docs/training/evidence-2026-10-28/. The evidence index includes hash
 manifests and all historical PDF figures. Checkpoints/player binaries remain local and are not backed up by the documentation
 archive.

@@ -1,6 +1,6 @@
 # Frozen C\* on the Sioux Falls discrete network design problem (DNDP)
 
-Results of the frozen game-trained policy C\* (GP-8 final, `evolved_rules/final/gp8/challengers/cstar.txt`, SHA256 `7140f960fe396c30cd50a620deb98fade61f09bc82e3053bc02f4c1dbb5c6b10`) on a published traffic network design benchmark. No training and no tuning on these instances. Work done 1-2 December 2026 on branch `gp8-generalization` (bases 0f22fd7 and d6c5e7e); the dated working log that this file replaces is kept on that branch.
+Results of the frozen game-trained policy C\* (GP-8 final, `evolved_rules/final/gp8/challengers/cstar.txt`, SHA256 `7140f960fe396c30cd50a620deb98fade61f09bc82e3053bc02f4c1dbb5c6b10`) on a published traffic network design benchmark. No training and no tuning on these instances. Work done 1-2 December 2026 on branch `gp8-generalization` (bases da89cb1 and 156c738); the dated working log that this file replaces is kept on that branch.
 
 **Summary.** At a 25% budget on the ten 10-project instances, C\* found the minimum-travel-time design on **0 of 10**. The published LeBlanc solver found it on 10 of 10. On the held-out IDs 3-10, C\*'s median travel time was **10.88% above LeBlanc** and **10.61% above a local greedy rule**, while C\* ran about **7.7 times faster** than greedy. In the ranking ablation, C\*'s priority lost to cheapest-first on the fresh 20-project family (**1 win, 0 ties, 9 losses**).
 

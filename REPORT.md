@@ -52,8 +52,8 @@ H1-H3 are the project's three questions; H4 is the in-game generalisation check.
 |---|---|---|---|---|---|---|
 | H1 | Can a planner learn to play in the game? | GP rule (`gp3_final`) vs hand rule, separated rule and CMA-ES weights on LA 7000-7099; vs one MaskablePPO checkpoint on LA 9000-9099. Outcome: trips per game, paired per-map difference, BCa 95% CI. | LA, simulator of 2026-11-07, n = 100 per comparison | The planning document's success criterion, quoted in [final/README.md](evolved_rules/final/README.md): beat the hand rule **and** the best CMA-ES weights, with a paired 95% CI excluding 0. PPO: no pass rule (descriptive). | Met for the hand rule only (+75.1); GP ties CMA-ES (-4.7); GP beats this PPO checkpoint (+44.6). | Positive: learned scoring over A\* proposals beats hand rules in this simulator. A tie with CMA-ES means structure search adds nothing over weight tuning on the same inputs. Inconclusive below the n = 100 detection limit (about 25-30 trips). |
 | H2 | Does the frozen strategy transfer to real maps? | Frozen C\* through the adapter vs the published HS-MC and DRL-GNN rows of Table 3: 4 maps x {NR, AD, SC}, with our value rounded to the published precision. | 4 KDD maps; segment budget = half the unbuilt edges; one deterministic plan per map | Archive [protocol.json](docs/training/harare-adapted-gp-2026-12-02/protocol.json): develop on Harare only; freeze candidate generation, proxies, tie rule, training budget and heuristics before the other three maps; use no published distances for tuning. No numeric pass threshold was set. | 11/0/1 vs HS-MC; 4/1/7 vs GNN. | Positive: a frozen game policy plus an adapter reaches heuristic-level plans on new maps without per-map training. This does not say why (H3). Under the reversed tie rule only the Cape Town B AD edge over the GNN becomes a tie (3/2/7; section 10). |
-| H3 | Is the transfer due to game training rather than the adapter? | C\*'s percentile among 1,000 Gaussian and 1,000 permutation weightings of the same features through the same adapter, per map and metric. | Same 4 maps and evaluator; route generator held fixed | [protocol.json](docs/training/transfer-contribution-2026-12-03/protocol.json) (commit e91e57e, before the null run): per metric, percentile >= 0.95 under **both** nulls on >= 3 of 4 maps. | **Not supported** on any metric. | A positive result would credit game training. Observed: not supported. On final distance C\* beats at least 99.4% of Gaussian random-direction draws (only 1.3-4.4% of draws beat local HS-MC), but it cannot be told apart from permutations of its own weight magnitudes, especially those that keep the largest weight on the distance-gain input. The transfer therefore cannot be credited to game training. Passing on some maps only would not support an attribution claim. |
-| H4 | Does training on four cities beat training on one? | C\* (four cities) vs B7 (gp-7 final, LA only) on 800 unseen test maps (200 per city); one-sided paired t. Secondaries: per city and tools-off, Holm-corrected. | Four training cities, unseen scenario seeds; simulator 2026-11-21.f35, keyed | gp-8 plan section 5, first committed in c401cb4c before training started, quoted in [gp8/FREEZE.md](evolved_rules/final/gp8/FREEZE.md) | +33.8, p = 0.0029; significant only in Beijing and Dar es Salaam. A later 24-map check fails to replicate it (−146.0 [−310.1, +10.1]). | Positive on the preregistered 800-map test: multi-city training helped on unseen maps of the training cities; unseen cities were not tested. The 24-map check's interval includes 0 (n = 24 maps in 6 seed blocks, a different runtime revision, an 86,400 s watchdog cap), and its own README calls it insufficient to overturn the larger test, so the gain is supported but not replicated. Per-city nulls are inconclusive (detection limit 55-81 trips). |
+| H3 | Is the transfer due to game training rather than the adapter? | C\*'s percentile among 1,000 Gaussian and 1,000 permutation weightings of the same features through the same adapter, per map and metric. | Same 4 maps and evaluator; route generator held fixed | [protocol.json](docs/training/transfer-contribution-2026-12-03/protocol.json) (commit 3489320, before the null run): per metric, percentile >= 0.95 under **both** nulls on >= 3 of 4 maps. | **Not supported** on any metric. | A positive result would credit game training. Observed: not supported. On final distance C\* beats at least 99.4% of Gaussian random-direction draws (only 1.3-4.4% of draws beat local HS-MC), but it cannot be told apart from permutations of its own weight magnitudes, especially those that keep the largest weight on the distance-gain input. The transfer therefore cannot be credited to game training. Passing on some maps only would not support an attribution claim. |
+| H4 | Does training on four cities beat training on one? | C\* (four cities) vs B7 (gp-7 final, LA only) on 800 unseen test maps (200 per city); one-sided paired t. Secondaries: per city and tools-off, Holm-corrected. | Four training cities, unseen scenario seeds; simulator 2026-11-21.f35, keyed | gp-8 plan section 5, first committed in c8dbd1b9 before training started, quoted in [gp8/FREEZE.md](evolved_rules/final/gp8/FREEZE.md) | +33.8, p = 0.0029; significant only in Beijing and Dar es Salaam. A later 24-map check fails to replicate it (−146.0 [−310.1, +10.1]). | Positive on the preregistered 800-map test: multi-city training helped on unseen maps of the training cities; unseen cities were not tested. The 24-map check's interval includes 0 (n = 24 maps in 6 seed blocks, a different runtime revision, an 86,400 s watchdog cap), and its own README calls it insufficient to overturn the larger test, so the gain is supported but not replicated. Per-city nulls are inconclusive (detection limit 55-81 trips). |
 
 **Observations that separate the explanations for H2.** Each explanation predicts a different pattern:
 - **Game training explains the transfer:** C\* sits at or above the 95th percentile under both nulls.
@@ -72,7 +72,7 @@ Ranking therefore matters, but the game-trained weights cannot be told apart fro
 - **Hand and separated rules.** These are hand-written scoring rules for the same planner; the separated rule is the stronger one.
 - **CMA-ES.** It tunes the 81 weights of a fixed linear rule over the same inputs GP sees. It is the control for "does GP structure beat weight tuning on identical inputs?". It was chosen the same way as the GP rule, on 200 unused maps (4000-4199).
 - **MaskablePPO.** One planner-aided checkpoint by Mohammad Jaffal (`final/ppo/validation-best.zip`, sha256 `d069ff97…`), trained for about 100k environment steps.
-  - It was played with its author's own evaluator (`training/evaluate_checkpoint.py`, commit a652042), in sampled and deterministic modes.
+  - It was played with its author's own evaluator (`training/evaluate_checkpoint.py`, commit 5b69369), in sampled and deterministic modes.
   - Settings: sampling seed 43 + map offset, cap 3,600 s, on the same 100 maps as GP (9000-9099).
 - **Limits of the PPO comparison:**
   1. **Unequal training budgets.** PPO had about 100k steps. The GP's training games (gp-1 to gp-3.3) were never logged, so its budget is unknown. This compares two policies, not two methods.
@@ -202,8 +202,8 @@ Rule (fixed in `protocol.json` before any null run): For each metric separately:
 **Freezes.**
 - `gp3_final` was locked on 2026-11-06 and `cma_final` on 2026-11-07, before the test and the head-to-head.
 - gp-7 preregistration: commit 6b80889 ([PREREGISTRATION.md](evolved_rules/final/gp7/PREREGISTRATION.md)).
-- gp-8 evaluation rule: commit c401cb4c.
-- H3 protocol: commit e91e57e, before the aggregated null run.
+- gp-8 evaluation rule: commit c8dbd1b9.
+- H3 protocol: commit 3489320, before the aggregated null run.
 - KDD adapter: frozen on Harare (archive `protocol.json`).
 
 **Simulator validity.** Every in-game result is a claim about this simulator, not the commercial game.
@@ -234,7 +234,7 @@ The second recording's phase sets were fitted to that same game's score curve, s
 
 **In game, H1.** `python evolved_rules/final/recompute_paired.py` recomputes these tables from the per-game rows.
 
-**Table 4. GP vs PPO head-to-head, seeds 9000-9099 (GP-side code commit 99d980bf)** (generated: [tables/ingame.md](tables/ingame.md))
+**Table 4. GP vs PPO head-to-head, seeds 9000-9099 (GP-side code commit ee725e1c)** (generated: [tables/ingame.md](tables/ingame.md))
 
 | Policy | n | Mean trips | Median trips | Replays verified |
 |---|---|---|---|---|
@@ -249,7 +249,7 @@ The second recording's phase sets were fitted to that same game's score curve, s
 
 One GP policy against one MaskablePPO checkpoint (`final/ppo/validation-best.zip`); the two were trained at unequal and partly unrecorded budgets, so this compares two policies, not two methods. PPO replays are not verified by its evaluator. Source: `evolved_rules/final/h2h_ppo_9000-9099.json`.
 
-**Table 5. One-time test, seeds 7000-7099 (GP-side code commit 1e394801)** (generated: [tables/ingame.md](tables/ingame.md))
+**Table 5. One-time test, seeds 7000-7099 (GP-side code commit c3e6c296)** (generated: [tables/ingame.md](tables/ingame.md))
 
 | Policy | n | Mean trips | Median trips | Replays verified |
 |---|---|---|---|---|
@@ -560,7 +560,7 @@ Siting or clearance decisions taken from such output without community input cou
 
 Recheck offline: `python docs/training/transfer-contribution-2026-12-03/verdicts.py`. Source: `docs/training/transfer-contribution-2026-12-03/measurements/summary.json`, `docs/training/transfer-contribution-2026-12-03/protocol.json`.
 
-**Table 19. Same test policies rerun on simulator .7 (version 2026-11-08.7, replayed 2026-11-09; -s2 runs, seeds 7000-7099, GP-side code commit 4d73f0b1)** (generated: [tables/ingame.md](tables/ingame.md))
+**Table 19. Same test policies rerun on simulator .7 (version 2026-11-08.7, replayed 2026-11-09; -s2 runs, seeds 7000-7099, GP-side code commit 00522c29)** (generated: [tables/ingame.md](tables/ingame.md))
 
 | Policy | n | Mean trips | Median trips |
 |---|---|---|---|
@@ -589,7 +589,7 @@ Computed here from the per-game rows; no committed comparison record exists for 
 
 **Decision trace.**
 1. **2026-12-02.** The frozen archive showed C\* beating published HS-MC on 11 of 12 cells, which read as transfer.
-2. The adapter writes benchmark quantities into game inputs, so we preregistered H3 before any null draw (e91e57e).
+2. The adapter writes benchmark quantities into game inputs, so we preregistered H3 before any null draw (3489320).
 3. H3 was not supported on any metric.
 4. The exploratory dose-response follow-up linked C\*'s edge over random directions to one coefficient, whose effect is set by the adapter's units.
 5. Two independent per-segment interfaces, and the raw interface, confirmed that the result depends on the adapter.
@@ -675,15 +675,15 @@ Optional: `PYTHONPATH=. python evolved_rules/ops/headline7.py OUT.json` rebuilds
   - The archive regenerated identically on three machines (x86 WSL, Apple M1, Apple M4); one machine's record is committed.
 - **In-game.**
   - Requirement: the .NET 8 SDK. Build with `dotnet build simulation/Headless -c Release`, then run `python -m evolved_rules.evaluate --policy tree:<rule file> --seeds <range> --run <name> [--randomness keyed] [--city <City>] [--verify]`.
-  - The 2026-11-07 games need the simulator of that date (for example commit c1d1f0cf).
-  - The gp-8 games need the frozen commit 29b78daf, with `--randomness keyed --cap 3600`.
+  - The 2026-11-07 games need the simulator of that date (for example commit 1cb49d40).
+  - The gp-8 games need the frozen commit 7ac0cd65, with `--randomness keyed --cap 3600`.
   - The PPO command is in [runs-f35/ppo-9000-stream/README.md](evolved_rules/final/runs-f35/ppo-9000-stream/README.md).
   - Games are deterministic for a given commit and policy. The 2026-11-07 games were verified by replay. The replay format now records the randomness mode, so keyed games replay-verify too (section 12); the gp-8 plays and the section 12 reruns ran without `--verify`.
 - **Recorded, not recomputable on main.** The gp-8 C\* run folders are not committed, so [headline8.json](evolved_rules/final/gp8/headline8.json) is a recorded result. The B7 and L baseline games are in `evolved_rules/gp8/baselines/`.
 - **Other studies.**
   - Sioux Falls: `docs/training/sioux-falls-frozen-gp-2026-12-02/verify.py`.
   - DNDP: `generalization/dndp/run.py`; the commands are in the [DNDP README](docs/training/dndp-2026-12-01/README.md).
-  - StrokeQ: reproduce it from commit 6c539c12 (branch `strokeq-experiments`), where its frozen teacher code is byte-identical.
+  - StrokeQ: reproduce it from commit 08b11f59 (branch `strokeq-experiments`), where its frozen teacher code is byte-identical.
 
 **Inputs, settings, records and contributors for each comparison.**
 
@@ -692,7 +692,7 @@ Optional: `PYTHONPATH=. python evolved_rules/ops/headline7.py OUT.json` rebuilds
 | GP vs PPO, GP vs CMA-ES, hand and separated rules | `final/gp3_final.txt`, `final/cma_final.txt`, `final/ppo/validation-best.zip`; LA, cap 3,600 s | `final/h2h_ppo_9000-9099.json`, `final/test_7000-7099.json`, `final/runs/` | Aya Khalil (GP, CMA-ES, evaluation); Mohammad Jaffal (PPO checkpoint and evaluator) |
 | gp-7 and gp-8 headlines | `final/gp7/`, `final/gp8/challengers/cstar.txt` | `headline7.json`, `headline8.json`, `gp8/baselines/` | Aya Khalil |
 | KDD transfer (H2) | archive `protocol.json` (adapter frozen on Harare); benchmark @ a3d86fbb | archive `measurements/` | Mohammad Jaffal (adapter, archive), Aya Khalil |
-| H3 null | H3 `protocol.json` (e91e57e) | `measurements/summary.json`, `null/*.jsonl`, `exploratory.json` | Aya Khalil |
+| H3 null | H3 `protocol.json` (3489320) | `measurements/summary.json`, `null/*.jsonl`, `exploratory.json` | Aya Khalil |
 | Per-segment interfaces | `kdd_gp8/`; `docs/training/gp8-external-test-2026-12-01/` | `kdd-gp8-harare/*result.json`; `parcels.json` | Yehya Ghosn; Mohammad Jaffal |
 | DNDP; Sioux Falls lanes; external tests | `generalization/dndp/`; `sioux-falls-frozen-gp-2026-12-02/`; `gp8-external-test-2026-12-01/` | CSV and JSON in each folder | Yehya Ghosn; Mohammad Jaffal; Mohammad Jaffal |
 | Simulator fidelity | `docs/training/fidelity-aya-2026-11-10/`, `la-game2-reconstruction-2026-11-12/` | `measurements/bench*.txt` | Aya Khalil; Mohammad Jaffal (simulator) |

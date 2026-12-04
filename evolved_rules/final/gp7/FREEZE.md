@@ -1,11 +1,11 @@
-# gp-7 / cma-7 challenger freeze (plan 2.2), 2026-11-19 00:12 (commit 4982e73), before any validation game (first one started 00:13)
+# gp-7 / cma-7 challenger freeze (plan 2.2), 2026-11-19 00:12 (commit efc7c51), before any validation game (first one started 00:13)
 
 Both runs ended with status **budget** ("stop time 2026-11-19T01:22 reached"): cma-7 at 00:06:43 after 74
 generations (0-73), gp-7 at 00:07:43 after 54 (0-53). Each stopped early because no further generation could finish
 before T_stop.
 
 **Frozen commit: `6b80889` (tag `cma7-launch`, gp7-v1)**, worktree `../mm-gp7-final` (detached, clean), host DLL of
-the main clone (simulator 2026-11-10.f34, `simulation/` unchanged since b96d98d). The plan does not name the commit.
+the main clone (simulator 2026-11-10.f34, `simulation/` unchanged since ecbd266). The plan does not name the commit.
 Why this one:
 - x0\* and cma-7 were played by this code.
 - gp-7's final text has no slot trailer, because no tree was ever inserted, so it is a pure v1 text.
@@ -81,7 +81,7 @@ Derived: the L pre-play queue is n_s + n_val + 900 + 900 hand = 2,300 games (abo
 | cma-7 launch | 2026-11-14 23:10, W 10, lambda 24, m 12, sigma0 0.3, seed 1, `--log-gen0`, stop-at 2026-11-19 01:22; config commit 6b80889, dirty false, gp7-v1 |
 | gp-7 fork | at generation 17 (2026-11-15 17:26), code gp7-v2 `0000650`; full suite 866 passed, 23 skipped. Fork gate on the trunk snapshot: the 24 ask() draws, the 12 seeds and the mean text byte-identical between v1 and v2, and 8 trunk games replayed by v2 identical (trips, seconds, commands), 0 rejected draws (`fork/`). After the fork the trunk resumed on 5 workers and gp-7 ran on 5 |
 | Stop | status `budget`: cma-7 74 generations (0-73), gp-7 54 (0-53), at 00:06 and 00:07 on Nov 19; ledgers 22,128 and 16,976 (23% apart) |
-| Freeze | 00:12, commit 4982e73 (this file, top section) |
+| Freeze | 00:12, commit efc7c51 (this file, top section) |
 | Validation | 00:13-01:55, 3 x 200 games, 0 failed chunks; C\* = gp-7 final `e8b8b4cad3d5b71c` (paired mean diff vs L: x0\* +147.5, cma-7 final +329.2, gp-7 final +352.8; `pick7.json`, whose "reason" field is the no-test placeholder of `decide_headline`) |
 | Test | played once, n = 900, 01:55-05:07, 0 failed chunks: **+256.5 vs L** (one-sided paired t p = 6.4e-60, BCa 90% [232.2, 280.5]; mean 1243.2 vs 986.7 on the same maps) (`headline7.json`) |
 | Secondaries | vs hand +673.6; gp-7 vs cma-7 on validation +23.7, two-sided p 0.458, Holm over 2 |

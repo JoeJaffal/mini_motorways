@@ -12,7 +12,7 @@ appendix). All times are local (UTC+02:00).
 
 | Item | Value |
 |---|---|
-| L | cma-1 3-tree, `evolved_rules/seeds/gp7/cma1_3tree.txt`, text hash fa7648c7352d9db2; played only by `gp6-final` (`f7bf5f5`) code |
+| L | cma-1 3-tree, `evolved_rules/seeds/gp7/cma1_3tree.txt`, text hash fa7648c7352d9db2; played only by `gp6-final` (`b7c8613`) code |
 | Challenger set | x0\*, cma-7 final (in-bounds mean after the last completed generation before T_stop), gp-7 final if gp-7 runs |
 | Frozen-commit rule | validation and test are played with one recorded gp7 commit and the challengers' text hashes; a later code change means headline = L unless the test is re-run on unused maps |
 | `decide_headline` | `evolved_rules/stats7.py`, commit 4453544 |

@@ -89,13 +89,13 @@ budget. The cheap next steps are on owned machines and are exploratory only (FIN
 
 - The full lab log (`strokeq/EXPERIMENTS.md`, cited above as "lab log") and the plans and rulings (R1-R41 for Plan 1,
   R42 onward for Plan 2, incl. R76-P) are in the history of branch `strokeq`: lab log at `05089466`, merged tip
-  `6c539c12`. They are not kept on main.
+  `08b11f59`. They are not kept on main.
 - FINAL's pre-registration is kept byte-identical at [prereg/final-panel.json](prereg/final-panel.json)
   (sha256 afffe1a9…; first committed as `strokeq/plans/final-panel.json` at `dd18d619`, before any FINAL game).
 - R76-P (the PANEL3 seed-averaged pre-registration) was committed at `e2212794`, before any PANEL3 game.
 - Simulator for every StrokeQ game: `2026-11-10.f34`. Teacher: cma-1 (`evolved_rules/seeds/gp7/cma1_3tree.txt`).
-- **Reproduce from branch `strokeq` at `6c539c12`, not from main.** On that branch `simulation/`, `evolved_rules/*.py` and
-  the teacher's policy file are byte-identical to tag `gp6-final` (`f7bf5f5e`). On main the simulator and the teacher code
+- **Reproduce from branch `strokeq` at `08b11f59`, not from main.** On that branch `simulation/`, `evolved_rules/*.py` and
+  the teacher's policy file are byte-identical to tag `gp6-final` (`b7c8613e`). On main the simulator and the teacher code
   have moved on, so the guard `strokeq/tests/test_guards.py::test_teacher_code_is_gp6_final` is opt-in there
   (`STROKEQ_FROZEN_GUARD=1`) and the numbers above are not expected to reproduce bit for bit from main.
 
