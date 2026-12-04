@@ -1,1 +1,1 @@
-{"config": {"checkpoint": "C:\\Projects\\490 - Project\\mini_motorways\\output\\ppo\\validation-best.zip", "mode": "deterministic"}, "aggregate": {"n": 100, "trips": 193.44, "verified_pass": null, "verified_total": null}}
+{"config": {"checkpoint": "evolved_rules/final/ppo/validation-best.zip", "mode": "deterministic"}, "aggregate": {"n": 100, "trips": 193.44, "verified_pass": null, "verified_total": null}}
