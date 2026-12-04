@@ -46,7 +46,7 @@ dotnet run --project simulation/Headless -c Release -- --browser-replay output/e
 
 </details>
 
-**3. Read the paper.** [Learning to Build Road Networks in Growing Cities](docs/paper/Learning_to_Build_Road_Networks_in_Growing_Cities.pdf) (PDF, 7 pages). The full research report, with every table and the evidence behind each number, is [REPORT.md](REPORT.md).
+**3. Read the paper.** [Learning to Build Road Networks in Growing Cities](docs/paper/Learning_to_Build_Road_Networks_in_Growing_Cities.pdf) (PDF, 7 pages). **The paper is an earlier draft:** it predates the null-control study (H3), and its Table II distance column does not match the committed records. [REPORT.md](REPORT.md) supersedes it wherever they differ. The full research report, with every table and the evidence behind each number, is [REPORT.md](REPORT.md).
 
 ## Results
 

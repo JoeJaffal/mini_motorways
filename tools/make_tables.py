@@ -270,8 +270,9 @@ def t_kdd():
            "of seeds 0-2; the local GNN's training budget is in the archive's training-budget.json). Published rows are KDD 2023 "
            "Table 3 (rounded as published). Ours = GP-MO, our multi-objective GP planner (gp8.2 run 1, generation 7): it starts from C* and was tuned further "
            "in the game with objective82 (average distance 0.35, cost 0.25, roads 0.20, trips 0.20, trips at least 0.85 of "
-           "C*'s). It is the first gp8.2 model we ran on these maps, chosen as the last generation of run 1 before any KDD result, and run once per map through the same route "
-           "adapter, unchanged.", ""]
+           "C*'s). We ran two gp8.2 models on these maps, run 1 generation 7 and run1d generation 27, each once per map through "
+           "the same route adapter, unchanged. Generation 7 is reported as the headline and generation 27 alongside it (results.md); "
+           "that choice was made after both results were known.", ""]
     methods = [("**GP-MO (ours)** through the route adapter", gp82_route),
                ("GP-MO (ours), ties broken last (robustness check)", lambda L: gp82_route(L, "last")),
                ("C* (trips-only, before GP-MO) through the route adapter", lambda L: archive_mean("cstar", L, [0])),

@@ -10,6 +10,8 @@ We rebuilt the game Mini Motorways as a fast simulator and trained road-building
 
 C\* beats the published HS-MC heuristic on 11 of 12 map-metric comparisons. It beats the published DRL-GNN, which is trained on each map, on 4 of 12, with 1 tie.
 
+GP-MO, our multi-objective GP planner (C\* tuned further in the game for distance, cost, roads and trips; gp8.2 run 1, generation 7), is the headline model in the README. Through the same adapter it scores 11 / 0 / 1 against HS-MC and 3 / 1 / 8 against the published DRL-GNN, with a lower mean distance than C\* (1.133 vs 1.158). The null control below was preregistered for C\*, so its verdict applies to C\* only.
+
 A preregistered null control fed random weightings of the same seven route features through the same adapter. The preregistered claim that game training adds signal beyond the adapter is **not supported on any metric**. On final distance C\* beats at least 99.4% of Gaussian random-direction weightings. Against permutations of its own weight magnitudes the result is borderline: on each map 3.2-10.0% of permutations do at least as well (5.1% pooled, exploratory), so the preregistered threshold is missed on three of four maps, and transfer is neither credited nor ruled out. Permutations that keep the largest weight on the distance-gain input match C\*. Exploratory analysis links C\*'s edge to that one coefficient, whose effect depends on the adapter's units.
 
 C\* also loses through two independent per-segment interfaces, on Sioux Falls lane widening and on network design at a 25% budget; there it trails greedy, cheapest-first or congestion-rule controls, or the published GNN.
@@ -319,7 +321,7 @@ Our goal was to compare our planner directly with the published baselines in Tab
 
 **Table 8. KDD 2023 settlement road planning: archived single configuration, four official maps** (generated: [tables/kdd.md](tables/kdd.md))
 
-NR = segments built until every parcel has access (first access), AD = final mean travel distance, SC = final total road cost; lower is better. Local rows are this project's runs (HS-MC and GNN: mean of seeds 0-2; the local GNN's training budget is in the archive's training-budget.json). Published rows are KDD 2023 Table 3 (rounded as published). Ours = GP-MO, our multi-objective GP planner (gp8.2 run 1, generation 7): it starts from C* and was tuned further in the game with objective82 (average distance 0.35, cost 0.25, roads 0.20, trips 0.20, trips at least 0.85 of C*'s). It is the first gp8.2 model we ran on these maps, chosen as the last generation of run 1 before any KDD result, and run once per map through the same route adapter, unchanged.
+NR = segments built until every parcel has access (first access), AD = final mean travel distance, SC = final total road cost; lower is better. Local rows are this project's runs (HS-MC and GNN: mean of seeds 0-2; the local GNN's training budget is in the archive's training-budget.json). Published rows are KDD 2023 Table 3 (rounded as published). Ours = GP-MO, our multi-objective GP planner (gp8.2 run 1, generation 7): it starts from C* and was tuned further in the game with objective82 (average distance 0.35, cost 0.25, roads 0.20, trips 0.20, trips at least 0.85 of C*'s). We ran two gp8.2 models on these maps, run 1 generation 7 and run1d generation 27, each once per map through the same route adapter, unchanged. Generation 7 is reported as the headline and generation 27 alongside it (results.md); that choice was made after both results were known.
 
 | Map | Method | NR | AD | SC |
 |---|---|---|---|---|
@@ -373,11 +375,11 @@ Rule: our value rounded to the published precision (NR as an integer, AD and SC 
 | C* (before GP-MO) vs published HS-MC | 11 / 0 / 1 |
 | C* (before GP-MO) vs published DRL-GNN | 4 / 1 / 7 |
 
-- **Ours, GP-MO.** GP-MO, our multi-objective GP planner, is gp8.2 run 1 after generation 7. It starts from C\* and was tuned further in the game with objective82: average distance 0.35, cost 0.25, roads 0.20, trips 0.20, with trips held at least 0.85 of C\*'s. It is the first gp8.2 model we ran on these maps, chosen as the last generation of run 1 before any KDD result, and it was run once per map through the same adapter, unchanged.
+- **Ours, GP-MO.** GP-MO, our multi-objective GP planner, is gp8.2 run 1 after generation 7. It starts from C\* and was tuned further in the game with objective82: average distance 0.35, cost 0.25, roads 0.20, trips 0.20, with trips held at least 0.85 of C\*'s. We ran two gp8.2 models on these maps, run 1 generation 7 and run1d generation 27, each once per map through the same adapter, unchanged. Generation 7 is reported as the headline and generation 27 alongside it; that choice was made after both results were known.
   - Against C\*, AD is lower on 3 of 4 maps: Cape Town A 0.991 vs 1.032, Cape Town B 1.438 vs 1.490, Mumbai 1.558 vs 1.576. The mean is 1.133 against 1.158. Cost is lower on Harare and Cape Town B and higher on the other two, with about the same mean.
   - Tallies: 11 / 0 / 1 against published HS-MC and 3 / 1 / 8 against the published GNN. It beats the published GNN on Cape Town B distance (1.438 vs 1.51) and access (30 builds vs 31), and on Harare cost (4.39 vs 4.60).
   - With ties broken last, its mean AD is 1.122.
-  - A later gp8.2 model, run1d generation 27, has the best in-game score. On these maps it gives mean AD 1.107 at a higher cost (tallies 9 / 0 / 3 and 3 / 1 / 8). Both models are in [results.md](docs/training/gp82-kdd-2026-12-04/results.md).
+  - Generation 27, the gp8.2 model with the best in-game score, gives mean AD 1.107 at a higher cost (tallies 9 / 0 / 3 and 3 / 1 / 8). Both models are in [results.md](docs/training/gp82-kdd-2026-12-04/results.md).
   - The preregistered H3 test (section 4) was fixed for C\* before GP-MO existed, so H3 and its percentiles apply to C\* only.
   - Full per-harness results: [docs/training/gp82-kdd-2026-12-04/results.md](docs/training/gp82-kdd-2026-12-04/results.md).
 - **Against published HS-MC:** C\*'s AD is lower on 4 of 4 maps.
