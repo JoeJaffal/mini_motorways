@@ -26,6 +26,8 @@ Table 3 reports the following tuples of first universal-access build, final AD a
 
 C* finished below the published HS-MC distance on all four maps. It finished below the published DRL-GNN distance on Cape Town B and above it on Harare, Cape Town A and Mumbai. The cheapest-edge control matched all twelve printed values at publication precision. The medium construction-cost results in Appendix E.3, Table 5 use a different budget and are excluded.
 
+![Retained C*, HS-MC and local DRL-GNN plans](harare-plans.png)
+
 ## Audit and reproduction
 
 The HS access checks covered 34 decision states, 762 candidate paths and 102 independent weighted draws against the original source. The fixed-budget post-access bisection is a reconstruction. The fallback cheapest-edge rule was unused. The GNN uses 100 local PPO updates per seed, with eight nominal episodes per update and minibatch 64, versus the released configuration's 1,200 and 1,024. Thus the local GNN comparison measures reduced-exposure training. A new head-to-head with the original final model remains unresolved. [HS checks](measurements/hs-validation.json) · [Training, route generation and limitations](METHODS.md) · [Reproduction commands](REPRODUCE.md) · [Archive hashes](manifest.json)
