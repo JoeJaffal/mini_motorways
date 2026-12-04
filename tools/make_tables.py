@@ -166,6 +166,42 @@ def t_ingame():
 
 
 # (b) cities ------------------------------------------------------------------------------------------------------
+def local24():
+    """Paired t-test over the 24 maps of the fresh check, from its per-game rows (local.jsonl)."""
+    path = EXT / "local.jsonl"
+    if not path.exists():
+        return None
+    from scipy import stats
+    rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    by = {}
+    for r in rows:
+        by.setdefault((r["city"], r["seed"]), {})[r["policy"]] = r["trips"]
+    d = [v["GP8"] - v["B7"] for v in by.values()]
+    t = stats.ttest_1samp(d, 0)
+    c = t.confidence_interval(0.95)
+    return dict(n=len(d), mean=st.fmean(d), lo=float(c.low), hi=float(c.high), p=float(t.pvalue),
+                longest=max(float(r["seconds"]) for r in rows))
+
+
+def local24_note():
+    t = local24()
+    if t is None:
+        return "The per-game rows (local.jsonl) are missing, so no paired t-test is shown."
+    return (f"A paired t-test over the {t['n']} maps gives {f(t['mean'], 1, True)}, 95% CI "
+            f"[{f(t['lo'], 1, True)}, {f(t['hi'], 1, True)}], two-sided p = {p_(t['p'])}; it treats the maps as "
+            f"independent although they share six seed IDs. The longest game lasted {t['longest']:,.1f} simulated s, "
+            "far below the 86,400 s watchdog, which therefore never bound.")
+
+
+def local24_short():
+    lo = (load(EXT / "summary.json") or {}).get("local")
+    t = local24()
+    if lo is None or t is None:
+        return NR
+    return (f"{f(lo['paired_mean'], 1, True)} trips, seed-block bootstrap interval {ci(lo['seed_block_interval'])}, "
+            f"paired t-test 95% CI [{f(t['lo'], 1, True)}, {f(t['hi'], 1, True)}], p = {p_(t['p'])}")
+
+
 def t_cities():
     path = FINAL / "gp8" / "headline8.json"
     h = load(path)
@@ -183,10 +219,10 @@ def t_cities():
                      f(d.get(a, {}).get("mean"), 1) if d else NR, f(d.get(b, {}).get("mean"), 1) if d else NR,
                      f(s["mean"], 3 if abs(s["mean"]) < 1 else 1, True), NR, f"two-sided t {p_(s['p'])}", p_(s["p_holm"])])
     return doc + [table(["Panel", "n", "C* mean", "B7 (or off) mean", "Mean diff", "CI", "p", "Holm p"], rows), "",
-                  f"Decision recorded: {hd['decision']}. Per-city intervals are not in the record. The fresh 24-map "
-                  "check (robustness.md) fails to replicate the ordering: its interval includes 0 (n = 24 maps in 6 seed "
-                  "blocks, a different runtime revision, 86,400 s watchdog cap), and its own README calls it insufficient "
-                  "to overturn this test. " + src(path)]
+                  f"Decision recorded: {hd['decision']}. Per-city intervals are not in the record. The four-city gain did not "
+                  "replicate on the fresh 24-map check (robustness.md): " + local24_short() + ". That check is small (n = 24 maps in 6 seed blocks) "
+                  "and ran on a different runtime revision; its own README calls it insufficient to overturn this test. "
+                  + src(path, EXT / "summary.json", EXT / "local.jsonl")]
 
 
 # (c) KDD -------------------------------------------------------------------------------------------------------
@@ -253,6 +289,18 @@ def t_kdd():
                 table(["Comparison", "wins / ties / losses (12)"], [
                     ["C* vs published HS-MC", tally(cs, fin["published_hsmc"])],
                     ["C* vs published DRL-GNN", tally(cs, fin["published_gnn"])]]), ""]
+    # parcel waiting
+    def waiting(method, L, seeds):
+        runs = [traj(ARCH / "measurements" / f"{method}-{L}-{s}.json") for s in seeds]
+        return None if any(r is None or r["unserved"] is None for r in runs) else st.fmean(r["unserved"] for r in runs)
+    wm = [("C* through the route adapter", "cstar", [0]), ("HS-MC, local reconstruction", "hs", [0, 1, 2]),
+          ("DRL-GNN, local reproduction", "gnn", [0, 1, 2]), ("Cheapest legal segment (control)", "greedy", [0])]
+    rows = [[name] + [NR if (v := waiting(m, L, sd)) is None else num(v, 1) for L in MAPS] for name, m, sd in wm]
+    doc += ["## Parcel waiting: parcels without road access, summed over builds (unserved_area)", "",
+            "Lower means parcels wait fewer builds for access. Each archived build records how many parcels still "
+            "lack access; the sum over a plan's builds is the area under the parcels-waiting curve. Local HS-MC and "
+            "GNN: mean of seeds 0-2. The published Table 3 has no such column.", "",
+            table(["Method"] + [LABEL[L] for L in MAPS], rows), "", src(ARCH / "measurements"), ""]
     # null percentiles
     doc += ["## Random-formula nulls (H3): C*'s percentile per map and metric", ""]
     if summ is None:
@@ -284,6 +332,29 @@ def t_h3():
             for L in MAPS]
     doc += ["## Share of null draws whose final AD beats local HS-MC", "",
             table(["Map", "Gaussian null", "Permutation null"], rows), ""]
+    rows, pooled = [], None
+    perm = {}
+    for L in MAPS:
+        fp = TRANSFER / "measurements" / "null" / f"perm-{L}.jsonl"
+        if fp.exists():
+            for x in fp.read_text(encoding="utf-8").splitlines():
+                if x.strip():
+                    r = json.loads(x)
+                    perm.setdefault(r["i"], {})[L] = r["final_ad"]
+    cs = {L: summ["null"]["final_ad"][L]["perm"]["cstar"] for L in MAPS}
+    for L in MAPS:
+        pc = summ["null"]["final_ad"][L]["perm"]["percentile"]
+        rows.append([LABEL[L], f(pc, 3), f(1 - pc, 3)])
+    if perm and all(len(v) == 4 and all(a is not None for a in v.values()) for v in perm.values()):
+        k = sum(sum(math.log(v[L] / cs[L]) for L in MAPS) <= 0 for v in perm.values())
+        pooled = f"{k} of {len(perm)} draws ({f(k / len(perm), 3)})"
+    doc += ["## Final AD under the permutation null: share of draws at least as good as C*", "",
+            table(["Map", "C* percentile (recorded)", "1 - percentile"], rows), "",
+            "Exploratory, computed after the verdicts. The preregistered rule used the percentiles only. Pooled over the "
+            "four maps: permutation draw i uses the same weights on every map, so per-map values are dependent and are "
+            "not combined by Fisher's or Stouffer's method. Instead each draw's final AD is compared with C*'s by the sum "
+            "over maps of log(draw AD / C* AD); draws with a sum <= 0 are at least as good as C*: "
+            + (pooled or NR) + ". " + src(TRANSFER / "measurements" / "null"), ""]
     rows = []
     for meth, per in summ["tie_test"].items():
         for L in MAPS:
@@ -410,9 +481,11 @@ def t_robust():
                       [[lo["n"], f(lo["gp8"], 2), f(lo["b7"], 2), f(lo["paired_mean"], 1, True), ci(lo["seed_block_interval"]),
                         f"{lo['wins']} / {lo['ties']} / {lo['losses']}",
                         ", ".join(f"{k} {f(v, 1, True)}" for k, v in sorted(lo["city_mean_differences"].items()))]]), "",
-                "This fails to replicate the direction of the 800-map gp-8 headline (cities.md), but the interval includes 0: "
-                "n = 24 maps in 6 seed blocks, run on a different runtime revision with an 86,400 s watchdog cap. The "
-                "study's own README calls it insufficient to overturn the larger test. " + src(EXT / "summary.json")]
+                "The four-city gain of the 800-map gp-8 headline (cities.md) did not replicate here. The seed-block "
+                "bootstrap interval (whole seed IDs resampled, as in summarize.py) includes 0. " + local24_note() +
+                " The check is small (n = 24 maps in 6 seed blocks) and ran on a different runtime revision; the study's "
+                "own README calls it insufficient to overturn the larger test. "
+                + src(EXT / "summary.json", EXT / "local.jsonl")]
     return doc
 
 

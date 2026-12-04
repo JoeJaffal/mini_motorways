@@ -11,4 +11,4 @@
 | test DarEsSalaam | 200 | 1298.1 | 1229.5 | +68.7 | not recorded | two-sided t 0.0036 | 0.014 |
 | validation (C* − C* with tools off) | 200 | 1110.9 | 1110.9 | +0.005 | not recorded | two-sided t 0.32 | 0.96 |
 
-Decision recorded: C* > B7. Per-city intervals are not in the record. The fresh 24-map check (robustness.md) fails to replicate the ordering: its interval includes 0 (n = 24 maps in 6 seed blocks, a different runtime revision, 86,400 s watchdog cap), and its own README calls it insufficient to overturn this test. Source: `evolved_rules/final/gp8/headline8.json`.
+Decision recorded: C* > B7. Per-city intervals are not in the record. The four-city gain did not replicate on the fresh 24-map check (robustness.md): -146.0 trips, seed-block bootstrap interval [-310.1, +10.1], paired t-test 95% CI [-284.3, -7.7], p = 0.039. That check is small (n = 24 maps in 6 seed blocks) and ran on a different runtime revision; its own README calls it insufficient to overturn this test. Source: `evolved_rules/final/gp8/headline8.json`, `docs/training/gp8-external-test-2026-12-01/summary.json`, `docs/training/gp8-external-test-2026-12-01/local.jsonl`.

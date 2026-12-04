@@ -26,8 +26,9 @@ C\* (gp-8, [cstar.txt](../gp8/challengers/cstar.txt)) was trained and tested on 
 | C\* - CMA-ES (keyed) | +394.5 | [+319.3, +470.0] | 87 / 13 / 0 |
 | C\* - separated baseline (keyed) | +514.1 | [+436.5, +591.0] | 91 / 9 / 0 |
 | C\* - hand-coded game baseline (keyed) | +852.2 | [+778.8, +923.0] | 98 / 2 / 0 |
+| CMA-ES - gp-3 (keyed, 7000-7099) | +111.3 | [+46.8, +175.1] | 59 / 41 / 0 |
 
-Paired t and Wilcoxon p-values are all below 1e-13 (in paired_f35.json).
+Paired t and Wilcoxon p-values are below 1e-13 for every C\* row; for CMA-ES - gp-3 they are 0.00099 and 0.004 (all in paired_f35.json).
 
 **How to read these rows.**
 - C\* was tuned on this simulator; gp-3, CMA-ES and the PPO checkpoint were tuned on older builds (before the simulator repairs of November 8-9). The rows measure each frozen policy on C\*'s simulator, not the merit of the training methods. On the 2026-11-07 build, the earlier head-to-head found GP and CMA-ES tied (-4.7 [-22.9, +13.1]); replays on later builds changed the ranking (see REPORT section 10).

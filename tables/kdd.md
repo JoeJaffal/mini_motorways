@@ -46,6 +46,19 @@ Rule: our value rounded to the published precision (NR as an integer, AD and SC 
 | C* vs published HS-MC | 11 / 0 / 1 |
 | C* vs published DRL-GNN | 4 / 1 / 7 |
 
+## Parcel waiting: parcels without road access, summed over builds (unserved_area)
+
+Lower means parcels wait fewer builds for access. Each archived build records how many parcels still lack access; the sum over a plan's builds is the area under the parcels-waiting curve. Local HS-MC and GNN: mean of seeds 0-2. The published Table 3 has no such column.
+
+| Method | Harare | Cape Town A | Cape Town B | Mumbai |
+|---|---|---|---|---|
+| C* through the route adapter | 51 | 83 | 445 | 702 |
+| HS-MC, local reconstruction | 61.3 | 100.3 | 527.7 | 879 |
+| DRL-GNN, local reproduction | 52 | 91 | 517 | 686.3 |
+| Cheapest legal segment (control) | 62 | 92 | 575 | 1140 |
+
+Source: `docs/training/harare-adapted-gp-2026-12-02/measurements`.
+
 ## Random-formula nulls (H3): C*'s percentile per map and metric
 
 | Metric | Map | C* | Percentile, Gaussian null | Percentile, permutation null | Gaussian null median [5%, 95%] | Permutation null median [5%, 95%] |

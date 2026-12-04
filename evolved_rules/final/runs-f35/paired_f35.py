@@ -51,6 +51,7 @@ PAIRS = [
     ("C* keyed 7000", "CMA keyed 7000"),
     ("C* keyed 7000", "separated keyed 7000"),
     ("C* keyed 7000", "hand keyed 7000"),
+    ("CMA keyed 7000", "gp3 keyed 7000"),
 ]
 
 
