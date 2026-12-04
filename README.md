@@ -1,6 +1,6 @@
 # Game-trained road planning on real settlement maps: a null-controlled transfer test
 
-EECE 490 research project by Aya Khalil, Mohammad "Joe" Jaffal and Yehya Ghosn.
+EECE 490 research project by Aya Khalil, Mohammad Jaffal and Yehya Ghosn.
 
 **Who has the problem.** Teams that lay out access roads in informal settlements need a draft plan for every new neighbourhood. On the KDD 2023 settlement road-planning benchmark (Zheng et al.), the strongest learned planner (DRL-GNN) is trained separately on each map. At the authors' configuration, one Harare seed projects to about 14.6 single-process CPU-hours ([training-budget.json](docs/training/harare-adapted-gp-2026-12-02/training-budget.json)). Researchers want to know whether a skill learned once, in a game, can stand in for that per-map training.
 
@@ -134,7 +134,7 @@ Expected output:
 Roles are taken from the commit history of each folder and from the import commits.
 
 - **Aya Khalil.** Simulator fidelity work, the GP/CMA-ES planner and every in-game experiment (`evolved_rules/`), StrokeQ, the preregistered null-control study, and the offline checks.
-- **Mohammad "Joe" Jaffal** ([JoeJaffal](https://github.com/JoeJaffal)). Simulator and Unity apps (with Aya), the MaskablePPO pipeline (`training/`), the KDD route adapter and archive, the raw-interface and Sioux Falls lane studies, external tests (`docs/training/gp8-external-test-2026-12-01/`), and the gp-10 judge study.
+- **Mohammad Jaffal** ([JoeJaffal](https://github.com/JoeJaffal)). Simulator and Unity apps (with Aya), the MaskablePPO pipeline (`training/`), the KDD route adapter and archive, the raw-interface and Sioux Falls lane studies, external tests (`docs/training/gp8-external-test-2026-12-01/`), and the gp-10 judge study.
 - **Yehya Ghosn.** The per-segment KDD harness (`kdd_gp8/`, `docs/training/kdd-gp8-harare/`), the Sioux Falls network-design study (`generalization/dndp/`, `docs/training/dndp-2026-12-01/`), and model-based RL.
 
 ## Other approaches (branches)
