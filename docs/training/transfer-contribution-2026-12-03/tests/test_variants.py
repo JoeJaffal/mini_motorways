@@ -14,7 +14,7 @@ def archived(method, layout):
 
 
 @pytest.mark.parametrize("layout", LAYOUTS)
-@pytest.mark.parametrize("method", ["cstar", "simple"])
+@pytest.mark.parametrize("method", ["cstar"])
 def test_first_tie_reproduces_archive(method, layout):
     want = archived(method, layout)
     got = run_variant(layout, VariantAdapter(method))

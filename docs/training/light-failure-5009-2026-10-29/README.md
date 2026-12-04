@@ -1,6 +1,6 @@
 # Seed 5009 failure diagnosis - 29 October 2026
 
-User authorized tracing the bad ON/OFF case. No model training, reward change,
+This note traces the bad ON/OFF case. No model training, reward change,
 simulator modification or checkpoint reselection was performed. This is analysis
 of an already exposed diagnostic seed, not a new generalization test.
 

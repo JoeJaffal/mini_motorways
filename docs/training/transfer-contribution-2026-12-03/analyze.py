@@ -13,7 +13,7 @@ from variants import ARCHIVE, HERE, LAYOUTS
 PROTOCOL = json.loads((HERE / "protocol.json").read_text())
 METRICS = ["final_ad", "first_access", "unserved_area", "cost"]
 NULLS = ["gauss", "perm"]
-SEEDS = {"cstar": [0], "simple": [0], "greedy": [0], "hs": [0, 1, 2], "gnn": [0, 1, 2]}
+SEEDS = {"cstar": [0], "greedy": [0], "hs": [0, 1, 2], "gnn": [0, 1, 2]}
 
 
 def value(x):
@@ -77,7 +77,7 @@ def null_summary():
 
 def tie_summary():
     out = {}
-    for method in ("cstar", "simple"):
+    for method in ("cstar",):
         for layout in LAYOUTS:
             path = HERE / "measurements" / f"tie-last-{method}-{layout}.json"
             if path.exists():

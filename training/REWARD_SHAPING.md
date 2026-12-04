@@ -1,10 +1,10 @@
 # Connectivity reward experiment — 28 October 2026
 
-The user authorized adding a carefully designed reward for useful connections.
+We added a carefully designed reward for useful connections.
 The training CLI/PowerShell helper now default to `connectivity`; `trips` retains
 the old reward for comparisons. At implementation, no shaped learning had run.
-The user has since launched shaped trials; see the [current status](CURRENT_STATUS.md)
-and live-check evidence. Faster learning has not been demonstrated. The recorded
+Shaped trials were launched afterwards; see the
+[three-hour investigation](EXPERIMENT_2026_10_28.md) and live-check evidence. Faster learning has not been demonstrated. The recorded
 73-trip result still belongs to the earlier trip-only policy.
 
 ## What counts as useful

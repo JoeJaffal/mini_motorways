@@ -18,11 +18,8 @@ This is a research target, not a claimed result or a verified simulator capacity
 Transfer to the commercial game is untested.
 
 **Start here:** [repeated-seed training, live output and best-game playback](QUICKSTART.md).
-For the latest results, limitations and fix history, see the
-[current experiment status](CURRENT_STATUS.md).
-The [chronological history](EXPERIMENT_HISTORY.md) preserves decisions, updates
-and analysis; the [evidence index](../docs/training/README.md) includes the full
-original PDF, all its graphs and archived run measurements.
+Results, limitations and archived run measurements, including the full
+original PDF and all its graphs, are in [docs/training](../docs/training/).
 The completed [three-hour experiment](EXPERIMENT_2026_10_28.md) adds opt-in connectivity
 inputs, spatial/informed policies, productive-stroke masks and longer-credit
 comparisons plus a separate goal-agent trainer. Its 356-trip record and limited
@@ -167,8 +164,8 @@ and completed commands/second. Evaluation uses the same masks as training.
 Connectivity runs log shaped training returns separately from actual trips.
 Monitor CSV `r` is training reward; its `trips` column is game score. The current
 PDF is a pre-shaping snapshot. Later shaped results and negative pilots are
-documented in [current status](CURRENT_STATUS.md) and the
-[three-hour investigation](EXPERIMENT_2026_10_28.md).
+documented in the [three-hour investigation](EXPERIMENT_2026_10_28.md) and the
+[investigation report](../docs/training/model-investigation-2026-10-28.pdf).
 
 A short sparse-reward run may score zero: generating roads that complete a trip
 is a difficult exploration problem when all coordinates and tools are learned

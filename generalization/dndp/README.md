@@ -3,7 +3,7 @@ Copied ten published 10-project Sioux Falls instances, trips, and the UE assignm
 
 The frozen formula comes from gp10-s01 at 052bdf5, evolved_rules/final/gp8/challengers/cstar.txt. Only the C* priority expression ranks affordable directed projects. The fixed translation treats 1000 project-cost units as one tile, remaining budget in the same units as road stock, free-flow time as path cost, and incoming scaled trips at the endpoint as demand. Each candidate is direct. Missing game-only features are zero. These are engineering proxies. Hold, placement, planner and upgrades are outside this experiment. Pick the highest score, breaking ties by file order, until nothing fits. The greedy comparator evaluates marginal equilibrium travel-time reduction per cost and stops when no improvement remains. Runtimes include assignment and setup. No matched-deadline BPC runtime comparison was performed.
 
-From this directory run python -m unittest -q followed by python run.py --instances 1 2 --policies cstar greedy. The command emits one JSON object per design. IDs 3 through 10 are also supported. baseline.jsonl preserves the initial two-instance check. See training/EXPERIMENT_HISTORY.md for the measured comparison.
+From this directory run python -m unittest -q followed by python run.py --instances 1 2 --policies cstar greedy. The command emits one JSON object per design. IDs 3 through 10 are also supported. baseline.jsonl preserves the initial two-instance check. See docs/training/dndp-2026-12-01/README.md for the measured comparison.
 
 ## GP-8 native construction decisions
 From the integration worktree root, run:

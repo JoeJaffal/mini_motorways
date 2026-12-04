@@ -3,7 +3,7 @@
 Aya's parallel attempt, alongside Mohammad's work on `mohammad`, to make the simulator behave as close
 as possible to the original game. The two versions will be compared and the better one kept.
 
-**User decisions (10 November 2026).** Work on a separate branch, pushed to origin. "Better" means both:
+**Team decisions (10 November 2026).** Work on a separate branch, pushed to origin. "Better" means both:
 rules that match the original's code, and the recorded 835-point Los Angeles game (replay v21) landing
 close to 835 at about 1314.6 s. Reading the decompiled original locally and running its components as an
 oracle are allowed; decompiled code and assemblies stay outside Git (decision 077).

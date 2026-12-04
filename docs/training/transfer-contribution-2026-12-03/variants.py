@@ -2,7 +2,7 @@
 
 VariantAdapter reuses the archive's route generator (Board) and feature definitions unchanged. Only two things
 can vary: how a route is scored, and which of the routes tied at the best score is built. With
-scorer="cstar" or "simple" and tie="first" it is the archived Adapter (tests/test_variants.py checks this
+scorer="cstar" and tie="first" it is the archived Adapter (tests/test_variants.py checks this
 edge by edge on all four maps).
 """
 import os
@@ -44,8 +44,6 @@ class VariantAdapter(Adapter):
             raise ValueError(tie)
         if scorer == "cstar":
             scorer = lambda f, gain, delta, cost: self.policy.priority(f)  # noqa: E731
-        elif scorer == "simple":
-            scorer = lambda f, gain, delta, cost: (gain if f["is_attach"] else delta) / cost  # noqa: E731
         self.scorer, self.tie = scorer, tie
 
     def features(self, board, edges, nodes, remaining):

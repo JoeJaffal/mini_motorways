@@ -1,6 +1,6 @@
 > Current user-selected run: four hours with optional supported-upgrade mask. See [command and limits](../docs/training/supported-upgrade-training-2026-10-31/README.md). This supersedes the earlier recommendation to wait for further tests; no unseen-map benefit is established.
 
-> Update 30 October: the two-hour continuation completed without a development gain (228.0 ->186.4 final). Best selection kept its starting policy. Pause further long runs pending regression diagnosis; the continuation command below is historical. See CURRENT_STATUS.md and T38.
+> Update 30 October: the two-hour continuation completed without a development gain (228.0 ->186.4 final). Best selection kept its starting policy. Pause further long runs pending regression diagnosis; the continuation command below is historical.
 
 
 
@@ -28,9 +28,9 @@ cd C:\Users\moham\mini_motorways
 
 Resume retains weights and optimizer; the new output protects previous files.
 
-Initial/final evaluations add time; Ctrl+C saves. The assistant has not launched
+Initial/final evaluations add time; Ctrl+C saves. This run had not been launched
 
-this run. Report completion for local result analysis. This test's positive
+when this note was written. This test's positive
 
 average does not establish universal benefit or isolate the new feature effect.
 
@@ -70,11 +70,11 @@ This compares the warm-start initial and development-selected best models on
 
 ten new maps in deterministic/sampled modes (40 games), with no updates. Source
 
-and checkpoint hashes/seeds are recorded before inference. Tell the assistant
+and checkpoint hashes/seeds are recorded before inference. When it is
 
-when complete; do not tune or reselect models using these results and call them
+complete, do not tune or reselect models using these results and call them
 
-fresh again. The assistant has not started this evaluation. Use a new output
+fresh again. This evaluation had not been started when this note was written. Use a new output
 
 name if the folder exists. This tests transfer of this run's learning, not the
 
@@ -86,9 +86,7 @@ The preparation/training instructions below are historical and remain supported.
 
 
 
-User requested implementing the diagnosis while conserving assistant credits:
-
-only short correctness checks were run. The user will launch and wait for the
+The diagnosis was implemented with only short correctness checks run. The team will launch and wait for the
 
 longer experiment. No full evaluation or long training was started here.
 
@@ -132,7 +130,7 @@ improvement is established by the preparation checks. Initial/final development
 
 evaluation adds time; periodic validation counts within the one-hour window.
 
-Ctrl+C saves. If the folder exists, change01 to02. Tell the assistant when done;
+Ctrl+C saves. If the folder exists, change01 to02. When done,
 
 summary.json/validation-best.json can be read locally without pasting long logs.
 

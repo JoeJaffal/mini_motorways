@@ -29,8 +29,8 @@ the output name if it already exists. To watch after an episode finishes:
 .\.venv\Scripts\python.exe .\training\watch_best.py --run output/training/congestion-v2-01 --play
 ```
 
-The authorized investigation has finished. The [latest status](CURRENT_STATUS.md)
-and [new report](../docs/training/model-investigation-2026-10-28.pdf) show a
+The investigation has finished. The
+[investigation report](../docs/training/model-investigation-2026-10-28.pdf) shows a
 356-trip planner-aided recording, but only a narrow one-map learning gain.
 No training is currently running. Watch that exact best recording with:
 

@@ -163,5 +163,5 @@ or checkpoint selection were changed. See
 
 The new actions/observations, normal stock/replay, update/save/reload, four-worker
 startup/resume and baseline checkpoint protection were checked. A full overnight
-experiment has not completed. See [preparation measurements](../docs/training/signals-2026-10-29/README.md)
-and [history](EXPERIMENT_HISTORY.md). Existing PDFs remain historical snapshots.
+experiment has not completed. See [preparation measurements](../docs/training/signals-2026-10-29/README.md).
+Existing PDFs remain historical snapshots.

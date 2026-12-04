@@ -23,7 +23,7 @@ The two interfaces use different features and candidate segments, so their numbe
 | Median GP8 travel time above greedy, IDs 3-10 (%) | +10.61 | rest-results.csv |
 | Median runtime ratio greedy / GP8, IDs 3-10 (x) | 7.70 | rest-results.csv |
 
-## DNDP ranking ablation (GP8 ranking vs simple rankings, same budget rule)
+## DNDP ranking ablation (GP8 ranking vs two control rankings, same budget rule)
 
 | Instances | Control ranking | n | GP8 wins / ties / losses (travel time, tol 1e-4) | Median GP8 travel time above control (%) |
 |---|---|---|---|---|

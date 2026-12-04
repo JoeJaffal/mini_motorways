@@ -213,64 +213,6 @@
    }
   }
  },
- "simple_percentile": {
-  "Epworth_Demo": {
-   "gauss": {
-    "final_ad": 1.0,
-    "first_access": 0.666,
-    "unserved_area": 0.6405,
-    "cost": 0.89
-   },
-   "perm": {
-    "final_ad": 0.97,
-    "first_access": 0.6625,
-    "unserved_area": 0.6115,
-    "cost": 0.947
-   }
-  },
-  "CapeTown1": {
-   "gauss": {
-    "final_ad": 1.0,
-    "first_access": 0.568,
-    "unserved_area": 0.6135,
-    "cost": 0.906
-   },
-   "perm": {
-    "final_ad": 1.0,
-    "first_access": 0.588,
-    "unserved_area": 0.6645,
-    "cost": 0.95
-   }
-  },
-  "CapeTown2": {
-   "gauss": {
-    "final_ad": 1.0,
-    "first_access": 0.737,
-    "unserved_area": 0.6965,
-    "cost": 0.863
-   },
-   "perm": {
-    "final_ad": 0.997,
-    "first_access": 0.7245,
-    "unserved_area": 0.7305,
-    "cost": 0.941
-   }
-  },
-  "india": {
-   "gauss": {
-    "final_ad": 1.0,
-    "first_access": 0.966,
-    "unserved_area": 0.908,
-    "cost": 0.654
-   },
-   "perm": {
-    "final_ad": 1.0,
-    "first_access": 0.9325,
-    "unserved_area": 0.871,
-    "cost": 0.741
-   }
-  }
- },
  "perm_split_final_ad": {
   "Epworth_Demo": {
    "dominant_on_distance_gain": 138,

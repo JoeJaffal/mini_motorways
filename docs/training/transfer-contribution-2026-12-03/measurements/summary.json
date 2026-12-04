@@ -395,64 +395,6 @@
      "cost": 22.42857453099814
     }
    }
-  },
-  "simple": {
-   "Epworth_Demo": {
-    "first": {
-     "final_ad": 0.5312417810398261,
-     "first_access": 10.0,
-     "unserved_area": 51.0,
-     "cost": 4.381062252107032
-    },
-    "last": {
-     "final_ad": 0.5312417810398261,
-     "first_access": 10.0,
-     "unserved_area": 51.0,
-     "cost": 4.381062252107032
-    }
-   },
-   "CapeTown1": {
-    "first": {
-     "final_ad": 0.9213000772653537,
-     "first_access": 14.0,
-     "unserved_area": 91.0,
-     "cost": 8.17435716749475
-    },
-    "last": {
-     "final_ad": 0.9213000772653537,
-     "first_access": 14.0,
-     "unserved_area": 91.0,
-     "cost": 8.17435716749475
-    }
-   },
-   "CapeTown2": {
-    "first": {
-     "final_ad": 1.3878634877873133,
-     "first_access": 31.0,
-     "unserved_area": 491.0,
-     "cost": 15.948740842776015
-    },
-    "last": {
-     "final_ad": 1.3878634877873133,
-     "first_access": 31.0,
-     "unserved_area": 491.0,
-     "cost": 15.948740842776015
-    }
-   },
-   "india": {
-    "first": {
-     "final_ad": 1.4785955336969931,
-     "first_access": 29.0,
-     "unserved_area": 681.0,
-     "cost": 23.081484331971673
-    },
-    "last": {
-     "final_ad": 1.4785955336969931,
-     "first_access": 29.0,
-     "unserved_area": 681.0,
-     "cost": 23.081484331971673
-    }
-   }
   }
  }
 }

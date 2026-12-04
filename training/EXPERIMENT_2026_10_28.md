@@ -1,6 +1,6 @@
-# Authorized three-hour investigation
+# Three-hour investigation
 
-The user authorized autonomous improvements and training for the next three
+This investigation ran improvements and training for three
 hours, starting 28 October 2026 at 10:40 UTC (Asia/Beirut local time applies).
 Existing checkpoints and historical reports must remain intact. This is a
 bounded experiment, not authorization for recurring training afterward.

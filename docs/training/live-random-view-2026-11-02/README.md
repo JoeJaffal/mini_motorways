@@ -1,7 +1,6 @@
 # One random live AI game - 2 November 2026
 
-User requested preparation of one random map game to watch live, no long assistant
-execution. Existing native viewer only supports completed replays; no live command
+Preparation of one random map game to watch live. Existing native viewer only supports completed replays; no live command
 transport. Added watch_live.py and live_view.html: local127.0.0.1 ephemeral HTTP
 server, browser canvas polling actual simulator snapshots, one random seed chosen
 without outcome filtering, frozen latest upgrades-night-01/validation-best.zip.

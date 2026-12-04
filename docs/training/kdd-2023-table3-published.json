@@ -1,0 +1,58 @@
+{
+ "source": "Zheng et al., KDD 2023, Table 3 (https://arxiv.org/pdf/2305.13060), values rounded as published.",
+ "columns": [
+  "NR",
+  "AD",
+  "SC"
+ ],
+ "maps": [
+  "Epworth_Demo",
+  "CapeTown1",
+  "CapeTown2",
+  "india"
+ ],
+ "published_hsmc": {
+  "CapeTown1": [
+   16,
+   1.09,
+   9.09
+  ],
+  "CapeTown2": [
+   37,
+   1.55,
+   16.98
+  ],
+  "Epworth_Demo": [
+   13,
+   0.62,
+   5.31
+  ],
+  "india": [
+   43,
+   1.61,
+   23.0
+  ]
+ },
+ "published_gnn": {
+  "CapeTown1": [
+   13,
+   0.93,
+   8.24
+  ],
+  "CapeTown2": [
+   31,
+   1.51,
+   15.62
+  ],
+  "Epworth_Demo": [
+   9,
+   0.5,
+   4.6
+  ],
+  "india": [
+   29,
+   1.51,
+   22.82
+  ]
+ }
+}

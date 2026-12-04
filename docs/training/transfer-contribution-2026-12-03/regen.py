@@ -19,7 +19,7 @@ ARCHIVE = HERE.parent / "harare-adapted-gp-2026-12-02"
 sys.path.insert(0, str(ARCHIVE))
 
 LAYOUTS = ["Epworth_Demo", "CapeTown1", "CapeTown2", "india"]
-JOBS = [(layout, method, 0) for layout in LAYOUTS for method in ("cstar", "simple", "greedy")] + \
+JOBS = [(layout, method, 0) for layout in LAYOUTS for method in ("cstar", "greedy")] + \
        [(layout, "hs", seed) for layout in LAYOUTS for seed in (0, 1, 2)]
 
 

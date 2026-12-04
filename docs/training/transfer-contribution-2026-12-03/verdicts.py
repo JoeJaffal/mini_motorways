@@ -3,7 +3,7 @@
     python docs/training/transfer-contribution-2026-12-03/verdicts.py
 
 Needs only numpy and the committed files: protocol.json, measurements/null/*.jsonl, measurements/summary.json,
-measurements/cstar-effective-weights.json, measurements/tie-last-*.json and the archived C* and HS-MC
+measurements/cstar-effective-weights.json, measurements/tie-last-cstar-*.json and the archived C* and HS-MC
 trajectories in ../harare-adapted-gp-2026-12-02/measurements (checked against that archive's manifest.json).
 It does not import common.py or variants.py and does not need ZHENG_ROOT or the benchmark clones.
 
@@ -131,7 +131,7 @@ def main():
                 else:
                     check(f"{m}/{L}/{null}", same(mine, rec), f"{mine} vs {rec}")
     check("verdicts", verdicts == SUMMARY["verdicts"], f"{verdicts} vs {SUMMARY['verdicts']}")
-    for method in ("cstar", "simple"):
+    for method in ("cstar",):
         for L in MAPS:
             last = metrics_of(json.loads((MEAS / f"tie-last-{method}-{L}.json").read_text(encoding="utf-8")))
             rec = SUMMARY["tie_test"][method][L]

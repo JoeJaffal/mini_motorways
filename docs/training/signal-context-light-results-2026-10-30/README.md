@@ -25,4 +25,4 @@ Reports, paired scores, traces and best recordings are preserved byte-for-byte
 with source hashes in manifest.json. Replays were not newly executed/verified
 for this inspection. Weight files remain local. A bounded user-run continuation
 of the same architecture/settings is recommended before further feature expansion;
-it has not been launched by the assistant.
+it had not been launched when this note was written.

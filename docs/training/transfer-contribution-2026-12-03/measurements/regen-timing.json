@@ -3,7 +3,6 @@
  "seconds": {
   "Epworth_Demo": {
    "cstar": 2.61,
-   "simple": 2.61,
    "greedy": 1.48,
    "hs-0": 2.24,
    "hs-1": 2.27,
@@ -11,7 +10,6 @@
   },
   "CapeTown1": {
    "cstar": 2.87,
-   "simple": 2.82,
    "greedy": 2.07,
    "hs-0": 2.87,
    "hs-1": 2.97,
@@ -19,7 +17,6 @@
   },
   "CapeTown2": {
    "cstar": 27.56,
-   "simple": 26.18,
    "greedy": 6.57,
    "hs-0": 22.85,
    "hs-1": 18.5,
@@ -27,13 +24,12 @@
   },
   "india": {
    "cstar": 50.36,
-   "simple": 45.37,
    "greedy": 15.51,
    "hs-0": 44.96,
    "hs-1": 44.89,
    "hs-2": 43.51
   }
  },
- "identical": 24,
- "runs": 24
+ "identical": 20,
+ "runs": 20
 }
