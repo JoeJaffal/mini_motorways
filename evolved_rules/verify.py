@@ -5,7 +5,7 @@ out, and nothing under simulation/ is touched. VERIFIER_COMMIT must hold the sam
 that plays the games (a replay only reproduces on the engine it was played on), and it must be bumped whenever
 simulation/ changes: test_gp5_verify checks that both report the same simulatorVersion.
 - Phases 1-4 (old simulator): e6119eb, Mohammad's 28 October run, whose simulation code matched ours.
-- gp-5: 8025a60, main with simulator 2026-11-08.7 (merged into gp4), whose simulation/ is ours.
+- gp-5 and gp-6 used earlier simulator builds (2026-11-08.7, then 2026-11-10.f34).
 
 Contract of the C# mode (Program.cs, the `--verify-replay` block): it prints one JSON line with
 `"result":"PASS"` and exits 0 when AiReplaySession replays every command with the recorded acceptance, trips
@@ -25,7 +25,10 @@ from pathlib import Path
 
 from .host import ROOT
 
-VERIFIER_COMMIT = "b96d98d"  # gp6: simulator 2026-11-10.f34 (upstream main 938b9f8, simulator only)
+# The verifier is built from the committed simulator of this checkout (simulator 2026-11-21.f35). It must hold
+# the same simulation code as the host that played the games. After changing simulation/, commit it and rebuild
+# with build_verifier(force=True) (or delete output/evolved_rules/verifier).
+VERIFIER_COMMIT = "HEAD"
 VERIFIER_DIR = ROOT / "output" / "evolved_rules" / "verifier"  # /output/ is git-ignored
 
 # TrafficHost.csproj only compiles ../Assets/Simulation/*.cs next to the Headless folder, so these two

@@ -17,7 +17,7 @@ namespace MotorwaysSim
     public sealed class AiReplayRecording
     {
         public int schemaVersion,seed,score,policySteps,episode;
-        public string version,scenario,variation,simulatorCommit,source,policySchema,ranking;
+        public string version,scenario,variation,simulatorCommit,source,policySchema,ranking,randomness;
         public double duration;
         public bool terminated,truncated;
         public AiReplayAction[] actions;
@@ -46,7 +46,8 @@ namespace MotorwaysSim
                 if(action==null||action.ticks!=20||double.IsNaN(action.afterTime)||double.IsInfinity(action.afterTime)||
                    action.afterTime<0||action.afterTrips<0)throw new ArgumentException("Invalid replay transition");
             Recording=recording;
-            World=new TrafficWorld(recording.seed,false,Rules.ForVersion(GameVersion.OriginalReference));
+            var rules=Rules.ForVersion(GameVersion.OriginalReference);rules.KeyedRandom=recording.randomness=="keyed";
+            World=new TrafficWorld(recording.seed,false,rules);
             World.Reset(recording.seed,scenario,MapVariation.SameMap);
         }
 

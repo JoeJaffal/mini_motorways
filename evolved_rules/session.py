@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import functools
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -87,7 +88,7 @@ class Recorder:
         # AiReplaySession validates schemaVersion, version, scenario, variation, score, duration and the
         # actions. The remaining C# fields (simulatorCommit, policySteps, episode, ranking) are metadata
         # it never reads; they are filled with plain values so the JSON carries every field of the class.
-        return {
+        rec = {
             "schemaVersion": 1,
             "version": "OriginalReference",
             "scenario": self.scenario,
@@ -105,6 +106,12 @@ class Recorder:
             "simulatorCommit": _simulator_commit(),
             "ranking": "",
         }
+        # Keyed games (simulator f35) replay only if the replay knows the randomness mode;
+        # stream recordings stay byte-identical to before.
+        randomness = os.environ.get("EVOLVED_RULES_RANDOMNESS") or "stream"
+        if randomness != "stream":
+            rec["randomness"] = randomness
+        return rec
 
     def save(self, path, final_obs: dict, source: str) -> None:
         Path(path).write_text(json.dumps(self.recording(final_obs, source)), encoding="utf-8")
