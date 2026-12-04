@@ -545,7 +545,7 @@ Siting or clearance decisions taken from such output without community input cou
 | No adapter | No valid action | section 4 |
 | Simulator build (2026-11-07 → .7, version 2026-11-08.7) | GP − separated +29.6 → −4.1; GP − CMA-ES stays a tie | Table 19 |
 | Simulator build f34 | CMA-ES final leads GP final by +149.5 [+54.1, +235.9] | [final/README.md](evolved_rules/final/README.md) (EXPERIMENTS.md, 2026-11-12) |
-| Fresh seed panel (24 maps) | Fails to replicate the four-city gain: −146.0 [−310.1, +10.1], interval includes 0; 6 seed blocks, different runtime revision; its README calls it insufficient to overturn the 800-map test | Table 17 |
+| Fresh seed panel (24 maps) | Fails to replicate the four-city gain: −146.0 [−310.1, +10.1], interval includes 0; 6 seed blocks, different runtime revision, 86,400 s watchdog cap; its README calls it insufficient to overturn the 800-map test | Table 17 |
 | City | Gain holds in Beijing and Dar es Salaam only | Table 7 |
 | Training seed (StrokeQ) | +53.5 single seed → +7.2 seed-averaged | [tables/strokeq.md](tables/strokeq.md) |
 
