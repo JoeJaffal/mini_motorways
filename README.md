@@ -15,21 +15,21 @@ About 15 minutes: watch C\* play one game, then read the paper.
 **1. Play one game with C\*.** You need the .NET 8 SDK and Python 3.12. Run from the repository root:
 
 ```sh
-pip install -r evolved_rules/requirements.txt
+python -m pip install -r evolved_rules/requirements.txt
 dotnet build simulation/Headless -c Release
-python -m evolved_rules.evaluate --policy tree:evolved_rules/final/gp8/challengers/cstar.txt \
-  --seeds 7000 --run demo --randomness keyed --cap 3600 --verify
+python -m evolved_rules.evaluate --policy tree:evolved_rules/final/gp8/challengers/cstar.txt --seeds 7000 --run demo --randomness keyed --cap 3600 --verify
 ```
 
-This plays one Los Angeles map that C\* never saw in training. It takes a few minutes; the first run also builds the replay checker. It prints a line ending `verified 1/1`, which means the recorded game replays exactly. The game is saved to `output/evolved_rules/runs/demo/replays/7000.json`. To try a fresh case, change `--seeds` to any number; `--city` accepts LosAngeles, Beijing, Tokyo or DarEsSalaam.
+This plays one Los Angeles map that C\* never saw in training. Wait for `verified 1/1` before continuing to Part 2. The first run also builds the replay checker. The recording is saved in this checkout at `output/evolved_rules/runs/demo/replays/7000.json`. To try another case, choose a new `--run` name and change `--seeds` or `--city`. The supported cities are `LosAngeles`, `Beijing`, `Tokyo` and `DarEsSalaam`. Use your run name and seed in the replay path below.
 
-**2a. Watch the replay in Unity** (needs Unity 6000.6.0f1). Open the `simulation/` folder in Unity Hub. Run **Traffic Lab > Build Original**, then start the player with the saved game:
+**2a. Watch the replay in Unity on Windows.** In Unity Hub, open the `simulation/` folder from the same checkout you used in Part 1, using Unity 6000.6.0f1. Select **Traffic Lab > Build Original Windows app**. When the build finishes, run both lines in PowerShell from that checkout’s root folder. The second line checks that the recording exists before opening the player.
 
-```sh
-simulation/Builds/Windows/TrafficLabOriginal/TrafficLabOriginal.exe --replay output/evolved_rules/runs/demo/replays/7000.json
+```powershell
+$replay = '.\output\evolved_rules\runs\demo\replays\7000.json'
+& '.\simulation\Builds\Windows\TrafficLabOriginal\TrafficLabOriginal.exe' --replay (Get-Item -LiteralPath $replay -ErrorAction Stop).FullName
 ```
 
-The replay opens paused at the start. The replay panel has play, speed and inspection controls; add `--replay-final` to jump to the final map. You can also play the game yourself in the same app (controls in [simulation/README.md](simulation/README.md#controls)).
+Look for **AI GAME REPLAY** and **Seed 7000** in the side panel. The recording opens paused at 0 trips. Press **Play** to watch it or **Show final map / reload best** to jump to the end. If PowerShell reports a missing replay, check the output folder printed by Part 1 and set `$replay` to the JSON file in its `replays` subfolder.
 
 **2b. No Unity? Watch it in a web browser.** <!-- BROWSER: link and instructions to be added --> *Browser version: link to be added.* It shows the same recorded game, but it is lower quality than the Unity version: simpler graphics and slower playback.
 
