@@ -1,0 +1,591 @@
+{
+ "connected": true,
+ "ad": 0.9872660846577226,
+ "cost": 8.949735256020624,
+ "segments": 38,
+ "first_access": 13,
+ "actions": [
+  {
+   "edge": 50,
+   "cost": 0.49402190277080915,
+   "inaccessible": 13,
+   "route": [
+    50,
+    48,
+    62
+   ],
+   "gain": 4,
+   "projected_ad_gain": 0.0,
+   "score": 0.26788115162134984,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "access"
+  },
+  {
+   "edge": 82,
+   "cost": 0.7685078260012723,
+   "inaccessible": 12,
+   "route": [
+    82,
+    74,
+    61
+   ],
+   "gain": 3,
+   "projected_ad_gain": 0.0,
+   "score": 0.23731560040689953,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "access"
+  },
+  {
+   "edge": 74,
+   "cost": 0.9931844067557751,
+   "inaccessible": 11,
+   "route": [
+    74,
+    61,
+    58
+   ],
+   "gain": 3,
+   "projected_ad_gain": 0.0,
+   "score": 0.2222262246395607,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "access"
+  },
+  {
+   "edge": 37,
+   "cost": 1.4155834939383252,
+   "inaccessible": 10,
+   "route": [
+    37,
+    35,
+    45
+   ],
+   "gain": 3,
+   "projected_ad_gain": 0.0,
+   "score": 0.19750916089231885,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "access"
+  },
+  {
+   "edge": 35,
+   "cost": 1.6550868234512635,
+   "inaccessible": 9,
+   "route": [
+    35,
+    45,
+    46
+   ],
+   "gain": 3,
+   "projected_ad_gain": 0.0,
+   "score": 0.18810911882832726,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "access"
+  },
+  {
+   "edge": 45,
+   "cost": 1.80280202014777,
+   "inaccessible": 8,
+   "route": [
+    45,
+    46
+   ],
+   "gain": 2,
+   "projected_ad_gain": 0.0,
+   "score": 0.15851530895572197,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "access"
+  },
+  {
+   "edge": 14,
+   "cost": 1.965300267266931,
+   "inaccessible": 6,
+   "route": [
+    14,
+    11,
+    13
+   ],
+   "gain": 4,
+   "projected_ad_gain": 0.0,
+   "score": 0.14058033317824872,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "access"
+  },
+  {
+   "edge": 87,
+   "cost": 2.2084136598054496,
+   "inaccessible": 5,
+   "route": [
+    87,
+    79
+   ],
+   "gain": 2,
+   "projected_ad_gain": 0.0,
+   "score": 0.1104691697430627,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "access"
+  },
+  {
+   "edge": 43,
+   "cost": 2.4444130944905913,
+   "inaccessible": 4,
+   "route": [
+    43,
+    42,
+    39
+   ],
+   "gain": 3,
+   "projected_ad_gain": 0.0,
+   "score": 0.09020992370964653,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "access"
+  },
+  {
+   "edge": 42,
+   "cost": 2.6886221013184275,
+   "inaccessible": 3,
+   "route": [
+    42,
+    39
+   ],
+   "gain": 2,
+   "projected_ad_gain": 0.0,
+   "score": 0.07777824425057273,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "access"
+  },
+  {
+   "edge": 39,
+   "cost": 2.816377415851948,
+   "inaccessible": 2,
+   "route": [
+    39
+   ],
+   "gain": 1,
+   "projected_ad_gain": 0.0,
+   "score": 0.04830244189247229,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "access"
+  },
+  {
+   "edge": 79,
+   "cost": 2.990575405389175,
+   "inaccessible": 1,
+   "route": [
+    79
+   ],
+   "gain": 1,
+   "projected_ad_gain": 0.0,
+   "score": 0.029376829410022842,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "access"
+  },
+  {
+   "edge": 84,
+   "cost": 3.1286758845363822,
+   "inaccessible": 0,
+   "route": [
+    84
+   ],
+   "gain": 1,
+   "projected_ad_gain": 0.0,
+   "score": 0.010827384066651569,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "access"
+  },
+  {
+   "edge": 32,
+   "cost": 3.2910920861102704,
+   "inaccessible": 0,
+   "route": [
+    32,
+    13,
+    11
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.43561617000328656,
+   "score": 1.0581688708199464,
+   "tied_routes": 2,
+   "tied_first": 2,
+   "phase": "distance"
+  },
+  {
+   "edge": 61,
+   "cost": 3.430695549966718,
+   "inaccessible": 0,
+   "route": [
+    61,
+    57,
+    56
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.3951991555963761,
+   "score": 1.0028514376851159,
+   "tied_routes": 2,
+   "tied_first": 2,
+   "phase": "distance"
+  },
+  {
+   "edge": 13,
+   "cost": 3.7357540536734004,
+   "inaccessible": 0,
+   "route": [
+    13,
+    11
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.36951067185036734,
+   "score": 0.9701837288769689,
+   "tied_routes": 2,
+   "tied_first": 2,
+   "phase": "distance"
+  },
+  {
+   "edge": 58,
+   "cost": 3.9712486761554886,
+   "inaccessible": 0,
+   "route": [
+    58,
+    47,
+    46
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.3740868618703559,
+   "score": 0.959036272382889,
+   "tied_routes": 2,
+   "tied_first": 2,
+   "phase": "distance"
+  },
+  {
+   "edge": 47,
+   "cost": 4.123975764339195,
+   "inaccessible": 0,
+   "route": [
+    47,
+    46
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.30493208246159864,
+   "score": 0.8788654807791219,
+   "tied_routes": 2,
+   "tied_first": 2,
+   "phase": "distance"
+  },
+  {
+   "edge": 12,
+   "cost": 4.369999436874943,
+   "inaccessible": 0,
+   "route": [
+    12,
+    20,
+    21
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.2401488071214093,
+   "score": 0.8133358684285712,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 24,
+   "cost": 4.815271588994437,
+   "inaccessible": 0,
+   "route": [
+    24,
+    21,
+    20
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.3688099734460668,
+   "score": 0.9109317036654092,
+   "tied_routes": 2,
+   "tied_first": 2,
+   "phase": "distance"
+  },
+  {
+   "edge": 21,
+   "cost": 5.2647715286976275,
+   "inaccessible": 0,
+   "route": [
+    21,
+    20
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.31692743738803597,
+   "score": 0.857455111601245,
+   "tied_routes": 2,
+   "tied_first": 2,
+   "phase": "distance"
+  },
+  {
+   "edge": 20,
+   "cost": 5.4036214197733665,
+   "inaccessible": 0,
+   "route": [
+    20
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.29162589122471183,
+   "score": 0.8215131616916982,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 44,
+   "cost": 5.674589910673276,
+   "inaccessible": 0,
+   "route": [
+    44
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.19635977464482024,
+   "score": 0.6885229745676902,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 9,
+   "cost": 5.807304569154047,
+   "inaccessible": 0,
+   "route": [
+    9,
+    5,
+    6
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.2034356732198055,
+   "score": 0.6703318193994574,
+   "tied_routes": 2,
+   "tied_first": 2,
+   "phase": "distance"
+  },
+  {
+   "edge": 7,
+   "cost": 6.120156191067976,
+   "inaccessible": 0,
+   "route": [
+    7
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.13772086734649713,
+   "score": 0.5934814781808136,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 49,
+   "cost": 6.339369486738465,
+   "inaccessible": 0,
+   "route": [
+    49,
+    70,
+    68
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.11285240080304137,
+   "score": 0.57864685248134,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 48,
+   "cost": 6.628668684524066,
+   "inaccessible": 0,
+   "route": [
+    48,
+    62,
+    63
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.08255010792361328,
+   "score": 0.5587591408199202,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 62,
+   "cost": 6.762376778196014,
+   "inaccessible": 0,
+   "route": [
+    62,
+    53,
+    52
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.12343183966683169,
+   "score": 0.5360530222255255,
+   "tied_routes": 2,
+   "tied_first": 2,
+   "phase": "distance"
+  },
+  {
+   "edge": 53,
+   "cost": 6.904655243376003,
+   "inaccessible": 0,
+   "route": [
+    53,
+    52
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.09987591292568787,
+   "score": 0.5099141656619337,
+   "tied_routes": 2,
+   "tied_first": 2,
+   "phase": "distance"
+  },
+  {
+   "edge": 70,
+   "cost": 7.028835628381237,
+   "inaccessible": 0,
+   "route": [
+    70,
+    78,
+    81
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.0752225907723949,
+   "score": 0.49546332514100677,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 52,
+   "cost": 7.410256863788326,
+   "inaccessible": 0,
+   "route": [
+    52
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.08824523379160731,
+   "score": 0.4734666316556002,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 29,
+   "cost": 7.578728064961353,
+   "inaccessible": 0,
+   "route": [
+    29,
+    27
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.03632746784143093,
+   "score": 0.45440737943002346,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 27,
+   "cost": 7.720675582547485,
+   "inaccessible": 0,
+   "route": [
+    27
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.03098571259041294,
+   "score": 0.43788012208000016,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 22,
+   "cost": 8.054459419932291,
+   "inaccessible": 0,
+   "route": [
+    22
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.036165374145923135,
+   "score": 0.4280374785108842,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 78,
+   "cost": 8.2368832083738,
+   "inaccessible": 0,
+   "route": [
+    78,
+    81
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.03967323009755752,
+   "score": 0.4151401494729903,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 81,
+   "cost": 8.375233024997303,
+   "inaccessible": 0,
+   "route": [
+    81
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.020922241446830192,
+   "score": 0.39618551140639413,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 57,
+   "cost": 8.659412415014783,
+   "inaccessible": 0,
+   "route": [
+    57,
+    55
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.024689773357407074,
+   "score": 0.38405590884265733,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  },
+  {
+   "edge": 77,
+   "cost": 8.949735256020624,
+   "inaccessible": 0,
+   "route": [
+    77
+   ],
+   "gain": 0,
+   "projected_ad_gain": 0.01632780395395761,
+   "score": 0.36544805195943825,
+   "tied_routes": 1,
+   "tied_first": 1,
+   "phase": "distance"
+  }
+ ],
+ "unserved_area": 84,
+ "harness": "route_adapter",
+ "harness_commit": "fe5812f9b8cd5d1ba607c7db65704c0bdf31d9e7",
+ "map": "CapeTown1",
+ "model": "gp82-gen7",
+ "tie": "last"
+}
