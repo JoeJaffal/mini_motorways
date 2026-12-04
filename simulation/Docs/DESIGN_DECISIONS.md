@@ -1043,7 +1043,7 @@ Independent full-video work under068 identifies missing intermediate shared-carp
 069 emergency-stop continuation: user explicitly stops all work and requests branch checkpoint/continuation plan. Continuation note (in branch history). Installed74verified; native motorway75PASS; common native endpoint77initialPASS then physical-access dedup correction untested. v20/75partial586at1185.95s,340/406events, NOT full835comparison. Late input corrections identified not applied; no77build or learning. Do not resume automatically.
 
 
-8 November2026 — User requests missing-file review/handoff work. [Response](../../docs/training/full-replay-review-2026-11-08/LOCAL_TRANSFER_RESPONSE.md). Fetched Aya1779c0b; packaged2368local payloads/video into verified924MiBZIP, kept out ofGit. No external upload, simulator changes, fixture update or learning. General native-rule intent distinguished from unproven implementation correctness; prior results remain historical/version-specific.
+8 November2026 — Missing-file review and transfer of local files. [Response](../../docs/training/full-replay-review-2026-11-08/LOCAL_TRANSFER_RESPONSE.md). Fetched Aya1779c0b; packaged2368local payloads/video into verified924MiBZIP, kept out ofGit. No external upload, simulator changes, fixture update or learning. General native-rule intent distinguished from unproven implementation correctness; prior results remain historical/version-specific.
 
 
 ## 070 - Resume simulator repairs on a second machine (8 November 2026)
@@ -1056,7 +1056,7 @@ Independent full-video work under068 identifies missing intermediate shared-carp
 2. A car's current `Waiting` is cleared on arrival home or in a bay.
 3. Approach priority is not held by a car whose target is occupied by a stationary conflicting vehicle. This was chosen over a broader variant (any conflicting occupant) that changed many more decisions.
 4. `simulatorVersion` is additive, starting at `2026-11-08.1` and now `2026-11-08.2`.
-5. Replay input v21 is the builder plus only the handoff's seven corrections.
+5. Replay input v21 is the builder plus only the seven corrections from the review.
 
 **Hypothesis outcomes.** The roundabout future-junction/yield-cycle hypothesis is confirmed (deadlock from t=1163 in v20). The idea that this deadlock caused v20's game-over is rejected (overcrowding at 11,18 started earlier).
 
