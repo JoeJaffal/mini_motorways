@@ -83,4 +83,4 @@ GP8 here is C*'s route priority and build threshold inside B+'s executor. Source
 |---|---|---|---|---|---|---|
 | 24 | 975.79 | 1121.79 | -146.0 | [-310.1, +10.1] | 9 / 0 / 15 | Beijing -292.2, DarEsSalaam -28.8, LosAngeles -79.3, Tokyo -183.7 |
 
-This reverses the sign of the 800-map gp-8 headline (cities.md). Source: `docs/training/gp8-external-test-2026-12-01/summary.json`.
+This fails to replicate the direction of the 800-map gp-8 headline (cities.md), but the interval includes 0: n = 24 maps in 6 seed blocks, run on a different runtime revision with an 86,400 s watchdog cap. The study's own README calls it insufficient to overturn the larger test. Source: `docs/training/gp8-external-test-2026-12-01/summary.json`.

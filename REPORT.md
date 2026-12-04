@@ -10,7 +10,7 @@ We rebuilt the game Mini Motorways as a fast simulator and trained road-building
 
 C\* beats the published HS-MC heuristic on 11 of 12 map-metric comparisons. It beats the published DRL-GNN, which is trained on each map, on 4 of 12, with 1 tie.
 
-A preregistered null control fed random weightings of the same seven route features through the same adapter. The preregistered claim that game training adds signal beyond the adapter is **not supported on any metric**. Exploratory analysis traces C\*'s edge to the sign of one coefficient, and the adapter's unit choice sets how much that coefficient matters.
+A preregistered null control fed random weightings of the same seven route features through the same adapter. The preregistered claim that game training adds signal beyond the adapter is **not supported on any metric**. On final distance C\* beats at least 99.4% of Gaussian random-direction weightings, but it cannot be told apart from permutations of its own weight magnitudes, especially those that keep the largest weight on the distance-gain input. Exploratory analysis links C\*'s edge to that one coefficient, whose effect depends on the adapter's units.
 
 C\* also loses through two independent per-segment interfaces, on Sioux Falls lane widening and on network design at a 25% budget; there it trails greedy, cheapest-first or congestion-rule controls, or the published GNN.
 
@@ -20,12 +20,14 @@ The contribution has two parts:
 
 ## 1. Problem, community and gap
 
-**Who needs the answer.** Settlement-upgrading teams plan access roads parcel by parcel under a limited construction budget <!-- CONSTRAINT: confirm wording -->.
+**Who needs the answer.** Settlement-upgrading teams plan access roads parcel by parcel under a fixed construction budget.
 - The KDD 2023 benchmark poses this problem on four real settlements: Zheng et al., "Road Planning for Slums via Deep Reinforcement Learning", [arXiv 2305.13060](https://arxiv.org/pdf/2305.13060), with parcels from Brelsford et al. (2018).
 - The task is to build one parcel-boundary segment per turn until every parcel has road access, then to shorten travel.
 - Two communities need the answer:
   - urban computing (KDD applied data science, spatial optimisation);
   - ML researchers asking whether policies learned in games transfer to real tasks.
+
+**Operating constraint.** The constraint is the KDD 2023 benchmark's three planning metrics, all under the benchmark's fixed road budget: network reach (NR, segments built until every parcel has access), accessibility as average distance (AD) and road cost (SC). The fourth is planning time per map. Planning time is the motivation: DRL-GNN needs an extrapolated 14.6 CPU-hours of training per Harare seed, while frozen C\* plans a map in 2.6 / 2.9 / 27.6 / 50.4 s (section 6). Section 8 covers how the result changes when the budget and interface change.
 
 **Gap.** The paper's best method, DRL-GNN, trains a separate policy on every map, and its final checkpoint was not available to us.
 - **Cost of per-map training.** We sized the authors' released training configuration on our hardware ([training-budget.json](docs/training/harare-adapted-gp-2026-12-02/training-budget.json)).
@@ -39,7 +41,7 @@ The contribution has two parts:
 
 **Documented contradiction and the decision it informs.**
 - The raw comparison says the planner transfers: 11 of 12 against HS-MC (section 6).
-- The preregistered null control says this cannot be credited to game training (section 4).
+- The preregistered null control says this cannot be credited to game training: on final distance C\* beats at least 99.4% of Gaussian random-direction weightings, but it cannot be told apart from permutations of its own weight magnitudes (section 4).
 - Which reading is right decides whether to invest in game-trained planners for real planning, and what evidence a transfer claim must carry.
 
 ## 2. Questions and tests
@@ -49,9 +51,9 @@ H1-H3 are the project's three questions; H4 is the in-game generalisation check.
 | | Question | Comparison and outcome | Scope | Rule fixed in advance | Result | What each outcome permits |
 |---|---|---|---|---|---|---|
 | H1 | Can a planner learn to play in the game? | GP rule (`gp3_final`) vs hand rule, separated rule and CMA-ES weights on LA 7000-7099; vs one MaskablePPO checkpoint on LA 9000-9099. Outcome: trips per game, paired per-map difference, BCa 95% CI. | LA, simulator of 2026-11-07, n = 100 per comparison | The planning document's success criterion, quoted in [final/README.md](evolved_rules/final/README.md): beat the hand rule **and** the best CMA-ES weights, with a paired 95% CI excluding 0. PPO: no pass rule (descriptive). | Met for the hand rule only (+75.1); GP ties CMA-ES (-4.7); GP beats this PPO checkpoint (+44.6). | Positive: learned scoring over A\* proposals beats hand rules in this simulator. A tie with CMA-ES means structure search adds nothing over weight tuning on the same inputs. Inconclusive below the n = 100 detection limit (about 25-30 trips). |
-| H2 | Does the frozen strategy transfer to real maps? | Frozen C\* through the adapter vs the published HS-MC and DRL-GNN rows of Table 3: 4 maps x {NR, AD, SC}, with our value rounded to the published precision. | 4 KDD maps; segment budget = half the unbuilt edges; one deterministic plan per map | Archive [protocol.json](docs/training/harare-adapted-gp-2026-12-02/protocol.json): develop on Harare only; freeze candidate generation, proxies, tie rule, training budget and heuristics before the other three maps; use no published distances for tuning. No numeric pass threshold was set. | 11/0/1 vs HS-MC; 4/1/7 vs GNN. | Positive: a frozen game policy plus an adapter reaches heuristic-level plans on new maps without per-map training. This does not say why (H3). Ties and single-cell margins are within tie-rule sensitivity (section 10). |
-| H3 | Is the transfer due to game training rather than the adapter? | C\*'s percentile among 1,000 Gaussian and 1,000 permutation weightings of the same features through the same adapter, per map and metric. | Same 4 maps and evaluator; route generator held fixed | [protocol.json](docs/training/transfer-contribution-2026-12-03/protocol.json) (commit e91e57e, before the null run): per metric, percentile >= 0.95 under **both** nulls on >= 3 of 4 maps. | **Not supported** on any metric. | A positive result would credit game training. The observed negative result: random weightings come close enough to C\* that the advantage is attributable to the adapter's features and units. Passing on some maps only would not support an attribution claim. |
-| H4 | Does training on four cities beat training on one? | C\* (four cities) vs B7 (gp-7 final, LA only) on 800 unseen test maps (200 per city); one-sided paired t. Secondaries: per city and tools-off, Holm-corrected. | Four training cities, unseen scenario seeds; simulator 2026-11-21.f35, keyed | gp-8 plan section 5, first committed in c401cb4c before training started, quoted in [gp8/FREEZE.md](evolved_rules/final/gp8/FREEZE.md) | +33.8, p = 0.0029; significant only in Beijing and Dar es Salaam. | Positive: multi-city training helps on unseen maps of the training cities, not on unseen cities. Per-city nulls are inconclusive (detection limit 55-81 trips). |
+| H2 | Does the frozen strategy transfer to real maps? | Frozen C\* through the adapter vs the published HS-MC and DRL-GNN rows of Table 3: 4 maps x {NR, AD, SC}, with our value rounded to the published precision. | 4 KDD maps; segment budget = half the unbuilt edges; one deterministic plan per map | Archive [protocol.json](docs/training/harare-adapted-gp-2026-12-02/protocol.json): develop on Harare only; freeze candidate generation, proxies, tie rule, training budget and heuristics before the other three maps; use no published distances for tuning. No numeric pass threshold was set. | 11/0/1 vs HS-MC; 4/1/7 vs GNN. | Positive: a frozen game policy plus an adapter reaches heuristic-level plans on new maps without per-map training. This does not say why (H3). Under the reversed tie rule only the Cape Town B AD edge over the GNN becomes a tie (3/2/7; section 10). |
+| H3 | Is the transfer due to game training rather than the adapter? | C\*'s percentile among 1,000 Gaussian and 1,000 permutation weightings of the same features through the same adapter, per map and metric. | Same 4 maps and evaluator; route generator held fixed | [protocol.json](docs/training/transfer-contribution-2026-12-03/protocol.json) (commit e91e57e, before the null run): per metric, percentile >= 0.95 under **both** nulls on >= 3 of 4 maps. | **Not supported** on any metric. | A positive result would credit game training. Observed: not supported. On final distance C\* beats at least 99.4% of Gaussian random-direction draws (only 1.3-4.4% of draws beat local HS-MC), but it cannot be told apart from permutations of its own weight magnitudes, especially those that keep the largest weight on the distance-gain input. The transfer therefore cannot be credited to game training. Passing on some maps only would not support an attribution claim. |
+| H4 | Does training on four cities beat training on one? | C\* (four cities) vs B7 (gp-7 final, LA only) on 800 unseen test maps (200 per city); one-sided paired t. Secondaries: per city and tools-off, Holm-corrected. | Four training cities, unseen scenario seeds; simulator 2026-11-21.f35, keyed | gp-8 plan section 5, first committed in c401cb4c before training started, quoted in [gp8/FREEZE.md](evolved_rules/final/gp8/FREEZE.md) | +33.8, p = 0.0029; significant only in Beijing and Dar es Salaam. A later 24-map check fails to replicate it (−146.0 [−310.1, +10.1]). | Positive on the preregistered 800-map test: multi-city training helped on unseen maps of the training cities; unseen cities were not tested. The 24-map check's interval includes 0 (n = 24 maps in 6 seed blocks, a different runtime revision, an 86,400 s watchdog cap), and its own README calls it insufficient to overturn the larger test, so the gain is supported but not replicated. Per-city nulls are inconclusive (detection limit 55-81 trips). |
 
 **Observations that separate the explanations for H2.** Each explanation predicts a different pattern:
 - **Game training explains the transfer:** C\* sits at or above the 95th percentile under both nulls.
@@ -77,7 +79,7 @@ Ranking therefore matters, but the game-trained weights cannot be told apart fro
   2. **Different candidate generators.** We use our own A\*; PPO uses its author's router. A win therefore mixes planner quality and learner quality.
   3. **Different inputs.** GP also reads per-building current-state fields (demand, reservations, capacity) that PPO's channel list omits. Neither reads future or RNG information.
   4. **Single runs.** Each side was run once. PPO's evaluator does not verify replays; ours verified 100/100.
-  5. **Not C\*.** The head-to-head policy is the 2026-11-07 GP rule. Section 12 adds a matched rerun on C\*'s simulator.
+  5. **Not C\*.** The head-to-head policy is the 2026-11-07 GP rule. Section 12 reruns C\*, gp-3, CMA-ES, the hand and separated rules and this PPO checkpoint on C\*'s simulator (f35).
 - **Later training budgets**, from each run's `status.json`:
 
 | Run | Games charged | Wall clock | Source |
@@ -88,7 +90,6 @@ Ranking therefore matters, but the game-trained weights cannot be told apart fro
 | gp-3 (played PPO) | not recorded | not recorded | `evolved_rules/final/README.md` |
 | PPO checkpoint | about 100k environment steps | not recorded here | `evolved_rules/final/README.md` |
 
-(`tables/ledger.md` is an empty stub: `compute_ledger.json` was not built.)
 
 **On the KDD maps** ([tables/kdd.md](tables/kdd.md)).
 - **Published rows (primary).** HS-MC and DRL-GNN from Zheng et al. Table 3, transcribed in [kdd-2023-table3-published.json](docs/training/kdd-2023-table3-published.json). We compare against them because the authors' final GNN checkpoint and HS-MC trajectory driver were unavailable.
@@ -149,7 +150,7 @@ Rule (fixed in `protocol.json` before any null run): For each metric separately:
   - Coefficient x0.1: 0.576 / 1.488 / 2.492 / 1.670.
   - Coefficient x0.01: 0.779 / 1.668 / 2.601 / 1.924.
 - **Permutations that put the largest weight on the same input do as well.** 138 of the 1,000 permutations do this, and among them C\* is ordinary (percentiles 0.775 / 0.283 / 0.594 / 0.529).
-- **Reading.** Game training supplied the sign of one coefficient; the adapter's unit choice sets its effect.
+- **Reading (exploratory).** C\*'s edge over random directions comes mainly from one large positive coefficient on the distance-gain input. The adapter's unit choice sets its effect, and permutations that keep the largest weight on that input do about as well as C\*.
 
 **Ablation 3: GP structure vs weight tuning (in game).**
 - On the same planner and inputs, GP − CMA-ES = −4.7 [−22.9, +13.1] (Table 5).
@@ -278,7 +279,7 @@ Each policy played each map once. Source: `evolved_rules/final/test_7000-7099.js
 Decision: one-sided paired t p = 6.369e-60 < 0.05. Source: `evolved_rules/final/gp7/headline7.json`.
 
 **Detection limits.**
-- **n = 100.** Paired SDs between rules are about 90-107 trips, so n = 100 detects about 25-30 trips ([final/README.md](evolved_rules/final/README.md)).
+- **n = 100.** A 100-seed test detects about 25-30 trips ([final/README.md](evolved_rules/final/README.md)).
 - **gp-8.** Per-city SDs are 280.6-407.5 trips ([headline8.json](evolved_rules/final/gp8/headline8.json)). At 80% power and two-sided alpha 0.05 (2.8 SD / sqrt(n)), the detection limit is 55-81 trips per city at n = 200, and 34 trips pooled at n = 800.
 - **Reading.** The LA (−22.5) and Tokyo (−8.6) differences are inconclusive, not evidence of harm.
 
@@ -295,7 +296,7 @@ Decision: one-sided paired t p = 6.369e-60 < 0.05. Source: `evolved_rules/final/
 | test DarEsSalaam | 200 | 1298.1 | 1229.5 | +68.7 | not recorded | two-sided t 0.0036 | 0.014 |
 | validation (C* − C* with tools off) | 200 | 1110.9 | 1110.9 | +0.005 | not recorded | two-sided t 0.32 | 0.96 |
 
-Decision recorded: C* > B7. Per-city intervals are not in the record. The fresh 24-map check (robustness.md) reverses the ordering. Source: `evolved_rules/final/gp8/headline8.json`.
+Decision recorded: C* > B7. Per-city intervals are not in the record. The fresh 24-map check (robustness.md) fails to replicate the ordering: its interval includes 0 (n = 24 maps in 6 seed blocks, a different runtime revision, 86,400 s watchdog cap), and its own README calls it insufficient to overturn this test. Source: `evolved_rules/final/gp8/headline8.json`.
 
 **On the KDD maps, H2.** Tallies round our value to the published precision and compare it with the published value.
 
@@ -446,7 +447,7 @@ Source: `docs/training/gp8-external-test-2026-12-01/steiner.json`, `docs/trainin
 GP8 here is C*'s route priority and build threshold inside B+'s executor. Source: `docs/training/gp8-external-test-2026-12-01/summary.json`.
 
 **In-game boundaries.**
-- **24-map reversal.** A fresh 24-map check reverses the sign of the 800-map gp-8 headline: −146.0 [−310.1, +10.1], 9 wins, 15 losses.
+- **24-map replication check.** A fresh 24-map check fails to replicate the 800-map gp-8 headline: −146.0 [−310.1, +10.1], 9 wins, 15 losses. The interval includes 0. It used n = 24 maps in 6 seed blocks, ran on a different runtime revision with an 86,400 s watchdog cap, and its own [README](docs/training/gp8-external-test-2026-12-01/README.md) calls it insufficient to overturn the larger test.
 - **Only two cities.** In the headline itself, only Beijing (+97.7, Holm p 0.0042) and Dar es Salaam (+68.7, Holm p 0.014) are significant (Table 7).
 - **London.** London has trains and stations, which the planner never saw. Its one smoke game (gp-7 final, f35 stream) ended at 184 s with 6 trips. London was never retested, so no result covers it ([gp8/FREEZE.md](evolved_rules/final/gp8/FREEZE.md)).
 
@@ -456,7 +457,7 @@ GP8 here is C*'s route priority and build threshold inside B+'s executor. Source
 |---|---|---|---|---|---|---|
 | 24 | 975.79 | 1121.79 | -146.0 | [-310.1, +10.1] | 9 / 0 / 15 | Beijing -292.2, DarEsSalaam -28.8, LosAngeles -79.3, Tokyo -183.7 |
 
-This reverses the sign of the 800-map gp-8 headline (cities.md). Source: `docs/training/gp8-external-test-2026-12-01/summary.json`.
+This fails to replicate the direction of the 800-map gp-8 headline (cities.md), but the interval includes 0: n = 24 maps in 6 seed blocks, run on a different runtime revision with an 86,400 s watchdog cap. The study's own README calls it insufficient to overturn the larger test. Source: `docs/training/gp8-external-test-2026-12-01/summary.json`.
 
 **Learning-method failures.**
 - **StrokeQ** ([SUMMARY-plan2.md](strokeq/SUMMARY-plan2.md); [tables/strokeq.md](tables/strokeq.md)).
@@ -473,9 +474,11 @@ This reverses the sign of the 800-map gp-8 headline (cities.md). Source: `docs/t
 **Remaining uncertainty.**
 - Whether any adapter design lets game training matter; the nulls hold the route generator fixed.
 - Whether multi-city training helps on unseen cities; London is untested.
-- The size, and possibly the sign, of the in-game multi-city gain, given the seed-panel reversal.
+- The size, and possibly the sign, of the in-game multi-city gain, given the failed 24-map replication check.
 
-## 8. Operating constraint: limited construction budget <!-- CONSTRAINT: confirm wording -->
+## 8. Operating constraint
+
+The constraint is the KDD 2023 benchmark's three planning metrics, NR, AD and SC, under its fixed road budget, plus planning time per map (section 1). C\* plans a map in 2.6 / 2.9 / 27.6 / 50.4 s, against an extrapolated 14.6 CPU-hours of DRL-GNN training per Harare seed. The budget is the part we could vary.
 
 **How the budget enters each experiment.**
 - **In the game:** a finite stock of road tiles and bridges.
@@ -495,7 +498,6 @@ This reverses the sign of the 800-map gp-8 headline (cities.md). Source: `docs/t
   - At 25%, C\*'s ranking loses to cheapest-first on the 20-project family (1/0/9) and splits the 10-project family (4/1/5).
   - At 50%, with a different adapter, it is level (1/9/0).
 - **KDD at a different budget.** Not tested: the paper's medium construction-cost budget (its Table 5) differs and was excluded.
-- **Budget-prefix audit.** This audit (access and cost after 25/50/75% of each archived plan) was planned but not built; `tables/budget-access.md` is a stub.
 
 **Conditions for use.**
 - The KDD transfer result holds only at the half-edge segment budget on these four maps.
@@ -512,7 +514,7 @@ This reverses the sign of the 800-map gp-8 headline (cities.md). Source: `docs/t
   - The published GNN reaches full access sooner on Harare (9 vs 10) and Mumbai (29 vs 32).
 
 **2. Over-trust of automated layouts.** A layout from a "learned" planner invites deference. Our evidence shows how fragile the apparent skill is:
-- the advantage reduces to a unit choice inside the adapter (section 4);
+- the advantage cannot be told apart from permutations of C\*'s own weights, and its size depends on the adapter's units (section 4);
 - it reverses through other interfaces (section 7);
 - the Cape Town B distance win becomes a tie under the other tie rule (section 10).
 
@@ -539,11 +541,11 @@ Siting or clearance decisions taken from such output without community input cou
 |---|---|---|
 | Tie rule reversed (first-tied → last-tied route) | Access unchanged; AD moves by up to 4%; tally vs HS-MC stays 11/0/1, vs GNN becomes 3/2/7 | Table 18; [tables/kdd.md](tables/kdd.md) |
 | Per-segment interface instead of route adapter (two implementations) | C\* AD above the published GNN on 4/4 maps in both | Table 10 |
-| Adapter units (coefficient x0.1, x0.01) | AD moves most of the way to the null median | section 4 |
+| Adapter units (coefficient x0.1, x0.01) | At x0.01, AD moves most of the way to the Gaussian-null median on Harare, Cape Town A and Cape Town B; on Mumbai only about a third of the way (1.576 → 1.924 vs median 2.614) | section 4; [tables/kdd.md](tables/kdd.md) |
 | No adapter | No valid action | section 4 |
-| Simulator build (2026-11-07 → 2026-11-08.7) | GP − separated +29.6 → −4.1; GP − CMA-ES stays a tie | Table 19 |
+| Simulator build (2026-11-07 → .7, version 2026-11-08.7) | GP − separated +29.6 → −4.1; GP − CMA-ES stays a tie | Table 19 |
 | Simulator build f34 | CMA-ES final leads GP final by +149.5 [+54.1, +235.9] | [final/README.md](evolved_rules/final/README.md) (EXPERIMENTS.md, 2026-11-12) |
-| Fresh seed panel (24 maps) | Four-city gain reverses (−146.0) | Table 17 |
+| Fresh seed panel (24 maps) | Fails to replicate the four-city gain: −146.0 [−310.1, +10.1], interval includes 0; 6 seed blocks, different runtime revision; its README calls it insufficient to overturn the 800-map test | Table 17 |
 | City | Gain holds in Beijing and Dar es Salaam only | Table 7 |
 | Training seed (StrokeQ) | +53.5 single seed → +7.2 seed-averaged | [tables/strokeq.md](tables/strokeq.md) |
 
@@ -558,7 +560,7 @@ Siting or clearance decisions taken from such output without community input cou
 
 Recheck offline: `python docs/training/transfer-contribution-2026-12-03/verdicts.py`. Source: `docs/training/transfer-contribution-2026-12-03/measurements/summary.json`, `docs/training/transfer-contribution-2026-12-03/protocol.json`.
 
-**Table 19. Same test policies rerun on simulator 2026-11-08.7 (-s2 runs, seeds 7000-7099, GP-side code commit 4d73f0b1)** (generated: [tables/ingame.md](tables/ingame.md))
+**Table 19. Same test policies rerun on simulator .7 (version 2026-11-08.7, replayed 2026-11-09; -s2 runs, seeds 7000-7099, GP-side code commit 4d73f0b1)** (generated: [tables/ingame.md](tables/ingame.md))
 
 | Policy | n | Mean trips | Median trips |
 |---|---|---|---|
@@ -579,7 +581,7 @@ Computed here from the per-game rows; no committed comparison record exists for 
 
 **Range of support.**
 - C\*'s advantage over published HS-MC on NR and AD survives the tie rule on all four maps.
-- Its single-cell edges over the published GNN do not.
+- Of its four single-cell wins over the published GNN, only Cape Town B AD becomes a tie (tally 3/2/7); Harare SC, Mumbai SC and Cape Town B NR survive.
 - The attribution to game training fails under every condition tested.
 - In the game, rankings between learned rules hold only within one simulator build. Rankings against the hand rule hold on every build.
 
@@ -589,21 +591,21 @@ Computed here from the per-game rows; no committed comparison record exists for 
 1. **2026-12-02.** The frozen archive showed C\* beating published HS-MC on 11 of 12 cells, which read as transfer.
 2. The adapter writes benchmark quantities into game inputs, so we preregistered H3 before any null draw (e91e57e).
 3. H3 was not supported on any metric.
-4. The dose-response follow-up located the cause: one coefficient whose effect is set by the adapter's units.
+4. The exploratory dose-response follow-up linked C\*'s edge over random directions to one coefficient, whose effect is set by the adapter's units.
 5. Two independent per-segment interfaces, and the raw interface, confirmed that the result depends on the adapter.
-6. The conclusion changed from "a game-trained planner transfers" to "an adapter that proposes complete routes does most of the work, and game training cannot be credited".
+6. The conclusion changed from "a game-trained planner transfers" to "the transfer cannot be credited to game training: C\* beats random directions but not permutations of its own weight magnitudes, and the result depends on the route adapter".
 
 The same pattern appeared in the game. Selection had flattered a validation-set winner, so selection moved to unused maps. GP then tied CMA-ES, so the champion became a tuned linear rule.
 
 **For ML researchers claiming that a policy transfers from a game or simulator to a real task through a hand-built adapter:**
 - Before crediting the training, run Gaussian and permutation weightings through the same adapter and route generator, with a rule fixed in advance.
-- Report the share of null draws that beat the baseline. Here it is 1.3-4.4%, which shows the adapter alone is not enough.
+- Report the share of null draws that beat the baseline. Here 1.3-4.4% of Gaussian draws beat local HS-MC, which shows the adapter alone is not enough.
 - `verdicts.py` and the H3 protocol can serve as a template.
 
 **For planning teams:**
 - **What it does.** A training-free adapter that proposes complete candidate routes and scores them can draft a comparison layout per map in seconds to a minute, without per-map training.
 - **How to use it.** As one draft beside published or map-trained baselines, on KDD-style parcel maps at the segment-count budget. Check access order and cost separately.
-- **Not tied to C\*.** Random weightings with the right signs do nearly as well, so the formula is not where the value lies, and we do not single out C\*.
+- **Not tied to C\*.** Permutations of C\*'s weights that keep the largest weight on the distance-gain input do about as well (C\* sits at their 28th-78th percentile), so we do not single out C\*. Random Gaussian directions do much worse, so the weighting is not arbitrary.
 - **Withdraw the recommendation for:**
   - new map sources, or parcel data of different quality;
   - cost-capped budgets (untested);
@@ -620,25 +622,38 @@ The same pattern appeared in the game. Selection had flattered a validation-set 
 **Why these reruns.** The original head-to-head pitted the 2026-11-07 GP rule (gp-3) against PPO on the pre-repair engine. C\* never played PPO, and it was trained on f35 with keyed randomness. These reruns put C\*, the older rules and PPO on C\*'s simulator build.
 
 **How to read the rows.**
-- PPO's evaluator has no keyed option, so PPO runs in stream mode, which reproduces f34's games. Its matched partner is **C\* in stream mode on the same seeds**.
-- Stream rows and keyed rows are not comparable with each other.
+- **Setup.** Every row is LA, cap 3,600 s, simulator 2026-11-21.f35, 100 maps. The records are the run folders in `evolved_rules/final/runs-f35/`.
+- **Frozen policies on C\*'s simulator.** C\* was tuned on f35 with keyed randomness. gp-3, CMA-ES and PPO were tuned on older simulator builds (f34 or earlier). These rows therefore measure each frozen policy on C\*'s simulator, not the merit of the training methods. On the 2026-11-07 build, GP and CMA-ES tied (−4.7, Table 5).
+- **Stream vs keyed.** PPO's evaluator (`training/evaluate_checkpoint.py`) has no keyed option, so the PPO comparison uses stream randomness on both sides. Stream and keyed rows are not comparable: on seeds 9000-9029, C\* scores 117.0 trips less in stream mode than in keyed mode (38.6 less over all 100 seeds).
 - No row is comparable with the 200.7 trips of the 2026-11-07 head-to-head, because the simulator repairs changed scores.
-- **Verification.** The replay verifier cannot reproduce keyed games (it diverges at commands 15-17), so keyed runs are unverified, like the gp-8 baselines. PPO's evaluator does not verify replays either.
+- **Leakage.** None of these maps was a C\* training map (checked against the 1,046 cma-8 training seeds). LA 9000-9019 were gp-8 smoke maps only (section 5).
+- **Determinism.** 30 games (seeds 9000-9029, stream) were identical on a Windows laptop and a Mac mini.
+- **Verification.** The replay format now records the randomness mode ([AiReplay.cs](simulation/Assets/Simulation/AiReplay.cs), [session.py](evolved_rules/session.py)), so replays of keyed games verify. These runs were played without `--verify`, like the gp-8 freeze baselines. PPO's evaluator does not verify replays.
 
-| Policy | Randomness | Seeds | n | Mean trips | Median | Source |
+| Policy | Randomness | Seeds | n | Mean trips | Median | Records (`runs-f35/`) |
 |---|---|---|---:|---:|---:|---|
-| PPO checkpoint, sampled | stream | LA 9000-9099 | 100 | 557.24 | 534 | [runs-f35/ppo-9000-stream](evolved_rules/final/runs-f35/ppo-9000-stream/README.md) |
+| PPO checkpoint, sampled | stream | LA 9000-9099 | 100 | 557.24 | 534.0 | [ppo-9000-stream](evolved_rules/final/runs-f35/ppo-9000-stream/README.md) |
 | PPO checkpoint, deterministic | stream | LA 9000-9099 | 100 | 536.31 | 523.5 | same |
-| C\* (matched partner of PPO) | stream | LA 9000-9099 | 100 | pending | pending | <!-- F35: pending --> |
-| C\* | keyed | LA 9000-9099 | 100 | pending | pending | <!-- F35: pending --> |
-| gp3_final | keyed | LA 9000-9099 | 100 | pending | pending | <!-- F35: pending --> |
-| C\* | keyed | LA 7000-7099 | 100 | pending | pending | <!-- F35: pending --> |
-| gp3_final | keyed | LA 7000-7099 | 100 | pending | pending | <!-- F35: pending --> |
-| CMA-ES (cma_final) | keyed | LA 7000-7099 | 100 | pending | pending | <!-- F35: pending --> |
-| Hand rule | keyed | LA 7000-7099 | 100 | pending | pending | <!-- F35: pending --> |
-| Separated rule | keyed | LA 7000-7099 | 100 | pending | pending | <!-- F35: pending --> |
+| C\* (matched partner of PPO) | stream | LA 9000-9099 | 100 | 1268.02 | 1269.0 | `cstar-9000-stream-a`, `-b` |
+| C\* | keyed | LA 9000-9099 | 100 | 1306.63 | 1281.5 | `cstar-9000-keyed` |
+| gp3_final | keyed | LA 9000-9099 | 100 | 914.25 | 928.5 | `gp3final-9000-keyed` |
+| C\* | keyed | LA 7000-7099 | 100 | 1406.67 | 1386.0 | `cstar-7000-keyed` |
+| gp3_final | keyed | LA 7000-7099 | 100 | 900.90 | 937.0 | `gp3-7000-keyed-a`, `-b` |
+| CMA-ES (cma_final) | keyed | LA 7000-7099 | 100 | 1012.21 | 1020.5 | `cma-7000-keyed` |
+| Hand rule | keyed | LA 7000-7099 | 100 | 554.44 | 546.0 | `hand-7000-keyed` |
+| Separated rule | keyed | LA 7000-7099 | 100 | 892.55 | 917.0 | `separated-7000-keyed` |
 
-Seeds 9000-9019 were gp-8 smoke and calibration maps (section 5). Once the stream row is in, the paired comparison C\* − PPO will be reported with BCa 95% CIs.
+| Comparison (A − B) | Randomness | n | Mean diff | Bootstrap 95% CI | A better / worse / tied |
+|---|---|---:|---:|---|---|
+| C\* − PPO sampled | stream | 100 | +710.8 | [+638.2, +781.0] | 96 / 4 / 0 |
+| C\* − PPO deterministic | stream | 100 | +731.7 | [+667.5, +795.0] | 99 / 1 / 0 |
+| C\* − gp3_final, seeds 9000-9099 | keyed | 100 | +392.4 | [+323.4, +464.3] | 85 / 15 / 0 |
+| C\* − gp3_final, seeds 7000-7099 | keyed | 100 | +505.8 | [+420.3, +589.9] | 89 / 11 / 0 |
+| C\* − CMA-ES (cma_final) | keyed | 100 | +394.5 | [+319.3, +470.0] | 87 / 13 / 0 |
+| C\* − Separated rule | keyed | 100 | +514.1 | [+436.5, +591.0] | 91 / 9 / 0 |
+| C\* − Hand rule | keyed | 100 | +852.2 | [+778.8, +923.0] | 98 / 2 / 0 |
+
+Percentile bootstrap over maps, 10,000 resamples, seed 12345. Paired t and Wilcoxon p are below 1e-13 for every row. [`paired_f35.py`](evolved_rules/final/runs-f35/paired_f35.py) recomputes both tables from the committed `games.jsonl` rows and writes `paired_f35.json`. On its own simulator, frozen C\* leads every older frozen policy by 392-852 trips and this PPO checkpoint by 711-732 trips; given the caveats above, this ranks the frozen policies on f35 and says nothing about which training method is better.
 
 ## 13. Reproduction
 
@@ -663,7 +678,7 @@ Optional: `PYTHONPATH=. python evolved_rules/ops/headline7.py OUT.json` rebuilds
   - The 2026-11-07 games need the simulator of that date (for example commit c1d1f0cf).
   - The gp-8 games need the frozen commit 29b78daf, with `--randomness keyed --cap 3600`.
   - The PPO command is in [runs-f35/ppo-9000-stream/README.md](evolved_rules/final/runs-f35/ppo-9000-stream/README.md).
-  - Games are deterministic for a given commit and policy. The 2026-11-07 games were verified by replay. Keyed games cannot be replay-verified (section 12), and the gp-8 plays ran without `--verify`.
+  - Games are deterministic for a given commit and policy. The 2026-11-07 games were verified by replay. The replay format now records the randomness mode, so keyed games replay-verify too (section 12); the gp-8 plays and the section 12 reruns ran without `--verify`.
 - **Recorded, not recomputable on main.** The gp-8 C\* run folders are not committed, so [headline8.json](evolved_rules/final/gp8/headline8.json) is a recorded result. The B7 and L baseline games are in `evolved_rules/gp8/baselines/`.
 - **Other studies.**
   - Sioux Falls: `docs/training/sioux-falls-frozen-gp-2026-12-02/verify.py`.
@@ -687,9 +702,9 @@ Optional: `PYTHONPATH=. python evolved_rules/ops/headline7.py OUT.json` rebuilds
 | Branch | Approach | Outcome |
 |---|---|---|
 | `ppo` | MaskablePPO on raw grid cells, then over planner routes (Mohammad Jaffal) | Raw-grid PPO learned one map: its best recorded game was 73 trips, on its training seed ([training/REWARD_SHAPING.md](training/REWARD_SHAPING.md)). Planner-aided PPO reached 207.4 trips (deterministic) on unseen LA maps 4000-4009 ([signals-fresh README](docs/training/signals-fresh-2026-10-29/README.md)). |
-| `model-based-rl` | MuZero-style learned model with tree search (Yehya Ghosn) | 211.5 trips on two validation seeds, with 1.8-3.6 s of search per decision at 32 rollouts (`mbrl/` on that branch). It ran on an earlier simulator. |
+| `model-based-rl` | MuZero-style learned model with tree search (Yehya Ghosn) | Demonstration-trained policies (normalized MSE/Huber targets) reached 211.5 trips on two Dar es Salaam validation seeds; the MCTS-trained controlled-v3 policy reached 202.5-207.5. A separate single-state latency benchmark (one LA state, 32 rollouts, 1-4 workers) measured 1.8-3.6 s per search. Code in `mbrl/` on that branch; it ran on an earlier simulator. |
 | `strokeq-experiments` | StrokeQ: a planner-free student that draws road strokes on the map, trained by behaviour cloning, DAgger and Q fine-tuning (Aya Khalil) | The single-seed DAgger gain did not replicate, and RL fine-tuning made play worse (section 7). The summary stays on main. |
-| `online-gp` | A second implementation of within-game formula switching (Aya Khalil, Mohammad Jaffal) | Stopped before its scoring gate, so no result was scored. |
+| `online-gp` | A second implementation of within-game formula switching (Aya Khalil, Mohammad Jaffal) | Prospective 16-map checks scored −8.3, −33.9 and −145.9 trips vs C\*; the formal gate was not reached. |
 
 ## 15. Venue
 

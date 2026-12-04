@@ -36,7 +36,7 @@ One GP policy against one MaskablePPO checkpoint (`final/ppo/validation-best.zip
 
 Each policy played each map once. Source: `evolved_rules/final/test_7000-7099.json`.
 
-## Same test policies rerun on simulator 2026-11-08.7 (-s2 runs, seeds 7000-7099, GP-side code commit 4d73f0b1)
+## Same test policies rerun on simulator .7 (version 2026-11-08.7, replayed 2026-11-09; -s2 runs, seeds 7000-7099, GP-side code commit 4d73f0b1)
 
 | Policy | n | Mean trips | Median trips |
 |---|---|---|---|
