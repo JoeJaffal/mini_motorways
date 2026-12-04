@@ -33,7 +33,21 @@ The right panel says **AI GAME REPLAY**. For the default demo it shows **Seed 70
 
 If the window shows **New run** and construction tools, it opened in manual play. Launch the player with the command above. If PowerShell reports a missing file, find the run folder printed by Part 1 and set `$replay` to the JSON file in its `replays` subfolder.
 
-**2b. No Unity? Watch it in a web browser.** <!-- BROWSER: link and instructions to be added --> *Browser version: link to be added.* It shows the same recorded game, but it is lower quality than the Unity version: simpler graphics and slower playback.
+**2b. Watch the same replay in a browser (no Unity required).** After Part 1 prints `verified 1/1`, use the same terminal and repository folder to run:
+
+```sh
+dotnet run --project simulation/Headless -c Release -- --browser-replay output/evolved_rules/runs/demo/replays/7000.json
+```
+
+Wait for `Verified 1473 commands, 1095 trips` for the default demo. Open the **7000.html** file at the full path printed in the terminal by double-clicking it. The page works offline. If you used a different seed or run name, pass the JSON path from your own Part 1 run.
+
+On Windows you can open the default demo directly from the same PowerShell window:
+
+```powershell
+Invoke-Item .\output\evolved_rules\runs\demo\replays\7000.html
+```
+
+The replay opens paused. Press **Play**, use **Speed** to advance faster, or drag the timeline to a recorded command. Select a destination to inspect its demand, or choose **Final map** to see the completed network. The simplified map shows the simulator state after each recorded command, about once per simulated second. [See the browser replay in progress](docs/training/instructor-browser-replay-2026-12-04/midgame.png).
 
 **3. Read the paper.** <!-- PAPER: link to be added --> *Paper: link to be added.* The full research report with every table is [REPORT.md](REPORT.md).
 

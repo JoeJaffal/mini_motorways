@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic Lab · Browser replay</title>
+<style>
+*{box-sizing:border-box} body{max-width:1200px;margin:auto;padding:clamp(12px,3vw,38px);background:#faf7ec;color:#253e3e;font:16px/1.45 system-ui,sans-serif}header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between}h1{font-size:clamp(24px,4vw,38px);margin:0}p{margin:8px 0 15px}canvas{display:block;width:100%;border:1px solid #c5c6b5;border-radius:8px;background:#f4edd6}nav{margin-top:16px}button,select{font:inherit;padding:6px 14px;border:1px solid #95a49b;border-radius:5px;background:white;color:inherit}button{cursor:pointer}#play{background:#23594c;color:white}input{width:100%;accent-color:#23594c}output{font-variant-numeric:tabular-nums}
+</style>
+<header><h1>Traffic Lab replay</h1><strong id="city"></strong></header>
+<p id="stats"></p><canvas id="map" width="1200" height="720" aria-label="Recorded road network, buildings and cars"></canvas>
+<nav><button id="play">Play</button><button id="step">Step</button><label>Speed <select id="speed"><option>1</option><option>4</option><option>16</option></select> ×</label><button id="restart">Restart</button><button id="final">Final map</button></nav>
+<label for="timeline">Recorded command <output id="progress"></output></label><input type="range" id="timeline" value="0" min="0">
+<p id="inspect">Select a building to inspect it. Houses are squares, destinations are circles and moving cars are small dots.</p>
+<script>
+const game=<!-- REPLAY DATA -->;
+const byId=id=>document.getElementById(id);
+const canvas=byId('map'), ctx=canvas.getContext('2d'), scale=canvas.width/game.width;
+const terrain=atob(game.terrain), colors=['#e84f61','#57a3cf','#59b08c','#f0b84a','#bf6eab','#f58240'];
+const dirs=[[1,0],[1,1],[0,1],[-1,1]];
+let index=0, running=false, clock=0, previous=0, selected=null;
+const last=frames.length-1;
+byId('city').textContent=game.scenario.replace(/([a-z])([A-Z])/g,'$1 $2')+' · Seed '+game.seed;
+byId('timeline').max=last;
+function line(x,y,u,v,color,width){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo((x+.5)*scale,(y+.5)*scale);
+  ctx.lineTo((u+.5)*scale,(v+.5)*scale);ctx.stroke();
+}
+function circle(x,y,r,color){
+  ctx.beginPath();ctx.fillStyle=color;ctx.arc((x+.5)*scale,(y+.5)*scale,r,0,2*Math.PI);ctx.fill();
+}
+function render(){
+  const f=frames[index],roads=atob(f.roads);
+  ctx.fillStyle='#f4edd6';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.lineCap='round';
+  for(let i=0;i<terrain.length;i++){
+    const t=terrain.charCodeAt(i);
+    if(t){ctx.fillStyle=['','#9ac9c4','#c8c6b5','#999287'][t];ctx.fillRect(i%game.width*scale,Math.floor(i/game.width)*scale,scale,scale);}
+  }
+  for(let i=0;i<roads.length;i++){
+    const mask=roads.charCodeAt(i), x=i%game.width,y=Math.floor(i/game.width);
+    dirs.forEach(([dx,dy],d)=>{if(mask&(1<<d))line(x,y,x+dx,y+dy,'#87928a',5);});
+  }
+  for(const [x,y,u,v] of f.motorways)line(x,y,u,v,'#d3814d',3);
+  for(const [x,y,c,house] of f.buildings){
+    if(house){ctx.fillStyle=colors[c%colors.length];ctx.fillRect((x+.2)*scale,(y+.2)*scale,.6*scale,.6*scale);}
+    else circle(x,y,.46*scale,colors[c%colors.length]);
+  }
+  for(const [x,y,c] of f.cars){circle(x,y,3.8,'white');circle(x,y,2.6,colors[c%colors.length]);}
+  byId('stats').textContent=f.trips+' trips · '+f.time.toFixed(2)+' simulated seconds · Recorded score '+game.score;
+  byId('progress').textContent=index+' / '+last;
+  byId('timeline').value=index;
+  if(selected!==null){
+    const b=f.buildings.find(b=>b[5]===selected);
+    byId('inspect').textContent=b?(b[3]?'House ':'Destination ')+b[5]+' · tile ('+b[0]+', '+b[1]+')'+(b[3]?'':' · demand '+b[4]):'Selected building is absent at this time.';
+  }
+}
+function pause(){running=false;byId('play').textContent='Play';}
+function seek(target){pause();index=target;render();}
+function tick(now){
+  if(!running)return;
+  clock+=(now-previous)*Number(byId('speed').value)/1000;previous=now;
+  const before=index;
+  while(index<last && frames[index+1].time<=clock)index++;
+  if(before!==index)render();
+  if(index===last)pause();else animation=requestAnimationFrame(tick);
+}
+let animation;
+byId('play').onclick=()=>{
+  if(running){cancelAnimationFrame(animation);pause();return;}
+  if(index===last)seek(0);
+  running=true;byId('play').textContent='Pause';clock=frames[index].time;previous=performance.now();cancelAnimationFrame(animation);animation=requestAnimationFrame(tick);
+};
+byId('step').onclick=()=>seek(Math.min(last,index+1));
+byId('restart').onclick=()=>seek(0);
+byId('final').onclick=()=>seek(last);
+byId('timeline').oninput=e=>seek(Number(e.target.value));
+canvas.onclick=e=>{
+  const rect=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-rect.left)/rect.width*game.width),y=Math.floor((e.clientY-rect.top)/rect.height*game.height);
+  const b=frames[index].buildings.find(b=>b[0]===x && b[1]===y);
+  selected=b?b[5]:null;if(!b)byId('inspect').textContent='Tile ('+x+', '+y+')';render();
+};
+render();
+</script></html>

@@ -63,6 +63,17 @@ static class Program
             }
             return;
         }
+        int browserArg=Array.IndexOf(args,"--browser-replay");
+        if(browserArg>=0)
+        {
+            try
+            {
+                if(browserArg+1>=args.Length)throw new ArgumentException("Supply the Part 1 replay JSON path.");
+                BrowserReplay.Export(args[browserArg+1],Json);
+            }
+            catch(Exception error){Console.Error.WriteLine(error.Message);Environment.ExitCode=1;}
+            return;
+        }
         int replayArg=Array.IndexOf(args,"--verify-replay");
         if(replayArg>=0)
         {

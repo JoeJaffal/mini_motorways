@@ -1734,3 +1734,7 @@ Ours asked every lane in the lookahead (only within it, at most six lanes), brak
 **Engineering choice** (OriginalReference). Each car keeps its registered lanes in path order (`RegisteredPath`). `RegisterRoute` with `keepExisting` keeps the common prefix with the new route and re-registers the rest: new stamp, new sequence number, and the 45 s commitment time cleared.
 
 **Measured.** Replay v21d, v21e sets: 752.7 against f33's 754.1 (paired -1.4 +/- 0.9, 8 of 60 runs change; [data](../../docs/training/fidelity-aya-2026-11-10/measurements/bench-f34-replay-v21d-p21e.txt)). 99 suites, five-map checks and training readiness pass on `2026-11-10.f34`.
+
+## 4 December 2026 — Instructor browser replay
+
+Part 2B uses the recording the instructor generated in Part 1. The .NET exporter advances the same `AiReplaySession` as Unity and records the city after each command. It writes a standalone HTML page alongside the JSON only after the final outcome passes verification. This keeps gameplay decisions and randomness in the simulator and allows offline playback, seeking and building inspection. The browser map samples completed commands and uses simplified symbols. [Walkthrough](../../README.md#start-here-instructor) and [validation record](../../docs/training/instructor-browser-replay-2026-12-04/README.md).
