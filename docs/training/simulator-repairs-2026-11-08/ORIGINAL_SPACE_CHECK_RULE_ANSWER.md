@@ -1,6 +1,6 @@
 # Answer: original junction space, priority and deadlock rules
 
-8 November 2026. Responds to [REQUEST_SPACE_CHECK_RULE.md](REQUEST_SPACE_CHECK_RULE.md). User authorizes this read-only investigation and documentation. Inspected the existing local private extracts of RoadChunkModel, VehicleModel, LaneModel and VehicleMovementProcess, plus the installed SimulationConstantsData numeric asset. No original code reproduced here. [Numeric findings and evidence hashes](measurements/original-space-rule-findings.json). Simulator branch revision reviewed: 20fece0. No simulator edits or gameplay runs performed.
+8 November 2026. Responds to [REQUEST_SPACE_CHECK_RULE.md](REQUEST_SPACE_CHECK_RULE.md). User authorizes this read-only investigation and documentation. Inspected the existing local private extracts of RoadChunkModel, VehicleModel, LaneModel and VehicleMovementProcess, plus the installed SimulationConstantsData numeric asset. No original code reproduced here. [Numeric findings and evidence hashes](measurements/original-space-rule-findings.json). Simulator branch revision reviewed: acdf0ff. No simulator edits or gameplay runs performed.
 
 **Main finding:** the original has conditional shared-exit space checking AND blocking-cycle recovery. It does not implement the proposed unconditional rule “every junction entry requires an empty downstream chunk.” Reproducing only that blanket rule would not reproduce these inspected rules. The available evidence does not establish that adding the space check alone fixes v21.
 
@@ -64,7 +64,7 @@ For traversing-versus-entry conflicts:
 
 Thus the relevant release condition can precede leaving the lane/chunk; it is not universally “wait for the entire chunk to empty.”
 
-## 5. Relation to the simulator's b7486e6 fix
+## 5. Relation to the simulator's 191e9ad fix
 
 There is a more direct original mechanism than shoving alone: inbound candidates are partitioned before priority sorting. Candidates committed to their chosen lane, not red-light-blocked and not blocked by traversing traffic are promoted into the eligible prefix. Shoving candidates retain eligibility. Other candidates remain behind that prefix. The eligible prefix is sorted by shoving first, then lane-topology roundabout membership, then distance to chosen lane, then registration timestamp. Roundabout membership uses lane connectivity, not simply a current-cell “on ring” flag.
 

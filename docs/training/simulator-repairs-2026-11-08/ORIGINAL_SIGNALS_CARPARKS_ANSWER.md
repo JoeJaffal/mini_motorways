@@ -1,6 +1,6 @@
 # Original traffic lights and carpark entrances: follow-up answer
 
-8 November 2026. For Mohammad/Aya's simulator session. Responds to the user's supplied follow-up and [NOTE_CARPARK_GATE_CHANGE.md](NOTE_CARPARK_GATE_CHANGE.md). Read-only inspection of existing private extracts and the installed numeric configuration; simulator revision read was a323ba2. No original code copied, no simulator edits or model runs. [Constants, private evidence hashes and limits](measurements/original-signals-carparks-findings.json).
+8 November 2026. For Mohammad/Aya's simulator session. Responds to the user's supplied follow-up and [NOTE_CARPARK_GATE_CHANGE.md](NOTE_CARPARK_GATE_CHANGE.md). Read-only inspection of existing private extracts and the installed numeric configuration; simulator revision read was c27107d. No original code copied, no simulator edits or model runs. [Constants, private evidence hashes and limits](measurements/original-signals-carparks-findings.json).
 
 **Main findings:** the reported nearby distance/count/timing are original values, but the simulator's blocked-car counting and phase-weight formulas are not equivalent to the inspected original. The original carpark uses the road-chunk/lane arbitration machinery; a separate whole-entrance owner gate is not visible in these inspected classes. Neither fact proves that one isolated patch will remove all replay differences or recover the reported 105 trips.
 
@@ -116,13 +116,13 @@ There is also a general merge-following feature in LaneModel: when enabled, othe
 
 Parking specifics visible in the inspected code: nominal parked dwell is 3 seconds, with a strict-greater timer check; bay release occurs when a departing car leaves the bay's parking chunk, not when it clears the whole entrance. Available-bay choice can be random. The process also handles destination cars driving through when no bay is available; that destination-service case is distinct from unrelated-color through-routing to another destination.
 
-## B4. What I would do about eb3e31a
+## B4. What I would do about 7ef4071
 
 The inconsistent target-point ranking reported in NOTE_CARPARK_GATE_CHANGE is a valid defect in **our engineered gate**, and using one target for cars sharing an entrance is a sensible local correction. It is not evidence that our approach-start gate itself is original.
 
 For fidelity, independently map the real entrance/exit/internal lane chunks and their arbitration first; make arrivals, through-cars and departing cars use that graph and the actual chosen-lane start. Keep bay reservation separate. Compare with the existing gate-lock reconstruction, mixed transit/parking cases, all four orientations, simultaneous entrance/exit traffic and physical separation tests before retiring the compensating gate. Carrying two unrelated priority systems indefinitely is not an exact original implementation; equally, removing a protective gate without repairing its underlying lane/chunk mismatch is not justified.
 
-Original cycle shoving bypasses the original chunk entry decision for the immediate next lane, subject to its earlier checks. Letting it bypass our additional owner gate is an engineered adaptation, not a directly observed original gate rule. If that gate is replaced by accurate chunk arbitration, evaluate removal of the extra bypass with it. I have not traced eb3e31a in a matched original state, and do not claim its fix is harmful or unnecessary with the present geometry.
+Original cycle shoving bypasses the original chunk entry decision for the immediate next lane, subject to its earlier checks. Letting it bypass our additional owner gate is an engineered adaptation, not a directly observed original gate rule. If that gate is replaced by accurate chunk arbitration, evaluate removal of the extra bypass with it. I have not traced 7ef4071 in a matched original state, and do not claim its fix is harmful or unnecessary with the present geometry.
 
 ## Suggested focused verification before any full model re-evaluation
 

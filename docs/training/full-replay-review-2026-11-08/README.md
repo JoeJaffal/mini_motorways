@@ -62,7 +62,7 @@ Work stopped immediately on user request. [Exact saved state and continuation pl
 
 ## Resume review — awaiting approval
 
-[RESUME_REVIEW_FOR_APPROVAL.md](RESUME_REVIEW_FOR_APPROVAL.md). Committed 77-suite source (`d6bc639`, including the dedup edit) re-checked on another machine: 77 core PASS, 10 map PASS; environment 6/7 (missing local `tmp/` only); **reward v4 FAILS: ordinary LA fixture now 23 trips/no game-over vs 13/game-over**, so the 75–77 changes alter ordinary play (cause not yet isolated). No engine, fixture or test changes. Awaiting Mohammad's approval and local files; no training.
+[RESUME_REVIEW_FOR_APPROVAL.md](RESUME_REVIEW_FOR_APPROVAL.md). Committed 77-suite source (`f7ce005`, including the dedup edit) re-checked on another machine: 77 core PASS, 10 map PASS; environment 6/7 (missing local `tmp/` only); **reward v4 FAILS: ordinary LA fixture now 23 trips/no game-over vs 13/game-over**, so the 75–77 changes alter ordinary play (cause not yet isolated). No engine, fixture or test changes. Awaiting Mohammad's approval and local files; no training.
 
 
 ## Missing local files packaged — 8 November 2026

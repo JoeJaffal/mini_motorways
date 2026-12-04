@@ -33,7 +33,7 @@ whenever no conflicting car still occupies it; it never checks for room beyond t
    without space? overriding priority?), and when does it end?
 4. **Occupancy and release.** When does a traversing vehicle stop blocking a junction for others:
    on reaching its exit lane, on leaving the chunk, or at a distance threshold?
-5. **Our deadlock fix.** Commit `b7486e6` stops a car that is blocked by a stationary conflicting
+5. **Our deadlock fix.** Commit `191e9ad` stops a car that is blocked by a stationary conflicting
    vehicle from holding priority (this removed a permanent deadlock at roundabout 19,9). Would the
    original's comparator, with shoving, resolve that situation in a different way? If so, we should
    replace our rule with the original one rather than keep both.

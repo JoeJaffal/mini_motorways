@@ -1,6 +1,6 @@
 # Gameplay fidelity repairs and deployment — 8 November 2026
 
-User authorized fixing the reported issues. This record covers work completed BEFORE the subsequent uploaded-video request froze gameplay changes. Branch mohammad; base revision 5b69369ff0246b33b4b3531265cd6f7ca926f126 plus pre-existing dirty tree. No training, optimizer updates, checkpoint selection, commit or push.
+User authorized fixing the reported issues. This record covers work completed BEFORE the subsequent uploaded-video request froze gameplay changes. Branch mohammad; base revision a65204242056c26c97b22f31fc4392f495429020 plus pre-existing dirty tree. No training, optimizer updates, checkpoint selection, commit or push.
 
 ## Changes implemented
 

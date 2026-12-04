@@ -30,7 +30,7 @@ entrance) are joined through the empty cell 10,8, with no road tile and no stock
 join, destination 3 reaches demand 10, overcrowds for 50 s and ends the game.
 
 **Conclusion.** The drift is the rule-77 native common-endpoint join, which needs both the spawn
-attach and the traversable join cell. The dedup edit has no effect. Mohammad confirmed (`b2aa40c`)
+attach and the traversable join cell. The dedup edit has no effect. Mohammad confirmed (`8a4b447`)
 that the 75/77 joins are intended general Original rules, so this is intended ordinary-play
 behaviour, not an implementation defect. Whether the original game joins this particular pair is not
 independently verified.
@@ -78,7 +78,7 @@ Rules reads it. It is now documented in the headless README, and the field is un
 ## 3. Simulator version string (headless protocol, additive)
 
 **Requested by the user** so that result caches never reuse results from another simulator.
-Mohammad called it reasonable (`b2aa40c`). `SimulatorVersion.Value` in the shared core is
+Mohammad called it reasonable (`8a4b447`). `SimulatorVersion.Value` in the shared core is
 `2026-11-08.1`. The host reports it as top-level `simulatorVersion` on every reply (including errors and
 `drawchoices`) and in the `--run-scenario`/`--verify-replay` summaries, and prints it for
 `TrafficHost --version`. No existing field changed. Both clients read replies by key: Evolved Rules
@@ -217,7 +217,7 @@ was attempted.
 
 ## 7. Final verification and what remains open
 
-Source `a6931fb` (simulator `2026-11-08.2`), .NET SDK 8.0.427: 79 core suites PASS
+Source `615f08c` (simulator `2026-11-08.2`), .NET SDK 8.0.427: 79 core suites PASS
 ([output](measurements/core-79.txt)); environment 7/7 ([output](measurements/environment-final.txt));
 reward v5 6/6 ([output](measurements/rewards-final.txt)); five-map protocol 10 runs PASS
 ([output](measurements/maps-final.txt)); `dotnet build simulation/Headless -c Release` succeeds with
@@ -253,8 +253,8 @@ machine. Mohammad's [answer](ORIGINAL_SPACE_CHECK_RULE_ANSWER.md) shows the orig
 "don't block the box" rule. It has a conditional shared-exit space test, committed-candidate
 eligibility and blocking-cycle recovery ("shoving").
 
-**Implementation** (`JunctionArbitration.cs`, commit `26e93e5`, `OriginalReference` only; Custom
-keeps the previous logic, including `b7486e6`). Entry order:
+**Implementation** (`JunctionArbitration.cs`, commit `c1d23d0`, `OriginalReference` only; Custom
+keeps the previous logic, including `191e9ad`). Entry order:
 
 1. A chunk with ≤2 lanes accepts at once. This check comes before the light, so a light on a 2-lane
    tile has no effect.
@@ -330,7 +330,7 @@ keep the gate but make it measure every car the same way, let blocking-cycle rec
 and tell Mohammad ([note](NOTE_CARPARK_GATE_CHANGE.md)). The user is also watching the real game for
 supporting behaviour.
 
-**Change** (`eb3e31a`).
+**Change** (`7ef4071`).
 
 - A car passing through a shared lot is now gated, ranked and held at the start of the outside road
   lane before the entrance connector. That is the point already used for arriving cars. Arriving and
@@ -397,7 +397,7 @@ policy, same seeds, only light placement changed).
 nearby constants as original. It shows that our counting of blocked cars and our phase weights
 were not equivalent to the original.
 
-**Change** (`b01bec4`, `OriginalSignals.cs`, OriginalReference only).
+**Change** (`470784a`, `OriginalSignals.cs`, OriginalReference only).
 
 - **Timing:** strict reconsideration after 3 s, or after 1 s in overtime; 0.7 s amber.
 - **Nearby guard:** a phase cannot change while 1–2 green cars are nearby. Only committed candidates
@@ -441,7 +441,7 @@ Rules session's `.4` games exactly.
 
 Stuck-phase time per game falls from 0–237 s to at most 4.7 s. The no-lights arm is identical on both
 versions. Map 3101 still loses 197 trips with lights and has almost no stuck time: a different cause,
-not investigated. Lights are now roughly neutral; on the old `64a1ee5` simulator they gained about 16,
+not investigated. Lights are now roughly neutral; on the old `e6119eb` simulator they gained about 16,
 but that comparison spans many unrelated changes.
 
 **Replays on `.5`:** v20 643 trips, game-over 1222.85 s; v21 605 trips, 1188.7 s. Neither has a
@@ -459,7 +459,7 @@ the next step.
 lanes in multi-lane chunks, arbitrated like junctions, with no whole-entrance owner. He advised against
 removing our gate before the lane and geometry mismatch is repaired.
 
-**Change** (`221ef56`, `CarparkArbitration.cs`).
+**Change** (`59e8830`, `CarparkArbitration.cs`).
 
 - Carpark lanes carry a chunk: each entrance end holds its entrance, exit and turn-around lanes; each
   bay has an outer and an inner circulation chunk (through, bay-entry and bay-exit lanes) and a bay
@@ -501,7 +501,7 @@ to car 25. Car 25 took the gate while stopped at the red light on the north-east
 it. The green side can never enter the lot and the red side never gets green. The original has no
 such gate, and its entry eligibility excludes red-blocked candidates.
 
-**Fix** (`4cf6ade`). A car held by a red light before its gate lane may not take or keep the gate,
+**Fix** (`ad8e2ca`). A car held by a red light before its gate lane may not take or keep the gate,
 and the light is checked before the gate. A new check (a lit junction outside a lot, frozen red on one
 side) fails on `.6` and passes. 85 core suites ([output](measurements/core-85.txt)), environment 7/7,
 reward 6/6 and five-map 10 runs pass.
