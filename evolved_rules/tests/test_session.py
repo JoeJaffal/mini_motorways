@@ -100,7 +100,8 @@ def test_recording_fields_match_csharp_schema_and_save_round_trips(tmp_path):
     final = {"tripsCompleted": 3, "time": 3.0, "failed": True}
     rec = r.recording(final, "unit-test")
 
-    assert set(rec) == _csharp_fields("AiReplayRecording")
+    # stream recordings omit "randomness" (the C# reader defaults it), so they stay byte-identical to before
+    assert set(rec) | {"randomness"} == _csharp_fields("AiReplayRecording")
     for action in rec["actions"]:
         assert set(action) == _csharp_fields("AiReplayAction")
     assert [a["command"] for a in rec["actions"]] == ["wait", "draw", "upgrade"]
