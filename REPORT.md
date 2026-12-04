@@ -542,7 +542,7 @@ The operating constraint is the construction limit: the same road-segment budget
 - **DNDP budget, 25% vs 50%.**
   - At 25%, C\*'s ranking loses to cheapest-first on the 20-project family (1/0/9) and splits the 10-project family (4/1/5).
   - At 50%, with a different adapter, it is level (1/9/0).
-- **KDD at a smaller budget (approximation from the committed plans).** We cut each committed full-budget plan after 50% and 75% of its segments and read full access and road cost at that point (Table 15a). All three planners reach full access within half the Table 3 budget on every map. C\* and GP-MO keep that result when the budget is halved; at every cut, local HS-MC builds slightly cheaper.
+- **KDD at a smaller budget (approximation from the committed plans).** We cut each committed full-budget plan after 50% and 75% of its segments and read full access and road cost at that point (Table 15a). All three planners reach full access within half the Table 3 budget on every map. C\* and GP-MO keep that result when the budget is halved; at the 50% and 75% cuts, local HS-MC has built more cheaply on every map.
   - **Why this is an approximation:** the adapter checks that a route fits the remaining budget, so a planner given a smaller budget from the start could choose differently. Final distance is recorded only at the end of a plan, so AD is not shown. A rerun at a changed budget needs a changed environment configuration and is not in this report.
 
 **Table 15a. Plan prefixes at 50%, 75% and 100% of the Table 3 budget: full access reached?, road cost so far** (from `harare-adapted-gp-2026-12-02/measurements` and `gp82-kdd-2026-12-04/measurements`)
