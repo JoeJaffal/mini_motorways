@@ -46,7 +46,7 @@ dotnet run --project simulation/Headless -c Release -- --browser-replay output/e
 
 </details>
 
-**3. Read the paper.** [Can a policy for sequential road-network design under stochastic urban growth and limited construction resources be trained through an online game?](docs/paper/paper.pdf) (PDF, 7 pages). **The paper is an earlier draft:** it predates the null-control study (H3), and its Table II distance column does not match the committed records. [REPORT.md](REPORT.md) supersedes it wherever they differ. The full research report, with every table and the evidence behind each number, is [REPORT.md](REPORT.md).
+**3. Read the paper.** The paper of record is [REPORT.md](REPORT.md): every number in it is regenerated from committed records, and it includes the null-control study. An earlier conference-style draft is kept at [docs/paper/paper.pdf](docs/paper/paper.pdf) for reference only. It predates the null control, and its Table II distances are not the verified values (for example 1.39 for Cape Town B, where the verified value is 1.490), so do not use it for results. The full research report, with every table and the evidence behind each number, is [REPORT.md](REPORT.md).
 
 ## Results
 
@@ -56,7 +56,7 @@ Our goal was to compare our planner directly with the published baselines in Tab
 
 | # | Result | Evidence |
 |---|---|---|
-| 1 | All four benchmark maps x 3 metrics. **Ours, GP-MO**, our multi-objective GP planner (C\* tuned further in the game for distance, cost, roads and trips; gp8.2 run 1, generation 7): against published HS-MC **11 wins, 0 ties, 1 loss**; against the published DRL-GNN, which is trained on each map, 3 / 1 / 8. C\* before GP-MO: 11 / 0 / 1 and 4 / 1 / 7. | [tables/kdd.md](tables/kdd.md) |
+| 1 | All four benchmark maps x 3 metrics. **Confirmatory (frozen C\*, the model the preregistered null control tests):** against published HS-MC **11 wins, 0 ties, 1 loss**; against the published DRL-GNN, which is trained on each map, 4 / 1 / 7. **Exploratory: GP-MO**, our multi-objective GP planner (C\* tuned further in the game for distance, cost, roads and trips; gp8.2 run 1, generation 7), chosen after both gp8.2 candidates' results on these maps were seen: 11 / 0 / 1 and 3 / 1 / 8. | [tables/kdd.md](tables/kdd.md) |
 | 2 | H3, preregistered: "game training adds signal beyond the adapter" is **not supported** on any metric. On AD, C\* beats at least 99.4% of random-direction weightings on every map, but rearrangements of its own weights come close: it passes the rule on 1 of 4 maps for AD and 0 of 4 for the other metrics. | [tables/h3.md](tables/h3.md), [protocol.json](docs/training/transfer-contribution-2026-12-03/protocol.json) |
 | 3 | In game, on C\*'s own simulator (f35), 100 unseen LA maps per comparison: C\* beats the MaskablePPO checkpoint by +710.8 trips [+638.2, +781.0] (96 of 100 maps) and the earlier CMA-ES rule by +394.5 [+319.3, +470.0]. The other rules were tuned on older simulator builds. | [figure below](#in-game-results-on-cs-simulator), [runs-f35/](evolved_rules/final/runs-f35/README.md) |
 | 4 | Training on four cities: C\* beats the LA-only rule B7 by +33.8 trips, BCa90 [+14.0, +54.2], n = 800 test maps, with the gain coming from Beijing and Dar es Salaam. A fresh 24-map check did not replicate it (-146.0 trips). | [tables/cities.md](tables/cities.md), [tables/robustness.md](tables/robustness.md) |
