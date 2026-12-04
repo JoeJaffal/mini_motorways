@@ -140,6 +140,6 @@ Roles are taken from the commit history of each folder and from the import commi
 ## Other approaches (branches)
 
 - `ppo`: MaskablePPO from raw grid cells and over planner routes. Raw-grid PPO learned its one training map; planner-aided PPO reached 207.4 trips on unseen LA maps. A checkpoint from this line played the head-to-heads above.
-- `model-based-rl`: a MuZero-style learned model with tree search. Policies trained on demonstrations averaged 211.5 trips on two Dar es Salaam validation seeds; the MCTS-trained policy reached 202.5-207.5. A separate latency benchmark measured 1.8-3.6 s of search per decision.
+- `model-based-rl`: an AlphaZero-style policy/value network with tree search over the simulator (it replaced an earlier MuZero-style learned-model version). Policies trained on demonstrations averaged 211.5 trips on two Dar es Salaam validation seeds. In a continued run, three MCTS self-play episodes did not improve on the starting policy (207.5 before, 202.5 after). A single-state latency benchmark measured 1.8-3.6 s of search per decision.
 - `strokeq-experiments`: StrokeQ, a planner-free student. DAgger beat a matched behaviour-cloning control by +53.5 on one seed, but the preregistered seed-averaged replication (+7.2 [-11.1, +25.3]) was not accepted.
 - `online-gp`: a second implementation of within-game formula switching. Prospective 16-map checks scored -8.3, -33.9 and -145.9 trips against C\*; it was stopped before its formal gate.

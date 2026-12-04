@@ -1,6 +1,6 @@
 """gp-10 Stage 0 twins after S0.1: null nudges, a fixed formula edit, edit-then-undo, and trip series.
 
-Measurement tooling only (plan: evolved_rules/plans/2026-11-29-gp10-stage0-machines.md). It branches S0.1's
+Measurement tooling only. It branches S0.1's
 recorded base games (evolved_rules/ops/s01.py `play --snap-minutes`) at a minute and plays on with one change.
 It changes no game code and no s01.py format; it reuses s01's refeed, restore and game loop.
 
