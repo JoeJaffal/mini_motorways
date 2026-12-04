@@ -683,3 +683,28 @@ def test_dagger_wave_seed_guard(dagger_wave, tmp_path):
     with pytest.raises(SystemExit, match="dagger_wave_range"):
         train_bc.main(_dagger_argv([path], tmp_path / "model", 2))
     assert not (tmp_path / "model").exists()
+
+
+def test_make_sample_error_names_game_and_decision(tmp_path, monkeypatch):
+    """An exception in make_sample is re-raised with the game file and the decision index, never skipped."""
+    torch = pytest.importorskip("torch")  # noqa: F841
+    from strokeq import train_bc
+
+    monkeypatch.setattr(train_bc, "_Game", lambda path, setting, mask_cache=None: object())
+
+    def broken(game, k, setting, flood):
+        if k == 3:
+            raise ValueError("bad frame")
+        return None, "other"
+
+    monkeypatch.setattr(train_bc, "make_sample", broken)
+    stream = train_bc.DecisionStream([("games/50000.npz", __import__("numpy").arange(5))], "B", True, train=False)
+    with pytest.raises(RuntimeError, match=r"games/50000\.npz decision k=3: ValueError\('bad frame'\)"):
+        list(stream)
+
+    def unreadable(path, setting, mask_cache=None):
+        raise OSError("truncated npz")
+
+    monkeypatch.setattr(train_bc, "_Game", unreadable)
+    with pytest.raises(RuntimeError, match=r"could not load game file games/50000\.npz"):
+        list(train_bc.DecisionStream([("games/50000.npz", __import__("numpy").arange(5))], "B", True, train=False))

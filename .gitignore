@@ -1,8 +1,3 @@
-# Generated CMake builds
-/build/
-/build-*/
-/cmake-build-*/
-
 # Local editor configuration
 /.vscode/
 /.idea/
@@ -16,18 +11,33 @@
 .DS_Store
 Thumbs.db
 
-# Local experiments, rendered output and runtime caches
-/tmp/
-/output/
+# Python
 **/__pycache__/
 *.py[cod]
-**/bin/
-**/obj/
-.venv/
+.venv*/
 venv/
+.pytest_cache/
+
+# Local experiments, rendered output and runtime caches
+/tmp/
+output/
 *.log
 !/docs/training/investigation-2026-10-28/**/*.log
-preview.bmp
+
+# Unity editor caches and player builds
+/simulation/Library/
+/simulation/Temp/
+/simulation/Obj/
+/simulation/obj/
+/simulation/Logs/
+/simulation/UserSettings/
+/simulation/Builds/
+/simulation/*.csproj
+/simulation/*.sln
+
+# .NET build output (Headless host, ReferenceProbe)
+**/bin/
+**/obj/
 
 # Private reference material must stay outside source control
 /PrivateExtracts/

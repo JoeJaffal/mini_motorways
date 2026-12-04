@@ -1,6 +1,8 @@
 #!/bin/sh
-# usage: tmp/bench.sh <tag>   (run from mm-fidelity root) - builds harness from current sim source and benchmarks v21 replay
-TAG=$1; cd "/c/Projects/490 - Project/mm-fidelity"
+# usage: sh docs/training/fidelity-aya-2026-11-10/source/bench.sh <tag> - builds the harness from the current simulator source and
+#   benchmarks the v21 replay. Paths are relative to the repository root; tmp/harness and tmp/runs are local working folders.
+ROOT=$(cd "$(dirname "$0")/../../../.." && pwd)   # repository root (this file is docs/training/<study>/source/)
+TAG=$1; cd "$ROOT"
 (cd tmp/harness && dotnet build -c Release -nologo -v q 2>&1 | grep -E " error |rror\(s\)" | head -3)
 rm -rf tmp/hbin-$TAG && cp -r tmp/harness/bin/Release/net8.0 tmp/hbin-$TAG
 R=${REPLAY:-docs/training/simulator-repairs-2026-11-08/replay-candidate-v21.json}

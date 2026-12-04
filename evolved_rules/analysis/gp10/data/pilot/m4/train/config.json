@@ -1,7 +1,7 @@
 {
  "cmd": "train",
- "pool": "<home>/Desktop/mini_motorways/s0-out/pilot-m4/pool-train",
- "out": "<home>/Desktop/mini_motorways/s0-out/pilot-m4/train",
+ "pool": "../s0-out/pilot-m4/pool-train",
+ "out": "../s0-out/pilot-m4/train",
  "seeds": "400-449",
  "workers": 10,
  "gens": 3,

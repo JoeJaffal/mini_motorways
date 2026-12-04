@@ -62,7 +62,7 @@ is counted from its meta (trips, label_violations, point_tool_frames: it is held
 the round, at least --min-fresh (300) fresh games (the 600 target's shortfall is reported). Exit 0 trainable, 1 not,
 2 for a missing wave. label_violations is reported per round, per wave and per machine, never as a gate.
 
-stage: copies a round's cut waves into a staged set on the share, in the layout strokeq/night-queue.ps1 pulls:
+stage: copies a round's cut waves into a staged set on the share, in the layout the training machines pulled:
 DIR/NAME/games/<wave>/ gets every .npz of the wave folder plus its config*.json, progress*.jsonl and summary.json
 (nothing else: no -discard, -held or -verify folders, no .verify.txt), DIR/NAME/maskcache/<wave>/ the mask cache of
 every game (maskcache.check: a missing or stale cache refuses the stage before anything is copied). Each copied

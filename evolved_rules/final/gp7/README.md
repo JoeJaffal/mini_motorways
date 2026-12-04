@@ -1,8 +1,13 @@
 # gp-7 / cma-7: final result (2026-11-19)
 
-The pre-registered plan is [`../../plans/2026-11-14-gp7-cma7-plan.md`](../../plans/2026-11-14-gp7-cma7-plan.md).
+The frozen values and the decision rule are in [`PREREGISTRATION.md`](PREREGISTRATION.md) and [`FREEZE.md`](FREEZE.md).
+The full operative plan (`evolved_rules/plans/2026-11-14-gp7-cma7-plan.md`) is in the repository history at commit
+`13f1e4bf`; "plan 2.x" below refers to its sections.
 Run-by-run notes are in [`../../EXPERIMENTS.md`](../../EXPERIMENTS.md). The headline and secondary differences
 recompute exactly from the two CSVs in `games/`. The p-values and intervals come from `stats7` (see `headline7.json`).
+`PYTHONPATH=. python evolved_rules/ops/headline7.py OUT.json`, run from the repository root, rebuilds `headline7.json`
+from those CSVs offline: counts, means, t and the decision match exactly, and p-values and BCa bounds to about 1e-15
+relative.
 
 ## Headline
 
@@ -49,8 +54,8 @@ features, plus the planner's learned cost and target weights, with lights and ro
 
 *cma-7's path. At each generation: the population average and the best candidate (12-map means), plus the trend
 monitor (the mean policy) on the same maps. gp-7's rows are identical up to gen 53, its last generation. gp-7's
-own ledger at that point is 16,976 because it also charged 840 race games. The full table is in
-[`GENERATIONS.md`](GENERATIONS.md).*
+own ledger at that point is 16,976 because it also charged 840 race games. Every generation is one line of
+`runs/cma-7/generations.jsonl` and `runs/gp-7/generations.jsonl` (population average, best, trend monitor, ledger).*
 
 Last generations (population average next to the best):
 
@@ -71,7 +76,7 @@ Last generations (population average next to the best):
   measurably help.
 - **The two runs' charged-game ledgers differ by 23%** (16,976 vs 22,128), more than the plan's 10% flag. gp-7's
   generations took about 45% more wall time on the same 5 workers, so it finished fewer of them.
-- The plan makes gp-7 vs cma-7 two-sided and does not state a side for headline vs hand. I used one-sided there, like
+- The plan makes gp-7 vs cma-7 two-sided and does not state a side for headline vs hand. We used one-sided there, like
   the headline; doubling that p changes nothing.
 
 ## Dynamic GP (gp-7 epochs)
@@ -97,7 +102,7 @@ decisions with no games, kept 2, and raced each at ±w0 against the current mean
 - **Two of the last four raced trees did nothing.** Their w0 = 4.7e-8 is the floor of the w0 bisection, and it
   rounds to 0 in the 4-decimal policy text. Their race games were identical to the baseline.
 
-These are carried into the next-version notes (`../../plans/after-nov19-notes.md`, section 2).
+These findings shaped the next version (gp-8 dropped the dynamic-GP epochs).
 
 ## What the champion does differently on test (descriptive)
 
@@ -108,8 +113,8 @@ These are carried into the next-version notes (`../../plans/after-nov19-notes.md
 | hand | 569.6 | 1116 | 94.7 | 5.91 |
 
 gp-7 final builds about 50% more road than L and survives longer. Its trips per tile are lower, so its gain
-comes from building and using more road, not from using each tile better. This is a lead for the stats study
-(after-nov19 notes, section 1), not a tested claim.
+comes from building and using more road, not from using each tile better. This is a descriptive lead, not a
+tested claim.
 
 ## Compute and operations (plan 8.3)
 
@@ -133,7 +138,6 @@ comes from building and using more road, not from using each tile better. This i
 
 - The optional 7000-7099 continuity rows (plan 2.4) were not played.
 - The powered post-stop test was not approved and not run.
-- From 2026-11-19 to 2026-11-22 the M4's CPU is allocated to StrokeQ.
 
 ## Files
 
@@ -144,6 +148,8 @@ comes from building and using more road, not from using each tile better. This i
 | `FREEZE.md`, `challengers/` | The frozen commit and the three challenger texts |
 | `games/test_6100-6999.csv` | Per-map test games for gp-7 final, L and hand |
 | `games/validation_1550-1749.csv` | Per-map validation games for x0\*, cma-7 final, gp-7 final and L |
-| `runs/cma-7/`, `runs/gp-7/` | generations.jsonl, config, status and final mean of each run; gp-7's epochs in `slots.jsonl` |
-| `GENERATIONS.md` | One row per generation, population average next to the best |
+| `runs/cma-7/`, `runs/gp-7/` | generations.jsonl (one line per generation, population average next to the best), config, status and final mean of each run; gp-7's epochs in `slots.jsonl`. The `x0_file` in each config names the start point by its path at launch, `evolved_rules/plans/gp7-launch/x0.json`, now `launch/x0.json` |
+| `PREREGISTRATION.md` | The values frozen at launch (commit 6b80889), moved here from `evolved_rules/plans/` |
+| `launch/` | Launch files: x0.json, space.json, scales.json, launch.json, x0 text, and the screen bug check |
+| `fork/` | Fork-gate records at generation 17: draws.json, games8.json, epoch_dry.json |
 | `curve.svg` | The training curve above |

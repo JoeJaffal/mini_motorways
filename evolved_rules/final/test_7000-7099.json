@@ -1,28 +1,28 @@
 {
  "runs": {
   "gp": {
-   "run_dir": "C:\\Projects\\490 - Project\\mini_motorways\\output\\evolved_rules\\runs\\test-gp",
+   "run_dir": "evolved_rules/final/runs/test-gp",
    "n": 100,
    "mean": 245.87,
    "median": 252.5,
    "verified": "100/100"
   },
   "cma": {
-   "run_dir": "C:\\Projects\\490 - Project\\mini_motorways\\output\\evolved_rules\\runs\\test-cma",
+   "run_dir": "evolved_rules/final/runs/test-cma",
    "n": 100,
    "mean": 250.6,
    "median": 250.0,
    "verified": "100/100"
   },
   "hand": {
-   "run_dir": "C:\\Projects\\490 - Project\\mini_motorways\\output\\evolved_rules\\runs\\test-hand",
+   "run_dir": "evolved_rules/final/runs/test-hand",
    "n": 100,
    "mean": 170.75,
    "median": 149.0,
    "verified": "100/100"
   },
   "separated": {
-   "run_dir": "C:\\Projects\\490 - Project\\mini_motorways\\output\\evolved_rules\\runs\\test-separated",
+   "run_dir": "evolved_rules/final/runs/test-separated",
    "n": 100,
    "mean": 216.27,
    "median": 207.5,

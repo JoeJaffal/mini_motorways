@@ -1,6 +1,6 @@
 """The one-shot FINAL panel (Plan 2 Task 18; B7 and ruling R50): plays the pre-registered arms on 61000-61399.
 
-    python -m strokeq.final --prereg strokeq/plans/final-panel.json --arm headline|partner [--rehearsal]
+    python -m strokeq.final --prereg strokeq/prereg/final-panel.json --arm headline|partner [--rehearsal]
                             [--resume-aborted] [--out output/strokeq/runs]
 
 The prereg (final-panel.json, written and committed by Task 19 Step 1) names every arm by model path and sha256 and

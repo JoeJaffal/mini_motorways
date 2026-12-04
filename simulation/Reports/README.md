@@ -6,7 +6,7 @@ Reports establish their stated scope only. Passing reconstruction checks is not 
 
 | Report | Scope |
 | --- | --- |
-| [simulation-checks.txt](simulation-checks.txt) | Latest shared suite run; currently 37 suites |
+| [simulation-checks.txt](simulation-checks.txt) | Last shared suite run recorded by the Unity build (42 suites); the current headless `--self-test` reports 99 |
 | [traffic-and-scale-investigation.md](traffic-and-scale-investigation.md) | Local geometry/junction research, controlled before/after runs, proportions and remaining limits |
 | [five-map-protocol-checks.json](five-map-protocol-checks.json) | Ten map/version Debug-host runs, status and protocol checks |
 | [repository-verification.json](repository-verification.json) | Checks rerun for repository organization and publication |
@@ -27,8 +27,6 @@ Reproduce the shared checks with `dotnet run --project simulation/Headless -- --
 
 No raw journals, original assemblies, original art or decompiled classes are included. The journal report omits device strings. Reproduction tools are documented in [scripts/README.md](../../scripts/README.md).
 
-## Milestones and archive
+## Earlier milestones
 
-`destination-rng-update.txt` and `shared-lots-london-update.txt` describe their dated implementation milestones. Their smaller suite counts describe those milestones, not the latest run.
-
-[archive/2026-10-24/](archive/2026-10-24/) preserves the earlier 17-suite baseline, separate-app and five-map milestones, and bounded Custom evaluations. Historical capture failures and incomplete-feature statements are retained as evidence of what was checked then; they do not supersede current status. Bounded debug-road runs are not learned-agent evaluations.
+Earlier dated milestone reports (the 17-suite baseline, separate-app and five-map milestones, bounded Custom evaluations, and the destination/RNG and shared-lot/London updates) are preserved in Git history, not on this branch.

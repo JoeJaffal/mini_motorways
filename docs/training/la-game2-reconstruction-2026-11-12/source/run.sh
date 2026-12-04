@@ -1,6 +1,7 @@
 #!/bin/sh
 # rebuild the draft replay and run it with unlimited stock; extra env vars pass through to the harness
-cd "/c/Projects/490 - Project/mm-fidelity/tmp/video/g2"
+ROOT=$(cd "$(dirname "$0")/../../../.." && pwd)   # repository root (this file is docs/training/<study>/source/)
+cd "$ROOT/tmp/video/g2"   # local working folder holding this folder's build scripts
 py -3 build_replay.py >/dev/null && py -3 post_erase.py >/dev/null && py -3 - <<'PY'
 import json
 r=json.load(open('replay-g2-draft1.json'))

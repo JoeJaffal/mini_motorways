@@ -9,6 +9,9 @@ meeting the rate minimums, if >= 0; otherwise Gentle with its rates halved (diff
 (< -2 SE): b_t re-solved for 10% x factor pair opens and the is_evo weight lowered for factor x the first-pass evo
 rate, both from Gentle's screen records. Lights' head is added if Lights' difference >= 0. New routes never off.
 Files: output/evolved_rules/gp7/launch/{x0.json, space.json, scales.json, launch.json}.
+The committed copies live in evolved_rules/final/gp7/launch/ and the pre-registration in
+evolved_rules/final/gp7/PREREGISTRATION.md. At launch (commit 6b80889) these were evolved_rules/plans/gp7-launch/
+and evolved_rules/plans/2026-11-14-gp7-preregistration.md; they were moved on 2026-12-04.
 """
 from __future__ import annotations
 
@@ -29,6 +32,9 @@ OPS = ROOT / "output" / "evolved_rules" / "ops"
 T_STOP = "2026-11-19T01:22:00+02:00"
 WORKTREE = DESK / "mm-cma7"
 DLL = ROOT / "simulation" / "Headless" / "bin" / "Release" / "net8.0" / "TrafficHost.dll"
+GP7_FINAL = Path("evolved_rules") / "final" / "gp7"
+PREREG = GP7_FINAL / "PREREGISTRATION.md"
+LAUNCH_DIR = GP7_FINAL / "launch"
 
 
 def git(*a, check=True) -> str:
@@ -109,7 +115,7 @@ def cmd_launch(a) -> int:
         print("identity gate (4) with the frozen space has not passed: not launching")
         return 4
     stats_commit = git("log", "-1", "--format=%h", "--", "evolved_rules/stats7.py")
-    pre = ROOT / "evolved_rules" / "plans" / "2026-11-14-gp7-preregistration.md"
+    pre = ROOT / PREREG
     s = pre.read_text()
     x = info["x0_star"]
     sc = json.loads((OUT / "scales.json").read_text())["scales"]
@@ -124,7 +130,7 @@ def cmd_launch(a) -> int:
                                     f"{'on' if info['lights'] else 'off'}; eligible {x['eligible_route_points']}; "
                                     f"x0* text hash {info['x0_hash']}, max |x0| {info['max_abs_x0']:.2f}")
           .replace("__BUG_CHECK__", (info.get("bug_check") or "no bug gate").splitlines()[0]
-                   + (" (full note: plans/gp7-launch/bug-check.md)" if info.get("bug_check") else ""))
+                   + (" (full note: `launch/bug-check.md`)" if info.get("bug_check") else ""))
           .replace("__F_STATUS__", "neither: C4-min passed every identity gate and the smoke (no F1, no F2)"))
     s += ("\n## Screen (plan section 5; never quote x0*'s screen number, validation re-measures it)\n\n"
           "| Point | n | Paired diff vs L | SE | Pair opens | Evo built | Rejected draws |\n|---|---|---|---|---|---|---|\n")
@@ -133,18 +139,18 @@ def cmd_launch(a) -> int:
         s += (f"| {k} | {v['n']} | {v['diff_mean']:+.1f} | {v['diff_se']:.1f} | {r.get('pair_open', 0):.1%} | "
               f"{r.get('evo_built', 0):.1%} | {v['rejected_actions']} |\n")
     pre.write_text(s)
-    (ROOT / "evolved_rules" / "plans" / "gp7-launch").mkdir(exist_ok=True)
+    (ROOT / LAUNCH_DIR).mkdir(exist_ok=True)
     if info.get("bug_check"):
         (OUT / "bug-check.md").write_text(info["bug_check"])
     for f in ("x0.json", "space.json", "scales.json", "launch.json", "x0_text.txt") + (("bug-check.md",) if info.get("bug_check") else ()):
-        (ROOT / "evolved_rules" / "plans" / "gp7-launch" / f).write_text((OUT / f).read_text())
-    git("add", str(pre), "evolved_rules/plans/gp7-launch")
+        (ROOT / LAUNCH_DIR / f).write_text((OUT / f).read_text())
+    git("add", str(pre), LAUNCH_DIR.as_posix())
     git("commit", "-q", "-m", f"gp-7 pre-registration and cma-7 launch files (x0* = {x['route_point']}) (gp-7)")
     git("tag", "-f", "cma7-launch")
     head = git("rev-parse", "HEAD")
     if not WORKTREE.exists():
         git("worktree", "add", str(WORKTREE), "cma7-launch")
-    x0 = WORKTREE / "evolved_rules" / "plans" / "gp7-launch" / "x0.json"
+    x0 = WORKTREE / LAUNCH_DIR / "x0.json"
     runs7 = OPS / "runs7.json"
     entries = [e for e in json.loads(runs7.read_text()) if e.get("Name") != "cma-7"]
     entries.append({"Name": "cma-7", "Module": "evolved_rules.evolve7", "RepoDir": str(WORKTREE),

@@ -1,0 +1,62 @@
+{
+ "branch": "A",
+ "rule_trace": [
+  "B7 applied Sun 22 13:02 EET (R69; timing only)",
+  "branch A: shadow validated, DAgger arm exists",
+  "trigger 6(b) not fired",
+  "p2-r2 exists (sha256 2c845c6e\u2026)",
+  "p2-r2 healthy: training at 100,000 steps without a non-finite abort; HELDOUT top-5 nn-nu 0.9443 >= 0.92; SMOKE 60500-60503 exit 0, rejected 0 / 449",
+  "p2-c2 exists (sha256 44c2454f\u2026)",
+  "p2-c2 healthy: training at 100,000 steps without a non-finite abort; HELDOUT top-5 nn-nu 0.9613 >= 0.92; SMOKE 60500-60503 exit 0, rejected 0 / 503",
+  "depth 2 is the largest d in {2, 1} with both members healthy: headline p2-r2, partner p2-c2",
+  "other candidates' HELDOUT top-5 nn-nu (recorded, not needed): p2-r1 0.9536, p2-c1 0.9587"
+ ],
+ "pair": {
+  "depth": 2,
+  "trigger_6b": false,
+  "health": {
+   "p2-r2": true,
+   "p2-c2": true
+  }
+ },
+ "arms": {
+  "headline": {
+   "name": "p2-r2",
+   "model": "output/strokeq/models/p2-r2/model.pt",
+   "sha256": "2c845c6eec71e35e73598ad8d015a60fe912ee23c9a0f8a79f34c219f2bc2078",
+   "allow_legacy": false
+  },
+  "partner": {
+   "name": "p2-c2",
+   "model": "output/strokeq/models/p2-c2/model.pt",
+   "sha256": "44c2454f9d2b2b204b1d11f03554a08a7542c4398738a478d3e4115e2f187d1b",
+   "allow_legacy": false
+  }
+ },
+ "seeds": "61000-61399",
+ "cap_s": 3600,
+ "cma1": {
+  "command": "$SQPY -m evolved_rules.evaluate --policy tree:evolved_rules/seeds/gp7/cma1_3tree.txt --seeds 61000-61399 --workers 6 --cap 3600 --run final-cma1",
+  "policy": "tree:evolved_rules/seeds/gp7/cma1_3tree.txt",
+  "policy_sha256": "4e946a5dd5149802d2978949f8e0201ef369af3b4bfc34192f97e3c981fa7c38",
+  "run_dir": "output/evolved_rules/runs/final-cma1",
+  "rerun_dir": "output/evolved_rules/runs/final-cma1-r2"
+ },
+ "claims": {
+  "C2": {
+   "a": "headline",
+   "b": "partner",
+   "label": "DAgger - matched control"
+  },
+  "C1": {
+   "a": "headline",
+   "b": "cma1"
+  }
+ },
+ "order": [
+  "C2",
+  "C1"
+ ],
+ "alpha": 0.05,
+ "tost_margin": 50
+}

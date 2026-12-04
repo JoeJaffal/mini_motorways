@@ -1,21 +1,21 @@
 {
  "runs": {
   "gp": {
-   "run_dir": "C:\\Projects\\490 - Project\\mini_motorways\\output\\evolved_rules\\runs\\h2h-gp",
+   "run_dir": "evolved_rules/final/runs/h2h-gp",
    "n": 100,
    "mean": 245.35,
    "median": 258.0,
    "verified": "100/100"
   },
   "ppo_det": {
-   "run_dir": "C:\\Projects\\490 - Project\\mini_motorways\\output\\evolved_rules\\runs\\h2h-ppo-deterministic",
+   "run_dir": "evolved_rules/final/runs/h2h-ppo-deterministic",
    "n": 100,
    "mean": 193.44,
    "median": 165.5,
    "verified": "None/None"
   },
   "ppo_sampled": {
-   "run_dir": "C:\\Projects\\490 - Project\\mini_motorways\\output\\evolved_rules\\runs\\h2h-ppo-sampled",
+   "run_dir": "evolved_rules/final/runs/h2h-ppo-sampled",
    "n": 100,
    "mean": 200.7,
    "median": 191.5,

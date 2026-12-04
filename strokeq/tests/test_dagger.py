@@ -6,6 +6,7 @@ host-playing tests run SMOKE seeds with short caps; their stub students and host
 because the game workers are spawned processes that unpickle them."""
 import functools
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -376,6 +377,7 @@ class BlockingHost:
         time.sleep(3600)
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="os.kill(pid, SIGINT) terminates the parent outright on Windows (POSIX-only test)")
 def test_dagger_interrupt_drops_inflight(tmp_path, monkeypatch):
     """SIGINT (the cut's kill -INT): exit 130, no row for the game in flight, summary.json written, no worker left,
     PYTHONHASHSEED and the SIGINT handler restored. No simulator is started."""
@@ -502,7 +504,7 @@ NQ_REL = __import__("re").compile(r"^(games|maskcache)/([A-Za-z0-9._-]+)/[^/]+$"
 
 
 def _night_queue_layout(manifest: Path, set_dir: Path) -> list[str]:
-    """strokeq/night-queue.ps1's manifest checks (layout before the pull, then every hash), and robocopy /E's view:
+    """The training queue's manifest checks (layout before the pull, then every hash), and robocopy /E's view:
     every file of the set is in the manifest. Returns the games waves."""
     import hashlib
     data = manifest.read_bytes()

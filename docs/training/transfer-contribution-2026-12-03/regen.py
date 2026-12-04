@@ -1,6 +1,6 @@
 """Regenerate the archive's deterministic runs from scratch and compare them with the archived JSON.
 
-Usage (inside the environment described in ENV.md):
+Usage (inside the environment described in CONTRIBUTION.md, section "Environment"):
     python regen.py [--workers 8]
 
 Each run goes through the archive's own evaluate.run, which writes to $HARARE_OUTPUT. The regenerated

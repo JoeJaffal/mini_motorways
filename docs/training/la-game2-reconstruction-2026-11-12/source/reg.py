@@ -1,6 +1,7 @@
 import numpy as np, re, math
 from PIL import Image
-src=open(r'C:/Projects/490 - Project/mm-fidelity/simulation/Assets/Simulation/CityCatalog.cs',encoding='utf-8').read()
+from pathlib import Path
+src=(Path(__file__).resolve().parents[4]/'simulation/Assets/Simulation/CityCatalog.cs').read_text(encoding='utf-8')
 terr=re.search(r'Name="LosAngeles",Terrain=new string\[\]\{(.*?)\}',src).group(1)
 rows=re.findall(r'"([^"]*)"',terr);W=np.array([[c=='~' for c in r] for r in rows],dtype=float)  # 30x50
 TOP=35
