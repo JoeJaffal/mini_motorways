@@ -1,0 +1,1 @@
+gp82-run1d generation 22: mean_policy_scored.txt is the policy that scored mean policy 1.1933 (ad 1.231 cost 0.850 roads 0.648 trips 1.023) on gen 22's line, hash 055d3133a78510ad. final_mean.* is the next, unscored mean (hash 5dcfa441219fd7d7).
