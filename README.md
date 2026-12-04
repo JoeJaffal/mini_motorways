@@ -29,7 +29,9 @@ $replay = '.\output\evolved_rules\runs\demo\replays\7000.json'
 & '.\simulation\Builds\Windows\TrafficLabOriginal\TrafficLabOriginal.exe' --replay (Get-Item -LiteralPath $replay -ErrorAction Stop).FullName
 ```
 
-Look for **AI GAME REPLAY** and **Seed 7000** in the side panel. The recording opens paused at 0 trips. Press **Play** to watch it or **Show final map / reload best** to jump to the end. If PowerShell reports a missing replay, check the output folder printed by Part 1 and set `$replay` to the JSON file in its `replays` subfolder.
+The right panel says **AI GAME REPLAY**. For the default demo it shows **Seed 7000 / recorded score 1095**, with **0 trips / 0.0s** and **Commands 0 / 1473**. Press **Play** to watch C\* build the road network, click **1x** to change speed, or choose **Show final map / reload best** to jump to the end. [See the opening replay screen](docs/figures/instructor-unity-replay.png).
+
+If the window shows **New run** and construction tools, it opened in manual play. Launch the player with the command above. If PowerShell reports a missing file, find the run folder printed by Part 1 and set `$replay` to the JSON file in its `replays` subfolder.
 
 **2b. No Unity? Watch it in a web browser.** <!-- BROWSER: link and instructions to be added --> *Browser version: link to be added.* It shows the same recorded game, but it is lower quality than the Unity version: simpler graphics and slower playback.
 
