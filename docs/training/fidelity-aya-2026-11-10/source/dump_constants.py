@@ -1,7 +1,7 @@
 import UnityPy,json,pathlib,sys
 from UnityPy.helpers.TypeTreeGenerator import TypeTreeGenerator
 root=pathlib.Path(r"C:\Program Files (x86)\Steam\steamapps\common\Mini Motorways\Mini Motorways_Data")
-out=pathlib.Path(r"C:\Projects\490 - Project\mm-original-reference\assets")
+out=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else "mm-original-reference/assets")  # output folder
 gen=TypeTreeGenerator('2022.3.62f2');gen.load_local_dll_folder(str(root/'Managed'))
 want={'SimulationConstantsData','VisualConstantsData','GameRules','EndlessGameRules'}
 files=[p for p in root.rglob('*') if p.is_file() and (p.suffix in ('','.assets','.bundle') or 'level' in p.name or 'AssetBundles' in str(p)) and p.stat().st_size>1000]
