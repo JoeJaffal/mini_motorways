@@ -692,7 +692,7 @@ Corrected for 6 comparisons (Holm, paired t on 200 maps): only separated (−156
 - **Neither gp-6 nor cma-6 beat their seed.** cma-6's final mean (−8.2) and best sample (−25.3) are within noise of cma-1 (not significant after correction), but below it. cma-6's 1037.0 on validation was the winner's curse, as expected.
 - **gp-6's own best tree, `7fa4b2ec`, is probably worse** (−64.7, t −2.34, raw p 0.020). After the Holm correction p = 0.08, so it is not significant at 0.05, though its bootstrap interval [−120, −12] excludes 0.
 - **Previous-version best (L) = cma-1 3-tree, 1021.2.** gp-7/cma-7 must beat this (plan `plans/2026-11-14-gp7-cma7-plan.md` §2).
-## 2026-11-14: gp-7 / cma-7 setup on the Mac mini (plan `plans/2026-11-14-gp7-cma7-plan.md`)
+## 2026-11-14: gp-7 / cma-7 setup on the Mac mini
 
 **Decisions (2026-11-14):** the runs happen on a Mac mini (Apple M4, 10 cores, 16 GB, macOS 15.6), not on the
 Windows laptop; launch as soon as everything is ready instead of waiting for Nov 16; automatic macOS updates off.

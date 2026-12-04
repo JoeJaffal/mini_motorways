@@ -2,11 +2,20 @@
 
 EECE 490 research project by Aya Khalil, Mohammad Jaffal and Yehya Ghosn.
 
-**Who has the problem.** Teams that lay out access roads in informal settlements need a draft plan for every new neighbourhood. On the KDD 2023 settlement road-planning benchmark (Zheng et al.), the strongest learned planner (DRL-GNN) is trained separately on each map. At the authors' configuration, one Harare seed projects to about 14.6 single-process CPU-hours ([training-budget.json](docs/training/harare-adapted-gp-2026-12-02/training-budget.json)). Researchers want to know whether a skill learned once, in a game, can stand in for that per-map training.
+**In one paragraph.** Learned road planners for informal settlements, such as the DRL-GNN of Zheng et al. (KDD 2023), are trained again for every new map. We asked whether a planning skill learned once, in a road-building game, can stand in for that per-map training. We trained C\*, a scoring rule for a route planner, only in our rebuilt Mini Motorways simulator. We then froze it and ran it, through a route adapter, on the KDD 2023 benchmark. **We evaluated it on the complete four-map benchmark under the same road budget as the reference paper's Table 3.** C\* beats the published HS-MC heuristic on 11 of 12 map-metric comparisons. A **preregistered null control**, random weightings of the same features through the same adapter, then shows that this advantage **cannot be credited to game training**: the preregistered test fails on every metric. That negative result, and the controls that establish it, is the main finding.
 
-**What this repository lets you do.** Run C\*, a road-building rule trained only in our rebuilt Mini Motorways simulator, frozen, on the benchmark's real maps. Each map takes seconds to a minute. A preregistered null control then tells you whether any advantage comes from the game training or from the adapter that translates the map.
+| Who needs this | What the repository gives them |
+|---|---|
+| ML researchers working on transfer from games or simulators to real planning tasks | A worked transfer test with the null control that separates "the trained policy transfers" from "the adapter does the work", with every number recomputable from committed records |
+| Teams drafting access roads for settlement upgrading | A frozen planner that drafts a plan in seconds to a minute per map, with no per-map training, and an honest statement of where it is and is not better than the published baselines |
 
-**Headline.** Through a route adapter built on Harare, frozen C\* beats the published HS-MC heuristic on **11 of 12** map-metric comparisons. Three of the four maps were held out from adapter development. A **preregistered null control** runs random weightings of the same route features through the same adapter. C\* beats random directions on final distance, but rearrangements of its own weights come close enough that the preregistered rule fails on every metric. **This transfer cannot be credited to game training.** That negative result is the main finding.
+## Contents
+
+- [Start here (instructor)](#start-here-instructor): play a game with C\* and watch it, then read the paper
+- [Results](#results): the main comparison, a representative case and a difficult case
+- [Constraint](#constraint)
+- [Start here (grading agent)](#start-here-grading-agent): offline checks, full reruns, and the evidence for each of the 13 rubric criteria
+- [Scale of the work](#scale-of-the-work), [Repository map](#repository-map), [Team](#team), [Other approaches](#other-approaches-branches)
 
 ## Start here (instructor)
 
@@ -20,7 +29,7 @@ dotnet build simulation/Headless -c Release
 python -m evolved_rules.evaluate --policy tree:evolved_rules/final/gp8/challengers/cstar.txt --seeds 7000 --run demo --randomness keyed --cap 3600 --verify
 ```
 
-Wait for `verified 1/1`. This records C\* playing Los Angeles seed 7000. Open the **instructor** folder in the same repository on your computer and choose either viewer.
+Wait for `verified 1/1`, which means the recorded game replays exactly. This records C\* playing Los Angeles seed 7000, a map it never saw in training. It takes about 2 minutes on a laptop, including the one-time build of the replay checker. Open the **instructor** folder in the same repository on your computer and choose either viewer.
 
 **2A · Unity on Windows.** Double-click **Watch in Unity.cmd**, then press **Play** in the **AI GAME REPLAY** panel. The first time, build the player once: open this repository’s `simulation/` folder in Unity Hub with Unity 6000.6.0f1 and select **Traffic Lab > Build Original Windows app**. The launcher opens your Part 1 recording automatically.
 
@@ -37,32 +46,34 @@ dotnet run --project simulation/Headless -c Release -- --browser-replay output/e
 
 </details>
 
-**3. Read the paper.** <!-- PAPER: link to be added --> *Paper: link to be added.* The full research report with every table is [REPORT.md](REPORT.md).
+**3. Read the paper.** <!-- PAPER: link to be added --> *Paper: link to be added.* The full research report, with every table and the evidence behind each number, is [REPORT.md](REPORT.md).
 
 ## Results
 
+### Main comparison: all four benchmark maps against the published Table 3 baselines
+
+Our goal was to compare our planner directly with the published baselines in Table 3 of Zheng et al. We therefore evaluated it on all four settlement maps released with the benchmark, using the same road-segment budget and the same three metrics. Lower is better on all three: **NR** = road segments built until every parcel has access, **AD** = final average travel distance, **SC** = total road cost.
+
 | # | Result | Evidence |
 |---|---|---|
-| 1 | KDD 2023, 4 maps x 3 metrics (NR, AD, SC). C\* against published HS-MC: 11 wins, 0 ties, 1 loss. Against the published DRL-GNN, which is trained on each map: 4 / 1 / 7. | [tables/kdd.md](tables/kdd.md) |
-| 2 | H3, preregistered: "game training adds signal beyond the adapter" is **not supported** on any metric. Final distance passes on 1 of 4 maps; access, unserved area and cost on 0 of 4. | [tables/h3.md](tables/h3.md) |
-| 3 | In game, on C\*'s own simulator (f35), 100 unseen LA maps per comparison: C\* beats the MaskablePPO checkpoint by +710.8 trips [+638.2, +781.0] (96 of 100 maps), and beats the earlier CMA-ES rule by +394.5 [+319.3, +470.0]. The other rules were tuned on older simulator builds. | [figure below](#in-game-results-on-cs-simulator), [runs-f35/](evolved_rules/final/runs-f35/README.md) |
-| 4 | The four-city C\* beats the LA-only rule B7 by +33.8 trips, BCa90 [+14.0, +54.2], n = 800. The gain comes from Beijing and Dar es Salaam. A fresh 24-map check fails to replicate it: -146.0 [-310.1, +10.1], an interval that includes 0. | [tables/cities.md](tables/cities.md), [tables/robustness.md](tables/robustness.md) |
+| 1 | All four benchmark maps x 3 metrics. C\* against published HS-MC: **11 wins, 0 ties, 1 loss**. Against the published DRL-GNN, which is trained on each map: 4 / 1 / 7. | [tables/kdd.md](tables/kdd.md) |
+| 2 | H3, preregistered: "game training adds signal beyond the adapter" is **not supported** on any metric. On AD, C\* beats at least 99.4% of random-direction weightings on every map, but rearrangements of its own weights come close: it passes the rule on 1 of 4 maps for AD and 0 of 4 for the other metrics. | [tables/h3.md](tables/h3.md), [protocol.json](docs/training/transfer-contribution-2026-12-03/protocol.json) |
+| 3 | In game, on C\*'s own simulator (f35), 100 unseen LA maps per comparison: C\* beats the MaskablePPO checkpoint by +710.8 trips [+638.2, +781.0] (96 of 100 maps) and the earlier CMA-ES rule by +394.5 [+319.3, +470.0]. The other rules were tuned on older simulator builds. | [figure below](#in-game-results-on-cs-simulator), [runs-f35/](evolved_rules/final/runs-f35/README.md) |
+| 4 | Training on four cities: C\* beats the LA-only rule B7 by +33.8 trips, BCa90 [+14.0, +54.2], n = 800 test maps, with the gain coming from Beijing and Dar es Salaam. A fresh 24-map check did not replicate it (-146.0 trips). | [tables/cities.md](tables/cities.md), [tables/robustness.md](tables/robustness.md) |
 | 5 | Limits: through two per-segment interfaces, C\* loses to the published GNN on distance. It also loses on Sioux Falls lane widening and on network design at a 25% budget. The simulator scores 9.9% low on its 835-trip development recording. | [tables/robustness.md](tables/robustness.md), [tables/simulator.md](tables/simulator.md) |
 
-### Representative case: Harare
+### Representative case: Cape Town B (held out from adapter development)
 
-Lower is better on all three metrics. NR = road segments built until every parcel has access, AD = final average travel distance, SC = road cost.
-
-| Harare | NR | AD | SC |
+| Cape Town B | NR | AD | SC |
 |---|---:|---:|---:|
-| C\* (frozen, through the adapter) | 10 | 0.532 | 4.54 |
-| HS-MC, published (baseline) | 13 | 0.62 | 5.31 |
-| DRL-GNN, published (trained on this map) | 9 | 0.50 | 4.60 |
-| 1,000 random weightings through the same adapter (Gaussian null), median | 11 | 0.898 | 5.826 |
+| C\* (frozen, through the adapter) | **29** | **1.490** | 17.53 |
+| HS-MC, published (baseline) | 37 | 1.55 | 16.98 |
+| DRL-GNN, published (trained on this map) | 31 | 1.51 | **15.62** |
+| 1,000 random weightings through the same adapter (Gaussian null), median | 33 | 2.752 | |
 
-On AD, C\* beats every Gaussian draw. It also beats 96.8% of draws that shuffle C\*'s own weights across the features. Harare is the only map where final distance passes the preregistered rule. All rows come from [tables/kdd.md](tables/kdd.md).
+C\* connects every parcel with fewer segments and reaches a lower final distance than both published baselines, but its roads cost more. On AD it beats 99.8% of random-direction weightings, yet only 94.4% of weightings that shuffle its own weights, short of the preregistered 95% bar. That gap is the H3 finding in one map. Harare, the map the adapter was developed on, is the only map where AD passes. All rows come from [tables/kdd.md](tables/kdd.md).
 
-**Difficult case: Cape Town A.** C\* (AD 1.032) beats published HS-MC (1.09) but loses to the published GNN (0.93). It beats only 90.0% of shuffled weightings, so the null control fails there.
+**Difficult case: Cape Town A.** C\* (AD 1.032) beats published HS-MC (1.09) but loses to the published GNN (0.93). It beats only 90.0% of shuffled weightings, the weakest result of the four maps.
 
 ### In-game results on C\*'s simulator
 
@@ -70,13 +81,17 @@ On AD, C\* beats every Gaussian draw. It also beats 96.8% of draws that shuffle 
 
 Mean trips per game on 100 unseen Los Angeles maps per row, simulator 2026-11-21.f35, cap 3600 s; bars show bootstrap 95% CIs. Top: keyed randomness, the setting C\* was trained in. Bottom: stream randomness, because the PPO evaluator has no keyed option. C\* was tuned on this simulator; the other rules and the PPO checkpoint were tuned on older builds, so this compares frozen policies, not training methods. Records: [evolved_rules/final/runs-f35/](evolved_rules/final/runs-f35/README.md). Figure: `python tools/make_figure.py`.
 
-## Constraints
+## Constraint
 
-The benchmark's own three metrics are the operating constraint, all under its fixed road budget: **NR** (segments until every parcel is reached), **AD** (average travel distance) and **SC** (road cost). The fourth is **planning time per map**, which is what motivates the question: DRL-GNN needs about 14.6 CPU-hours of training per Harare seed, while frozen C\* plans a map in 2.6 to 50.4 s. See [REPORT.md section 8](REPORT.md#8-operating-constraint) for how the result changes when the budget and interface change.
+The approved constraint is the construction limit: **the same road-segment budget used in the paper's main comparison, Table 3**, so every planner faced the same limit on every map. NR, AD and SC are the outcomes measured under that budget. The paper's separate construction-cost experiments are outside this comparison. Planning time per map is the operating cost that motivates the question: the authors' DRL-GNN configuration projects to about 14.6 CPU-hours of training per Harare seed (an estimate from a sizing run, [training-budget.json](docs/training/harare-adapted-gp-2026-12-02/training-budget.json)), while frozen C\* plans a map in 2.6 to 50.4 s with no per-map training. [REPORT.md section 8](REPORT.md#8-operating-constraint) reports how the result behaves when the budget and the interface change.
 
 ## Start here (grading agent)
 
-Start with [REPORT.md](REPORT.md), the full manuscript. Its sections follow the 13 rubric criteria in order. Every table in it is generated from committed records by [tools/make_tables.py](tools/make_tables.py).
+Start with [REPORT.md](REPORT.md), the full manuscript. Its sections follow the 13 rubric criteria in order, and every table in it is generated from committed records by [tools/make_tables.py](tools/make_tables.py). The fastest route through the evidence:
+
+1. **Where to start:** this README, then [REPORT.md §2](REPORT.md#2-questions-and-tests) for the questions and the rule fixed in advance for each.
+2. **What to try:** the offline checks below (2 minutes), then one in-game game (the instructor's step 1).
+3. **What to check next:** the difficult case above, the H3 evidence ([tables/h3.md](tables/h3.md), [CONTRIBUTION.md](docs/training/transfer-contribution-2026-12-03/CONTRIBUTION.md)), and a rerun of a block of in-game maps against the committed records.
 
 ### Checks that run offline in about 2 minutes
 
@@ -98,26 +113,33 @@ Expected output:
 
 ### Full reruns
 
-- **In-game.** Any game reruns deterministically with the .NET 8 headless host: the instructor commands above play one; give `--seeds 7000-7099` and `--workers 4` for a whole block, then compare with the matching `games.jsonl` in [runs-f35/](evolved_rules/final/runs-f35/README.md). The same 30 games gave identical results on Windows and macOS.
-- **KDD.** The archive replays byte-identically from two pinned public clones; see [REPORT.md section 13](REPORT.md#13-reproduction) and the environment in [CONTRIBUTION.md](docs/training/transfer-contribution-2026-12-03/CONTRIBUTION.md#environment).
+- **In-game.** Every game reruns deterministically with the .NET 8 headless host. The instructor's commands play one; for a block, run for example `python -m evolved_rules.evaluate --policy tree:evolved_rules/final/gp8/challengers/cstar.txt --seeds 7000-7009 --workers 4 --run block --randomness keyed --cap 3600` and compare each game's trips with [runs-f35/cstar-7000-keyed/games.jsonl](evolved_rules/final/runs-f35/cstar-7000-keyed/games.jsonl). The same 30 games gave identical results on Windows and macOS.
+- **KDD.** The archive replays byte-identically from two pinned public clones; see [REPORT.md §13](REPORT.md#13-reproduction) and the environment in [CONTRIBUTION.md](docs/training/transfer-contribution-2026-12-03/CONTRIBUTION.md#environment).
 
 ### Evidence for each rubric criterion
 
 | # | Criterion | Where to look | What to check |
 |---|---|---|---|
-| 1 | Research problem | [REPORT §1](REPORT.md#1-problem-community-and-gap) | Who needs the answer (settlement road planners and ML researchers), the per-map training cost of DRL-GNN (14.6 CPU-h, [training-budget.json](docs/training/harare-adapted-gp-2026-12-02/training-budget.json)), and the open question whether game-trained skill transfers. |
-| 2 | Question and test | [REPORT §2](REPORT.md#2-questions-and-tests) | H1-H4 table: comparison, outcome, scope, the rule fixed in advance, and what each outcome permits. The H3 rule is in the sealed [protocol.json](docs/training/transfer-contribution-2026-12-03/protocol.json), committed before the null draws. |
-| 3 | Credible comparator | [REPORT §3](REPORT.md#3-comparators) | Published HS-MC and DRL-GNN rows; a local HS-MC rerun; matched-input nulls through the same adapter; CMA-ES on the same features; MaskablePPO in game, with its unequal budget and router stated. |
-| 4 | Research contribution | [REPORT §4](REPORT.md#4-contribution-and-ablation) | Team work separated from prior work; ablations: H3 null, dose-response follow-up, GP vs CMA-ES, tools off, no adapter. |
-| 5 | Data and test validity | [REPORT §5](REPORT.md#5-data-and-test-validity) | Seed blocks frozen before testing; a direct seed-leakage check (no training map in any test block); the selection bias found and fixed; input-hash checks. |
-| 6 | Strength of result | [REPORT §6](REPORT.md#6-results), [tables/](tables/) | Effect sizes with BCa or bootstrap intervals, win/loss counts and detection limits; inconclusive cities reported as inconclusive. |
-| 7 | Failure and rival explanations | [REPORT §7](REPORT.md#7-failures-and-rival-explanations) | The adapter explanation tested by the preregistered null (H3) and followed up; the losses to DRL-GNN, Sioux Falls and DNDP quantified. |
-| 8 | Approved constraint | [REPORT §8](REPORT.md#8-operating-constraint), [Constraints](#constraints) | NR, AD and SC under the fixed budget, plus planning time per map; the budget varied on Sioux Falls and network design. |
-| 9 | Responsible ML | [REPORT §9](REPORT.md#9-responsible-ml) | Three topics backed by project evidence; the most consequential risk (crediting game training for adapter work) audited by H3 and used to limit the recommendation. |
+| 1 | Research problem | [REPORT §1](REPORT.md#1-problem-community-and-gap) | Who needs the answer, the per-map training cost of DRL-GNN (an estimated 14.6 CPU-h per seed, [training-budget.json](docs/training/harare-adapted-gp-2026-12-02/training-budget.json)), related work on generalisation of learned planners and sim-to-real transfer, and the open question whether game-trained skill transfers. |
+| 2 | Question and test | [REPORT §2](REPORT.md#2-questions-and-tests) | H1-H4 table: comparison, outcome, scope, the rule fixed in advance, and what a positive, negative or inconclusive result permits. The H3 rule is in [protocol.json](docs/training/transfer-contribution-2026-12-03/protocol.json), committed before the null draws. |
+| 3 | Credible comparator | [REPORT §3](REPORT.md#3-comparators) | The published Table 3 baselines (HS-MC, DRL-GNN) on all four maps under the same budget and metrics; local reconstructions of both; matched-input nulls through the same adapter; CMA-ES on the same features; MaskablePPO in game, with its unequal budget and router stated. |
+| 4 | Research contribution | [REPORT §4](REPORT.md#4-contribution-and-ablation) | Team work separated from prior work; controlled analyses: the H3 null, the dose-response follow-up that rescales the dominant input, GP vs CMA-ES, tools off, no adapter. |
+| 5 | Data and test validity | [REPORT §5](REPORT.md#5-data-and-test-validity) | Seed blocks fixed before testing; a direct seed-leakage check (none of 1,046 training seeds in any test block); a selection bias found and fixed; input-hash checks. |
+| 6 | Strength of result | [REPORT §6](REPORT.md#6-results), [tables/](tables/) | Effect sizes with BCa or bootstrap intervals, win/loss counts and detection limits; inconclusive cities and the non-replicated four-city gain reported as such. |
+| 7 | Failure and rival explanations | [REPORT §7](REPORT.md#7-failures-and-rival-explanations) | The adapter explanation tested by the preregistered null (H3) and followed up; the losses to DRL-GNN, on Sioux Falls and on network design quantified. |
+| 8 | Approved constraint | [REPORT §8](REPORT.md#8-operating-constraint), [Constraint](#constraint) | The Table 3 road-segment budget on all four maps, NR/AD/SC measured under it, planning time per map, and the budget varied on Sioux Falls and network design. |
+| 9 | Responsible ML | [REPORT §9](REPORT.md#9-responsible-ml) | Three topics backed by project evidence, the most consequential risk audited, and the finding used to limit the recommendation. |
 | 10 | Research output | [REPORT.md](REPORT.md), [REPORT §15](REPORT.md#15-venue) | The manuscript, its venue, and committed records for every number. |
-| 11 | Robustness | [REPORT §10](REPORT.md#10-robustness-of-the-claim), [tables/robustness.md](tables/robustness.md) | Tie rule, interface, units, simulator build, seed panel, city and training seed varied; the failed 24-map replication and its interval reported. |
+| 11 | Robustness | [REPORT §10](REPORT.md#10-robustness-of-the-claim), [tables/robustness.md](tables/robustness.md) | Tie rule, interface, units, simulator build, seed panel, city and training seed varied; the failed 24-map replication and its intervals reported. |
 | 12 | Recommendation and depth | [REPORT §11](REPORT.md#11-recommendation-and-decision-trace) | Decision trace from the 11/12 result through H3 and the dose-response follow-up to the final recommendation, who can use it, and when to withdraw it. |
-| 13 | Independent reproduction | [Checks](#checks-that-run-offline-in-about-2-minutes), [REPORT §13](REPORT.md#13-reproduction) | The four offline scripts recompute every headline number from committed records; the in-game games and the KDD archive rerun deterministically. |
+| 13 | Independent reproduction | [Checks](#checks-that-run-offline-in-about-2-minutes), [Full reruns](#full-reruns), [REPORT §13](REPORT.md#13-reproduction) | The four offline scripts recompute every headline number from committed records; in-game games and the KDD archive rerun deterministically. |
+
+## Scale of the work
+
+- **Simulator.** A Unity-independent C# rebuild of the game with a .NET 8 headless host, 99 shared test suites, a Unity viewer and replay player, and fidelity checks against recorded games ([simulation/](simulation/README.md)).
+- **Training compute.** The three final training runs alone played 22,128, 16,976 and 29,992 games; the full compute ledger is in [REPORT.md](REPORT.md).
+- **Experiments.** Planner generations gp-1 to gp-10 (plus gp8.2), logged in [evolved_rules/EXPERIMENTS.md](evolved_rules/EXPERIMENTS.md), the KDD transfer study and its preregistered null control, external tests on Sioux Falls and network design, and four alternative approaches kept on their own branches.
+- **Checks.** Over 1,000 automated tests, replay verification of recorded games, and scripts that regenerate every reported table.
 
 ## Repository map
 
@@ -127,7 +149,7 @@ Expected output:
 | [simulation/](simulation/README.md) | Unity viewer, Unity-independent C# core, .NET 8 headless host ([versions](simulation/Docs/VERSIONS.md), [fidelity status](simulation/Docs/IMPLEMENTATION_STATUS.md)) |
 | [evolved_rules/](evolved_rules/EXPERIMENTS.md) | A\*-proposal planner with GP / CMA-ES scoring rules, the lab log, [final/](evolved_rules/final/README.md) (locked rules, PPO head-to-head, gp-7, gp-8 = C\*, f35 reruns) |
 | [training/](training/README.md) | MaskablePPO pipeline and the evaluator used for the PPO checkpoint |
-| [docs/training/harare-adapted-gp-2026-12-02/](docs/training/harare-adapted-gp-2026-12-02/) | hash-pinned KDD archive: adapter, evaluator wrappers, per-action trajectories |
+| [docs/training/harare-adapted-gp-2026-12-02/measurements/](docs/training/harare-adapted-gp-2026-12-02/measurements/) | hash-pinned KDD records: per-action trajectories behind every KDD number |
 | [docs/training/transfer-contribution-2026-12-03/](docs/training/transfer-contribution-2026-12-03/CONTRIBUTION.md) | preregistered null control (H3): protocol, draws, verdicts |
 | [kdd_gp8/](kdd_gp8/), [generalization/dndp/](generalization/dndp/) | per-segment KDD harness; Sioux Falls network-design adapter |
 | [docs/training/](docs/training/) | other study folders: external tests, Sioux Falls, simulator fidelity, gp8.2 on KDD |
