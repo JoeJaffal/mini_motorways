@@ -46,7 +46,7 @@ dotnet run --project simulation/Headless -c Release -- --browser-replay output/e
 
 </details>
 
-**3. Read the paper.** <!-- PAPER: link to be added --> *Paper: link to be added.* The full research report, with every table and the evidence behind each number, is [REPORT.md](REPORT.md).
+**3. Read the paper.** [Learning to Build Road Networks in Growing Cities](docs/paper/Learning_to_Build_Road_Networks_in_Growing_Cities.pdf) (PDF, 7 pages). The full research report, with every table and the evidence behind each number, is [REPORT.md](REPORT.md).
 
 ## Results
 
