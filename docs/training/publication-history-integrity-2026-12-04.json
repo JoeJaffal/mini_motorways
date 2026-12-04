@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-04",
+  "user_authorized_scope": "Published-history curation of out-of-scope experimental material, including archived copies",
+  "branches_checked": [
+    "main",
+    "model-based-rl",
+    "online-gp",
+    "ppo",
+    "strokeq-experiments"
+  ],
+  "rewritten_commit_count": 58,
+  "reachable_commit_count_checked": 446,
+  "all_preexisting_branch_tip_trees_preserved": true,
+  "unrelated_work_preserved": true,
+  "additional_teammate_commit_preserved": true,
+  "old_archived_material_unreachable_from_published_heads": true,
+  "new_training": false,
+  "new_api_calls": false,
+  "platform_limit": "Unreachable cached commit URLs, external clones and forks cannot be erased by rewriting repository branches."
+}
