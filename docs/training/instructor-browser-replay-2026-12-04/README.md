@@ -16,3 +16,5 @@ dotnet run --project simulation/Headless -c Release -- --browser-replay output/e
 | Reverse the first recorded acceptance in a separate input | Exit code 1, divergence at command 1, no HTML produced |
 
 The [browser capture](midgame.png) shows the network at command 740. The HTML and full replay are local generated files. This check covered one recording and Edge on Windows.
+
+The subsequent double-click walkthrough includes the default HTML in the instructor folder. Its SHA-256 on the tested Windows checkout was `94b90be05b91ed13cf5f669e5add189a0625bd96726f0fed4e6e3e2f1d5b7170`. Edge playback and inspection checks passed against that distributed copy. The Windows launcher resolved the Part 1 recording when started from outside the repository.

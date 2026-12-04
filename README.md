@@ -20,34 +20,22 @@ dotnet build simulation/Headless -c Release
 python -m evolved_rules.evaluate --policy tree:evolved_rules/final/gp8/challengers/cstar.txt --seeds 7000 --run demo --randomness keyed --cap 3600 --verify
 ```
 
-This plays one Los Angeles map that C\* never saw in training. Wait for `verified 1/1` before continuing to Part 2. The first run also builds the replay checker. The recording is saved in this checkout at `output/evolved_rules/runs/demo/replays/7000.json`. To try another case, choose a new `--run` name and change `--seeds` or `--city`. The supported cities are `LosAngeles`, `Beijing`, `Tokyo` and `DarEsSalaam`. Use your run name and seed in the replay path below.
+Wait for `verified 1/1`. This records C\* playing Los Angeles seed 7000. Open the **instructor** folder in the same repository on your computer and choose either viewer.
 
-**2a. Watch the replay in Unity on Windows.** In Unity Hub, open the `simulation/` folder from the same checkout you used in Part 1, using Unity 6000.6.0f1. Select **Traffic Lab > Build Original Windows app**. When the build finishes, run both lines in PowerShell from that checkout’s root folder. The second line checks that the recording exists before opening the player.
+**2A · Unity on Windows.** Double-click **Watch in Unity.cmd**, then press **Play** in the **AI GAME REPLAY** panel. The first time, build the player once: open this repository’s `simulation/` folder in Unity Hub with Unity 6000.6.0f1 and select **Traffic Lab > Build Original Windows app**. The launcher opens your Part 1 recording automatically.
 
-```powershell
-$replay = '.\output\evolved_rules\runs\demo\replays\7000.json'
-& '.\simulation\Builds\Windows\TrafficLabOriginal\TrafficLabOriginal.exe' --replay (Get-Item -LiteralPath $replay -ErrorAction Stop).FullName
-```
+**2B · Browser.** Double-click **Watch in browser.html**, then press **Play**. The file includes the verified default game and works offline. You can drag the timeline or select **Final map** to see the 1,095-trip result. [Find the two viewer files](instructor/).
 
-The right panel says **AI GAME REPLAY**. For the default demo it shows **Seed 7000 / recorded score 1095**, with **0 trips / 0.0s** and **Commands 0 / 1473**. Press **Play** to watch C\* build the road network, click **1x** to change speed, or choose **Show final map / reload best** to jump to the end. [See the opening replay screen](docs/figures/instructor-unity-replay.png).
+<details>
+<summary>Watching a different seed or city</summary>
 
-If the window shows **New run** and construction tools, it opened in manual play. Launch the player with the command above. If PowerShell reports a missing file, find the run folder printed by Part 1 and set `$replay` to the JSON file in its `replays` subfolder.
-
-**2b. Watch the same replay in a browser (no Unity required).** After Part 1 prints `verified 1/1`, use the same terminal and repository folder to run:
+Choose a new `--run` name in Part 1 and change `--seeds` or `--city`. For Unity, drag the resulting JSON file onto **Watch in Unity.cmd**. For the browser, run the command below from the repository root, substituting your JSON path. Double-click the HTML file created beside it.
 
 ```sh
 dotnet run --project simulation/Headless -c Release -- --browser-replay output/evolved_rules/runs/demo/replays/7000.json
 ```
 
-Wait for `Verified 1473 commands, 1095 trips` for the default demo. Open the **7000.html** file at the full path printed in the terminal by double-clicking it. The page works offline. If you used a different seed or run name, pass the JSON path from your own Part 1 run.
-
-On Windows you can open the default demo directly from the same PowerShell window:
-
-```powershell
-Invoke-Item .\output\evolved_rules\runs\demo\replays\7000.html
-```
-
-The replay opens paused. Press **Play**, use **Speed** to advance faster, or drag the timeline to a recorded command. Select a destination to inspect its demand, or choose **Final map** to see the completed network. The simplified map shows the simulator state after each recorded command, about once per simulated second. [See the browser replay in progress](docs/training/instructor-browser-replay-2026-12-04/midgame.png).
+</details>
 
 **3. Read the paper.** <!-- PAPER: link to be added --> *Paper: link to be added.* The full research report with every table is [REPORT.md](REPORT.md).
 

@@ -1738,3 +1738,7 @@ Ours asked every lane in the lookahead (only within it, at most six lanes), brak
 ## 4 December 2026 — Instructor browser replay
 
 Part 2B uses the recording the instructor generated in Part 1. The .NET exporter advances the same `AiReplaySession` as Unity and records the city after each command. It writes a standalone HTML page alongside the JSON only after the final outcome passes verification. This keeps gameplay decisions and randomness in the simulator and allows offline playback, seeking and building inspection. The browser map samples completed commands and uses simplified symbols. [Walkthrough](../../README.md#start-here-instructor) and [validation record](../../docs/training/instructor-browser-replay-2026-12-04/README.md).
+
+## 4 December 2026 — Default replay distribution
+
+To make both Part 2 viewers easy for the professor to open, the repository now includes a double-click Windows Unity launcher and the verified offline HTML for the default seed in [instructor](../../instructor/). This supersedes the default browser export step. The exporter remains available for other recordings. The Unity launcher uses the JSON from Part 1 and requires a compatible player build.
