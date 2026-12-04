@@ -54,18 +54,18 @@ def main():
            "DRL-GNN is the published Table 3 figure (rounded), not a rerun.\n"]
     doc.append(table("kdd_gp8 harness (priority and hold trees)", [
         ("C* (archived, replayed)", lambda k: kdd("cstar", k)),
-        ("GP-MO (gp8.2 run1d gen 27)", lambda k: kdd("gp82-run1d-gen27", k)),
-        ("gp8.2 run1 gen 7", lambda k: kdd("gp82-gen7", k)),
+        ("GP-MO (gp8.2 run1 gen 7)", lambda k: kdd("gp82-gen7", k)),
+        ("gp8.2 run1d gen 27", lambda k: kdd("gp82-run1d-gen27", k)),
         ("DRL-GNN (published)", lambda k: DRL_GNN[k])]))
     doc.append(table("Route adapter (priority tree, first of the tied routes)", [
         ("C* (archived, replayed)", lambda k: route("cstar", "first", k)),
-        ("GP-MO (gp8.2 run1d gen 27)", lambda k: route("gp82-run1d-gen27", "first", k)),
-        ("gp8.2 run1 gen 7", lambda k: route("gp82-gen7", "first", k)),
+        ("GP-MO (gp8.2 run1 gen 7)", lambda k: route("gp82-gen7", "first", k)),
+        ("gp8.2 run1d gen 27", lambda k: route("gp82-run1d-gen27", "first", k)),
         ("DRL-GNN (published)", lambda k: DRL_GNN[k])]))
     doc.append(table("Route adapter, tie-order check (last of the tied routes)", [
         ("C*, last tie", lambda k: route("cstar", "last", k)),
-        ("GP-MO, last tie", lambda k: route("gp82-run1d-gen27", "last", k)),
-        ("gp8.2 gen 7, last tie", lambda k: route("gp82-gen7", "last", k))]))
+        ("GP-MO, last tie", lambda k: route("gp82-gen7", "last", k)),
+        ("gp8.2 gen 27, last tie", lambda k: route("gp82-run1d-gen27", "last", k))]))
     path = HERE / "results.md"
     old = path.read_text(encoding="utf-8") if path.exists() else ""
     if START in old and END in old:

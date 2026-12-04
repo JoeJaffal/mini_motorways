@@ -252,7 +252,7 @@ def archive_mean(method, layout, seeds):
 
 
 GP82_KDD = TD / "gp82-kdd-2026-12-04" / "measurements"
-GP82_NAME = "gp82-run1d-gen27"
+GP82_NAME = "gp82-gen7"
 
 
 def gp82_route(L, tie="first"):
@@ -268,9 +268,9 @@ def t_kdd():
            "NR = segments built until every parcel has access (first access), AD = final mean travel distance, "
            "SC = final total road cost; lower is better. Local rows are this project's runs (HS-MC and GNN: mean "
            "of seeds 0-2; the local GNN's training budget is in the archive's training-budget.json). Published rows are KDD 2023 "
-           "Table 3 (rounded as published). Ours = GP-MO, our multi-objective GP planner (gp8.2 run1d, generation 27): it starts from C* and was tuned further "
+           "Table 3 (rounded as published). Ours = GP-MO, our multi-objective GP planner (gp8.2 run 1, generation 7): it starts from C* and was tuned further "
            "in the game with objective82 (average distance 0.35, cost 0.25, roads 0.20, trips 0.20, trips at least 0.85 of "
-           "C*'s). It was picked on that in-game score before any KDD run, then run once per map through the same route "
+           "C*'s). It is the first gp8.2 model we ran on these maps, chosen as the last generation of run 1 before any KDD result, and run once per map through the same route "
            "adapter, unchanged.", ""]
     methods = [("**GP-MO (ours)** through the route adapter", gp82_route),
                ("GP-MO (ours), ties broken last (robustness check)", lambda L: gp82_route(L, "last")),
@@ -580,8 +580,8 @@ def t_gp82():
     for L in MAPS:
         k = KDD_KEY[L]
         cells = []
-        for name in (f"kdd_gp8-cstar-{k}.json", f"kdd_gp8-{GP82_NAME}-{k}.json", f"kdd_gp8-gp82-gen7-{k}.json",
-                     f"route-cstar-first-{k}.json", f"route-{GP82_NAME}-first-{k}.json", f"route-gp82-gen7-first-{k}.json"):
+        for name in (f"kdd_gp8-cstar-{k}.json", f"kdd_gp8-{GP82_NAME}-{k}.json", f"kdd_gp8-gp82-run1d-gen27-{k}.json",
+                     f"route-cstar-first-{k}.json", f"route-{GP82_NAME}-first-{k}.json", f"route-gp82-run1d-gen27-first-{k}.json"):
             r = load(kd / name)
             if r is None:
                 cells.append(NR)
@@ -591,8 +591,8 @@ def t_gp82():
                 cells.append(f"{r['first_access']} / {f(r['ad'], 3)} / {f(r['cost'], 2)}")
         rows.append([LABEL[L]] + cells)
     return doc + ["## GP-MO and other gp8.2 models on the KDD maps (NR / AD / SC)", "",
-                  table(["Map", "C*, kdd_gp8", "GP-MO (gp8.2 run1d gen 27), kdd_gp8", "gp8.2 run1 gen 7, kdd_gp8", "C*, route adapter",
-                         "GP-MO (gp8.2 run1d gen 27), route adapter", "gp8.2 run1 gen 7, route adapter"], rows), "",
+                  table(["Map", "C*, kdd_gp8", "GP-MO (gp8.2 run1 gen 7), kdd_gp8", "gp8.2 run1d gen 27, kdd_gp8", "C*, route adapter",
+                         "GP-MO (gp8.2 run1 gen 7), route adapter", "gp8.2 run1d gen 27, route adapter"], rows), "",
                   src(kd)]
 
 

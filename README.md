@@ -56,7 +56,7 @@ Our goal was to compare our planner directly with the published baselines in Tab
 
 | # | Result | Evidence |
 |---|---|---|
-| 1 | All four benchmark maps x 3 metrics. **Ours, GP-MO**, our multi-objective GP planner (C\* tuned further in the game for distance, cost, roads and trips; gp8.2 run1d generation 27): against published HS-MC **9 wins, 0 ties, 3 losses**; against the published DRL-GNN, which is trained on each map, 3 / 1 / 8, with a lower mean AD (1.107 vs 1.113) but higher cost. C\* before GP-MO: 11 / 0 / 1 and 4 / 1 / 7. | [tables/kdd.md](tables/kdd.md) |
+| 1 | All four benchmark maps x 3 metrics. **Ours, GP-MO**, our multi-objective GP planner (C\* tuned further in the game for distance, cost, roads and trips; gp8.2 run 1, generation 7): against published HS-MC **11 wins, 0 ties, 1 loss**; against the published DRL-GNN, which is trained on each map, 3 / 1 / 8. C\* before GP-MO: 11 / 0 / 1 and 4 / 1 / 7. | [tables/kdd.md](tables/kdd.md) |
 | 2 | H3, preregistered: "game training adds signal beyond the adapter" is **not supported** on any metric. On AD, C\* beats at least 99.4% of random-direction weightings on every map, but rearrangements of its own weights come close: it passes the rule on 1 of 4 maps for AD and 0 of 4 for the other metrics. | [tables/h3.md](tables/h3.md), [protocol.json](docs/training/transfer-contribution-2026-12-03/protocol.json) |
 | 3 | In game, on C\*'s own simulator (f35), 100 unseen LA maps per comparison: C\* beats the MaskablePPO checkpoint by +710.8 trips [+638.2, +781.0] (96 of 100 maps) and the earlier CMA-ES rule by +394.5 [+319.3, +470.0]. The other rules were tuned on older simulator builds. | [figure below](#in-game-results-on-cs-simulator), [runs-f35/](evolved_rules/final/runs-f35/README.md) |
 | 4 | Training on four cities: C\* beats the LA-only rule B7 by +33.8 trips, BCa90 [+14.0, +54.2], n = 800 test maps, with the gain coming from Beijing and Dar es Salaam. A fresh 24-map check did not replicate it (-146.0 trips). | [tables/cities.md](tables/cities.md), [tables/robustness.md](tables/robustness.md) |
@@ -66,7 +66,7 @@ Our goal was to compare our planner directly with the published baselines in Tab
 
 | Cape Town B | NR | AD | SC |
 |---|---:|---:|---:|
-| GP-MO, ours (frozen, through the adapter) | 30 | **1.450** | 17.80 |
+| GP-MO, ours (frozen, through the adapter) | 30 | **1.438** | 17.27 |
 | C\* before GP-MO (frozen, through the adapter) | **29** | 1.490 | 17.53 |
 | HS-MC, published (baseline) | 37 | 1.55 | 16.98 |
 | DRL-GNN, published (trained on this map) | 31 | 1.51 | **15.62** |
