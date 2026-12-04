@@ -30,7 +30,7 @@ C\* (gp-8, [cstar.txt](../gp8/challengers/cstar.txt)) was trained and tested on 
 Paired t and Wilcoxon p-values are all below 1e-13 (in paired_f35.json).
 
 **How to read these rows.**
-- C\* was tuned on this simulator; gp-3, CMA-ES and the PPO checkpoint were tuned on older builds (f34 or earlier). The rows measure each frozen policy on C\*'s simulator, not the merit of the training methods. On f34, the earlier head-to-head found GP and CMA-ES tied (-4.7 [-22.9, +13.1]).
+- C\* was tuned on this simulator; gp-3, CMA-ES and the PPO checkpoint were tuned on older builds (before the simulator repairs of November 8-9). The rows measure each frozen policy on C\*'s simulator, not the merit of the training methods. On the 2026-11-07 build, the earlier head-to-head found GP and CMA-ES tied (-4.7 [-22.9, +13.1]); replays on later builds changed the ranking (see REPORT section 10).
 - The PPO evaluator (`training/evaluate_checkpoint.py`) has no keyed option, so the PPO comparison uses stream randomness for both sides. On the same 30 maps (9000-9029), C\* scores 117.0 trips less in stream mode than in keyed mode.
 - No map here was a C\* training map: none of the 1,046 cma-8 training seeds ([generations.jsonl](../gp8/runs/cma-8/generations.jsonl)) falls in 7000-7099 or 9000-9099. LA 9000-9019 were used only as gp-8 smoke maps.
 - Determinism: games 9000-9029 (stream) were played on a Windows laptop and on a Mac mini and gave identical results on all 30 maps.
