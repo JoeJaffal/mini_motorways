@@ -1,0 +1,12 @@
+{"instance": 1, "policy": "gp8", "repeat": 1, "target": 6530.685, "travel_time": 7321.331627561897, "hit": false, "cli_seconds": 0.8564392999978736}
+{"instance": 1, "policy": "leblanc", "repeat": 1, "target": 6530.685, "travel_time": 6219.674936506427, "hit": true, "cli_seconds": 5.930372500035446}
+{"instance": 2, "policy": "leblanc", "repeat": 1, "target": 6856.92, "travel_time": 6530.374012867742, "hit": true, "cli_seconds": 4.021399300021585}
+{"instance": 2, "policy": "gp8", "repeat": 1, "target": 6856.92, "travel_time": 6778.269457027004, "hit": true, "cli_seconds": 1.1170227000257}
+{"instance": 1, "policy": "leblanc", "repeat": 2, "target": 6530.685, "travel_time": 6219.674936506427, "hit": true, "cli_seconds": 4.3226151000126265}
+{"instance": 1, "policy": "gp8", "repeat": 2, "target": 6530.685, "travel_time": 7321.331627561897, "hit": false, "cli_seconds": 0.6457670999807306}
+{"instance": 2, "policy": "gp8", "repeat": 2, "target": 6856.92, "travel_time": 6778.269457027004, "hit": true, "cli_seconds": 0.7050383999594487}
+{"instance": 2, "policy": "leblanc", "repeat": 2, "target": 6856.92, "travel_time": 6530.374012867742, "hit": true, "cli_seconds": 4.194137300015427}
+{"instance": 1, "policy": "gp8", "repeat": 3, "target": 6530.685, "travel_time": 7321.331627561897, "hit": false, "cli_seconds": 0.6560195000492968}
+{"instance": 1, "policy": "leblanc", "repeat": 3, "target": 6530.685, "travel_time": 6219.674936506427, "hit": true, "cli_seconds": 4.200203800050076}
+{"instance": 2, "policy": "leblanc", "repeat": 3, "target": 6856.92, "travel_time": 6530.374012867742, "hit": true, "cli_seconds": 4.09457499999553}
+{"instance": 2, "policy": "gp8", "repeat": 3, "target": 6856.92, "travel_time": 6778.269457027004, "hit": true, "cli_seconds": 0.7779504000209272}

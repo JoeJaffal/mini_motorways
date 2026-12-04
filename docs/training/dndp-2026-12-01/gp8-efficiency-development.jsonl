@@ -1,0 +1,16 @@
+{"repeat": 1, "instance": 1, "policy": "gp8", "cli_seconds": 1.719914399960544, "travel_time": 7321.331627561897, "links": [76, 78]}
+{"repeat": 1, "instance": 1, "policy": "greedy", "cli_seconds": 3.7761774999671616, "travel_time": 6219.674936506427, "links": [80, 81]}
+{"repeat": 1, "instance": 2, "policy": "gp8", "cli_seconds": 0.5236643999814987, "travel_time": 6778.269457027004, "links": [81, 84]}
+{"repeat": 1, "instance": 2, "policy": "greedy", "cli_seconds": 3.2275317999883555, "travel_time": 6530.374012867742, "links": [84, 85]}
+{"repeat": 2, "instance": 1, "policy": "greedy", "cli_seconds": 3.6999685000046156, "travel_time": 6219.674936506427, "links": [80, 81]}
+{"repeat": 2, "instance": 1, "policy": "gp8", "cli_seconds": 0.532705600024201, "travel_time": 7321.331627561897, "links": [76, 78]}
+{"repeat": 2, "instance": 2, "policy": "greedy", "cli_seconds": 3.403975300025195, "travel_time": 6530.374012867742, "links": [84, 85]}
+{"repeat": 2, "instance": 2, "policy": "gp8", "cli_seconds": 0.5330504000303335, "travel_time": 6778.269457027004, "links": [81, 84]}
+{"repeat": 3, "instance": 1, "policy": "gp8", "cli_seconds": 0.5185151000041515, "travel_time": 7321.331627561897, "links": [76, 78]}
+{"repeat": 3, "instance": 1, "policy": "greedy", "cli_seconds": 3.6470337999635376, "travel_time": 6219.674936506427, "links": [80, 81]}
+{"repeat": 3, "instance": 2, "policy": "gp8", "cli_seconds": 0.5261844000197016, "travel_time": 6778.269457027004, "links": [81, 84]}
+{"repeat": 3, "instance": 2, "policy": "greedy", "cli_seconds": 3.4321689999778755, "travel_time": 6530.374012867742, "links": [84, 85]}
+{"repeat": 4, "instance": 1, "policy": "greedy", "cli_seconds": 3.7207020999630913, "travel_time": 6219.674936506427, "links": [80, 81]}
+{"repeat": 4, "instance": 1, "policy": "gp8", "cli_seconds": 0.5221825999906287, "travel_time": 7321.331627561897, "links": [76, 78]}
+{"repeat": 4, "instance": 2, "policy": "greedy", "cli_seconds": 3.2292279999819584, "travel_time": 6530.374012867742, "links": [84, 85]}
+{"repeat": 4, "instance": 2, "policy": "gp8", "cli_seconds": 0.5582551999832503, "travel_time": 6778.269457027004, "links": [81, 84]}

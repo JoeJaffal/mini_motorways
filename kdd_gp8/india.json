@@ -1,0 +1,4134 @@
+{
+  "schema_version": 1,
+  "id": "kdd-india-v1",
+  "provenance": {
+    "input_sha256": "a987c8bebd1da967f45e36591fc6e21a4d7eb0910f1e633be03706cbe53d91eb",
+    "kdd_revision": "a3d86fbb201545415ddc1e09ea997b20089effd1",
+    "source": "https://github.com/tsinghua-fib-lab/road-planning-for-slums",
+    "source_file": "data/india.mg"
+  },
+  "protocol": {
+    "name": "released-code-half-budget-v1",
+    "max_added_segments": 87,
+    "candidate_segments": 173,
+    "build_ratio": 0.5,
+    "cost_units": "source weights; not assumed meters",
+    "distance": "minimum weighted road distance between parcel boundary road nodes",
+    "action_mask": "connected-road endpoint; prioritize endpoints incident to inaccessible places when available",
+    "paper_equivalence": "unverified; compare anchor before making claims"
+  },
+  "nodes": [
+    {
+      "id": "n000",
+      "xy": [
+        0.0,
+        2.05
+      ]
+    },
+    {
+      "id": "n001",
+      "xy": [
+        0.0,
+        2.26
+      ]
+    },
+    {
+      "id": "n002",
+      "xy": [
+        0.02,
+        2.49
+      ]
+    },
+    {
+      "id": "n003",
+      "xy": [
+        0.03,
+        1.6
+      ]
+    },
+    {
+      "id": "n004",
+      "xy": [
+        0.04,
+        2.73
+      ]
+    },
+    {
+      "id": "n005",
+      "xy": [
+        0.06,
+        3.0
+      ]
+    },
+    {
+      "id": "n006",
+      "xy": [
+        0.16,
+        0.45
+      ]
+    },
+    {
+      "id": "n007",
+      "xy": [
+        0.16,
+        0.78
+      ]
+    },
+    {
+      "id": "n008",
+      "xy": [
+        0.27,
+        1.15
+      ]
+    },
+    {
+      "id": "n009",
+      "xy": [
+        0.28,
+        1.58
+      ]
+    },
+    {
+      "id": "n010",
+      "xy": [
+        0.31,
+        2.49
+      ]
+    },
+    {
+      "id": "n011",
+      "xy": [
+        0.31,
+        2.73
+      ]
+    },
+    {
+      "id": "n012",
+      "xy": [
+        0.34,
+        2.05
+      ]
+    },
+    {
+      "id": "n013",
+      "xy": [
+        0.34,
+        2.24
+      ]
+    },
+    {
+      "id": "n014",
+      "xy": [
+        0.41,
+        3.01
+      ]
+    },
+    {
+      "id": "n015",
+      "xy": [
+        0.41,
+        3.24
+      ]
+    },
+    {
+      "id": "n016",
+      "xy": [
+        0.42,
+        0.78
+      ]
+    },
+    {
+      "id": "n017",
+      "xy": [
+        0.43,
+        0.45
+      ]
+    },
+    {
+      "id": "n018",
+      "xy": [
+        0.44,
+        0.14
+      ]
+    },
+    {
+      "id": "n019",
+      "xy": [
+        0.51,
+        1.12
+      ]
+    },
+    {
+      "id": "n020",
+      "xy": [
+        0.56,
+        2.98
+      ]
+    },
+    {
+      "id": "n021",
+      "xy": [
+        0.57,
+        2.51
+      ]
+    },
+    {
+      "id": "n022",
+      "xy": [
+        0.58,
+        1.57
+      ]
+    },
+    {
+      "id": "n023",
+      "xy": [
+        0.64,
+        2.06
+      ]
+    },
+    {
+      "id": "n024",
+      "xy": [
+        0.66,
+        0.16
+      ]
+    },
+    {
+      "id": "n025",
+      "xy": [
+        0.66,
+        0.33
+      ]
+    },
+    {
+      "id": "n026",
+      "xy": [
+        0.66,
+        0.92
+      ]
+    },
+    {
+      "id": "n027",
+      "xy": [
+        0.7,
+        1.11
+      ]
+    },
+    {
+      "id": "n028",
+      "xy": [
+        0.71,
+        3.22
+      ]
+    },
+    {
+      "id": "n029",
+      "xy": [
+        0.72,
+        3.02
+      ]
+    },
+    {
+      "id": "n030",
+      "xy": [
+        0.84,
+        2.51
+      ]
+    },
+    {
+      "id": "n031",
+      "xy": [
+        0.85,
+        1.57
+      ]
+    },
+    {
+      "id": "n032",
+      "xy": [
+        0.86,
+        0.33
+      ]
+    },
+    {
+      "id": "n033",
+      "xy": [
+        0.86,
+        0.62
+      ]
+    },
+    {
+      "id": "n034",
+      "xy": [
+        0.92,
+        2.26
+      ]
+    },
+    {
+      "id": "n035",
+      "xy": [
+        0.93,
+        2.05
+      ]
+    },
+    {
+      "id": "n036",
+      "xy": [
+        0.98,
+        3.48
+      ]
+    },
+    {
+      "id": "n037",
+      "xy": [
+        0.99,
+        1.11
+      ]
+    },
+    {
+      "id": "n038",
+      "xy": [
+        0.99,
+        3.02
+      ]
+    },
+    {
+      "id": "n039",
+      "xy": [
+        1.0,
+        0.14
+      ]
+    },
+    {
+      "id": "n040",
+      "xy": [
+        1.0,
+        0.91
+      ]
+    },
+    {
+      "id": "n041",
+      "xy": [
+        1.01,
+        0.32
+      ]
+    },
+    {
+      "id": "n042",
+      "xy": [
+        1.13,
+        0.46
+      ]
+    },
+    {
+      "id": "n043",
+      "xy": [
+        1.13,
+        0.62
+      ]
+    },
+    {
+      "id": "n044",
+      "xy": [
+        1.13,
+        0.82
+      ]
+    },
+    {
+      "id": "n045",
+      "xy": [
+        1.15,
+        1.56
+      ]
+    },
+    {
+      "id": "n046",
+      "xy": [
+        1.16,
+        2.04
+      ]
+    },
+    {
+      "id": "n047",
+      "xy": [
+        1.16,
+        2.26
+      ]
+    },
+    {
+      "id": "n048",
+      "xy": [
+        1.17,
+        2.51
+      ]
+    },
+    {
+      "id": "n049",
+      "xy": [
+        1.17,
+        2.75
+      ]
+    },
+    {
+      "id": "n050",
+      "xy": [
+        1.21,
+        1.11
+      ]
+    },
+    {
+      "id": "n051",
+      "xy": [
+        1.21,
+        1.31
+      ]
+    },
+    {
+      "id": "n052",
+      "xy": [
+        1.23,
+        3.48
+      ]
+    },
+    {
+      "id": "n053",
+      "xy": [
+        1.25,
+        3.02
+      ]
+    },
+    {
+      "id": "n054",
+      "xy": [
+        1.31,
+        0.06
+      ]
+    },
+    {
+      "id": "n055",
+      "xy": [
+        1.32,
+        0.24
+      ]
+    },
+    {
+      "id": "n056",
+      "xy": [
+        1.32,
+        0.47
+      ]
+    },
+    {
+      "id": "n057",
+      "xy": [
+        1.33,
+        0.82
+      ]
+    },
+    {
+      "id": "n058",
+      "xy": [
+        1.42,
+        1.56
+      ]
+    },
+    {
+      "id": "n059",
+      "xy": [
+        1.42,
+        2.04
+      ]
+    },
+    {
+      "id": "n060",
+      "xy": [
+        1.42,
+        2.26
+      ]
+    },
+    {
+      "id": "n061",
+      "xy": [
+        1.5,
+        1.31
+      ]
+    },
+    {
+      "id": "n062",
+      "xy": [
+        1.5,
+        2.53
+      ]
+    },
+    {
+      "id": "n063",
+      "xy": [
+        1.5,
+        2.75
+      ]
+    },
+    {
+      "id": "n064",
+      "xy": [
+        1.51,
+        1.11
+      ]
+    },
+    {
+      "id": "n065",
+      "xy": [
+        1.57,
+        3.04
+      ]
+    },
+    {
+      "id": "n066",
+      "xy": [
+        1.57,
+        3.49
+      ]
+    },
+    {
+      "id": "n067",
+      "xy": [
+        1.66,
+        1.42
+      ]
+    },
+    {
+      "id": "n068",
+      "xy": [
+        1.66,
+        1.69
+      ]
+    },
+    {
+      "id": "n069",
+      "xy": [
+        1.67,
+        0.82
+      ]
+    },
+    {
+      "id": "n070",
+      "xy": [
+        1.67,
+        1.12
+      ]
+    },
+    {
+      "id": "n071",
+      "xy": [
+        1.68,
+        0.24
+      ]
+    },
+    {
+      "id": "n072",
+      "xy": [
+        1.68,
+        0.54
+      ]
+    },
+    {
+      "id": "n073",
+      "xy": [
+        1.69,
+        1.97
+      ]
+    },
+    {
+      "id": "n074",
+      "xy": [
+        1.69,
+        2.19
+      ]
+    },
+    {
+      "id": "n075",
+      "xy": [
+        1.7,
+        0.0
+      ]
+    },
+    {
+      "id": "n076",
+      "xy": [
+        1.79,
+        2.53
+      ]
+    },
+    {
+      "id": "n077",
+      "xy": [
+        1.79,
+        3.01
+      ]
+    },
+    {
+      "id": "n078",
+      "xy": [
+        1.86,
+        1.13
+      ]
+    },
+    {
+      "id": "n079",
+      "xy": [
+        1.87,
+        0.53
+      ]
+    },
+    {
+      "id": "n080",
+      "xy": [
+        1.88,
+        0.81
+      ]
+    },
+    {
+      "id": "n081",
+      "xy": [
+        1.9,
+        0.01
+      ]
+    },
+    {
+      "id": "n082",
+      "xy": [
+        1.9,
+        0.25
+      ]
+    },
+    {
+      "id": "n083",
+      "xy": [
+        1.98,
+        1.27
+      ]
+    },
+    {
+      "id": "n084",
+      "xy": [
+        1.98,
+        1.68
+      ]
+    },
+    {
+      "id": "n085",
+      "xy": [
+        1.98,
+        3.04
+      ]
+    },
+    {
+      "id": "n086",
+      "xy": [
+        1.99,
+        1.42
+      ]
+    },
+    {
+      "id": "n087",
+      "xy": [
+        2.0,
+        1.95
+      ]
+    },
+    {
+      "id": "n088",
+      "xy": [
+        2.0,
+        2.18
+      ]
+    },
+    {
+      "id": "n089",
+      "xy": [
+        2.03,
+        3.28
+      ]
+    },
+    {
+      "id": "n090",
+      "xy": [
+        2.09,
+        0.8
+      ]
+    },
+    {
+      "id": "n091",
+      "xy": [
+        2.09,
+        1.13
+      ]
+    },
+    {
+      "id": "n092",
+      "xy": [
+        2.09,
+        2.54
+      ]
+    },
+    {
+      "id": "n093",
+      "xy": [
+        2.1,
+        0.54
+      ]
+    },
+    {
+      "id": "n094",
+      "xy": [
+        2.11,
+        0.24
+      ]
+    },
+    {
+      "id": "n095",
+      "xy": [
+        2.12,
+        0.0
+      ]
+    },
+    {
+      "id": "n096",
+      "xy": [
+        2.18,
+        2.16
+      ]
+    },
+    {
+      "id": "n097",
+      "xy": [
+        2.21,
+        1.33
+      ]
+    },
+    {
+      "id": "n098",
+      "xy": [
+        2.21,
+        1.57
+      ]
+    },
+    {
+      "id": "n099",
+      "xy": [
+        2.32,
+        3.27
+      ]
+    },
+    {
+      "id": "n100",
+      "xy": [
+        2.34,
+        3.0
+      ]
+    },
+    {
+      "id": "n101",
+      "xy": [
+        2.35,
+        2.54
+      ]
+    },
+    {
+      "id": "n102",
+      "xy": [
+        2.38,
+        2.15
+      ]
+    },
+    {
+      "id": "n103",
+      "xy": [
+        2.39,
+        0.67
+      ]
+    },
+    {
+      "id": "n104",
+      "xy": [
+        2.39,
+        0.88
+      ]
+    },
+    {
+      "id": "n105",
+      "xy": [
+        2.39,
+        1.89
+      ]
+    },
+    {
+      "id": "n106",
+      "xy": [
+        2.4,
+        0.25
+      ]
+    },
+    {
+      "id": "n107",
+      "xy": [
+        2.4,
+        0.47
+      ]
+    },
+    {
+      "id": "n108",
+      "xy": [
+        2.41,
+        0.01
+      ]
+    },
+    {
+      "id": "n109",
+      "xy": [
+        2.42,
+        1.09
+      ]
+    },
+    {
+      "id": "n110",
+      "xy": [
+        2.42,
+        1.56
+      ]
+    },
+    {
+      "id": "n111",
+      "xy": [
+        2.43,
+        1.33
+      ]
+    },
+    {
+      "id": "n112",
+      "xy": [
+        2.58,
+        3.0
+      ]
+    },
+    {
+      "id": "n113",
+      "xy": [
+        2.61,
+        0.9
+      ]
+    },
+    {
+      "id": "n114",
+      "xy": [
+        2.62,
+        0.68
+      ]
+    },
+    {
+      "id": "n115",
+      "xy": [
+        2.63,
+        0.46
+      ]
+    },
+    {
+      "id": "n116",
+      "xy": [
+        2.78,
+        0.24
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e000",
+      "u": "n001",
+      "v": "n000",
+      "cost": 0.21416374325055326,
+      "geometric_length": 0.20999999999999996,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 53
+    },
+    {
+      "id": "e001",
+      "u": "n000",
+      "v": "n003",
+      "cost": 0.44948360967198014,
+      "geometric_length": 0.450998891351187,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 166
+    },
+    {
+      "id": "e002",
+      "u": "n012",
+      "v": "n000",
+      "cost": 0.3398805004259805,
+      "geometric_length": 0.34,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 161
+    },
+    {
+      "id": "e003",
+      "u": "n002",
+      "v": "n001",
+      "cost": 0.2304662176676425,
+      "geometric_length": 0.23086792761230435,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 49
+    },
+    {
+      "id": "e004",
+      "u": "n013",
+      "v": "n001",
+      "cost": 0.3393079530765092,
+      "geometric_length": 0.34058772731852804,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 52
+    },
+    {
+      "id": "e005",
+      "u": "n004",
+      "v": "n002",
+      "cost": 0.2377209243092643,
+      "geometric_length": 0.24083189157584567,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 45
+    },
+    {
+      "id": "e006",
+      "u": "n010",
+      "v": "n002",
+      "cost": 0.29176079934462373,
+      "geometric_length": 0.29,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 46
+    },
+    {
+      "id": "e007",
+      "u": "n003",
+      "v": "n008",
+      "cost": 0.6956805256107877,
+      "geometric_length": 0.5100000000000001,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 169
+    },
+    {
+      "id": "e008",
+      "u": "n009",
+      "v": "n003",
+      "cost": 0.25778653252170725,
+      "geometric_length": 0.25079872407968906,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 167
+    },
+    {
+      "id": "e009",
+      "u": "n005",
+      "v": "n004",
+      "cost": 0.2767987070997969,
+      "geometric_length": 0.2707397274136177,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 42
+    },
+    {
+      "id": "e010",
+      "u": "n011",
+      "v": "n004",
+      "cost": 0.27314563149993154,
+      "geometric_length": 0.27,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 43
+    },
+    {
+      "id": "e011",
+      "u": "n014",
+      "v": "n005",
+      "cost": 0.352736653009489,
+      "geometric_length": 0.3501428280002319,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 40
+    },
+    {
+      "id": "e012",
+      "u": "n015",
+      "v": "n005",
+      "cost": 1.0,
+      "geometric_length": 0.424381903478459,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 39
+    },
+    {
+      "id": "e013",
+      "u": "n007",
+      "v": "n006",
+      "cost": 0.330057447840122,
+      "geometric_length": 0.33,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 203
+    },
+    {
+      "id": "e014",
+      "u": "n017",
+      "v": "n006",
+      "cost": 0.26621311914433377,
+      "geometric_length": 0.27,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 199
+    },
+    {
+      "id": "e015",
+      "u": "n018",
+      "v": "n006",
+      "cost": 0.5787699467497927,
+      "geometric_length": 0.41773197148410846,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 202
+    },
+    {
+      "id": "e016",
+      "u": "n008",
+      "v": "n007",
+      "cost": 0.3879339015528765,
+      "geometric_length": 0.38600518131237554,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 171
+    },
+    {
+      "id": "e017",
+      "u": "n016",
+      "v": "n007",
+      "cost": 0.2535043703309595,
+      "geometric_length": 0.26,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 185
+    },
+    {
+      "id": "e018",
+      "u": "n009",
+      "v": "n008",
+      "cost": 0.4284491198955664,
+      "geometric_length": 0.4301162633521315,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 168
+    },
+    {
+      "id": "e019",
+      "u": "n008",
+      "v": "n019",
+      "cost": 0.23787714819077385,
+      "geometric_length": 0.24186773244895646,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 170
+    },
+    {
+      "id": "e020",
+      "u": "n012",
+      "v": "n009",
+      "cost": 0.46848027175850876,
+      "geometric_length": 0.4738143096192851,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 162
+    },
+    {
+      "id": "e021",
+      "u": "n022",
+      "v": "n009",
+      "cost": 0.3009476281697495,
+      "geometric_length": 0.3001666203960726,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 163
+    },
+    {
+      "id": "e022",
+      "u": "n011",
+      "v": "n010",
+      "cost": 0.23970162937905679,
+      "geometric_length": 0.23999999999999977,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 44
+    },
+    {
+      "id": "e023",
+      "u": "n010",
+      "v": "n013",
+      "cost": 0.25135800619666865,
+      "geometric_length": 0.25179356624028343,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 48
+    },
+    {
+      "id": "e024",
+      "u": "n010",
+      "v": "n021",
+      "cost": 0.26258732848121863,
+      "geometric_length": 0.26076809620810587,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 47
+    },
+    {
+      "id": "e025",
+      "u": "n014",
+      "v": "n011",
+      "cost": 0.29549887335383496,
+      "geometric_length": 0.2973213749463699,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 41
+    },
+    {
+      "id": "e026",
+      "u": "n013",
+      "v": "n012",
+      "cost": 0.19650118493077937,
+      "geometric_length": 0.1900000000000004,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 51
+    },
+    {
+      "id": "e027",
+      "u": "n023",
+      "v": "n012",
+      "cost": 0.3007166850181346,
+      "geometric_length": 0.30016662039607267,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 55
+    },
+    {
+      "id": "e028",
+      "u": "n015",
+      "v": "n014",
+      "cost": 0.22989399968982727,
+      "geometric_length": 0.23000000000000043,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 38
+    },
+    {
+      "id": "e029",
+      "u": "n020",
+      "v": "n014",
+      "cost": 0.15450700842902948,
+      "geometric_length": 0.15297058540778358,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 36
+    },
+    {
+      "id": "e030",
+      "u": "n028",
+      "v": "n015",
+      "cost": 0.3041068973107775,
+      "geometric_length": 0.30066592756745814,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 30
+    },
+    {
+      "id": "e031",
+      "u": "n016",
+      "v": "n017",
+      "cost": 0.3264165781791958,
+      "geometric_length": 0.3301514803843836,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 186
+    },
+    {
+      "id": "e032",
+      "u": "n019",
+      "v": "n016",
+      "cost": 0.3516887451260878,
+      "geometric_length": 0.3517101079013796,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 175
+    },
+    {
+      "id": "e033",
+      "u": "n026",
+      "v": "n016",
+      "cost": 0.2847071143523586,
+      "geometric_length": 0.27784887978899614,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 184
+    },
+    {
+      "id": "e034",
+      "u": "n017",
+      "v": "n018",
+      "cost": 0.31144787874332047,
+      "geometric_length": 0.3101612483854165,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 200
+    },
+    {
+      "id": "e035",
+      "u": "n025",
+      "v": "n017",
+      "cost": 0.2609469595025182,
+      "geometric_length": 0.259422435421457,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 193
+    },
+    {
+      "id": "e036",
+      "u": "n024",
+      "v": "n018",
+      "cost": 0.22767975884327343,
+      "geometric_length": 0.22090722034374524,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 198
+    },
+    {
+      "id": "e037",
+      "u": "n022",
+      "v": "n019",
+      "cost": 0.45847762669564635,
+      "geometric_length": 0.45541190146942795,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 165
+    },
+    {
+      "id": "e038",
+      "u": "n027",
+      "v": "n019",
+      "cost": 0.19065915986670595,
+      "geometric_length": 0.19026297590440444,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 173
+    },
+    {
+      "id": "e039",
+      "u": "n020",
+      "v": "n021",
+      "cost": 0.4735383815766869,
+      "geometric_length": 0.4701063709417265,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 37
+    },
+    {
+      "id": "e040",
+      "u": "n029",
+      "v": "n020",
+      "cost": 0.15867567102803942,
+      "geometric_length": 0.16492422502470636,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 32
+    },
+    {
+      "id": "e041",
+      "u": "n021",
+      "v": "n023",
+      "cost": 0.4557323186925449,
+      "geometric_length": 0.4554119014694278,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 50
+    },
+    {
+      "id": "e042",
+      "u": "n030",
+      "v": "n021",
+      "cost": 0.26719540204471004,
+      "geometric_length": 0.27,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 33
+    },
+    {
+      "id": "e043",
+      "u": "n023",
+      "v": "n022",
+      "cost": 0.4918713044248067,
+      "geometric_length": 0.4936598018878993,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 56
+    },
+    {
+      "id": "e044",
+      "u": "n022",
+      "v": "n027",
+      "cost": 0.47148910956565093,
+      "geometric_length": 0.47539457296018844,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 164
+    },
+    {
+      "id": "e045",
+      "u": "n031",
+      "v": "n022",
+      "cost": 0.27019939663058823,
+      "geometric_length": 0.27,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 159
+    },
+    {
+      "id": "e046",
+      "u": "n023",
+      "v": "n035",
+      "cost": 0.2820939036062842,
+      "geometric_length": 0.2901723625709382,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 54
+    },
+    {
+      "id": "e047",
+      "u": "n025",
+      "v": "n024",
+      "cost": 0.17681843542985473,
+      "geometric_length": 0.17,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 192
+    },
+    {
+      "id": "e048",
+      "u": "n024",
+      "v": "n039",
+      "cost": 0.3424077801103261,
+      "geometric_length": 0.340587727318528,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 197
+    },
+    {
+      "id": "e049",
+      "u": "n026",
+      "v": "n025",
+      "cost": 0.589398786753853,
+      "geometric_length": 0.5900000000000001,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 183
+    },
+    {
+      "id": "e050",
+      "u": "n025",
+      "v": "n032",
+      "cost": 0.1936370948619712,
+      "geometric_length": 0.19999999999999996,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 191
+    },
+    {
+      "id": "e051",
+      "u": "n027",
+      "v": "n026",
+      "cost": 0.1903349783611005,
+      "geometric_length": 0.19416487838947605,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 174
+    },
+    {
+      "id": "e052",
+      "u": "n040",
+      "v": "n026",
+      "cost": 0.33606614896318554,
+      "geometric_length": 0.34014702703389893,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 180
+    },
+    {
+      "id": "e053",
+      "u": "n027",
+      "v": "n037",
+      "cost": 0.28884074970478985,
+      "geometric_length": 0.29000000000000004,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 172
+    },
+    {
+      "id": "e054",
+      "u": "n028",
+      "v": "n029",
+      "cost": 0.20538726524415052,
+      "geometric_length": 0.20024984394500803,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 29
+    },
+    {
+      "id": "e055",
+      "u": "n036",
+      "v": "n028",
+      "cost": 0.5141200107719262,
+      "geometric_length": 0.3748332962798261,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 26
+    },
+    {
+      "id": "e056",
+      "u": "n029",
+      "v": "n030",
+      "cost": 0.5229845573983098,
+      "geometric_length": 0.5239274758971897,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 31
+    },
+    {
+      "id": "e057",
+      "u": "n038",
+      "v": "n029",
+      "cost": 0.2721865957748836,
+      "geometric_length": 0.27,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 27
+    },
+    {
+      "id": "e058",
+      "u": "n030",
+      "v": "n034",
+      "cost": 0.2587802931717526,
+      "geometric_length": 0.2624880949681338,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 35
+    },
+    {
+      "id": "e059",
+      "u": "n030",
+      "v": "n048",
+      "cost": 0.33400833632550586,
+      "geometric_length": 0.32999999999999996,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 34
+    },
+    {
+      "id": "e060",
+      "u": "n035",
+      "v": "n031",
+      "cost": 0.4779013872720597,
+      "geometric_length": 0.48662100242385736,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 156
+    },
+    {
+      "id": "e061",
+      "u": "n031",
+      "v": "n037",
+      "cost": 0.47724978246169486,
+      "geometric_length": 0.4808326112068523,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 160
+    },
+    {
+      "id": "e062",
+      "u": "n045",
+      "v": "n031",
+      "cost": 0.2958382835124752,
+      "geometric_length": 0.3001666203960726,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 157
+    },
+    {
+      "id": "e063",
+      "u": "n033",
+      "v": "n032",
+      "cost": 0.2947730557454131,
+      "geometric_length": 0.29,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 187
+    },
+    {
+      "id": "e064",
+      "u": "n032",
+      "v": "n041",
+      "cost": 0.14936273292360155,
+      "geometric_length": 0.1503329637837291,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 194
+    },
+    {
+      "id": "e065",
+      "u": "n040",
+      "v": "n033",
+      "cost": 0.32096126197737057,
+      "geometric_length": 0.3220248437620924,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 181
+    },
+    {
+      "id": "e066",
+      "u": "n033",
+      "v": "n041",
+      "cost": 0.3308516916303761,
+      "geometric_length": 0.33541019662496846,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 189
+    },
+    {
+      "id": "e067",
+      "u": "n033",
+      "v": "n043",
+      "cost": 0.27118147321510383,
+      "geometric_length": 0.2699999999999999,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 188
+    },
+    {
+      "id": "e068",
+      "u": "n034",
+      "v": "n035",
+      "cost": 0.2153073599767166,
+      "geometric_length": 0.21023796041628637,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 60
+    },
+    {
+      "id": "e069",
+      "u": "n034",
+      "v": "n047",
+      "cost": 0.24361473204216977,
+      "geometric_length": 0.23999999999999988,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 59
+    },
+    {
+      "id": "e070",
+      "u": "n046",
+      "v": "n035",
+      "cost": 0.231843767599722,
+      "geometric_length": 0.23021728866442662,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 154
+    },
+    {
+      "id": "e071",
+      "u": "n036",
+      "v": "n038",
+      "cost": 0.454006610113459,
+      "geometric_length": 0.4601086828130936,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 25
+    },
+    {
+      "id": "e072",
+      "u": "n052",
+      "v": "n036",
+      "cost": 0.25739507674324,
+      "geometric_length": 0.25,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 7
+    },
+    {
+      "id": "e073",
+      "u": "n037",
+      "v": "n040",
+      "cost": 0.20063175207972192,
+      "geometric_length": 0.20024984394500794,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 177
+    },
+    {
+      "id": "e074",
+      "u": "n037",
+      "v": "n050",
+      "cost": 0.2210218164389289,
+      "geometric_length": 0.21999999999999997,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 176
+    },
+    {
+      "id": "e075",
+      "u": "n053",
+      "v": "n038",
+      "cost": 0.26031942633184624,
+      "geometric_length": 0.26,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 21
+    },
+    {
+      "id": "e076",
+      "u": "n041",
+      "v": "n039",
+      "cost": 0.18566688670513448,
+      "geometric_length": 0.18027756377319948,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 196
+    },
+    {
+      "id": "e077",
+      "u": "n054",
+      "v": "n039",
+      "cost": 0.3194937996612133,
+      "geometric_length": 0.3201562118716425,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 97
+    },
+    {
+      "id": "e078",
+      "u": "n040",
+      "v": "n044",
+      "cost": 0.16640508192377543,
+      "geometric_length": 0.15811388300841892,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 182
+    },
+    {
+      "id": "e079",
+      "u": "n041",
+      "v": "n042",
+      "cost": 0.18925716055942965,
+      "geometric_length": 0.1843908891458577,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 195
+    },
+    {
+      "id": "e080",
+      "u": "n043",
+      "v": "n042",
+      "cost": 0.1513043614194695,
+      "geometric_length": 0.15999999999999998,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 201
+    },
+    {
+      "id": "e081",
+      "u": "n056",
+      "v": "n042",
+      "cost": 0.18958827499153824,
+      "geometric_length": 0.19026297590440464,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 115
+    },
+    {
+      "id": "e082",
+      "u": "n044",
+      "v": "n043",
+      "cost": 0.1994959072703602,
+      "geometric_length": 0.19999999999999996,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 190
+    },
+    {
+      "id": "e083",
+      "u": "n057",
+      "v": "n044",
+      "cost": 0.1994693027268153,
+      "geometric_length": 0.20000000000000018,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 122
+    },
+    {
+      "id": "e084",
+      "u": "n046",
+      "v": "n045",
+      "cost": 0.47943143685515943,
+      "geometric_length": 0.4801041553663121,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 155
+    },
+    {
+      "id": "e085",
+      "u": "n045",
+      "v": "n051",
+      "cost": 0.2618366148023948,
+      "geometric_length": 0.2570992026436488,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 158
+    },
+    {
+      "id": "e086",
+      "u": "n058",
+      "v": "n045",
+      "cost": 0.27309793627109064,
+      "geometric_length": 0.27,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 142
+    },
+    {
+      "id": "e087",
+      "u": "n047",
+      "v": "n046",
+      "cost": 0.21907483606420203,
+      "geometric_length": 0.21999999999999975,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 64
+    },
+    {
+      "id": "e088",
+      "u": "n059",
+      "v": "n046",
+      "cost": 0.2662711073812319,
+      "geometric_length": 0.26,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 152
+    },
+    {
+      "id": "e089",
+      "u": "n048",
+      "v": "n047",
+      "cost": 0.24978490326340236,
+      "geometric_length": 0.2501999200639361,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 58
+    },
+    {
+      "id": "e090",
+      "u": "n047",
+      "v": "n060",
+      "cost": 0.2622839898135627,
+      "geometric_length": 0.26,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 63
+    },
+    {
+      "id": "e091",
+      "u": "n049",
+      "v": "n048",
+      "cost": 0.2377696284453281,
+      "geometric_length": 0.2400000000000002,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 28
+    },
+    {
+      "id": "e092",
+      "u": "n048",
+      "v": "n062",
+      "cost": 0.32356176912621964,
+      "geometric_length": 0.33060550509633085,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 57
+    },
+    {
+      "id": "e093",
+      "u": "n053",
+      "v": "n049",
+      "cost": 0.2843357537309096,
+      "geometric_length": 0.28160255680657453,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 22
+    },
+    {
+      "id": "e094",
+      "u": "n063",
+      "v": "n049",
+      "cost": 0.3369335843686034,
+      "geometric_length": 0.33000000000000007,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 23
+    },
+    {
+      "id": "e095",
+      "u": "n051",
+      "v": "n050",
+      "cost": 0.1955412800950223,
+      "geometric_length": 0.19999999999999996,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 179
+    },
+    {
+      "id": "e096",
+      "u": "n064",
+      "v": "n050",
+      "cost": 0.3065057449073342,
+      "geometric_length": 0.30000000000000004,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 136
+    },
+    {
+      "id": "e097",
+      "u": "n051",
+      "v": "n061",
+      "cost": 0.2927282257074231,
+      "geometric_length": 0.29000000000000004,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 178
+    },
+    {
+      "id": "e098",
+      "u": "n052",
+      "v": "n053",
+      "cost": 0.4599894251156912,
+      "geometric_length": 0.4604345773288535,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 6
+    },
+    {
+      "id": "e099",
+      "u": "n066",
+      "v": "n052",
+      "cost": 0.33216588540061,
+      "geometric_length": 0.34014702703389904,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 1
+    },
+    {
+      "id": "e100",
+      "u": "n065",
+      "v": "n053",
+      "cost": 0.3215994835043736,
+      "geometric_length": 0.320624390837628,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 3
+    },
+    {
+      "id": "e101",
+      "u": "n055",
+      "v": "n054",
+      "cost": 0.1847159783540567,
+      "geometric_length": 0.18027756377319948,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 89
+    },
+    {
+      "id": "e102",
+      "u": "n075",
+      "v": "n054",
+      "cost": 0.3884310553581092,
+      "geometric_length": 0.3945883931389771,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 84
+    },
+    {
+      "id": "e103",
+      "u": "n055",
+      "v": "n056",
+      "cost": 0.22301886865601064,
+      "geometric_length": 0.22999999999999998,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 88
+    },
+    {
+      "id": "e104",
+      "u": "n071",
+      "v": "n055",
+      "cost": 0.36443814183124873,
+      "geometric_length": 0.3599999999999999,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 79
+    },
+    {
+      "id": "e105",
+      "u": "n056",
+      "v": "n057",
+      "cost": 0.3546803832997784,
+      "geometric_length": 0.3501428280002319,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 116
+    },
+    {
+      "id": "e106",
+      "u": "n072",
+      "v": "n056",
+      "cost": 0.3635248562620366,
+      "geometric_length": 0.3667424164178449,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 87
+    },
+    {
+      "id": "e107",
+      "u": "n057",
+      "v": "n064",
+      "cost": 0.3436244375220483,
+      "geometric_length": 0.3413209633175204,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 121
+    },
+    {
+      "id": "e108",
+      "u": "n069",
+      "v": "n057",
+      "cost": 0.3438139319909908,
+      "geometric_length": 0.33999999999999986,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 114
+    },
+    {
+      "id": "e109",
+      "u": "n058",
+      "v": "n059",
+      "cost": 0.4764211116620701,
+      "geometric_length": 0.48,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 141
+    },
+    {
+      "id": "e110",
+      "u": "n058",
+      "v": "n061",
+      "cost": 0.26435807960577756,
+      "geometric_length": 0.2624880949681338,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 143
+    },
+    {
+      "id": "e111",
+      "u": "n067",
+      "v": "n058",
+      "cost": 0.2767899918630091,
+      "geometric_length": 0.27784887978899614,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 134
+    },
+    {
+      "id": "e112",
+      "u": "n060",
+      "v": "n059",
+      "cost": 0.2229864161735566,
+      "geometric_length": 0.21999999999999975,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 66
+    },
+    {
+      "id": "e113",
+      "u": "n073",
+      "v": "n059",
+      "cost": 0.2766435347057277,
+      "geometric_length": 0.27892651361962706,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 149
+    },
+    {
+      "id": "e114",
+      "u": "n062",
+      "v": "n060",
+      "cost": 0.2768997838389509,
+      "geometric_length": 0.28160255680657453,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 62
+    },
+    {
+      "id": "e115",
+      "u": "n064",
+      "v": "n061",
+      "cost": 0.19960470670196906,
+      "geometric_length": 0.2002498439450078,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 135
+    },
+    {
+      "id": "e116",
+      "u": "n063",
+      "v": "n062",
+      "cost": 0.2231594415458779,
+      "geometric_length": 0.2200000000000002,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 24
+    },
+    {
+      "id": "e117",
+      "u": "n062",
+      "v": "n076",
+      "cost": 0.2966721004331623,
+      "geometric_length": 0.29000000000000004,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 61
+    },
+    {
+      "id": "e118",
+      "u": "n065",
+      "v": "n063",
+      "cost": 0.29450942320782375,
+      "geometric_length": 0.298328677803526,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 4
+    },
+    {
+      "id": "e119",
+      "u": "n070",
+      "v": "n064",
+      "cost": 0.15649580517131575,
+      "geometric_length": 0.1603121954188139,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 120
+    },
+    {
+      "id": "e120",
+      "u": "n066",
+      "v": "n065",
+      "cost": 0.4538535577385802,
+      "geometric_length": 0.4500000000000002,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 0
+    },
+    {
+      "id": "e121",
+      "u": "n065",
+      "v": "n077",
+      "cost": 0.2177295117042066,
+      "geometric_length": 0.2220360331117452,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 5
+    },
+    {
+      "id": "e122",
+      "u": "n066",
+      "v": "n089",
+      "cost": 0.5953244284366433,
+      "geometric_length": 0.5056678751908212,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 2
+    },
+    {
+      "id": "e123",
+      "u": "n067",
+      "v": "n068",
+      "cost": 0.2681722877890186,
+      "geometric_length": 0.27,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 133
+    },
+    {
+      "id": "e124",
+      "u": "n070",
+      "v": "n067",
+      "cost": 0.2978018263529395,
+      "geometric_length": 0.3001666203960725,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 119
+    },
+    {
+      "id": "e125",
+      "u": "n067",
+      "v": "n086",
+      "cost": 0.3280972491467262,
+      "geometric_length": 0.33000000000000007,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 132
+    },
+    {
+      "id": "e126",
+      "u": "n068",
+      "v": "n073",
+      "cost": 0.2816094719909041,
+      "geometric_length": 0.2816025568065745,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 140
+    },
+    {
+      "id": "e127",
+      "u": "n068",
+      "v": "n084",
+      "cost": 0.3182697881340075,
+      "geometric_length": 0.3201562118716425,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 139
+    },
+    {
+      "id": "e128",
+      "u": "n069",
+      "v": "n070",
+      "cost": 0.3015834094089514,
+      "geometric_length": 0.30000000000000016,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 113
+    },
+    {
+      "id": "e129",
+      "u": "n072",
+      "v": "n069",
+      "cost": 0.28198442299074994,
+      "geometric_length": 0.2801785145224379,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 86
+    },
+    {
+      "id": "e130",
+      "u": "n080",
+      "v": "n069",
+      "cost": 0.20636917213826877,
+      "geometric_length": 0.21023796041628634,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 101
+    },
+    {
+      "id": "e131",
+      "u": "n070",
+      "v": "n078",
+      "cost": 0.1877136619945589,
+      "geometric_length": 0.19026297590440464,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 118
+    },
+    {
+      "id": "e132",
+      "u": "n071",
+      "v": "n072",
+      "cost": 0.2927545952898644,
+      "geometric_length": 0.30000000000000004,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 78
+    },
+    {
+      "id": "e133",
+      "u": "n071",
+      "v": "n075",
+      "cost": 0.24411922359797347,
+      "geometric_length": 0.2408318915758459,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 77
+    },
+    {
+      "id": "e134",
+      "u": "n071",
+      "v": "n082",
+      "cost": 0.22017760928615898,
+      "geometric_length": 0.2202271554554524,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 76
+    },
+    {
+      "id": "e135",
+      "u": "n072",
+      "v": "n079",
+      "cost": 0.1955684189495817,
+      "geometric_length": 0.19026297590440466,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 85
+    },
+    {
+      "id": "e136",
+      "u": "n074",
+      "v": "n073",
+      "cost": 0.22596534563680853,
+      "geometric_length": 0.21999999999999997,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 67
+    },
+    {
+      "id": "e137",
+      "u": "n073",
+      "v": "n087",
+      "cost": 0.312561245427198,
+      "geometric_length": 0.3106444913401814,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 148
+    },
+    {
+      "id": "e138",
+      "u": "n076",
+      "v": "n074",
+      "cost": 0.3548218246469213,
+      "geometric_length": 0.3544009029333869,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 65
+    },
+    {
+      "id": "e139",
+      "u": "n074",
+      "v": "n088",
+      "cost": 0.31848648850737565,
+      "geometric_length": 0.3101612483854165,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 68
+    },
+    {
+      "id": "e140",
+      "u": "n075",
+      "v": "n081",
+      "cost": 0.2024725476992293,
+      "geometric_length": 0.2002498439450078,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 83
+    },
+    {
+      "id": "e141",
+      "u": "n077",
+      "v": "n076",
+      "cost": 0.4803744463644571,
+      "geometric_length": 0.48,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 17
+    },
+    {
+      "id": "e142",
+      "u": "n092",
+      "v": "n076",
+      "cost": 0.30271074440894763,
+      "geometric_length": 0.3001666203960725,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 13
+    },
+    {
+      "id": "e143",
+      "u": "n085",
+      "v": "n077",
+      "cost": 0.1912983089998833,
+      "geometric_length": 0.19235384061671343,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 11
+    },
+    {
+      "id": "e144",
+      "u": "n080",
+      "v": "n078",
+      "cost": 0.31410104118777343,
+      "geometric_length": 0.3206243908376278,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 103
+    },
+    {
+      "id": "e145",
+      "u": "n078",
+      "v": "n083",
+      "cost": 0.18677834082380354,
+      "geometric_length": 0.18439088914585774,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 123
+    },
+    {
+      "id": "e146",
+      "u": "n079",
+      "v": "n080",
+      "cost": 0.2819656017274647,
+      "geometric_length": 0.28017851452243797,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 95
+    },
+    {
+      "id": "e147",
+      "u": "n082",
+      "v": "n079",
+      "cost": 0.2804265618874746,
+      "geometric_length": 0.2816025568065745,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 82
+    },
+    {
+      "id": "e148",
+      "u": "n079",
+      "v": "n093",
+      "cost": 0.22500248459799732,
+      "geometric_length": 0.23021728866442676,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 94
+    },
+    {
+      "id": "e149",
+      "u": "n080",
+      "v": "n090",
+      "cost": 0.21539697425268814,
+      "geometric_length": 0.21023796041628637,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 102
+    },
+    {
+      "id": "e150",
+      "u": "n082",
+      "v": "n081",
+      "cost": 0.24460295100277635,
+      "geometric_length": 0.24,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 80
+    },
+    {
+      "id": "e151",
+      "u": "n081",
+      "v": "n095",
+      "cost": 0.224001026360386,
+      "geometric_length": 0.2202271554554526,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 90
+    },
+    {
+      "id": "e152",
+      "u": "n082",
+      "v": "n094",
+      "cost": 0.20553754973039054,
+      "geometric_length": 0.21023796041628637,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 81
+    },
+    {
+      "id": "e153",
+      "u": "n083",
+      "v": "n086",
+      "cost": 0.15159425644902186,
+      "geometric_length": 0.15033296378372898,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 128
+    },
+    {
+      "id": "e154",
+      "u": "n091",
+      "v": "n083",
+      "cost": 0.1830208912857808,
+      "geometric_length": 0.17804493814764857,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 124
+    },
+    {
+      "id": "e155",
+      "u": "n083",
+      "v": "n097",
+      "cost": 0.23514978979805126,
+      "geometric_length": 0.23769728648009425,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 129
+    },
+    {
+      "id": "e156",
+      "u": "n086",
+      "v": "n084",
+      "cost": 0.2653708657354175,
+      "geometric_length": 0.2601922366251538,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 137
+    },
+    {
+      "id": "e157",
+      "u": "n084",
+      "v": "n087",
+      "cost": 0.27124907159266903,
+      "geometric_length": 0.2707397274136177,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 144
+    },
+    {
+      "id": "e158",
+      "u": "n084",
+      "v": "n098",
+      "cost": 0.2552360646017606,
+      "geometric_length": 0.25495097567963915,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 145
+    },
+    {
+      "id": "e159",
+      "u": "n089",
+      "v": "n085",
+      "cost": 0.25220114454187653,
+      "geometric_length": 0.245153013442625,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 8
+    },
+    {
+      "id": "e160",
+      "u": "n085",
+      "v": "n092",
+      "cost": 0.5098791840424036,
+      "geometric_length": 0.5119570294468082,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 10
+    },
+    {
+      "id": "e161",
+      "u": "n085",
+      "v": "n100",
+      "cost": 0.36578994597142045,
+      "geometric_length": 0.3622154055254965,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 12
+    },
+    {
+      "id": "e162",
+      "u": "n086",
+      "v": "n097",
+      "cost": 0.2372007911231597,
+      "geometric_length": 0.2376972864800942,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 138
+    },
+    {
+      "id": "e163",
+      "u": "n088",
+      "v": "n087",
+      "cost": 0.22495745043204482,
+      "geometric_length": 0.2300000000000002,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 71
+    },
+    {
+      "id": "e164",
+      "u": "n087",
+      "v": "n105",
+      "cost": 0.3882248138348103,
+      "geometric_length": 0.3945883931389773,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 150
+    },
+    {
+      "id": "e165",
+      "u": "n092",
+      "v": "n088",
+      "cost": 0.37142471177885306,
+      "geometric_length": 0.3710795063055893,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 15
+    },
+    {
+      "id": "e166",
+      "u": "n088",
+      "v": "n096",
+      "cost": 0.1716429473176705,
+      "geometric_length": 0.18110770276274848,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 72
+    },
+    {
+      "id": "e167",
+      "u": "n089",
+      "v": "n099",
+      "cost": 0.29407990105392673,
+      "geometric_length": 0.2901723625709382,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 9
+    },
+    {
+      "id": "e168",
+      "u": "n090",
+      "v": "n091",
+      "cost": 0.32416361751769357,
+      "geometric_length": 0.32999999999999985,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 104
+    },
+    {
+      "id": "e169",
+      "u": "n093",
+      "v": "n090",
+      "cost": 0.26625117535058956,
+      "geometric_length": 0.2601922366251538,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 98
+    },
+    {
+      "id": "e170",
+      "u": "n090",
+      "v": "n104",
+      "cost": 0.3030930194832189,
+      "geometric_length": 0.3104834939252007,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 105
+    },
+    {
+      "id": "e171",
+      "u": "n091",
+      "v": "n109",
+      "cost": 0.3322718998345349,
+      "geometric_length": 0.3324154027718933,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 125
+    },
+    {
+      "id": "e172",
+      "u": "n092",
+      "v": "n096",
+      "cost": 0.3849575486925543,
+      "geometric_length": 0.39051248379533265,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 16
+    },
+    {
+      "id": "e173",
+      "u": "n092",
+      "v": "n101",
+      "cost": 0.25248411278996025,
+      "geometric_length": 0.26000000000000023,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 14
+    },
+    {
+      "id": "e174",
+      "u": "n094",
+      "v": "n093",
+      "cost": 0.29384356043230153,
+      "geometric_length": 0.3001666203960727,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 91
+    },
+    {
+      "id": "e175",
+      "u": "n093",
+      "v": "n103",
+      "cost": 0.32437638045260614,
+      "geometric_length": 0.3178049716414141,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 99
+    },
+    {
+      "id": "e176",
+      "u": "n093",
+      "v": "n107",
+      "cost": 0.31026676907972506,
+      "geometric_length": 0.3080584360149871,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 100
+    },
+    {
+      "id": "e177",
+      "u": "n094",
+      "v": "n095",
+      "cost": 0.23928462175400614,
+      "geometric_length": 0.24020824298928628,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 92
+    },
+    {
+      "id": "e178",
+      "u": "n094",
+      "v": "n106",
+      "cost": 0.290929490123667,
+      "geometric_length": 0.2901723625709382,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 93
+    },
+    {
+      "id": "e179",
+      "u": "n095",
+      "v": "n108",
+      "cost": 0.2897962813204276,
+      "geometric_length": 0.2901723625709382,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 96
+    },
+    {
+      "id": "e180",
+      "u": "n096",
+      "v": "n102",
+      "cost": 0.20269879403686147,
+      "geometric_length": 0.2002498439450076,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 73
+    },
+    {
+      "id": "e181",
+      "u": "n097",
+      "v": "n098",
+      "cost": 0.24361473208772733,
+      "geometric_length": 0.24,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 146
+    },
+    {
+      "id": "e182",
+      "u": "n097",
+      "v": "n111",
+      "cost": 0.2210196335398453,
+      "geometric_length": 0.2200000000000002,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 147
+    },
+    {
+      "id": "e183",
+      "u": "n098",
+      "v": "n110",
+      "cost": 0.2133444131582368,
+      "geometric_length": 0.21023796041628637,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 151
+    },
+    {
+      "id": "e184",
+      "u": "n100",
+      "v": "n099",
+      "cost": 0.2638520572040888,
+      "geometric_length": 0.2707397274136177,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 20
+    },
+    {
+      "id": "e185",
+      "u": "n112",
+      "v": "n099",
+      "cost": 0.5714795613305144,
+      "geometric_length": 0.3748332962798264,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 74
+    },
+    {
+      "id": "e186",
+      "u": "n100",
+      "v": "n101",
+      "cost": 0.4685986899220153,
+      "geometric_length": 0.4601086828130936,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 18
+    },
+    {
+      "id": "e187",
+      "u": "n100",
+      "v": "n112",
+      "cost": 0.240683864949247,
+      "geometric_length": 0.2400000000000002,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 19
+    },
+    {
+      "id": "e188",
+      "u": "n101",
+      "v": "n102",
+      "cost": 0.38536715874519795,
+      "geometric_length": 0.391152144312159,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 69
+    },
+    {
+      "id": "e189",
+      "u": "n101",
+      "v": "n112",
+      "cost": 0.696526927008103,
+      "geometric_length": 0.5142956348249516,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 70
+    },
+    {
+      "id": "e190",
+      "u": "n102",
+      "v": "n105",
+      "cost": 0.26043060431680576,
+      "geometric_length": 0.2601922366251538,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 75
+    },
+    {
+      "id": "e191",
+      "u": "n103",
+      "v": "n104",
+      "cost": 0.2093448778990337,
+      "geometric_length": 0.20999999999999996,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 106
+    },
+    {
+      "id": "e192",
+      "u": "n103",
+      "v": "n107",
+      "cost": 0.20447144103445403,
+      "geometric_length": 0.20024984394500792,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 108
+    },
+    {
+      "id": "e193",
+      "u": "n103",
+      "v": "n114",
+      "cost": 0.22306213124290608,
+      "geometric_length": 0.23021728866442676,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 107
+    },
+    {
+      "id": "e194",
+      "u": "n104",
+      "v": "n109",
+      "cost": 0.2104298595424876,
+      "geometric_length": 0.2121320343559643,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 126
+    },
+    {
+      "id": "e195",
+      "u": "n104",
+      "v": "n113",
+      "cost": 0.22589273948766805,
+      "geometric_length": 0.22090722034374496,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 127
+    },
+    {
+      "id": "e196",
+      "u": "n105",
+      "v": "n110",
+      "cost": 0.3327188218869531,
+      "geometric_length": 0.33136083051561765,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 153
+    },
+    {
+      "id": "e197",
+      "u": "n107",
+      "v": "n106",
+      "cost": 0.21514596013490464,
+      "geometric_length": 0.21999999999999997,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 109
+    },
+    {
+      "id": "e198",
+      "u": "n106",
+      "v": "n108",
+      "cost": 0.24607979909473185,
+      "geometric_length": 0.24020824298928628,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 111
+    },
+    {
+      "id": "e199",
+      "u": "n106",
+      "v": "n116",
+      "cost": 0.38715457450891294,
+      "geometric_length": 0.38013155617496414,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 112
+    },
+    {
+      "id": "e200",
+      "u": "n107",
+      "v": "n115",
+      "cost": 0.2269326254859286,
+      "geometric_length": 0.23021728866442673,
+      "existing": false,
+      "barrier": false,
+      "source_edge_index": 110
+    },
+    {
+      "id": "e201",
+      "u": "n108",
+      "v": "n116",
+      "cost": 0.5870071054072502,
+      "geometric_length": 0.435660418215839,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 117
+    },
+    {
+      "id": "e202",
+      "u": "n109",
+      "v": "n111",
+      "cost": 0.23873354141026393,
+      "geometric_length": 0.24020824298928628,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 130
+    },
+    {
+      "id": "e203",
+      "u": "n109",
+      "v": "n113",
+      "cost": 0.3961446650871643,
+      "geometric_length": 0.26870057685088805,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 131
+    },
+    {
+      "id": "e204",
+      "u": "n110",
+      "v": "n111",
+      "cost": 0.23487264171832342,
+      "geometric_length": 0.23021728866442676,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 204
+    },
+    {
+      "id": "e205",
+      "u": "n113",
+      "v": "n114",
+      "cost": 0.22402041017970048,
+      "geometric_length": 0.2202271554554524,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 205
+    },
+    {
+      "id": "e206",
+      "u": "n115",
+      "v": "n114",
+      "cost": 0.213486836449605,
+      "geometric_length": 0.22022715545545243,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 207
+    },
+    {
+      "id": "e207",
+      "u": "n116",
+      "v": "n115",
+      "cost": 0.27200573493315766,
+      "geometric_length": 0.26627053911388693,
+      "existing": true,
+      "barrier": false,
+      "source_edge_index": 206
+    }
+  ],
+  "places": [
+    {
+      "id": "p000",
+      "nodes": [
+        "n000",
+        "n001",
+        "n012",
+        "n013"
+      ],
+      "centroid": [
+        0.17,
+        2.15
+      ]
+    },
+    {
+      "id": "p001",
+      "nodes": [
+        "n000",
+        "n003",
+        "n009",
+        "n012"
+      ],
+      "centroid": [
+        0.16,
+        1.83
+      ]
+    },
+    {
+      "id": "p002",
+      "nodes": [
+        "n001",
+        "n002",
+        "n010",
+        "n013"
+      ],
+      "centroid": [
+        0.17,
+        2.37
+      ]
+    },
+    {
+      "id": "p003",
+      "nodes": [
+        "n002",
+        "n004",
+        "n010",
+        "n011"
+      ],
+      "centroid": [
+        0.17,
+        2.61
+      ]
+    },
+    {
+      "id": "p004",
+      "nodes": [
+        "n003",
+        "n008",
+        "n009"
+      ],
+      "centroid": [
+        0.19,
+        1.44
+      ]
+    },
+    {
+      "id": "p005",
+      "nodes": [
+        "n004",
+        "n005",
+        "n011",
+        "n014"
+      ],
+      "centroid": [
+        0.21,
+        2.87
+      ]
+    },
+    {
+      "id": "p006",
+      "nodes": [
+        "n005",
+        "n014",
+        "n015"
+      ],
+      "centroid": [
+        0.29,
+        3.08
+      ]
+    },
+    {
+      "id": "p007",
+      "nodes": [
+        "n006",
+        "n007",
+        "n016",
+        "n017"
+      ],
+      "centroid": [
+        0.29,
+        0.61
+      ]
+    },
+    {
+      "id": "p008",
+      "nodes": [
+        "n006",
+        "n017",
+        "n018"
+      ],
+      "centroid": [
+        0.34,
+        0.35
+      ]
+    },
+    {
+      "id": "p009",
+      "nodes": [
+        "n007",
+        "n008",
+        "n016",
+        "n019"
+      ],
+      "centroid": [
+        0.34,
+        0.96
+      ]
+    },
+    {
+      "id": "p010",
+      "nodes": [
+        "n008",
+        "n009",
+        "n019",
+        "n022"
+      ],
+      "centroid": [
+        0.41,
+        1.36
+      ]
+    },
+    {
+      "id": "p011",
+      "nodes": [
+        "n009",
+        "n012",
+        "n022",
+        "n023"
+      ],
+      "centroid": [
+        0.46,
+        1.81
+      ]
+    },
+    {
+      "id": "p012",
+      "nodes": [
+        "n010",
+        "n011",
+        "n014",
+        "n020",
+        "n021"
+      ],
+      "centroid": [
+        0.45,
+        2.73
+      ]
+    },
+    {
+      "id": "p013",
+      "nodes": [
+        "n010",
+        "n012",
+        "n013",
+        "n021",
+        "n023"
+      ],
+      "centroid": [
+        0.47,
+        2.27
+      ]
+    },
+    {
+      "id": "p014",
+      "nodes": [
+        "n014",
+        "n015",
+        "n020",
+        "n028",
+        "n029"
+      ],
+      "centroid": [
+        0.56,
+        3.11
+      ]
+    },
+    {
+      "id": "p015",
+      "nodes": [
+        "n016",
+        "n017",
+        "n025",
+        "n026"
+      ],
+      "centroid": [
+        0.55,
+        0.62
+      ]
+    },
+    {
+      "id": "p016",
+      "nodes": [
+        "n016",
+        "n019",
+        "n026",
+        "n027"
+      ],
+      "centroid": [
+        0.56,
+        0.98
+      ]
+    },
+    {
+      "id": "p017",
+      "nodes": [
+        "n017",
+        "n018",
+        "n024",
+        "n025"
+      ],
+      "centroid": [
+        0.54,
+        0.27
+      ]
+    },
+    {
+      "id": "p018",
+      "nodes": [
+        "n019",
+        "n022",
+        "n027"
+      ],
+      "centroid": [
+        0.6,
+        1.27
+      ]
+    },
+    {
+      "id": "p019",
+      "nodes": [
+        "n020",
+        "n021",
+        "n029",
+        "n030"
+      ],
+      "centroid": [
+        0.68,
+        2.74
+      ]
+    },
+    {
+      "id": "p020",
+      "nodes": [
+        "n021",
+        "n023",
+        "n030",
+        "n034",
+        "n035"
+      ],
+      "centroid": [
+        0.75,
+        2.28
+      ]
+    },
+    {
+      "id": "p021",
+      "nodes": [
+        "n022",
+        "n023",
+        "n031",
+        "n035"
+      ],
+      "centroid": [
+        0.75,
+        1.82
+      ]
+    },
+    {
+      "id": "p022",
+      "nodes": [
+        "n022",
+        "n027",
+        "n031",
+        "n037"
+      ],
+      "centroid": [
+        0.78,
+        1.34
+      ]
+    },
+    {
+      "id": "p023",
+      "nodes": [
+        "n024",
+        "n025",
+        "n032",
+        "n039",
+        "n041"
+      ],
+      "centroid": [
+        0.83,
+        0.24
+      ]
+    },
+    {
+      "id": "p024",
+      "nodes": [
+        "n025",
+        "n026",
+        "n032",
+        "n033",
+        "n040"
+      ],
+      "centroid": [
+        0.78,
+        0.65
+      ]
+    },
+    {
+      "id": "p025",
+      "nodes": [
+        "n026",
+        "n027",
+        "n037",
+        "n040"
+      ],
+      "centroid": [
+        0.84,
+        1.01
+      ]
+    },
+    {
+      "id": "p026",
+      "nodes": [
+        "n028",
+        "n029",
+        "n036",
+        "n038"
+      ],
+      "centroid": [
+        0.87,
+        3.19
+      ]
+    },
+    {
+      "id": "p027",
+      "nodes": [
+        "n029",
+        "n030",
+        "n038",
+        "n048",
+        "n049",
+        "n053"
+      ],
+      "centroid": [
+        0.98,
+        2.79
+      ]
+    },
+    {
+      "id": "p028",
+      "nodes": [
+        "n030",
+        "n034",
+        "n047",
+        "n048"
+      ],
+      "centroid": [
+        1.02,
+        2.39
+      ]
+    },
+    {
+      "id": "p029",
+      "nodes": [
+        "n031",
+        "n035",
+        "n045",
+        "n046"
+      ],
+      "centroid": [
+        1.02,
+        1.79
+      ]
+    },
+    {
+      "id": "p030",
+      "nodes": [
+        "n031",
+        "n037",
+        "n045",
+        "n050",
+        "n051"
+      ],
+      "centroid": [
+        1.05,
+        1.35
+      ]
+    },
+    {
+      "id": "p031",
+      "nodes": [
+        "n032",
+        "n033",
+        "n041"
+      ],
+      "centroid": [
+        0.91,
+        0.42
+      ]
+    },
+    {
+      "id": "p032",
+      "nodes": [
+        "n033",
+        "n040",
+        "n043",
+        "n044"
+      ],
+      "centroid": [
+        1.02,
+        0.73
+      ]
+    },
+    {
+      "id": "p033",
+      "nodes": [
+        "n033",
+        "n041",
+        "n042",
+        "n043"
+      ],
+      "centroid": [
+        1.02,
+        0.51
+      ]
+    },
+    {
+      "id": "p034",
+      "nodes": [
+        "n034",
+        "n035",
+        "n046",
+        "n047"
+      ],
+      "centroid": [
+        1.04,
+        2.15
+      ]
+    },
+    {
+      "id": "p035",
+      "nodes": [
+        "n036",
+        "n038",
+        "n052",
+        "n053"
+      ],
+      "centroid": [
+        1.11,
+        3.25
+      ]
+    },
+    {
+      "id": "p036",
+      "nodes": [
+        "n037",
+        "n040",
+        "n044",
+        "n050",
+        "n057",
+        "n064"
+      ],
+      "centroid": [
+        1.22,
+        0.98
+      ]
+    },
+    {
+      "id": "p037",
+      "nodes": [
+        "n039",
+        "n041",
+        "n042",
+        "n054",
+        "n055",
+        "n056"
+      ],
+      "centroid": [
+        1.18,
+        0.27
+      ]
+    },
+    {
+      "id": "p038",
+      "nodes": [
+        "n042",
+        "n043",
+        "n044",
+        "n056",
+        "n057"
+      ],
+      "centroid": [
+        1.23,
+        0.64
+      ]
+    },
+    {
+      "id": "p039",
+      "nodes": [
+        "n045",
+        "n046",
+        "n058",
+        "n059"
+      ],
+      "centroid": [
+        1.29,
+        1.8
+      ]
+    },
+    {
+      "id": "p040",
+      "nodes": [
+        "n045",
+        "n051",
+        "n058",
+        "n061"
+      ],
+      "centroid": [
+        1.32,
+        1.43
+      ]
+    },
+    {
+      "id": "p041",
+      "nodes": [
+        "n046",
+        "n047",
+        "n059",
+        "n060"
+      ],
+      "centroid": [
+        1.29,
+        2.15
+      ]
+    },
+    {
+      "id": "p042",
+      "nodes": [
+        "n047",
+        "n048",
+        "n060",
+        "n062"
+      ],
+      "centroid": [
+        1.32,
+        2.39
+      ]
+    },
+    {
+      "id": "p043",
+      "nodes": [
+        "n048",
+        "n049",
+        "n062",
+        "n063"
+      ],
+      "centroid": [
+        1.33,
+        2.63
+      ]
+    },
+    {
+      "id": "p044",
+      "nodes": [
+        "n049",
+        "n053",
+        "n063",
+        "n065"
+      ],
+      "centroid": [
+        1.37,
+        2.89
+      ]
+    },
+    {
+      "id": "p045",
+      "nodes": [
+        "n050",
+        "n051",
+        "n061",
+        "n064"
+      ],
+      "centroid": [
+        1.36,
+        1.21
+      ]
+    },
+    {
+      "id": "p046",
+      "nodes": [
+        "n052",
+        "n053",
+        "n065",
+        "n066"
+      ],
+      "centroid": [
+        1.4,
+        3.26
+      ]
+    },
+    {
+      "id": "p047",
+      "nodes": [
+        "n054",
+        "n055",
+        "n071",
+        "n075"
+      ],
+      "centroid": [
+        1.51,
+        0.13
+      ]
+    },
+    {
+      "id": "p048",
+      "nodes": [
+        "n055",
+        "n056",
+        "n071",
+        "n072"
+      ],
+      "centroid": [
+        1.51,
+        0.37
+      ]
+    },
+    {
+      "id": "p049",
+      "nodes": [
+        "n056",
+        "n057",
+        "n069",
+        "n072"
+      ],
+      "centroid": [
+        1.49,
+        0.66
+      ]
+    },
+    {
+      "id": "p050",
+      "nodes": [
+        "n057",
+        "n064",
+        "n069",
+        "n070"
+      ],
+      "centroid": [
+        1.54,
+        0.95
+      ]
+    },
+    {
+      "id": "p051",
+      "nodes": [
+        "n058",
+        "n059",
+        "n067",
+        "n068",
+        "n073"
+      ],
+      "centroid": [
+        1.55,
+        1.75
+      ]
+    },
+    {
+      "id": "p052",
+      "nodes": [
+        "n058",
+        "n061",
+        "n064",
+        "n067",
+        "n070"
+      ],
+      "centroid": [
+        1.57,
+        1.31
+      ]
+    },
+    {
+      "id": "p053",
+      "nodes": [
+        "n059",
+        "n060",
+        "n062",
+        "n073",
+        "n074",
+        "n076"
+      ],
+      "centroid": [
+        1.59,
+        2.27
+      ]
+    },
+    {
+      "id": "p054",
+      "nodes": [
+        "n062",
+        "n063",
+        "n065",
+        "n076",
+        "n077"
+      ],
+      "centroid": [
+        1.65,
+        2.77
+      ]
+    },
+    {
+      "id": "p055",
+      "nodes": [
+        "n065",
+        "n066",
+        "n077",
+        "n085",
+        "n089"
+      ],
+      "centroid": [
+        1.77,
+        3.21
+      ]
+    },
+    {
+      "id": "p056",
+      "nodes": [
+        "n067",
+        "n068",
+        "n084",
+        "n086"
+      ],
+      "centroid": [
+        1.82,
+        1.55
+      ]
+    },
+    {
+      "id": "p057",
+      "nodes": [
+        "n067",
+        "n070",
+        "n078",
+        "n083",
+        "n086"
+      ],
+      "centroid": [
+        1.81,
+        1.28
+      ]
+    },
+    {
+      "id": "p058",
+      "nodes": [
+        "n068",
+        "n073",
+        "n084",
+        "n087"
+      ],
+      "centroid": [
+        1.83,
+        1.82
+      ]
+    },
+    {
+      "id": "p059",
+      "nodes": [
+        "n069",
+        "n070",
+        "n078",
+        "n080"
+      ],
+      "centroid": [
+        1.77,
+        0.97
+      ]
+    },
+    {
+      "id": "p060",
+      "nodes": [
+        "n069",
+        "n072",
+        "n079",
+        "n080"
+      ],
+      "centroid": [
+        1.78,
+        0.68
+      ]
+    },
+    {
+      "id": "p061",
+      "nodes": [
+        "n071",
+        "n072",
+        "n079",
+        "n082"
+      ],
+      "centroid": [
+        1.78,
+        0.39
+      ]
+    },
+    {
+      "id": "p062",
+      "nodes": [
+        "n071",
+        "n075",
+        "n081",
+        "n082"
+      ],
+      "centroid": [
+        1.79,
+        0.13
+      ]
+    },
+    {
+      "id": "p063",
+      "nodes": [
+        "n073",
+        "n074",
+        "n087",
+        "n088"
+      ],
+      "centroid": [
+        1.85,
+        2.07
+      ]
+    },
+    {
+      "id": "p064",
+      "nodes": [
+        "n074",
+        "n076",
+        "n088",
+        "n092"
+      ],
+      "centroid": [
+        1.89,
+        2.36
+      ]
+    },
+    {
+      "id": "p065",
+      "nodes": [
+        "n076",
+        "n077",
+        "n085",
+        "n092"
+      ],
+      "centroid": [
+        1.92,
+        2.76
+      ]
+    },
+    {
+      "id": "p066",
+      "nodes": [
+        "n078",
+        "n080",
+        "n083",
+        "n090",
+        "n091"
+      ],
+      "centroid": [
+        1.98,
+        1.01
+      ]
+    },
+    {
+      "id": "p067",
+      "nodes": [
+        "n079",
+        "n080",
+        "n090",
+        "n093"
+      ],
+      "centroid": [
+        1.98,
+        0.67
+      ]
+    },
+    {
+      "id": "p068",
+      "nodes": [
+        "n079",
+        "n082",
+        "n093",
+        "n094"
+      ],
+      "centroid": [
+        2.0,
+        0.39
+      ]
+    },
+    {
+      "id": "p069",
+      "nodes": [
+        "n081",
+        "n082",
+        "n094",
+        "n095"
+      ],
+      "centroid": [
+        2.01,
+        0.12
+      ]
+    },
+    {
+      "id": "p070",
+      "nodes": [
+        "n083",
+        "n086",
+        "n097"
+      ],
+      "centroid": [
+        2.06,
+        1.34
+      ]
+    },
+    {
+      "id": "p071",
+      "nodes": [
+        "n083",
+        "n091",
+        "n097",
+        "n109",
+        "n111"
+      ],
+      "centroid": [
+        2.24,
+        1.22
+      ]
+    },
+    {
+      "id": "p072",
+      "nodes": [
+        "n084",
+        "n086",
+        "n097",
+        "n098"
+      ],
+      "centroid": [
+        2.1,
+        1.5
+      ]
+    },
+    {
+      "id": "p073",
+      "nodes": [
+        "n084",
+        "n087",
+        "n098",
+        "n105",
+        "n110"
+      ],
+      "centroid": [
+        2.2,
+        1.75
+      ]
+    },
+    {
+      "id": "p074",
+      "nodes": [
+        "n085",
+        "n089",
+        "n099",
+        "n100"
+      ],
+      "centroid": [
+        2.17,
+        3.14
+      ]
+    },
+    {
+      "id": "p075",
+      "nodes": [
+        "n085",
+        "n092",
+        "n100",
+        "n101"
+      ],
+      "centroid": [
+        2.19,
+        2.79
+      ]
+    },
+    {
+      "id": "p076",
+      "nodes": [
+        "n087",
+        "n088",
+        "n096",
+        "n102",
+        "n105"
+      ],
+      "centroid": [
+        2.2,
+        2.04
+      ]
+    },
+    {
+      "id": "p077",
+      "nodes": [
+        "n088",
+        "n092",
+        "n096"
+      ],
+      "centroid": [
+        2.09,
+        2.29
+      ]
+    },
+    {
+      "id": "p078",
+      "nodes": [
+        "n090",
+        "n091",
+        "n104",
+        "n109"
+      ],
+      "centroid": [
+        2.24,
+        0.98
+      ]
+    },
+    {
+      "id": "p079",
+      "nodes": [
+        "n090",
+        "n093",
+        "n103",
+        "n104"
+      ],
+      "centroid": [
+        2.24,
+        0.72
+      ]
+    },
+    {
+      "id": "p080",
+      "nodes": [
+        "n092",
+        "n096",
+        "n101",
+        "n102"
+      ],
+      "centroid": [
+        2.25,
+        2.36
+      ]
+    },
+    {
+      "id": "p081",
+      "nodes": [
+        "n093",
+        "n094",
+        "n106",
+        "n107"
+      ],
+      "centroid": [
+        2.25,
+        0.38
+      ]
+    },
+    {
+      "id": "p082",
+      "nodes": [
+        "n093",
+        "n103",
+        "n107"
+      ],
+      "centroid": [
+        2.3,
+        0.56
+      ]
+    },
+    {
+      "id": "p083",
+      "nodes": [
+        "n094",
+        "n095",
+        "n106",
+        "n108"
+      ],
+      "centroid": [
+        2.26,
+        0.13
+      ]
+    },
+    {
+      "id": "p084",
+      "nodes": [
+        "n097",
+        "n098",
+        "n110",
+        "n111"
+      ],
+      "centroid": [
+        2.32,
+        1.45
+      ]
+    },
+    {
+      "id": "p085",
+      "nodes": [
+        "n099",
+        "n100",
+        "n112"
+      ],
+      "centroid": [
+        2.41,
+        3.09
+      ]
+    },
+    {
+      "id": "p086",
+      "nodes": [
+        "n100",
+        "n101",
+        "n112"
+      ],
+      "centroid": [
+        2.42,
+        2.85
+      ]
+    },
+    {
+      "id": "p087",
+      "nodes": [
+        "n103",
+        "n104",
+        "n113",
+        "n114"
+      ],
+      "centroid": [
+        2.5,
+        0.78
+      ]
+    },
+    {
+      "id": "p088",
+      "nodes": [
+        "n103",
+        "n107",
+        "n114",
+        "n115"
+      ],
+      "centroid": [
+        2.51,
+        0.57
+      ]
+    },
+    {
+      "id": "p089",
+      "nodes": [
+        "n104",
+        "n109",
+        "n113"
+      ],
+      "centroid": [
+        2.47,
+        0.96
+      ]
+    },
+    {
+      "id": "p090",
+      "nodes": [
+        "n106",
+        "n107",
+        "n115",
+        "n116"
+      ],
+      "centroid": [
+        2.56,
+        0.35
+      ]
+    },
+    {
+      "id": "p091",
+      "nodes": [
+        "n106",
+        "n108",
+        "n116"
+      ],
+      "centroid": [
+        2.53,
+        0.17
+      ]
+    }
+  ]
+}
