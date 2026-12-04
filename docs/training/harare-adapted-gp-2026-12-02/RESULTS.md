@@ -23,8 +23,10 @@ Access is the number of seeds achieving universal access. AD is mean final offic
 
 ## How often C* determined the first segment
 
+C* tie diagnostics use its archived visited states. A top tie counts when different first segments share the maximum within 1e−12. A tie between complete routes can be harmless if they start with the same segment.
+
 | Map | States | Tied best routes | Tied first segments | Tie rate | States offering every legal first segment |
-| --- | ---: | ---: | ---: | ---: | ---: |
+|---|---:|---:|---:|---:|---:|
 | Harare | 33 | 2 | 2 | 6.1% | 33 |
 | Cape Town A | 38 | 9 | 9 | 23.7% | 38 |
 | Cape Town B | 72 | 10 | 10 | 13.9% | 72 |
