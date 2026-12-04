@@ -5,7 +5,8 @@ import json
 
 import numpy as np
 import pytest
-import torch
+
+torch = pytest.importorskip("torch")
 
 from strokeq import play, train_bc
 from strokeq.check_equivalent import load_recording

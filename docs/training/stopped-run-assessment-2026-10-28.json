@@ -142,7 +142,7 @@
     "reward_schema": "trip-plus-connectivity-potential-v1",
     "seed_schedule": "blocks",
     "episodes_per_seed": 1,
-    "best_replay": "C:\\Users\\moham\\mini_motorways\\output\\training\\multi-seed-shaped-01\\best-game.json",
+    "best_replay": "output/training/multi-seed-shaped-01/best-game.json",
     "evaluation_skipped": true,
     "target_score": 1000,
     "target_met": false
@@ -584,7 +584,7 @@
     ],
     "created_utc": "2026-10-28T10:07:08.296866+00:00",
     "arguments": {
-      "dotnet": "C:\\Users\\moham\\mini_motorways\\tmp\\dotnet\\dotnet.exe",
+      "dotnet": "tmp/dotnet/dotnet.exe",
       "minutes": 60.0,
       "steps": 10000000,
       "episode_seconds": 3600,
