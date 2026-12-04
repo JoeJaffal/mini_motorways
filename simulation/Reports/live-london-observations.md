@@ -13,7 +13,7 @@ Observed directly:
 
 Interaction limitation:
 
-Menu clicks, city selection, pause/resume and settings changes worked through the Windows computer-use tool. Repeated road drag attempts did not create roads or consume stock. No house-to-station trip, queue or crossing driving behavior was successfully measured. Do not treat these attempts as completed gameplay validation.
+Menu clicks, city selection, pause/resume and settings changes worked through scripted mouse and keyboard input on Windows. Repeated road drag attempts did not create roads or consume stock. No house-to-station trip, queue or crossing driving behavior was successfully measured. Do not treat these attempts as completed gameplay validation.
 
 Draw Mode Toggle and Hold to Draw/Delete were temporarily tested, then restored to their original values (off and on respectively). The reference run was left paused in Options. No original game assemblies or assets were modified.
 

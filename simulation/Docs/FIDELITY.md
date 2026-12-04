@@ -36,7 +36,7 @@ The installed rail topology component also matches all 53 ordered London cells, 
 
 ## Live exploratory comparison — 25 October 2026
 
-London Classic was launched and inspected directly through the Windows computer-use skill. The comparison exposed and corrected a station presentation bug: buildings overlapped rail and the lot background hid the track. The updated app was inspected again with visible rail, reserved destination outline and approaching train. See `Reports/live-london-observations.md` for the observations and input limitations; no successful original driving trace was measured.
+London Classic was launched and inspected directly on Windows with scripted mouse and keyboard input. The comparison exposed and corrected a station presentation bug: buildings overlapped rail and the lot background hid the track. The updated app was inspected again with visible rail, reserved destination outline and approaching train. See `Reports/live-london-observations.md` for the observations and input limitations; no successful original driving trace was measured.
 
 The original game produced an autosave journal. A private local copy was preserved outside the repository. The sanitized envelope report confirms London Classic at 39.9 simulated seconds, zero trips and 573 serialized objects. `scripts/inspect_reference_journal.py` checks the supported header schema and envelope boundaries and omits device details. Decoding the full simulation graph and collecting synchronized successive states remain unfinished.
 
