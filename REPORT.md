@@ -517,6 +517,14 @@ The four-city gain of the 800-map gp-8 headline (cities.md) did not replicate he
 
 The operating constraint is the construction limit: the same road-segment budget used in the paper's main comparison, Table 3 of Zheng et al. NR, AD and SC are the outcomes measured under that budget. Planning time per map is the operating cost that motivates the question: C\* plans a map in 2.6 / 2.9 / 27.6 / 50.4 s, against an estimated 14.6 CPU-hours of DRL-GNN training per Harare seed, extrapolated from a sizing run (section 1). The paper's separate construction-cost experiments are outside this comparison. We did not vary the KDD budget itself in this report. The evidence on behaviour under a changed budget comes from the Sioux Falls lane-widening and network-design studies below.
 
+**Why the KDD budget is held at the Table 3 value.**
+- **It is the only budget with published baselines.** HS-MC and DRL-GNN are published only at the Table 3 budget. At any other budget there is no published row to compare with, and our local reconstructions already differ from the published values at the Table 3 budget (Table 8). Varying the budget would therefore replace a direct comparison with an unanchored one.
+- **The constraint is varied where a ground truth exists.**
+  - On Sioux Falls, the lane budget takes three levels (10, 8 and 6 lanes), each scored against the exact minimum.
+  - On network design, the budget takes two levels (25% and 50%).
+  - These are the settings where a change of constraint can be judged against a known optimum or a published family of instances.
+- **The changed-constraint results change the recommendation.** Under tighter or cost-denominated budgets, C\* was no better than budget-aware controls (below). The conditions for use are therefore limited to the Table 3 budget on these four maps.
+
 **How the budget enters each experiment.**
 - **In the game:** a finite stock of road tiles and bridges.
 - **On the KDD maps:** a segment budget of half the initially unbuilt edges (archive [protocol.json](docs/training/harare-adapted-gp-2026-12-02/protocol.json)).
