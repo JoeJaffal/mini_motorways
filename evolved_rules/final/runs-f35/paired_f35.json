@@ -1,0 +1,161 @@
+{
+ "runs": {
+  "C* keyed 9000": {
+   "n": 100,
+   "mean": 1306.63,
+   "median": 1281.5
+  },
+  "C* stream 9000": {
+   "n": 100,
+   "mean": 1268.02,
+   "median": 1269.0
+  },
+  "PPO sampled stream 9000": {
+   "n": 100,
+   "mean": 557.24,
+   "median": 534.0
+  },
+  "PPO deterministic stream 9000": {
+   "n": 100,
+   "mean": 536.31,
+   "median": 523.5
+  },
+  "gp3 keyed 9000": {
+   "n": 100,
+   "mean": 914.25,
+   "median": 928.5
+  },
+  "C* keyed 7000": {
+   "n": 100,
+   "mean": 1406.67,
+   "median": 1386.0
+  },
+  "gp3 keyed 7000": {
+   "n": 100,
+   "mean": 900.9,
+   "median": 937.0
+  },
+  "CMA keyed 7000": {
+   "n": 100,
+   "mean": 1012.21,
+   "median": 1020.5
+  },
+  "separated keyed 7000": {
+   "n": 100,
+   "mean": 892.55,
+   "median": 917.0
+  },
+  "hand keyed 7000": {
+   "n": 100,
+   "mean": 554.44,
+   "median": 546.0
+  }
+ },
+ "pairs": {
+  "C* stream 9000 - PPO sampled stream 9000": {
+   "n": 100,
+   "mean_diff": 710.78,
+   "boot_ci": [
+    638.2,
+    781.0
+   ],
+   "t_p": 7.335923738234334e-36,
+   "wilcoxon_p": 8.264597869770509e-18,
+   "better_worse_ties": [
+    96,
+    4,
+    0
+   ]
+  },
+  "C* stream 9000 - PPO deterministic stream 9000": {
+   "n": 100,
+   "mean_diff": 731.71,
+   "boot_ci": [
+    667.5,
+    795.0
+   ],
+   "t_p": 3.2224254528058016e-40,
+   "wilcoxon_p": 4.1386745272457645e-18,
+   "better_worse_ties": [
+    99,
+    1,
+    0
+   ]
+  },
+  "C* keyed 9000 - gp3 keyed 9000": {
+   "n": 100,
+   "mean_diff": 392.38,
+   "boot_ci": [
+    323.4,
+    464.3
+   ],
+   "t_p": 1.1605149360250697e-18,
+   "wilcoxon_p": 2.437557500535311e-15,
+   "better_worse_ties": [
+    85,
+    15,
+    0
+   ]
+  },
+  "C* keyed 7000 - gp3 keyed 7000": {
+   "n": 100,
+   "mean_diff": 505.77,
+   "boot_ci": [
+    420.3,
+    589.9
+   ],
+   "t_p": 2.8385485505030777e-20,
+   "wilcoxon_p": 5.0503871276481e-15,
+   "better_worse_ties": [
+    89,
+    11,
+    0
+   ]
+  },
+  "C* keyed 7000 - CMA keyed 7000": {
+   "n": 100,
+   "mean_diff": 394.46,
+   "boot_ci": [
+    319.3,
+    470.0
+   ],
+   "t_p": 8.329358342722656e-17,
+   "wilcoxon_p": 2.5156040290625644e-14,
+   "better_worse_ties": [
+    87,
+    13,
+    0
+   ]
+  },
+  "C* keyed 7000 - separated keyed 7000": {
+   "n": 100,
+   "mean_diff": 514.12,
+   "boot_ci": [
+    436.5,
+    591.0
+   ],
+   "t_p": 8.559862415657314e-23,
+   "wilcoxon_p": 2.6848666773440756e-16,
+   "better_worse_ties": [
+    91,
+    9,
+    0
+   ]
+  },
+  "C* keyed 7000 - hand keyed 7000": {
+   "n": 100,
+   "mean_diff": 852.23,
+   "boot_ci": [
+    778.8,
+    923.0
+   ],
+   "t_p": 2.4720141366329765e-41,
+   "wilcoxon_p": 4.740329829929262e-18,
+   "better_worse_ties": [
+    98,
+    2,
+    0
+   ]
+  }
+ }
+}
