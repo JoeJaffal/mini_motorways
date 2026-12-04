@@ -697,6 +697,8 @@ Optional: `PYTHONPATH=. python evolved_rules/ops/headline7.py OUT.json` rebuilds
 | DNDP; Sioux Falls lanes; external tests | `generalization/dndp/`; `sioux-falls-frozen-gp-2026-12-02/`; `gp8-external-test-2026-12-01/` | CSV and JSON in each folder | Yehya Ghosn; Mohammad Jaffal; Mohammad Jaffal |
 | Simulator fidelity | `docs/training/fidelity-aya-2026-11-10/`, `la-game2-reconstruction-2026-11-12/` | `measurements/bench*.txt` | Aya Khalil; Mohammad Jaffal (simulator) |
 
+**Commit ids.** Commit ids cited in this report and in the study folders refer to this repository's history, which was condensed for publication: true authors and dates are kept, and working notes were removed. A few cited commits held only those notes and no longer appear; the team's full working history is archived and available on request.
+
 ## 14. Other approaches (branches)
 
 | Branch | Approach | Outcome |
