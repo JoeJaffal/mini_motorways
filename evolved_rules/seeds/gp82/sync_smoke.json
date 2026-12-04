@@ -1,0 +1,9 @@
+{
+  "url": "https://github.com/JoeJaffal/mini_motorways.git",
+  "prefix": "gp82smoke",
+  "master": "m4",
+  "shares": {"m4": 0.5, "lab": 0.5},
+  "poll_s": 20,
+  "absent_s": 900,
+  "grace_s": 1200
+}

@@ -1,0 +1,1 @@
+priority: add(sub(neg(shop_demand), add(sub(path_cost_s, shop_demand), sub(path_cost_s, bridge_stock))), mul(15.625, is_separated))

@@ -1,0 +1,243 @@
+{
+ "rule": "act_rate >= 0.70 over all screened maps, median t_div <= minute 13; 24 round-robin over trees in seed order; split within each tree, lowest 2/3 of seeds train",
+ "n_maps": 380,
+ "screen_dirs": [
+  "gp10-night\\screen-val",
+  "gp10-night\\screen-val2",
+  "gp10-m1-in\\screen-m1",
+  "mm-gp10-s01\\evolved_rules\\analysis\\gp10\\data\\m4\\screen-main",
+  "mm-gp10-s01\\evolved_rules\\analysis\\gp10\\data\\m4\\screen-m4pool"
+ ],
+ "n_qualifying": 33,
+ "mutants": [
+  {
+   "mutant": "m2018",
+   "seed": 2018,
+   "tree": "upgrade",
+   "kind": "uniform",
+   "act_rate": 0.842,
+   "median_tdiv_min": 11.67,
+   "role": "train"
+  },
+  {
+   "mutant": "m2038",
+   "seed": 2038,
+   "tree": "priority",
+   "kind": "node",
+   "act_rate": 0.974,
+   "median_tdiv_min": 10.51,
+   "role": "train"
+  },
+  {
+   "mutant": "m2044",
+   "seed": 2044,
+   "tree": "priority",
+   "kind": "ephemeral",
+   "act_rate": 0.995,
+   "median_tdiv_min": 7.17,
+   "role": "train"
+  },
+  {
+   "mutant": "m2045",
+   "seed": 2045,
+   "tree": "priority",
+   "kind": "node",
+   "act_rate": 0.908,
+   "median_tdiv_min": 11.67,
+   "role": "train"
+  },
+  {
+   "mutant": "m2058",
+   "seed": 2058,
+   "tree": "priority",
+   "kind": "uniform",
+   "act_rate": 0.939,
+   "median_tdiv_min": 12.93,
+   "role": "train"
+  },
+  {
+   "mutant": "m2068",
+   "seed": 2068,
+   "tree": "upgrade",
+   "kind": "ephemeral",
+   "act_rate": 0.763,
+   "median_tdiv_min": 11.67,
+   "role": "train"
+  },
+  {
+   "mutant": "m2076",
+   "seed": 2076,
+   "tree": "priority",
+   "kind": "ephemeral",
+   "act_rate": 0.963,
+   "median_tdiv_min": 11.25,
+   "role": "train"
+  },
+  {
+   "mutant": "m2087",
+   "seed": 2087,
+   "tree": "priority",
+   "kind": "uniform",
+   "act_rate": 1.0,
+   "median_tdiv_min": 6.39,
+   "role": "train"
+  },
+  {
+   "mutant": "m2094",
+   "seed": 2094,
+   "tree": "priority",
+   "kind": "node",
+   "act_rate": 1.0,
+   "median_tdiv_min": 6.47,
+   "role": "train"
+  },
+  {
+   "mutant": "m2112",
+   "seed": 2112,
+   "tree": "upgrade",
+   "kind": "uniform",
+   "act_rate": 0.724,
+   "median_tdiv_min": 11.67,
+   "role": "train"
+  },
+  {
+   "mutant": "m2125",
+   "seed": 2125,
+   "tree": "hold",
+   "kind": "ephemeral",
+   "act_rate": 1.0,
+   "median_tdiv_min": 5.93,
+   "role": "train"
+  },
+  {
+   "mutant": "m2143",
+   "seed": 2143,
+   "tree": "upgrade",
+   "kind": "uniform",
+   "act_rate": 0.982,
+   "median_tdiv_min": 9.33,
+   "role": "train"
+  },
+  {
+   "mutant": "m2156",
+   "seed": 2156,
+   "tree": "upgrade",
+   "kind": "node",
+   "act_rate": 0.976,
+   "median_tdiv_min": 7.1,
+   "role": "train"
+  },
+  {
+   "mutant": "m2161",
+   "seed": 2161,
+   "tree": "upgrade",
+   "kind": "ephemeral",
+   "act_rate": 0.732,
+   "median_tdiv_min": 11.67,
+   "role": "train"
+  },
+  {
+   "mutant": "m2193",
+   "seed": 2193,
+   "tree": "upgrade",
+   "kind": "uniform",
+   "act_rate": 0.742,
+   "median_tdiv_min": 11.67,
+   "role": "train"
+  },
+  {
+   "mutant": "m2096",
+   "seed": 2096,
+   "tree": "priority",
+   "kind": "uniform",
+   "act_rate": 0.995,
+   "median_tdiv_min": 6.85,
+   "role": "test"
+  },
+  {
+   "mutant": "m2124",
+   "seed": 2124,
+   "tree": "priority",
+   "kind": "uniform",
+   "act_rate": 0.903,
+   "median_tdiv_min": 12.55,
+   "role": "test"
+  },
+  {
+   "mutant": "m2130",
+   "seed": 2130,
+   "tree": "priority",
+   "kind": "node",
+   "act_rate": 0.979,
+   "median_tdiv_min": 8.51,
+   "role": "test"
+  },
+  {
+   "mutant": "m2136",
+   "seed": 2136,
+   "tree": "priority",
+   "kind": "uniform",
+   "act_rate": 0.989,
+   "median_tdiv_min": 7.26,
+   "role": "test"
+  },
+  {
+   "mutant": "m2197",
+   "seed": 2197,
+   "tree": "upgrade",
+   "kind": "uniform",
+   "act_rate": 1.0,
+   "median_tdiv_min": 7.0,
+   "role": "test"
+  },
+  {
+   "mutant": "m2198",
+   "seed": 2198,
+   "tree": "upgrade",
+   "kind": "uniform",
+   "act_rate": 0.984,
+   "median_tdiv_min": 9.33,
+   "role": "test"
+  },
+  {
+   "mutant": "m2234",
+   "seed": 2234,
+   "tree": "upgrade",
+   "kind": "uniform",
+   "act_rate": 0.729,
+   "median_tdiv_min": 11.67,
+   "role": "test"
+  },
+  {
+   "mutant": "m2238",
+   "seed": 2238,
+   "tree": "upgrade",
+   "kind": "uniform",
+   "act_rate": 0.716,
+   "median_tdiv_min": 11.67,
+   "role": "test"
+  },
+  {
+   "mutant": "m2296",
+   "seed": 2296,
+   "tree": "hold",
+   "kind": "ephemeral",
+   "act_rate": 0.992,
+   "median_tdiv_min": 6.38,
+   "role": "test"
+  }
+ ],
+ "act_rate_hist": {
+  ">=0.0": 300,
+  ">=0.1": 106,
+  ">=0.2": 91,
+  ">=0.3": 73,
+  ">=0.4": 64,
+  ">=0.5": 62,
+  ">=0.6": 53,
+  ">=0.7": 43,
+  ">=0.8": 31,
+  ">=0.9": 29,
+  ">=1.0": 8
+ }
+}
