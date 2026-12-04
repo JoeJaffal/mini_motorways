@@ -56,7 +56,7 @@ Our goal was to compare our planner directly with the published baselines in Tab
 
 | # | Result | Evidence |
 |---|---|---|
-| 1 | All four benchmark maps x 3 metrics. C\* against published HS-MC: **11 wins, 0 ties, 1 loss**. Against the published DRL-GNN, which is trained on each map: 4 / 1 / 7. | [tables/kdd.md](tables/kdd.md) |
+| 1 | All four benchmark maps x 3 metrics. **Ours, gp8.2** (C\* tuned further in the game for distance, cost, roads and trips): against published HS-MC **9 wins, 0 ties, 3 losses**; against the published DRL-GNN, which is trained on each map, 3 / 1 / 8, with a lower mean AD (1.107 vs 1.113) but higher cost. C\* before gp8.2: 11 / 0 / 1 and 4 / 1 / 7. | [tables/kdd.md](tables/kdd.md) |
 | 2 | H3, preregistered: "game training adds signal beyond the adapter" is **not supported** on any metric. On AD, C\* beats at least 99.4% of random-direction weightings on every map, but rearrangements of its own weights come close: it passes the rule on 1 of 4 maps for AD and 0 of 4 for the other metrics. | [tables/h3.md](tables/h3.md), [protocol.json](docs/training/transfer-contribution-2026-12-03/protocol.json) |
 | 3 | In game, on C\*'s own simulator (f35), 100 unseen LA maps per comparison: C\* beats the MaskablePPO checkpoint by +710.8 trips [+638.2, +781.0] (96 of 100 maps) and the earlier CMA-ES rule by +394.5 [+319.3, +470.0]. The other rules were tuned on older simulator builds. | [figure below](#in-game-results-on-cs-simulator), [runs-f35/](evolved_rules/final/runs-f35/README.md) |
 | 4 | Training on four cities: C\* beats the LA-only rule B7 by +33.8 trips, BCa90 [+14.0, +54.2], n = 800 test maps, with the gain coming from Beijing and Dar es Salaam. A fresh 24-map check did not replicate it (-146.0 trips). | [tables/cities.md](tables/cities.md), [tables/robustness.md](tables/robustness.md) |
@@ -66,12 +66,13 @@ Our goal was to compare our planner directly with the published baselines in Tab
 
 | Cape Town B | NR | AD | SC |
 |---|---:|---:|---:|
-| C\* (frozen, through the adapter) | **29** | **1.490** | 17.53 |
+| gp8.2, ours (frozen, through the adapter) | 30 | **1.450** | 17.80 |
+| C\* before gp8.2 (frozen, through the adapter) | **29** | 1.490 | 17.53 |
 | HS-MC, published (baseline) | 37 | 1.55 | 16.98 |
 | DRL-GNN, published (trained on this map) | 31 | 1.51 | **15.62** |
 | 1,000 random weightings through the same adapter (Gaussian null), median | 33 | 2.752 | |
 
-C\* connects every parcel with fewer segments and reaches a lower final distance than both published baselines, but its roads cost more. On AD it beats 99.8% of random-direction weightings, yet only 94.4% of weightings that shuffle its own weights, short of the preregistered 95% bar. That gap is the H3 finding in one map. Harare, the map the adapter was developed on, is the only map where AD passes. All rows come from [tables/kdd.md](tables/kdd.md).
+gp8.2 and C\* both connect every parcel with fewer segments and reach a lower final distance than both published baselines, but their roads cost more. On AD, C\* beats 99.8% of random-direction weightings, yet only 94.4% of weightings that shuffle its own weights, short of the preregistered 95% bar. That gap is the H3 finding in one map. Harare, the map the adapter was developed on, is the only map where AD passes. All rows come from [tables/kdd.md](tables/kdd.md).
 
 **Difficult case: Cape Town A.** C\* (AD 1.032) beats published HS-MC (1.09) but loses to the published GNN (0.93). It beats only 90.0% of shuffled weightings, the weakest result of the four maps.
 

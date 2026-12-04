@@ -5,7 +5,8 @@ on each generation's training maps), and the generations were picked on those sa
 test. The one outside check is the KDD route adapter
 ([`docs/training/gp82-kdd-2026-12-04/results.md`](../../../docs/training/gp82-kdd-2026-12-04/results.md)): there,
 the run1 mean after generation 7 (`run1-gen7/final_mean.txt`) has mean average distance 1.133 against 1.158 for C\*
-and 1.113 for the published DRL-GNN.
+and 1.113 for the published DRL-GNN. The robust pick below, run1d-gen27, is our KDD model: mean average distance
+1.107 there, with higher cost than C\* on all four maps.
 
 How the files line up (checked across every generation of the run): the "mean policy" scored on generation N's line is the CMA mean saved after generation N-1, i.e. `rec[N].trend_monitor.hash == rec[N-1].final_mean_hash`. A run's `final_mean.*` after generation N is the next mean, not yet scored.
 

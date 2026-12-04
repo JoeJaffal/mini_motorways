@@ -1,23 +1,34 @@
-# GP 8.2 generation 7 on the KDD 2023 slum road-planning maps
+# gp8.2 on the KDD 2023 slum road-planning maps
 
 2026-12-04. Evaluation only: no training, no tuning on these maps, no change to either harness. Exploratory: one deterministic run per map, on four maps already used in earlier studies, with no held-out test.
 
 ## What was run
 
-- **Model:** gp8.2 run 1 after generation 7, the last generation of gp8.2 (gp8.3 continues from the generation-6 mean). File [`evolved_rules/final/gp82/run1-gen7/final_mean.txt`](../../../evolved_rules/final/gp82/run1-gen7/final_mean.txt), committed at 066ddd25. Its sha256 is `73f64f6b44aee017825a09eb56ab2812cd1339817c1f21e0aaf51083b4f92a9b`, and its policy hash `38314300f19d395b` matches `final_mean.json`.
+- **Main model (ours): gp8.2 run1d, generation 27.**
+  - File [`evolved_rules/final/gp82/run1d-gen27/mean_policy_scored.txt`](../../../evolved_rules/final/gp82/run1d-gen27/mean_policy_scored.txt), sha256 `b9acdca2bd46d7f203436e064787efa90f4039638f5a1c2e3219dfbf80c12293`, policy hash `d18a070168912db5`.
+  - gp8.2 starts from C\* and was tuned further in the game with objective82: average distance 0.35, cost 0.25, roads 0.20, trips 0.20, with trips held at least 0.85 of C\*'s.
+  - **How it was picked:** on that in-game score only, before any KDD run. It is the model [`evolved_rules/final/gp82/README.md`](../../../evolved_rules/final/gp82/README.md) labels the robust pick: score 1.2237, beating C\* on all four ratios. Generation 30 scores higher (1.2483), but its trips ratio sits only 0.007 above the floor.
+- **Earlier check, kept for comparison:** gp8.2 run 1 after generation 7, [`evolved_rules/final/gp82/run1-gen7/final_mean.txt`](../../../evolved_rules/final/gp82/run1-gen7/final_mean.txt), sha256 `73f64f6b44aee017825a09eb56ab2812cd1339817c1f21e0aaf51083b4f92a9b`.
 - **Maps:** the four KDD 2023 layouts, Harare (Epworth_Demo), CapeTown1, CapeTown2 and Mumbai (india), each with its full official budget.
-- **Two existing harnesses, used unchanged.** Each is a different way of turning a GP text into road builds, so they give different numbers for the same model.
-  1. **`kdd_gp8`**, from `kdd_gp8/` at 156c7384 (Yehya Ghosn's generalization work, in this repository's history). It reads both the priority and hold trees, with one entrance pair per parcel and single segments or cost-ordered routes. `run_kdd_gp8.py` calls its `play()` with `MODEL` pointed at the text.
-  2. **Route adapter**, from `harare-adapted-gp-2026-12-02` and `transfer-contribution-2026-12-03/variants.py` at fe5812f9. It reads the priority tree only, scoring the street-side routes the adapter proposes. `run_route_adapter.py` uses `VariantAdapter` with the text's priority tree. It plays both the first route among exact ties (the archived rule) and the last (a robustness check).
+- **Two existing harnesses, used unchanged.** Each turns a GP text into road builds in a different way, so the same model gets different numbers in each.
+  1. **`kdd_gp8`**, from `kdd_gp8/` at 156c7384 (Yehya Ghosn's generalization work, in this repository's history; the runner checks for its pre-rewrite id d6c5e7e2).
+     - It reads both the priority and hold trees, with one entrance pair per parcel and single segments or cost-ordered routes.
+     - `run_kdd_gp8.py` calls its `play()` with `MODEL` pointed at the text.
+  2. **Route adapter**, from `harare-adapted-gp-2026-12-02` and `transfer-contribution-2026-12-03/variants.py` at fe5812f9.
+     - It reads the priority tree only and scores the street-side routes that the adapter proposes.
+     - `run_route_adapter.py` uses `VariantAdapter` with the text's priority tree.
+     - It plays both the first route among exact ties (the archived rule, our main result) and the last (a robustness check).
+     - This is the harness behind the main table, [tables/kdd.md](../../../tables/kdd.md).
 - Every run is one deterministic trajectory per map. No seeds are involved.
 
-## Checks before reading the gen-7 numbers
+## Checks before reading the numbers
 
 - **Gate (`check_gate.py`): passed.**
-  - The archived C* text, run through the same two scripts, reproduces both archives exactly.
+  - The archived C\* text, run fresh through the same two scripts, reproduces both archives exactly.
   - `kdd_gp8`: every action and metric matches [`../kdd-gp8-harare/*result.json`](../kdd-gp8-harare/README.md) on all four maps.
   - Route adapter: every built edge, AD, cost and first-access value matches `../harare-adapted-gp-2026-12-02/measurements/cstar-*-0.json` on all four maps.
-- **Parser check:** `kdd_gp8` parses texts with the `evolved_rules/gp.py` of 156c7384. gp8.2 uses a newer one that only adds terms. Both versions give identical priority and hold values for the gen-7 text on 2,000 random inputs.
+  - The fresh C\* outputs are byte-identical to the ones in `measurements/`.
+- **Parser check:** gp8.2 uses a newer `evolved_rules/gp.py` that only adds terms. The `gp.py` of the `kdd_gp8` harness, of the route-adapter harness and of this repository give identical priority and hold values for the generation-27 text on 2,000 random inputs. The same holds for the generation-7 text.
 
 ## Results
 
@@ -28,65 +39,68 @@ Each cell is NR / AD / SC (lower is better). **Bold** = best in the row for that
 
 ### kdd_gp8 harness (priority and hold trees)
 
-| Map | C* (archived, replayed) | GP 8.2 gen 7 | DRL-GNN (published) |
-|---|---|---|---|
-| Harare | **9** / 0.819 / 7.40 | 10 / 0.824 / 7.42 | **9** / **0.500** / **4.60** |
-| CapeTown1 | 14 / 1.367 / 12.11 | 15 / 1.286 / 12.22 | **13** / **0.930** / **8.24** |
-| CapeTown2 | 39 / 2.103 / 23.27 | 39 / 2.103 / 23.27 | **31** / **1.510** / **15.62** |
-| Mumbai | 31 / 2.104 / 29.15 | 35 / 1.919 / 29.20 | **29** / **1.510** / **22.82** |
-| mean of 4 | 23.25 / 1.598 / 17.99 | 24.75 / 1.533 / 18.03 | 20.50 / 1.113 / 12.82 |
+| Map | C* (archived, replayed) | gp8.2 run1d gen 27 | gp8.2 run1 gen 7 | DRL-GNN (published) |
+|---|---|---|---|---|
+| Harare | **9** / 0.819 / 7.40 | **9** / 0.560 / **4.07** | 10 / 0.824 / 7.42 | **9** / **0.500** / 4.60 |
+| CapeTown1 | 14 / 1.367 / 12.11 | 14 / 1.589 / **7.48** | 15 / 1.286 / 12.22 | **13** / **0.930** / 8.24 |
+| CapeTown2 | 39 / 2.103 / 23.27 | **31** / 2.185 / **15.56** | 39 / 2.103 / 23.27 | **31** / **1.510** / 15.62 |
+| Mumbai | 31 / 2.104 / 29.15 | 31 / 2.000 / **21.10** | 35 / 1.919 / 29.20 | **29** / **1.510** / 22.82 |
+| mean of 4 | 23.25 / 1.598 / 17.99 | 21.25 / 1.584 / 12.05 | 24.75 / 1.533 / 18.03 | 20.50 / 1.113 / 12.82 |
 
 ### Route adapter (priority tree, first of the tied routes)
 
-| Map | C* (archived, replayed) | GP 8.2 gen 7 | DRL-GNN (published) |
-|---|---|---|---|
-| Harare | 10 / 0.532 / 4.54 | 10 / 0.547 / **4.39** | **9** / **0.500** / 4.60 |
-| CapeTown1 | **13** / 1.032 / 8.81 | **13** / 0.991 / 9.00 | **13** / **0.930** / **8.24** |
-| CapeTown2 | **29** / 1.490 / 17.53 | 30 / **1.438** / 17.27 | 31 / 1.510 / **15.62** |
-| Mumbai | 32 / 1.576 / **22.67** | 32 / 1.558 / 22.98 | **29** / **1.510** / 22.82 |
-| mean of 4 | 21.00 / 1.158 / 13.39 | 21.25 / 1.133 / 13.41 | 20.50 / 1.113 / 12.82 |
+| Map | C* (archived, replayed) | gp8.2 run1d gen 27 | gp8.2 run1 gen 7 | DRL-GNN (published) |
+|---|---|---|---|---|
+| Harare | 10 / 0.532 / 4.54 | 10 / 0.538 / 4.86 | 10 / 0.547 / **4.39** | **9** / **0.500** / 4.60 |
+| CapeTown1 | **13** / 1.032 / 8.81 | **13** / 0.945 / 9.10 | **13** / 0.991 / 9.00 | **13** / **0.930** / **8.24** |
+| CapeTown2 | **29** / 1.490 / 17.53 | 30 / 1.450 / 17.80 | 30 / **1.438** / 17.27 | 31 / 1.510 / **15.62** |
+| Mumbai | 32 / 1.576 / **22.67** | 32 / **1.497** / 23.17 | 32 / 1.558 / 22.98 | **29** / 1.510 / 22.82 |
+| mean of 4 | 21.00 / 1.158 / 13.39 | 21.25 / 1.107 / 13.73 | 21.25 / 1.133 / 13.41 | 20.50 / 1.113 / 12.82 |
 
 ### Route adapter, tie-order check (last of the tied routes)
 
-| Map | C*, last tie | GP 8.2 gen 7, last tie |
-|---|---|---|
-| Harare | **10** / **0.545** / 4.49 | **10** / 0.547 / **4.39** |
-| CapeTown1 | **13** / 0.994 / **8.90** | **13** / **0.987** / 8.95 |
-| CapeTown2 | **29** / 1.510 / 17.61 | 30 / **1.438** / **17.27** |
-| Mumbai | **32** / 1.595 / **22.43** | **32** / **1.514** / 23.02 |
-| mean of 4 | 21.00 / 1.161 / 13.36 | 21.25 / 1.122 / 13.41 |
+| Map | C*, last tie | gp8.2 gen 27, last tie | gp8.2 gen 7, last tie |
+|---|---|---|---|
+| Harare | **10** / **0.545** / 4.49 | **10** / 0.546 / 5.04 | **10** / 0.547 / **4.39** |
+| CapeTown1 | **13** / 0.994 / **8.90** | **13** / 0.996 / 9.03 | **13** / **0.987** / 8.95 |
+| CapeTown2 | **29** / 1.510 / 17.61 | 30 / 1.466 / 17.97 | 30 / **1.438** / **17.27** |
+| Mumbai | **32** / 1.595 / **22.43** | **32** / **1.492** / 22.97 | **32** / 1.514 / 23.02 |
+| mean of 4 | 21.00 / 1.161 / 13.36 | 21.25 / 1.125 / 13.75 | 21.25 / 1.122 / 13.41 |
 <!-- generated by summarize.py: end -->
 
 ### What the tables show
 
-- **AD (distance):** gen 7 has lower AD than C* on 3 of 4 maps in the route adapter (all but Harare). In `kdd_gp8` it is lower on 2 maps (CapeTown1 and Mumbai), equal on CapeTown2 and slightly higher on Harare.
-- **NR and SC:** gen 7 is not better.
-  - In `kdd_gp8` it needs more builds to reach access on 3 maps (Mumbai 35 against 31).
-  - SC goes up or down by map, and its mean is about the same as C*'s.
-- **Against DRL-GNN:**
-  - In the route adapter, gen 7 beats the published DRL-GNN AD only on CapeTown2: 1.438 against 1.51, though with a higher cost.
-  - In `kdd_gp8`, DRL-GNN is better on every map and metric.
+- **Route adapter (main harness).** Generation 27 trades cost for distance against C\*.
+  - Its AD is lower on 3 of 4 maps: CapeTown1 0.945 vs 1.032, CapeTown2 1.450 vs 1.490, Mumbai 1.497 vs 1.576. Harare is slightly higher, 0.538 vs 0.532.
+  - Its mean AD is 1.107, against 1.158 for C\* and 1.113 for the published DRL-GNN.
+  - SC is higher on all four maps. NR is the same except CapeTown2 (30 vs 29).
+  - It beats the published DRL-GNN AD on CapeTown2 and Mumbai.
+- **`kdd_gp8` harness.** Generation 27 is much cheaper than C\* on every map, with lower SC on all four maps: mean 12.05 vs 17.99.
+  - Its SC is also below the published DRL-GNN figure on all four maps, and its NR equals the GNN's on Harare and CapeTown2.
+  - Its AD is lower than C\*'s on Harare and Mumbai, and higher on CapeTown1 and CapeTown2. The GNN's AD is lower on every map.
+- **Tallies against the published Table 3** (route adapter, first ties, values rounded to the published precision): 9 / 0 / 3 against HS-MC and 3 / 1 / 8 against DRL-GNN. For C\* the tallies are 11 / 0 / 1 and 4 / 1 / 7. See [tables/kdd.md](../../../tables/kdd.md).
 
 ## Caveats
 
 - **Small sample.** These are four maps with one trajectory each. The differences are per-map outcomes, not estimates with uncertainty.
-- **Tie order matters.** Building the last of the tied routes instead of the first moves gen 7's Mumbai AD from 1.558 to 1.514, and C*'s CapeTown2 AD from 1.490 to 1.510. Differences of that size between models are not robust.
-- **Not trained for these maps.** gen 7 was trained on Mini Motorways with the gp8.2 objective, which weights average distance, cost, roads drawn and trips. Nothing was fitted to these maps.
+- **Tie order matters.** Building the last of the tied routes instead of the first moves generation 27's mean AD from 1.107 to 1.125, and C\*'s from 1.158 to 1.161.
+- **Not trained for these maps.** gp8.2 was trained on Mini Motorways with objective82. Nothing was fitted to these maps.
+- **H3 is about C\*.** The preregistered null test (`transfer-contribution-2026-12-03/protocol.json`) was fixed for C\* before gp8.2 existed. Its verdicts and percentiles apply to C\* only. Any comparison of gp8.2 with those null draws would be post hoc.
 - **Rounded comparison figures.** The DRL-GNN figures are the paper's rounded Table 3 values.
 
 ## Reproduce
 
-Run in the Zheng benchmark environment (benchmark at the revision pinned in `harare-adapted-gp-2026-12-02/protocol.json`, `ZHENG_ROOT` set; see the Environment section of [`../transfer-contribution-2026-12-03/CONTRIBUTION.md`](../transfer-contribution-2026-12-03/CONTRIBUTION.md#environment)). Use clean checkouts of 156c7384 and fe5812f9, for example `git worktree add ../kdd-harness 156c7384` and `git worktree add ../route-harness fe5812f9` from the repository root.
+Run in the Zheng benchmark environment (benchmark at the revision pinned in `harare-adapted-gp-2026-12-02/protocol.json`, `ZHENG_ROOT` set; see the Environment section of [`../transfer-contribution-2026-12-03/CONTRIBUTION.md`](../transfer-contribution-2026-12-03/CONTRIBUTION.md#environment)). The runners check the harness commit ids d6c5e7e2 (`kdd_gp8`) and fe5812f9 (route adapter).
 
 ```bash
 D=docs/training/gp82-kdd-2026-12-04
-M=evolved_rules/final/gp82/run1-gen7/final_mean.txt
+M=evolved_rules/final/gp82/run1d-gen27/mean_policy_scored.txt
 KDD=../kdd-harness ROUTE=../route-harness
-PYTHONPATH=$KDD python $D/run_kdd_gp8.py --harness $KDD --model $M --name gp82-gen7 --out $D/measurements
-PYTHONPATH=$ROUTE python $D/run_route_adapter.py --harness $ROUTE --model $M --name gp82-gen7 --out $D/measurements
+python $D/run_kdd_gp8.py --harness $KDD --model $M --name gp82-run1d-gen27 --out $D/measurements
+python $D/run_route_adapter.py --harness $ROUTE --model $M --name gp82-run1d-gen27 --out $D/measurements
 # the gate: the same two commands with --model evolved_rules/final/gp8/challengers/cstar.txt --name cstar, then
 python $D/check_gate.py --kdd-harness $KDD --route-harness $ROUTE --runs $D/measurements
 (cd $D && python summarize.py)   # rewrites only the tables between the marker lines above
 ```
 
-`measurements/` holds every trajectory (`kdd_gp8-<model>-<map>.json`, `route-<model>-<tie>-<map>.json`), including the C* replays used by the gate.
+`measurements/` holds every trajectory (`kdd_gp8-<model>-<map>.json`, `route-<model>-<tie>-<map>.json`), including the C\* replays used by the gate.
