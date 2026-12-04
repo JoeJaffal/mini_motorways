@@ -1,4 +1,4 @@
-# Game-trained road planning on real settlement maps: a null-controlled transfer test
+# Training a policy for sequential road-network design under stochastic urban growth and limited construction resources through an online game
 
 EECE 490 research project by Aya Khalil, Mohammad Jaffal and Yehya Ghosn.
 
