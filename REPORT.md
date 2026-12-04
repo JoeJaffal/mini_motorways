@@ -542,10 +542,28 @@ The operating constraint is the construction limit: the same road-segment budget
 - **DNDP budget, 25% vs 50%.**
   - At 25%, C\*'s ranking loses to cheapest-first on the 20-project family (1/0/9) and splits the 10-project family (4/1/5).
   - At 50%, with a different adapter, it is level (1/9/0).
-- **KDD at a different budget.** Not tested in this report: the KDD segment budget was held at the value of Table 3 of Zheng et al., and the paper's construction-cost experiments (its Table 5) are outside this comparison.
+- **KDD at a smaller budget (approximation from the committed plans).** We cut each committed full-budget plan after 50% and 75% of its segments and read full access and road cost at that point (Table 15a). All three planners reach full access within half the Table 3 budget on every map. C\* and GP-MO keep that result when the budget is halved; at every cut, local HS-MC builds slightly cheaper.
+  - **Why this is an approximation:** the adapter checks that a route fits the remaining budget, so a planner given a smaller budget from the start could choose differently. Final distance is recorded only at the end of a plan, so AD is not shown. A rerun at a changed budget needs a changed environment configuration and is not in this report.
+
+**Table 15a. Plan prefixes at 50%, 75% and 100% of the Table 3 budget: full access reached?, road cost so far** (from `harare-adapted-gp-2026-12-02/measurements` and `gp82-kdd-2026-12-04/measurements`)
+
+| Map | Plan | Budget (segments) | 50% of budget | 75% of budget | 100% (Table 3) |
+|---|---|---|---|---|---|
+| Harare | C\* | 33 | yes, SC 2.45 | yes, SC 3.42 | yes, SC 4.54 |
+| Harare | GP-MO | 33 | yes, SC 2.29 | yes, SC 3.33 | yes, SC 4.39 |
+| Harare | HS-MC, local (seed 0) | 33 | yes, SC 2.16 | yes, SC 3.16 | yes, SC 4.68 |
+| Cape Town A | C\* | 38 | yes, SC 4.66 | yes, SC 7.10 | yes, SC 8.81 |
+| Cape Town A | GP-MO | 38 | yes, SC 4.66 | yes, SC 7.30 | yes, SC 9.00 |
+| Cape Town A | HS-MC, local (seed 0) | 38 | yes, SC 4.17 | yes, SC 6.42 | yes, SC 8.51 |
+| Cape Town B | C\* | 72 | yes, SC 9.02 | yes, SC 12.99 | yes, SC 17.53 |
+| Cape Town B | GP-MO | 72 | yes, SC 8.56 | yes, SC 13.14 | yes, SC 17.27 |
+| Cape Town B | HS-MC, local (seed 0) | 72 | yes, SC 7.81 | yes, SC 12.60 | yes, SC 17.11 |
+| Mumbai | C\* | 87 | yes, SC 11.18 | yes, SC 17.38 | yes, SC 22.67 |
+| Mumbai | GP-MO | 87 | yes, SC 11.18 | yes, SC 17.84 | yes, SC 22.98 |
+| Mumbai | HS-MC, local (seed 0) | 87 | yes, SC 10.60 | yes, SC 16.90 | yes, SC 22.64 |
 
 **Conditions for use.**
-- The KDD transfer result holds only at the half-edge segment budget on these four maps.
+- The KDD comparison with the published baselines holds at the half-edge segment budget on these four maps. The plan-prefix approximation (Table 15a) shows full access retained at half that budget.
 - In every setting we tested with tighter or cost-denominated budgets, C\* was no better than basic budget-aware controls (congestion rule, cheapest-first, greedy).
 
 ## 9. Responsible ML
