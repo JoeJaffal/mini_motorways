@@ -201,7 +201,7 @@ Rule (fixed in `protocol.json` before any null run): For each metric separately:
 
 **Freezes.**
 - `gp3_final` was locked on 2026-11-06 and `cma_final` on 2026-11-07, before the test and the head-to-head.
-- gp-7 preregistration: commit 6b80889 ([PREREGISTRATION.md](evolved_rules/final/gp7/PREREGISTRATION.md)).
+- gp-7 preregistration: [PREREGISTRATION.md](evolved_rules/final/gp7/PREREGISTRATION.md).
 - gp-8 evaluation rule: commit c8dbd1b9.
 - H3 protocol: commit 3489320, before the aggregated null run.
 - KDD adapter: frozen on Harare (archive `protocol.json`).

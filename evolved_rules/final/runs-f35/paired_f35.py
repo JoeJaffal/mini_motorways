@@ -77,7 +77,7 @@ def main():
                                        "boot_ci": [round(float(lo), 1), round(float(hi), 1)],
                                        "t_p": float(t_p), "wilcoxon_p": float(w_p), "better_worse_ties": [b, w, t]}
         print(f"| {x} - {y} | {d.size} | {d.mean():+.1f} | [{lo:+.1f}, {hi:+.1f}] | {t_p:.2g} | {w_p:.2g} | {b}/{w}/{t} |")
-    (HERE / "paired_f35.json").write_text(json.dumps(rows, indent=1) + "\n")
+    (HERE / "paired_f35.json").write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8", newline="\n")
     return 0
 
 
