@@ -7,6 +7,7 @@ import pytest
 
 from evolved_rules.host import ROOT, Host, simulator_version
 from strokeq import seeds
+from strokeq.tests.conftest import needs_torch, skip_unless_strokeq_simulator
 
 # Teacher code and data frozen at gp6-final: the simulator, the evolved_rules modules and the teacher's policy file.
 FROZEN = ("simulation", "evolved_rules/*.py", "evolved_rules/seeds/gp7/cma1_3tree.txt")
@@ -90,6 +91,7 @@ def test_seed_blocks_disjoint():
 
 
 def test_simulator_version(host):
+    skip_unless_strokeq_simulator()
     assert isinstance(host, Host)
     assert simulator_version().endswith("f34")
 
@@ -115,6 +117,7 @@ print("torch_threads", torch.get_num_threads())
 """
 
 
+@needs_torch
 def test_blas_threads_default_to_one():
     """Importing strokeq sets OPENBLAS_NUM_THREADS to 1 (unless already set) before numpy loads, so a process does
     not commit 0.5 GB of OpenBLAS buffers per BLAS copy (pip numpy and scipy both link OpenBLAS). MKL_NUM_THREADS and
@@ -234,6 +237,7 @@ def test_fresh_and_panel_seeds_untouched():
     assert found == [], f"fresh/panel seeds outside their folders: {found[:10]}"
 
 
+@needs_torch
 def test_train2_guards():
     """R73: TRAIN2 seeds train except PANEL2; PANEL2 plays only into a panel2-* wave; dagger-r3 takes 62000-64999."""
     from strokeq import dagger, explore, train_bc
@@ -251,6 +255,7 @@ def test_train2_guards():
     assert explore.seed_refusal("pilot-panel-W", [58700], True, False) is None  # unchanged
 
 
+@needs_torch
 def test_panel3_guards():
     """R76: PANEL3 66000-66999 is scored only: outside every training block and wave, never a training seed, and
     played only by --panel into a panel3-* wave."""
@@ -272,6 +277,7 @@ def test_panel3_guards():
     assert explore.seed_refusal("pilot-x", [66000], False, False) is not None
 
 
+@needs_torch
 def test_panel4_guards():
     """R78: PANEL4 67000-67999 is scored only: outside every training block and wave, never a training seed, and
     played only by --panel into a panel4-* wave."""

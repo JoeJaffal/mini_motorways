@@ -14,6 +14,8 @@ import subprocess
 
 import pytest
 
+pytest.importorskip("torch")  # strokeq.final imports torch
+
 REAL_FINAL = range(61000, 61400)
 FAKE_FINAL = range(60590, 60594)  # a SMOKE sub-range standing in for FINAL
 SHA_CMA1 = "4e946a5dd5149802d2978949f8e0201ef369af3b4bfc34192f97e3c981fa7c38"
@@ -436,8 +438,8 @@ def test_final_host_preflight(tmp_path, fake_final, monkeypatch):
 def test_final_preflight_real_host():
     """The real host reports the panel's simulator; only "observe" is sent (no reset, no seed)."""
     from evolved_rules.host import Host
-    from strokeq.tests.conftest import skip_without_host_dll
-    skip_without_host_dll()
+    from strokeq.tests.conftest import skip_unless_strokeq_simulator
+    skip_unless_strokeq_simulator()
     final = _final()
     assert final.preflight(Host) == final.SIMULATOR == "2026-11-10.f34"
 

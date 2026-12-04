@@ -5,6 +5,7 @@ import json
 import pytest
 
 from strokeq import runlog
+from strokeq.tests.conftest import needs_torch
 
 ROWS = [{"kind": "train", "step": 1}, {"kind": "train", "step": 2}]
 
@@ -59,6 +60,7 @@ def test_missing_and_clean_files(tmp_path):
     assert runlog.read_jsonl(path) == (ROWS, False)
 
 
+@needs_torch
 def test_train_bc_drop_rows_after_tolerates_tail(tmp_path):
     from strokeq import train_bc
     path = tmp_path / "metrics.jsonl"
@@ -71,6 +73,7 @@ def test_train_bc_drop_rows_after_tolerates_tail(tmp_path):
         train_bc._drop_rows_after(path, 2)
 
 
+@needs_torch
 def test_play_rows_tolerate_tail(tmp_path):
     from strokeq import play
     path = tmp_path / "games.jsonl"

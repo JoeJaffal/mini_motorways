@@ -254,6 +254,11 @@ def _cell_summary(state) -> dict:
 EVO_TARGETS = 8  # gp-7: the evo route is searched for the first EVO_TARGETS (non-excluded) targets of a pass
 
 
+def accepts_build(priority: float, hold: float) -> bool:
+    """A build is accepted when both scores are finite and priority is at least hold (used by kdd_gp8 and dndp)."""
+    return math.isfinite(priority) and math.isfinite(hold) and priority >= hold
+
+
 def _build_routes_v7(session: GameSession, policy, memory, merge: bool) -> None:
     """gp-7 (moves=v7, a text with a planner trailer): the v6 route loop plus the evolvable planner (plan 3.1).
 

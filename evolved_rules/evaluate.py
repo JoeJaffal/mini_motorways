@@ -44,7 +44,9 @@ import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
-from .agent import play_game, trips_per_tile
+from .agent import GameResult, play_game, trips_per_tile
+
+_SUMMARY_KEYS = list(GameResult(*([None] * 15)).summary())  # the order of GameResult.summary()
 from .gp import TreePolicy, individual_from_text, individual_text
 from .host import CITY_SCENARIOS, RANDOMNESS, RANDOMNESS_ENV, ROOT, Host, check_randomness, check_scenario, default_host_dll
 from .rules import (
@@ -227,7 +229,7 @@ def run_reference(host: Host, seed: int, cap_s: float = DEFAULT_CAP_S, city: str
         if shops:
             failed_shop = max(shops, key=lambda s: (s.overcrowded_for, -s.id)).id
         road_tiles_at_failure = state.inventory[0]
-    return {
+    summary = {
         "trips": state.trips,
         "seconds": state.time,
         "rejected_actions": rejected,
@@ -249,9 +251,12 @@ def run_reference(host: Host, seed: int, cap_s: float = DEFAULT_CAP_S, city: str
         "driveway_turns": 0, "removals_stub": 0, "removals_junction": 0, "motorway_offers_taken": 0,
         "motorway_stock_end": int(state.inventory[2]) if len(state.inventory) > 2 else 0,
         "bridges_built": int((state.infra == 2).sum()), "race_stops": 0, "motorways_built": 0,
-        "privileged": True,
-        "verified": None,
     }
+    # Same keys, in the same order, as GameResult.summary(); end-of-game counts this builder does not track are None.
+    result = {k: summary.get(k) for k in _SUMMARY_KEYS}
+    result["privileged"] = True
+    result["verified"] = None
+    return result
 
 
 # ---------------------------------------------------------------------------------------------------------
